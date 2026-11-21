@@ -1,0 +1,147 @@
+/**
+ * Anthropic provider extension for OMPv1.
+ *
+ * Provides:
+ * - Anthropic Message Batches API
+ * - Advisor Tool (direct HTTP)
+ * - Tool Search (direct HTTP)
+ * - Programmatic Tool Calling (direct HTTP)
+ */
+import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import {
+  BatchStore,
+  CredentialResolver,
+  CapabilityRegistry,
+  BatchEligibility,
+  BetaFeatureRegistry,
+  BatchJobStatus,
+} from "@omp-provider-capabilities/core";
+import { AnthropicBatchClient } from "./batch-client.js";
+import {
+  AnthropicDirectHttpClient,
+  DEFAULT_DIRECT_HTTP_CONFIG,
+  DirectHttpFeaturesConfig,
+} from "./direct-http.js";
+
+export default function anthropicExtension(pi: ExtensionAPI) {
+  const store = new BatchStore();
+  const credentialResolver = new CredentialResolver();
+  const registry = new CapabilityRegistry();
+  const eligibility = new BatchEligibility(registry);
+  const betaRegistry = new BetaFeatureRegistry();
+
+  let batchClient: AnthropicBatchClient | null = null;
+  let directClient: AnthropicDirectHttpClient | null = null;
+  let directConfig: DirectHttpFeaturesConfig = DEFAULT_DIRECT_HTTP_CONFIG;
+
+  pi.on("session_start", async (_event, ctx) => {
+    pi.logger.debug("Anthropic provider extension loaded");
+
+    const creds = await credentialResolver.resolveForProvider("anthropic", ctx);
+    if (creds && credentialResolver.isBatchEligible(creds)) {
+      const apiKey = process.env.ANTHROPIC_API_KEY || "";
+      if (apiKey) {
+        batchClient = new AnthropicBatchClient(apiKey, store);
+      }
+    }
+
+    if (creds && credentialResolver.isDirectHttpEligible(creds)) {
+      directClient = new AnthropicDirectHttpClient(
+        {
+          baseUrl: "https://api.anthropic.com",
+          apiKeySource: "environment",
+          envVar: "ANTHROPIC_API_KEY",
+        },
+        directConfig,
+      );
+    }
+
+    await store.restore();
+  });
+
+  // Register batch submit tool
+  pi.registerTool({
+    name: "anthropic_batch_submit",
+    label: "Anthropic Batch Submit",
+    description: "Submit a batch job to Anthropic Message Batches API.",
+    parameters: pi.zod.object({
+      requests: pi.zod
+        .array(
+          pi.zod.object({
+            id: pi.zod.string().describe("Unique request ID"),
+            model: pi.zod.string().describe("Model name"),
+            messages: pi.zod
+              .array(
+                pi.zod.object({
+                  role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
+                  content: pi.zod.string().describe("Message content"),
+                }),
+              )
+              .describe("Messages"),
+          }),
+        )
+        .describe("Batch requests"),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
+      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
+      if (!batchClient) {
+        return {
+          content: [{ type: "text", text: "Anthropic batch client not available. Ensure ANTHROPIC_API_KEY is set." }],
+          isError: true,
+        };
+      }
+      try {
+        const job = await batchClient.submit(p.requests);
+        return {
+          content: [{ type: "text", text: `Batch submitted: ${job.id}` }],
+          details: { job },
+        };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
+      }
+    },
+  });
+
+  // Register Advisor tool
+  pi.registerTool({
+    name: "anthropic_advisor_call",
+    label: "Anthropic Advisor Call",
+    description: "Make a direct API call to Anthropic with the Advisor Tool enabled.",
+    parameters: pi.zod.object({
+      model: pi.zod.string().describe("Executor model"),
+      messages: pi.zod
+        .array(
+          pi.zod.object({
+            role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
+            content: pi.zod.string().describe("Message content"),
+          }),
+        )
+        .describe("Messages"),
+      maxTokens: pi.zod.number().optional().describe("Max tokens (default: 4096)"),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
+      const p = params as { model: string; messages: Array<{ role: string; content: string }>; maxTokens?: number };
+      if (!directClient) {
+        return {
+          content: [{ type: "text", text: "Anthropic direct HTTP client not available." }],
+          isError: true,
+        };
+      }
+      try {
+        const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || 4096);
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+          details: { result },
+        };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return { content: [{ type: "text", text: `Advisor call failed: ${msg}` }], isError: true };
+      }
+    },
+  });
+
+  pi.on("session_shutdown", async () => {
+    await store.save();
+  });
+}
