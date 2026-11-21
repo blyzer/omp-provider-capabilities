@@ -1,7 +1,12 @@
 /**
  * Beta features registry for Anthropic and other providers.
  *
- * Tracks beta features that require special headers or request modifications.
+ * Tracks beta features that can be enabled via direct HTTP calls outside
+ * OMP's request pipeline. Features are implemented by scripting the provider
+ * endpoint directly, not by injecting headers into OMP's pipeline.
+ *
+ * Credentials are handled by OMP or resolved through environment variables
+ * and Keychain — never stored in extension settings.
  */
 
 export interface BetaFeatureConfig {
@@ -12,6 +17,9 @@ export interface BetaFeatureConfig {
   description: string;
   enabled: boolean;
   compatibleModels?: string[];
+  /** Whether this feature can be implemented via direct HTTP (outside OMP pipeline) */
+  directHttpSupported: boolean;
+  /** Whether this feature requires native OMP changes for full integration */
   requiresNativeChange: boolean;
   docsUrl?: string;
 }
@@ -29,10 +37,12 @@ export class BetaFeatureRegistry {
       provider: "anthropic",
       betaHeader: "anthropic-beta",
       betaHeaderValue: "advisor-tool-2025-06-18",
-      description: "Anthropic Advisor Tool — server-side agent for research and analysis",
+      description:
+        "Anthropic Advisor Tool — server-side agent for research and analysis. Implemented via direct HTTP call outside OMP pipeline.",
       enabled: false,
       compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
-      requiresNativeChange: true,
+      directHttpSupported: true,
+      requiresNativeChange: false,
       docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/advisor",
     });
 
@@ -41,10 +51,12 @@ export class BetaFeatureRegistry {
       provider: "anthropic",
       betaHeader: "anthropic-beta",
       betaHeaderValue: "tool-search-2025-02-24",
-      description: "Anthropic Tool Search — server-side tool discovery",
+      description:
+        "Anthropic Tool Search — server-side tool discovery. Implemented via direct HTTP call outside OMP pipeline.",
       enabled: false,
       compatibleModels: ["claude-sonnet-4-20250514"],
-      requiresNativeChange: true,
+      directHttpSupported: true,
+      requiresNativeChange: false,
       docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-search",
     });
 
@@ -53,9 +65,11 @@ export class BetaFeatureRegistry {
       provider: "anthropic",
       betaHeader: "anthropic-beta",
       betaHeaderValue: "programmatic-tool-use-2025-04-09",
-      description: "Programmatic Tool Calling — provider-defined tool execution",
+      description:
+        "Programmatic Tool Calling — provider-defined tool execution. Implemented via direct HTTP call outside OMP pipeline.",
       enabled: false,
-      requiresNativeChange: true,
+      directHttpSupported: true,
+      requiresNativeChange: false,
       docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/programmatic-tool-calling",
     });
   }
@@ -92,7 +106,12 @@ export class BetaFeatureRegistry {
     return true;
   }
 
-  /** Get all features that require native OMP changes. */
+  /** Get all features that support direct HTTP implementation. */
+  getDirectHttpSupported(): BetaFeatureConfig[] {
+    return this.getAll().filter((f) => f.directHttpSupported);
+  }
+
+  /** Get all features that still require native OMP changes. */
   getRequiresNativeChange(): BetaFeatureConfig[] {
     return this.getAll().filter((f) => f.requiresNativeChange);
   }
