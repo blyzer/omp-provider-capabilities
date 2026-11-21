@@ -3,12 +3,20 @@
   "version": "0.1.0",
   "description": "macOS Keychain credential adapter for OMP provider capabilities.",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
   "scripts": {
     "build": "tsc --noEmit"
   },
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0"
+  },
+  "files": [
+    "src/",
+    "scripts/",
+    "package.json"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

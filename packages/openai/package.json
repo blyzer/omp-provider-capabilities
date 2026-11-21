@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "description": "OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
   "scripts": {
     "build": "tsc --noEmit"
   },
@@ -13,5 +13,18 @@
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
+  },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "files": [
+    "src/",
+    "!src/**/*.test.ts",
+    "package.json"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }
