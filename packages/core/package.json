@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared infrastructure for OMP provider capabilities: batch execution, credential resolution, capability registry, A2A/ACP/MCP protocols.",
   "type": "module",
   "main": "src/index.ts",
