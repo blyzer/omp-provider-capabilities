@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/anthropic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Anthropic provider extension: batch execution, Advisor Tool, Tool Search, Programmatic Tool Calling.",
   "type": "module",
   "main": "src/index.ts",

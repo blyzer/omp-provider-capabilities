@@ -1,0 +1,44 @@
+# Auto-publish to npm on merge to main.
+# Only runs after the CI check job passes on push to main.
+# Requires NPM_TOKEN secret to be set in repository settings.
+
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Prevent concurrent publishes
+concurrency: npm-publish
+
+jobs:
+  publish:
+    name: Publish to npm
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    if: github.repository == 'blyzer/omp-provider-capabilities'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: bun test
+
+      - name: Publish to npm
+        run: bash scripts/publish.sh publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
