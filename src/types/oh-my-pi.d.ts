@@ -88,7 +88,7 @@ declare module "@oh-my-pi/pi-coding-agent" {
       getSessionFile(): string;
     };
     model?: { id: string };
-    models?: { list(): Array<{ provider: string; name: string }> };
+    models?: { list(): Array<{ provider: string; name: string; authType?: "api-key" | "oauth" }> };
     modelRegistry?: unknown;
     cwd?: string;
     ui?: {
@@ -108,6 +108,38 @@ declare module "@oh-my-pi/pi-coding-agent" {
       error(...args: unknown[]): void;
       notify?(message: string, options?: unknown): void;
     };
+  }
+
+  // --- OAuth types (matches @oh-my-pi/pi-ai/oauth/types) ---
+
+  export interface OAuthCredentials {
+    refresh: string;
+    access: string;
+    expires: number;
+    email?: string;
+    accountId?: string;
+    orgId?: string;
+    orgName?: string;
+    region?: string;
+  }
+
+  export interface OAuthProviderInfo {
+    id: string;
+    name: string;
+    available: boolean;
+  }
+
+  // --- Credential events ---
+
+  export interface CredentialDisabledEvent {
+    type: "credential_disabled";
+    provider: string;
+    disabledCause: string;
+    credentialId?: number;
+    email?: string;
+    accountId?: string;
+    orgId?: string;
+    orgName?: string;
   }
 
   export interface ExtensionHandler<Event = unknown, Result = void> {
