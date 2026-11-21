@@ -1,0 +1,24 @@
+{
+  "name": "@omp-provider-capabilities/harness",
+  "version": "0.1.0",
+  "description": "Multi-harness orchestration for OMPv1 — unified HarnessDriver contract, adapters, registry, and orchestrator",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "bun test tests/"
+  },
+  "dependencies": {
+    "@omp-provider-capabilities/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
