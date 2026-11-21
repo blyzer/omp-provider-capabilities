@@ -5,10 +5,12 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { CapabilityRegistry } from "../providers/capabilities.js";
 import { BetaFeatureRegistry } from "../features/beta-features.js";
+import { ProviderServerSideFeatureRegistry } from "../features/direct-http-multi.js";
 
 export interface ProviderToolsDeps {
   capabilityRegistry: CapabilityRegistry;
   betaFeatureRegistry: BetaFeatureRegistry;
+  serverSideFeatureRegistry?: ProviderServerSideFeatureRegistry;
 }
 
 export function registerProviderTools(pi: ExtensionAPI, deps: ProviderToolsDeps) {
@@ -58,8 +60,21 @@ export function registerProviderTools(pi: ExtensionAPI, deps: ProviderToolsDeps)
           lines.push("Beta Features:");
           for (const bf of betaFeatures) {
             lines.push(
-              `  - ${bf.name}: ${bf.description} (requires native change: ${bf.requiresNativeChange})`,
+              `  - ${bf.name}: ${bf.description} (direct HTTP: ${bf.directHttpSupported})`,
             );
+          }
+        }
+
+        // Add server-side features from multi-provider registry
+        if (deps.serverSideFeatureRegistry) {
+          const serverSideFeatures = deps.serverSideFeatureRegistry.getByProvider(cap.provider);
+          if (serverSideFeatures.length > 0) {
+            lines.push("");
+            lines.push("Server-Side Tools (direct HTTP):");
+            for (const sf of serverSideFeatures) {
+              const status = sf.enabled ? "✓ enabled" : "✗ disabled";
+              lines.push(`  - ${sf.feature} (${status}): ${sf.description}`);
+            }
           }
         }
 
