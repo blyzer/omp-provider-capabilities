@@ -2,8 +2,7 @@
  * Tests for batch state machine and persistence.
  */
 
-import { BatchJobStatus, canTransition, BatchJob } from "../src/batch/state-machine.js";
-import { BatchStore } from "../src/batch/persistence.js";
+import { BatchJobStatus, canTransition, BatchStore } from "@omp-provider-capabilities/core";
 
 describe("BatchJobStatus transitions", () => {
   test("pending to validating", () => {
