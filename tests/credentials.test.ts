@@ -2,7 +2,7 @@
  * Tests for credential resolver.
  */
 
-import { CredentialResolver } from "../src/credentials/resolver.js";
+import { CredentialResolver } from "@omp-provider-capabilities/core";
 
 describe("CredentialResolver", () => {
   let resolver: CredentialResolver;
