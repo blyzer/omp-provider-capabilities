@@ -50,3 +50,42 @@ export type {
 // Beta features
 export { BetaFeatureRegistry } from "./features/beta-features.js";
 export type { BetaFeatureConfig } from "./features/beta-features.js";
+
+// Agent SDK abstraction
+export { AgentSDKRegistry } from "./agent-sdk.js";
+export type {
+  AgentMessage,
+  AgentTool,
+  AgentConfig,
+  AgentResult,
+  AgentSDK,
+} from "./agent-sdk.js";
+
+// Agent-to-Agent (A2A) protocol
+export { A2AClient, A2AServer } from "./a2a.js";
+export type {
+  A2AConfig,
+  A2AMessage,
+  A2ATask,
+  A2ATaskStatus,
+  A2ACapability,
+} from "./a2a.js";
+
+// Agent Client Protocol (ACP)
+export { ACPHandler, ACPClient } from "./acp.js";
+export type {
+  ACPMessage,
+  ACPSession,
+  ACPInfo,
+  ACPSessionState,
+} from "./acp.js";
+
+// Model Context Protocol (MCP)
+export { MCPClient, RemoteMCPClient } from "./mcp.js";
+export type {
+  MCPTool,
+  MCPToolCall,
+  MCPToolResult,
+  MCPCapabilities,
+  MCPServerInfo,
+} from "./mcp.js";
