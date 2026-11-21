@@ -15,13 +15,15 @@ describe("BetaFeatureRegistry", () => {
     const advisor = registry.get("anthropic", "advisor");
     expect(advisor).toBeDefined();
     expect(advisor!.betaHeader).toBe("anthropic-beta");
-    expect(advisor!.requiresNativeChange).toBe(true);
+    expect(advisor!.directHttpSupported).toBe(true);
+    expect(advisor!.requiresNativeChange).toBe(false);
   });
 
   test("registers Tool Search feature", () => {
     const toolSearch = registry.get("anthropic", "tool_search");
     expect(toolSearch).toBeDefined();
-    expect(toolSearch!.requiresNativeChange).toBe(true);
+    expect(toolSearch!.directHttpSupported).toBe(true);
+    expect(toolSearch!.requiresNativeChange).toBe(false);
   });
 
   test("features are disabled by default", () => {
@@ -46,10 +48,15 @@ describe("BetaFeatureRegistry", () => {
     expect(anthropic.every((f) => f.provider === "anthropic")).toBe(true);
   });
 
-  test("getRequiresNativeChange returns all beta features", () => {
+  test("getDirectHttpSupported returns all beta features", () => {
+    const directHttp = registry.getDirectHttpSupported();
+    expect(directHttp.length).toBe(3);
+    expect(directHttp.every((f) => f.directHttpSupported)).toBe(true);
+  });
+
+  test("getRequiresNativeChange returns empty (all features are directly scriptable)", () => {
     const native = registry.getRequiresNativeChange();
-    expect(native.length).toBe(3);
-    expect(native.every((f) => f.requiresNativeChange)).toBe(true);
+    expect(native.length).toBe(0);
   });
 
   test("unknown feature returns undefined", () => {
