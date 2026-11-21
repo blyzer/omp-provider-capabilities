@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/keychain",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "macOS Keychain credential adapter for OMP provider capabilities.",
   "type": "module",
   "main": "src/index.ts",
@@ -13,6 +13,7 @@
   },
   "files": [
     "src/",
+    "README.md",
     "scripts/",
     "package.json"
   ],
