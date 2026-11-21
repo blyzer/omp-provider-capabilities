@@ -1,10 +1,88 @@
 # Modular Extension Architecture Design
 
+> **Status: ✅ Implemented** (PR #6 merged, PR #7 cleanup merged)
+>
+> This document describes the architecture that was implemented. The actual package structure may have evolved beyond this design — see the repo's `packages/` directory for the current state.
+
 ## Overview
 
 This document defines the package structure for splitting the monolithic `omp-provider-capabilities` extension into a core library + provider-specific extensions, following **Option B: Core Library + Provider Extensions**.
 
-## Current State (Monolithic)
+## Additional Packages Added After Initial Design
+
+Beyond the original design, the following packages and features were added:
+
+- **`packages/harness/`** — Multi-harness orchestration with unified HarnessDriver contract, **20 harness adapters**, registry, session manager, orchestrator, sandbox layer, AI SDK compatibility
+- **Agent SDK wrappers** — `agent-sdk.ts` in `core`, `anthropic`, `openai`, `mistral`, `xai` packages
+- **A2A/ACP/MCP protocols** — `a2a.ts`, `acp.ts`, `mcp.ts` in `core` package for cross-agent communication
+
+### Harness Package Structure
+
+```
+packages/harness/
+├── src/
+│   ├── index.ts                    # Public API exports
+│   ├── types.ts                    # Normalized event types (16 types)
+│   ├── driver.ts                   # HarnessDriver interface
+│   ├── registry.ts                 # Capability-based harness selection
+│   ├── session.ts                  # Session state management
+│   ├── orchestrator.ts             # Multi-harness coordination
+│   ├── extension.ts                # OMP ExtensionAPI integration
+│   │
+│   ├── adapter/                    # 20 harness-specific adapters
+│   │   ├── omp-rpc.ts              # OMP/Pi JSONL stdio RPC
+│   │   ├── claude-code.ts          # Claude Code structured CLI
+│   │   ├── codex-app-server.ts     # Codex JSON-RPC HTTP + SSE
+│   │   ├── opencode.ts             # OpenCode HTTP/SSE REST API
+│   │   ├── dsh.ts                  # DeepSeek headless CLI NDJSON
+│   │   ├── devin.ts                # Devin ACP + REST fallback
+│   │   ├── qwen-code.ts            # Qwen Code structured CLI
+│   │   ├── kiro.ts                 # Kiro ACP stdio
+│   │   ├── kilo-code.ts            # Kilo Code ACP stdio
+│   │   ├── kimi-code.ts            # Kimi CLI + ACP dual-mode
+│   │   ├── mistral-vibe.ts         # Mistral Vibe structured CLI
+│   │   ├── hermes-agent.ts         # Hermes REST API + SSE
+│   │   ├── mimo-code.ts            # Xiaomi MiMo structured CLI
+│   │   ├── command-code.ts         # Command Code structured CLI
+│   │   ├── cline.ts                # Cline structured CLI
+│   │   ├── cursor.ts               # Cursor headless CLI
+│   │   ├── deepagents.ts           # Deep Agents Python CLI
+│   │   ├── fx.ts                   # fx CLI + ACP dual-mode
+│   │   ├── github-copilot.ts       # GitHub Copilot headless CLI
+│   │   └── grok-build.ts           # Grok Build CLI + ACP dual-mode
+│   │
+│   ├── sandbox/                    # 4 sandbox providers
+│   │   ├── just-bash.ts            # Path restriction sandbox (default)
+│   │   ├── ovnfs.ts                # OMP1 CoW filesystem isolation
+│   │   ├── vercel.ts               # Vercel VM sandbox (optional)
+│   │   └── e2b.ts                  # E2B/VibeMon microVM (optional)
+│   │
+│   ├── sandbox.ts                  # SandboxSession interface + factory
+│   ├── ai-sdk.ts                   # AI SDK compatibility wrapper
+│   └── ai-sdk-types.ts             # AI SDK-compatible type definitions
+│
+├── tests/
+│   └── harness.test.ts             # 114 tests for all adapters
+├── package.json
+└── tsconfig.json
+```
+
+### Sandbox Layer
+
+The sandbox layer provides isolated execution environments for harness processes:
+
+- **JustBashSandbox** — In-process sandbox with workspace path restrictions, command allowlist, env sanitization. No VM overhead.
+- **OvnfsSandbox** — OMP1's native copy-on-write filesystem isolation. Auto-detects `ovnfs` binary, creates isolated CoW checkouts with `getDiff()` for change tracking.
+- **VercelSandbox** — Wraps `@ai-sdk/sandbox-vercel` for production VM isolation (optional peer dependency).
+- **E2BSandbox** — Wraps `@e2b/sdk` for microVM isolation. Compatible with both E2B cloud and self-hosted VibeMon (`stencil-hq/vibemon`).
+
+Two-layer isolation: OVNFS (filesystem) + VibeMon/E2B (execution) = full Vercel AI SDK harness equivalent.
+
+### AI SDK Compatibility
+
+The `AISDKHarnessAgent` wrapper converts `HarnessEvent` streams to AI SDK `TextStreamPart` format for `useChat` React hook integration. Provides `stream()` and `generate()` methods compatible with AI SDK surfaces.
+
+## Current State (Monolithic, Historical)
 
 The extension currently has 16 TypeScript files in a single package:
 
@@ -435,6 +513,12 @@ export class KeychainCredentialAdapter implements CredentialAdapter {
 @omp-provider-capabilities/cloudflare
 ├── @omp-provider-capabilities/core
 └── (optional) @omp-provider-capabilities/keychain
+
+@omp-provider-capabilities/harness
+├── (no internal dependencies — standalone package)
+└── peer: @oh-my-pi/pi-coding-agent
+    (optional) @ai-sdk/sandbox-vercel — VercelSandbox
+    (optional) @e2b/sdk — E2B/VibeMon sandbox
 ```
 
 ## Shared Type Definitions
