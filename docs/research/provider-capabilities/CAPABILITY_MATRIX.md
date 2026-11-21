@@ -62,22 +62,74 @@
 
 ### 5. Multi-Provider Support
 
-| Provider | OMP Support | Batch API | Extension Strategy |
+| Provider | OMP Support | Batch API | Package | Status |
+|---|---|---|---|---|
+| Anthropic | ✓ Native | Message Batches | `anthropic` | ✅ Implemented |
+| OpenAI | ✓ Native | Batch API | `openai` | ✅ Implemented |
+| xAI/Grok | OpenAI-compatible | OpenAI-compatible batch | `xai` | ✅ Implemented |
+| OpenRouter | OpenAI-compatible | OpenAI-compatible batch | `openrouter` | ✅ Implemented |
+| Mistral | OpenAI-compatible | OpenAI-compatible batch | `mistral` | ✅ Implemented |
+| Together AI | OpenAI-compatible | OpenAI-compatible batch | `together` | ✅ Implemented |
+| Qwen/Alibaba | OpenAI-compatible | OpenAI-compatible batch | `qwen` | ✅ Implemented |
+| Cloudflare | Workers AI | Queue-based async | `cloudflare` | ✅ Implemented |
+| Google Gemini | ✓ Native | No native batch | — | Research only |
+| Groq | OpenAI-compatible | No native batch | — | Research only |
+| Azure OpenAI | OpenAI-compatible | No native batch | — | Research only |
+| Amazon Bedrock | Native API | No native batch | — | Research only |
+| Fireworks AI | OpenAI-compatible | No native batch | — | Research only |
+| Cerebras | OpenAI-compatible | No native batch | — | Research only |
+| Cohere | Native API | No native batch | — | Research only |
+| DeepInfra | OpenAI-compatible | No native batch | — | Research only |
+
+## 6. Harness Orchestration
+
+The `harness` package provides unified control over 20 external coding-agent harnesses.
+
+### Harness Compatibility Matrix
+
+| Harness | Protocol | Session | Streaming | Cancellation | Resumption | Package |
+|---|---|---|---|---|---|---|
+| **OMP/Pi RPC** | JSONL stdio | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Claude Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Codex App Server** | JSON-RPC HTTP + SSE | ✓ | ✓ SSE | ✓ | ✓ | `harness` |
+| **OpenCode** | HTTP/SSE REST API | ✓ | ✓ SSE | ✓ | ✓ | `harness` |
+| **DSH (DeepSeek)** | Headless CLI NDJSON | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Devin AI** | ACP stdio + REST | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Qwen Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Kiro** | ACP stdio | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Kilo Code** | ACP stdio | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Kimi Code** | CLI + ACP | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Mistral Vibe** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Hermes Agent** | REST API + SSE | ✓ | ✓ SSE | ✓ | ✓ | `harness` |
+| **Xiaomi MiMo Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Command Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Cline** | Structured CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Cursor** | Headless CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Deep Agents** | Python CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **fx (Vercel Labs)** | CLI + ACP | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **GitHub Copilot** | Headless CLI | ✓ | ✓ | ✓ | ✓ | `harness` |
+| **Grok Build** | CLI + ACP | ✓ | ✓ | ✓ | ✓ | `harness` |
+
+### Sandbox Providers
+
+| Sandbox | Isolation Type | Required Dependencies | Use Case |
 |---|---|---|---|
-| Anthropic | ✓ Native | Message Batches | Direct HTTP integration |
-| OpenAI | ✓ Native | Batch API | Direct HTTP integration |
-| Google Gemini | ✓ Native | No native batch | Research only |
-| Groq | OpenAI-compatible | No native batch | Research only |
-| xAI/Grok | OpenAI-compatible | No native batch | Research only |
-| OpenRouter | OpenAI-compatible | No native batch | Research only |
-| Mistral | OpenAI-compatible | No native batch | Research only |
-| Together AI | OpenAI-compatible | No native batch | Research only |
-| Azure OpenAI | OpenAI-compatible | No native batch | Research only |
-| Amazon Bedrock | Native API | No native batch | Research only |
-| Fireworks AI | OpenAI-compatible | No native batch | Research only |
-| Cerebras | OpenAI-compatible | No native batch | Research only |
-| Cohere | Native API | No native batch | Research only |
-| DeepInfra | OpenAI-compatible | No native batch | Research only |
+| **JustBashSandbox** | Path restrictions | None | Local development |
+| **OvnfsSandbox** | Copy-on-write filesystem | `ovnfs` binary (auto-detected) | OMP1-native isolation |
+| **VercelSandbox** | VM isolation | `@ai-sdk/sandbox-vercel` (optional) | Production use |
+| **E2B/VibeMon Sandbox** | MicroVM isolation | `@e2b/sdk` (optional) | Self-hosted/cloud |
+
+### AI SDK Compatibility
+
+The `AISDKHarnessAgent` wrapper converts `HarnessEvent` streams to AI SDK `TextStreamPart` format:
+
+| Harness Event | AI SDK TextStreamPart |
+|---|---|
+| `message` | `text-delta` |
+| `tool_requested` | `tool-call` |
+| `tool_completed` | `tool-result` |
+| `usage` | `finish` with usage data |
+| `turn_completed` | `step-map` update |
 
 ## Native API Gaps Summary
 
