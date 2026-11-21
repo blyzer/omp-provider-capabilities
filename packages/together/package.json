@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/together",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Together AI provider extension: batch execution (OpenAI-compatible).",
   "type": "module",
   "main": "src/index.ts",
@@ -21,6 +21,7 @@
   },
   "files": [
     "src/",
+    "README.md",
     "!src/**/*.test.ts",
     "package.json"
   ],
