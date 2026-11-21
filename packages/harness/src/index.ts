@@ -32,6 +32,7 @@ export * from "./adapter/deepagents";
 export * from "./adapter/fx";
 export * from "./adapter/github-copilot";
 export * from "./adapter/grok-build";
+export * from "./adapter/muse-code";
 export * from "./sandbox";
 export { JustBashSandbox } from "./sandbox/just-bash";
 export { OvnfsSandbox, createOvnfsSandbox, isOvnfsAvailable } from "./sandbox/ovnfs";
