@@ -16,6 +16,7 @@
  */
 
 import type { ExtensionContext, OAuthCredentials, OAuthProviderInfo } from "@oh-my-pi/pi-coding-agent";
+import { checkKeychain as swiftCheckKeychain, getPasswordFromKeychain as swiftGetPassword } from "./keychain-swift.js";
 
 export interface CredentialSourceConfig {
   source: "environment" | "omp" | "keychain" | "claude-code" | "oauth" | "harness";
@@ -75,37 +76,12 @@ const KEYCHAIN_SERVICES: Record<string, string> = {
 };
 
 /**
- * Check macOS Keychain for a provider's API key using the `security` CLI.
+ * Check macOS Keychain for a provider's API key using the Swift Keychain helper.
+ * Falls back to the `security` CLI if Swift is not available.
  * Returns true if a key exists, without exposing the actual value.
  */
 async function checkKeychain(service: string): Promise<boolean> {
-  try {
-    const { spawn } = await import("child_process");
-    return new Promise((resolve) => {
-      const child = spawn("security", [
-        "find-generic-password",
-        "-s",
-        service,
-        "-a",
-        "",
-        "-w",
-      ]);
-      let stderr = "";
-      child.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-      child.on("close", (code) => {
-        // Exit code 0 means found, 26 means not found
-        resolve(code === 0);
-      });
-      child.on("error", () => {
-        // `security` CLI not available (not macOS)
-        resolve(false);
-      });
-    });
-  } catch {
-    return false;
-  }
+  return swiftCheckKeychain(service);
 }
 
 export class CredentialResolver {
@@ -242,32 +218,10 @@ export class CredentialResolver {
       return process.env[envVar] || null;
     }
 
-    // Keychain source — read via `security` CLI
+    // Keychain source — read via Swift Keychain helper (falls back to `security` CLI)
     if (cred.source.startsWith("keychain:")) {
       const service = cred.source.split(":")[1];
-      try {
-        const { spawn } = await import("child_process");
-        return new Promise((resolve) => {
-          const child = spawn("security", [
-            "find-generic-password",
-            "-s",
-            service,
-            "-a",
-            "",
-            "-w",
-          ]);
-          let stdout = "";
-          child.stdout.on("data", (chunk: Buffer) => {
-            stdout += chunk.toString();
-          });
-          child.on("close", (code) => {
-            resolve(code === 0 ? stdout.trim() : null);
-          });
-          child.on("error", () => resolve(null));
-        });
-      } catch {
-        return null;
-      }
+      return swiftGetPassword(service);
     }
 
     // OMP-stored credentials — cannot extract directly, use OMP's auth
