@@ -16,7 +16,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.2"
+    "@omp-provider-capabilities/core": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

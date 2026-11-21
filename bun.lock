@@ -12,7 +12,7 @@
     },
     "packages/anthropic": {
       "name": "@omp-provider-capabilities/anthropic",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -22,7 +22,7 @@
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -32,21 +32,38 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
       },
     },
+    "packages/harness": {
+      "name": "@omp-provider-capabilities/harness",
+      "version": "0.1.1",
+      "dependencies": {
+        "@omp-provider-capabilities/core": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^5.7.0",
+      },
+    },
+    "packages/junie": {
+      "name": "@omp-provider-capabilities/junie",
+      "version": "0.1.2",
+      "dependencies": {
+        "@omp-provider-capabilities/core": "^0.1.0",
+      },
+    },
     "packages/keychain": {
       "name": "@omp-provider-capabilities/keychain",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
     },
     "packages/mistral": {
       "name": "@omp-provider-capabilities/mistral",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -56,7 +73,7 @@
     },
     "packages/openai": {
       "name": "@omp-provider-capabilities/openai",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -66,7 +83,7 @@
     },
     "packages/openrouter": {
       "name": "@omp-provider-capabilities/openrouter",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -76,7 +93,7 @@
     },
     "packages/qwen": {
       "name": "@omp-provider-capabilities/qwen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -86,7 +103,7 @@
     },
     "packages/together": {
       "name": "@omp-provider-capabilities/together",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -96,7 +113,7 @@
     },
     "packages/xai": {
       "name": "@omp-provider-capabilities/xai",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -155,6 +172,10 @@
     "@omp-provider-capabilities/cloudflare": ["@omp-provider-capabilities/cloudflare@workspace:packages/cloudflare"],
 
     "@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@workspace:packages/harness"],
+
+    "@omp-provider-capabilities/junie": ["@omp-provider-capabilities/junie@workspace:packages/junie"],
 
     "@omp-provider-capabilities/keychain": ["@omp-provider-capabilities/keychain@workspace:packages/keychain"],
 
