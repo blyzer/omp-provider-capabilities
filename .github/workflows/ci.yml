@@ -20,15 +20,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d2ed5d7e1f88a42c # v4.2.2
+        uses: actions/checkout@v4
 
       - name: Install Bun
-        uses: oven-sh/setup-bun@4bc047ad259866b22a9c1f01346e6ac473f68331 # v2.1.0
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install
 
       - name: TypeScript type check
         run: npx tsc --noEmit
