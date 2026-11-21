@@ -27,6 +27,7 @@ import { DeepAgentsAdapter } from "../src/adapter/deepagents";
 import { FxAdapter } from "../src/adapter/fx";
 import { CopilotAdapter } from "../src/adapter/github-copilot";
 import { GrokBuildAdapter } from "../src/adapter/grok-build";
+import { MuseCodeAdapter } from "../src/adapter/muse-code";
 
 /** Mock driver for testing. */
 class MockDriver implements HarnessDriver {
@@ -1274,6 +1275,59 @@ describe("createSandbox factory with ovnfs", () => {
 			// If ovnfs is not installed, it throws — that's expected
 			expect(e.message).toContain("ovnfs");
 		}
+	});
+});
+
+describe("MuseCodeAdapter", () => {
+	it("has correct identity", () => {
+		const adapter = new MuseCodeAdapter();
+		expect(adapter.id).toBe("muse-code");
+		expect(adapter.name).toBe("Meta Muse Code");
+	});
+
+	it("reports correct capabilities", () => {
+		const adapter = new MuseCodeAdapter();
+		const caps = adapter.capabilities();
+		expect(caps.protocol).toBe("structured_cli");
+		expect(caps.persistentSessions).toBe(true);
+		expect(caps.resumption).toBe(true);
+		expect(caps.cancellation).toBe(true);
+		expect(caps.structuredEvents).toBe(true);
+	});
+
+	it("uses 'muse' executable by default", () => {
+		const adapter = new MuseCodeAdapter();
+		expect(adapter["getExecutable"]()).toBe("muse");
+	});
+
+	it("accepts custom executable path", () => {
+		const adapter = new MuseCodeAdapter({ executable: "/usr/local/bin/muse" });
+		expect(adapter["getExecutable"]()).toBe("/usr/local/bin/muse");
+	});
+
+	it("builds CLI args with exec and json flags", () => {
+		const adapter = new MuseCodeAdapter();
+		const args = adapter["buildCliArgs"]({ task: "fix the bug" });
+		expect(args).toContain("exec");
+		expect(args).toContain("--json");
+		expect(args).toContain("fix the bug");
+	});
+
+
+	it("supports contributor mode control", () => {
+		const adapter = new MuseCodeAdapter({ contributorMode: "off" });
+		const args = adapter["buildCliArgs"]({ task: "fix the bug" });
+		expect(args).toContain("--contributor-mode");
+		expect(args).toContain("off");
+	});
+
+	it("can be selected from registry", () => {
+		const registry = new HarnessRegistry();
+		const adapter = new MuseCodeAdapter();
+		registry.register(adapter);
+
+		const result = registry.select({ protocol: "structured_cli" });
+		expect(result).not.toBeNull();
 	});
 });
 
