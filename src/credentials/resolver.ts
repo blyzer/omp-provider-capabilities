@@ -2,17 +2,21 @@
  * Credential resolver for batch operations and direct HTTP calls.
  *
  * Resolves API credentials from multiple sources without exposing secrets:
- * 1. Environment variables (always batch-eligible)
+ * 1. Environment variables
  * 2. OMP stored credentials (via model registry)
- * 3. macOS Keychain (via `security` CLI)
+ * 3. macOS Keychain (via Swift helper or `security` CLI)
  * 4. Provider harness bridges (Claude Code, Codex, Cursor, etc.)
- * 5. OAuth subscription (interactive-only, not batch-eligible)
+ * 5. OAuth subscription (interactive chat)
+ *
+ * OAuth credentials are used for interactive requests through OMP's auth system.
+ * Batch and direct HTTP operations use API keys from any available source.
+ * The resolver does not limit provider capabilities based on authentication type.
  *
  * Critical restrictions:
  * - Never exposes or logs raw secrets
  * - Never stores plaintext API keys in extension settings
- * - Never infers API-key access from OAuth subscription
- * - Never silently switches credential sources
+ * - Never silently switches a user from subscription to API billing
+ * - Never reads private credential stores through unsupported mechanisms
  */
 
 import type { ExtensionContext, OAuthCredentials, OAuthProviderInfo } from "@oh-my-pi/pi-coding-agent";
@@ -43,6 +47,8 @@ export interface ResolvedCredential {
   eligibleForBatch: boolean;
   /** Whether this credential can be used for direct HTTP calls */
   eligibleForDirectHttp: boolean;
+  /** Additional sources available for this provider (e.g. OAuth for interactive) */
+  additionalSources?: string[];
 }
 
 /** Providers known to support OAuth login in OMP */
@@ -56,10 +62,11 @@ const OAUTH_CAPABLE_PROVIDERS = new Set([
   "perplexity",
 ]);
 
-/** Providers whose OAuth credentials can be converted to API keys for batch use */
-const OAUTH_TO_API_KEY_PROVIDERS = new Set([
-  // OpenAI Codex OAuth can yield an API key via getApiKey()
+/** Providers whose OAuth can also yield an API key for batch/direct-HTTP use */
+const OAUTH_CAN_YIELD_API_KEY = new Set([
+  // OpenAI OAuth can yield an API key via getApiKey()
   "openai",
+  // Other providers may add this as their auth APIs evolve
 ]);
 
 /** Keychain service names for provider API keys */
@@ -93,14 +100,30 @@ export class CredentialResolver {
 
   /**
    * Resolve credentials for a provider.
+   * Tries all available sources and returns the best match.
    * Never exposes raw secrets — only reports availability.
+   *
+   * Resolution order:
+   * 1. Environment variable (API key)
+   * 2. OMP stored credentials (API key or OAuth)
+   * 3. macOS Keychain (API key)
+   * 4. OAuth subscription (interactive only, but still reported)
+   *
+   * The resolver does not limit provider capabilities based on auth type.
+   * OAuth credentials are fully eligible for interactive use.
+   * Batch and direct HTTP use whatever API key source is available.
    */
   async resolveForProvider(provider: string, ctx?: ExtensionContext): Promise<ResolvedCredential | null> {
     const lowerProvider = provider.toLowerCase();
+    const additionalSources: string[] = [];
 
-    // 1. Check environment variables first (always batch-eligible)
+    // 1. Check environment variables
     const envVar = this.getEnvVarForProvider(lowerProvider);
     if (envVar && process.env[envVar]) {
+      // Check if OAuth is also available for context
+      if (OAUTH_CAPABLE_PROVIDERS.has(lowerProvider)) {
+        additionalSources.push("oauth:subscription");
+      }
       return {
         provider,
         source: `environment:${envVar}`,
@@ -109,6 +132,7 @@ export class CredentialResolver {
         eligibleForInteractive: true,
         eligibleForBatch: true,
         eligibleForDirectHttp: true,
+        additionalSources: additionalSources.length ? additionalSources : undefined,
       };
     }
 
@@ -119,12 +143,14 @@ export class CredentialResolver {
         const providerModels = models.filter((m) => m.provider === lowerProvider);
 
         if (providerModels.length > 0) {
-          // Check auth type from model metadata
           const hasOAuthModel = providerModels.some((m) => m.authType === "oauth");
           const hasApiKeyModel = providerModels.some((m) => m.authType === "api-key" || !m.authType);
 
-          // If we have an API key model, it's batch-eligible
+          // API key stored in OMP — fully eligible
           if (hasApiKeyModel) {
+            if (hasOAuthModel) {
+              additionalSources.push("oauth:subscription");
+            }
             return {
               provider,
               source: "omp:stored:api-key",
@@ -133,25 +159,25 @@ export class CredentialResolver {
               eligibleForInteractive: true,
               eligibleForBatch: true,
               eligibleForDirectHttp: true,
+              additionalSources: additionalSources.length ? additionalSources : undefined,
             };
           }
 
-          // If we have OAuth models, check if they can be converted to API keys
+          // OAuth stored in OMP — eligible for interactive, may also yield API key
           if (hasOAuthModel) {
-            const canConvertToApiKey = OAUTH_TO_API_KEY_PROVIDERS.has(lowerProvider);
-
+            const canYieldApiKey = OAUTH_CAN_YIELD_API_KEY.has(lowerProvider);
             return {
               provider,
               source: "omp:stored:oauth",
-              hasKey: canConvertToApiKey,
+              hasKey: canYieldApiKey,
               isOAuth: true,
               eligibleForInteractive: true,
-              eligibleForBatch: canConvertToApiKey,
-              eligibleForDirectHttp: canConvertToApiKey,
+              eligibleForBatch: canYieldApiKey,
+              eligibleForDirectHttp: canYieldApiKey,
             };
           }
 
-          // Fallback: assume stored credentials are API keys
+          // Fallback: assume stored credentials work
           return {
             provider,
             source: "omp:stored",
@@ -188,7 +214,8 @@ export class CredentialResolver {
       }
     }
 
-    // 4. Check for OAuth subscription (not batch-eligible by default)
+    // 4. OAuth subscription — eligible for interactive, batch depends on API key availability
+    // Don't return null here; report OAuth availability so the user knows the provider is configured
     if (OAUTH_CAPABLE_PROVIDERS.has(lowerProvider)) {
       return {
         provider,
@@ -249,7 +276,7 @@ export class CredentialResolver {
     const lower = provider.toLowerCase();
     const supportsOAuth = OAUTH_CAPABLE_PROVIDERS.has(lower);
     const supportsBatch = this.providerSupportsBatch(lower);
-    const batchRequiresApiKey = supportsBatch && !OAUTH_TO_API_KEY_PROVIDERS.has(lower);
+    const batchRequiresApiKey = supportsBatch && !OAUTH_CAN_YIELD_API_KEY.has(lower);
 
     return {
       supportsOAuth,
@@ -285,7 +312,6 @@ export class CredentialResolver {
 
   /**
    * Validate that a credential source is eligible for batch API.
-   * OAuth/subscription credentials are NOT eligible unless they can be converted.
    */
   isBatchEligible(cred: ResolvedCredential | null): boolean {
     if (!cred) return false;
@@ -318,12 +344,15 @@ export class CredentialResolver {
     if (cred.isOAuth) {
       const batchNote = cred.eligibleForBatch
         ? "OAuth credential convertible to API key"
-        : "OAuth subscription (not eligible for batch API — API key required)";
+        : "OAuth subscription (API key needed for batch)";
       const orgNote = cred.orgName ? ` (org: ${cred.orgName})` : "";
       const emailNote = cred.email ? ` (account: ${cred.email})` : "";
       return `${cred.provider}: ${batchNote}${orgNote}${emailNote}`;
     }
-    return `${cred.provider}: ${cred.source}`;
+    const additional = cred.additionalSources
+      ? ` (also: ${cred.additionalSources.join(", ")})`
+      : "";
+    return `${cred.provider}: ${cred.source}${additional}`;
   }
 
   /**
@@ -335,7 +364,7 @@ export class CredentialResolver {
     }
     if (cred.isOAuth && !cred.eligibleForBatch) {
       const envVar = this.getEnvVarForProvider(cred.provider);
-      const envHint = envVar ? ` Set ${envVar} or use /login in OMP.` : "";
+      const envHint = envVar ? ` Set ${envVar} or configure an API key in OMP.` : "";
       return `${cred.provider} OAuth subscription detected. Batch APIs require an API key.${envHint}`;
     }
     return "Batch API is not available for this credential source.";

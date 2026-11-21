@@ -215,13 +215,13 @@ export default function providerCapabilitiesExtension(pi: ExtensionAPI) {
     },
   });
 
-  // Register direct HTTP tool for OpenAI MCP server-side tools
+  // Register direct HTTP tool for OpenAI server-side tools
   pi.registerTool({
-    name: "openai_mcp_call",
-    label: "OpenAI MCP Call",
+    name: "openai_server_side_call",
+    label: "OpenAI Server-Side Call",
     description:
-      "Make a direct API call to OpenAI's Responses API with MCP server-side tools. " +
-      "Connects to remote MCP servers for tool execution.",
+      "Make a direct API call to OpenAI's Responses API with server-side tools. " +
+      "Supports: Code Interpreter, Web Search, File Search.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model (e.g., gpt-4o, gpt-6.2-astra)"),
       input: pi.zod.string().describe("Input message or conversation"),
@@ -245,7 +245,7 @@ export default function providerCapabilitiesExtension(pi: ExtensionAPI) {
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         return {
-          content: [{ type: "text", text: `OpenAI MCP call failed: ${msg}` }],
+          content: [{ type: "text", text: `OpenAI server-side call failed: ${msg}` }],
           isError: true,
         };
       }
@@ -382,7 +382,7 @@ export default function providerCapabilitiesExtension(pi: ExtensionAPI) {
     name: "server_side_feature_toggle",
     label: "Server-Side Feature Toggle",
     description:
-      "Enable or disable a provider server-side feature (anthropic:advisor, openai:mcp_tools, gemini:google_search, groq:web_search, xai:web_browse, etc.)",
+      "Enable or disable a provider server-side feature (anthropic:advisor, openai:code_interpreter, openai:web_search, openai:file_search, gemini:google_search, groq:web_search, xai:web_browse, etc.)",
     parameters: pi.zod.object({
       provider: pi.zod.string().describe("Provider (anthropic, openai, gemini, groq, xai)"),
       feature: pi.zod.string().describe("Feature name"),

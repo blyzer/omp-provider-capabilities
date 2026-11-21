@@ -61,7 +61,7 @@ describe("CredentialResolver", () => {
   test("describeSource handles OAuth", () => {
     const cred = { provider: "anthropic", source: "oauth", hasKey: false, isOAuth: true, eligibleForInteractive: true, eligibleForBatch: false, eligibleForDirectHttp: false };
     const desc = resolver.describeSource(cred);
-    expect(desc).toContain("not eligible for batch API");
+    expect(desc).toContain("API key needed for batch");
   });
 
   test("direct HTTP eligibility check", () => {
