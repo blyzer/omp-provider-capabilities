@@ -28,6 +28,7 @@ import { FxAdapter } from "../src/adapter/fx";
 import { CopilotAdapter } from "../src/adapter/github-copilot";
 import { GrokBuildAdapter } from "../src/adapter/grok-build";
 import { MuseCodeAdapter } from "../src/adapter/muse-code";
+import { JunieAdapter } from "../src/adapter/junie";
 
 /** Mock driver for testing. */
 class MockDriver implements HarnessDriver {
@@ -1324,6 +1325,136 @@ describe("MuseCodeAdapter", () => {
 	it("can be selected from registry", () => {
 		const registry = new HarnessRegistry();
 		const adapter = new MuseCodeAdapter();
+		registry.register(adapter);
+
+		const result = registry.select({ protocol: "structured_cli" });
+		expect(result).not.toBeNull();
+	});
+});
+
+describe("JunieAdapter", () => {
+	it("has correct identity", () => {
+		const adapter = new JunieAdapter();
+		expect(adapter.id).toBe("junie");
+		expect(adapter.name).toBe("JetBrains Junie");
+	});
+
+	it("reports ACP capabilities by default", () => {
+		const adapter = new JunieAdapter();
+		const caps = adapter.capabilities();
+		expect(caps.protocol).toBe("acp");
+		expect(caps.persistentSessions).toBe(true);
+		expect(caps.liveSteering).toBe(true);
+		expect(caps.resumption).toBe(true);
+		expect(caps.cancellation).toBe(true);
+		expect(caps.structuredEvents).toBe(true);
+		expect(caps.permissionHandling).toBe(true);
+		expect(caps.modelSelection).toBe(true);
+	});
+
+	it("reports headless capabilities when configured", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const caps = adapter.capabilities();
+		expect(caps.protocol).toBe("structured_cli");
+		expect(caps.liveSteering).toBe(false);
+		expect(caps.permissionHandling).toBe(false);
+		expect(caps.modelSelection).toBe(true);
+	});
+
+	it("uses 'junie' executable by default", () => {
+		const adapter = new JunieAdapter();
+		expect((adapter as any)["getExecutable"]()).toBe("junie");
+	});
+
+	it("accepts custom executable path", () => {
+		const adapter = new JunieAdapter({ executable: "/usr/local/bin/junie" });
+		expect((adapter as any)["getExecutable"]()).toBe("/usr/local/bin/junie");
+	});
+
+	it("builds headless CLI args with auth and json-stream", () => {
+		const adapter = new JunieAdapter({ mode: "headless", authToken: "test-key" });
+		const args = adapter["buildHeadlessArgs"]({ task: "fix the bug" });
+		expect(args).toContain("--auth");
+		expect(args).toContain("test-key");
+		expect(args).toContain("--output-format");
+		expect(args).toContain("json-stream");
+		expect(args).toContain("fix the bug");
+	});
+
+	it("supports model selection in headless mode", () => {
+		const adapter = new JunieAdapter({ mode: "headless", model: "sonnet" });
+		const args = adapter["buildHeadlessArgs"]({ task: "fix the bug" });
+		expect(args).toContain("--model");
+		expect(args).toContain("sonnet");
+	});
+
+	it("supports max steps in headless mode", () => {
+		const adapter = new JunieAdapter({ mode: "headless", maxSteps: 50 });
+		const args = adapter["buildHeadlessArgs"]({ task: "fix the bug" });
+		expect(args).toContain("--max-steps");
+		expect(args).toContain("50");
+	});
+
+	it("supports trust project flag", () => {
+		const adapter = new JunieAdapter({ mode: "headless", trustProject: true });
+		const args = adapter["buildHeadlessArgs"]({ task: "fix the bug" });
+		expect(args).toContain("--trust-project");
+	});
+
+	it("supports session resumption", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const args = adapter["buildHeadlessArgs"]({ task: "continue", env: { 'JUNIE_SESSION_ID': 'session-123' } });
+		expect(args).toContain("--session-id");
+		expect(args).toContain("session-123");
+	});
+
+	it("normalizes headless init event", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const event = adapter["normalizeHeadlessEvent"]("test-session", { type: "init" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("session_created");
+	});
+
+	it("normalizes headless message event", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const event = adapter["normalizeHeadlessEvent"]("test-session", { type: "message", text: "hello" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("message");
+	});
+
+	it("normalizes headless tool_use event", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const event = adapter["normalizeHeadlessEvent"]("test-session", { type: "tool_use", name: "bash", id: "tool-1" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("tool_requested");
+	});
+
+	it("normalizes headless result event", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const event = adapter["normalizeHeadlessEvent"]("test-session", { type: "result" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("turn_completed");
+	});
+
+	it("normalizes headless error event", () => {
+		const adapter = new JunieAdapter({ mode: "headless" });
+		const event = adapter["normalizeHeadlessEvent"]("test-session", { type: "error", error: "something failed" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("turn_failed");
+	});
+
+	it("can be selected from registry", () => {
+		const registry = new HarnessRegistry();
+		const adapter = new JunieAdapter();
+		registry.register(adapter);
+
+		const result = registry.select({ protocol: "acp" });
+		expect(result).not.toBeNull();
+	});
+
+	it("can be selected by headless protocol", () => {
+		const registry = new HarnessRegistry();
+		const adapter = new JunieAdapter({ mode: "headless" });
 		registry.register(adapter);
 
 		const result = registry.select({ protocol: "structured_cli" });
