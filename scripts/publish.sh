@@ -69,6 +69,13 @@ usage() {
 }
 
 check_prerequisites() {
+  # In CI, use NPM_TOKEN instead of interactive login
+  if [ -n "${NPM_TOKEN:-}" ]; then
+    echo -e "${GREEN}✓${NC} Using NPM_TOKEN for authentication (CI mode)"
+    npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+    return 0
+  fi
+
   # Check npm login
   if ! npm whoami &>/dev/null; then
     echo -e "${RED}Error:${NC} Not logged in to npm. Run 'npm login' first."
