@@ -1,12 +1,15 @@
 {
   "name": "omp-provider-capabilities",
   "version": "0.1.0",
-  "description": "Provider-native features, batch execution for Anthropic/OpenAI, credential resolution, and capability registry.",
+  "description": "Modular OMPv1 extension for provider-native features, batch execution, credential resolution, and capability registry.",
   "type": "module",
-  "main": "src/index.ts",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "build": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "test:core": "bun test packages/core/tests/"
   },
   "dependencies": {},
   "devDependencies": {
