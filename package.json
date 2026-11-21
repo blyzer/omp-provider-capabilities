@@ -1,7 +1,7 @@
 {
   "name": "omp-provider-capabilities",
   "version": "0.1.0",
-  "description": "Modular OMPv1 extension for provider-native features, batch execution, credential resolution, and capability registry.",
+  "description": "Modular OMPv1 extension: 11 packages, 20 harness adapters, sandboxing, AI SDK compatibility, batch execution, credential resolution, and agent interoperability protocols.",
   "type": "module",
   "workspaces": [
     "packages/*"
@@ -9,7 +9,12 @@
   "scripts": {
     "build": "tsc --noEmit",
     "test": "bun test",
-    "test:core": "bun test packages/core/tests/"
+    "test:core": "bun test packages/core/tests/",
+    "install:omp": "bash scripts/install.sh",
+    "install:omp:user": "bash scripts/install.sh user",
+    "install:omp:project": "bash scripts/install.sh project",
+    "publish:all": "bash scripts/publish.sh",
+    "prepublishOnly": "echo 'Note: OMP1 extensions load as .ts files directly. npm publish is optional for distribution.'"
   },
   "dependencies": {},
   "devDependencies": {

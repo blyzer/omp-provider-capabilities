@@ -1,0 +1,87 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "omp-provider-capabilities",
+  "owner": {
+    "name": "Blyzer",
+    "email": "blyzer@users.noreply.github.com"
+  },
+  "metadata": {
+    "description": "Provider capabilities, harness orchestration, sandboxing, and AI SDK compatibility for OMPv1",
+    "version": "0.1.0",
+    "pluginRoot": "./packages"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "description": "Multi-harness orchestration — 20 adapters, sandboxing, AI SDK compatibility",
+      "category": "development",
+      "source": "./packages/harness",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["harness", "orchestration", "sandbox", "claude-code", "codex", "agents"]
+    },
+    {
+      "name": "anthropic",
+      "description": "Anthropic provider — batch execution, Advisor Tool, Tool Search",
+      "category": "development",
+      "source": "./packages/anthropic",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["anthropic", "batch", "advisor"]
+    },
+    {
+      "name": "openai",
+      "description": "OpenAI provider — batch execution, server-side tools",
+      "category": "development",
+      "source": "./packages/openai",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["openai", "batch", "code-interpreter"]
+    },
+    {
+      "name": "xai",
+      "description": "xAI provider — batch execution, agentic tools",
+      "category": "development",
+      "source": "./packages/xai",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["xai", "grok", "batch"]
+    },
+    {
+      "name": "openrouter",
+      "description": "OpenRouter provider — batch execution, server tools",
+      "category": "development",
+      "source": "./packages/openrouter",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["openrouter", "batch"]
+    },
+    {
+      "name": "mistral",
+      "description": "Mistral provider — batch execution, Agents API",
+      "category": "development",
+      "source": "./packages/mistral",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["mistral", "batch", "agents"]
+    },
+    {
+      "name": "qwen",
+      "description": "Qwen/Alibaba provider — batch execution",
+      "category": "development",
+      "source": "./packages/qwen",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["qwen", "alibaba", "batch"]
+    },
+    {
+      "name": "together",
+      "description": "Together AI provider — batch execution",
+      "category": "development",
+      "source": "./packages/together",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["together", "batch"]
+    },
+    {
+      "name": "cloudflare",
+      "description": "Cloudflare Workers AI provider — async batch execution",
+      "category": "development",
+      "source": "./packages/cloudflare",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["cloudflare", "workers-ai", "batch"]
+    }
+  ]
+}
