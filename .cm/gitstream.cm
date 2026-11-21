@@ -1,0 +1,49 @@
+# -*- mode: yaml -*-
+# Review context for omp-provider-capabilities pull requests.
+# Informational only: no approve, request-changes, reviewer assignment,
+# or extra required approvals.
+# Path and size labels stay in .github/workflows/pr-labels.yml.
+
+manifest:
+  version: 1.0
+
+triggers:
+  exclude:
+    branch:
+      - r/(Dependabot|dependabot|renovate|Renovate)/
+
+automations:
+  review_context:
+    on:
+      - pr_created
+      - pr_ready_for_review
+      - commit
+    if:
+      - {{ not is.bot }}
+    run:
+      - action: add-comment@v1
+        args:
+          comment: |
+            ### gitStream review context
+
+            Estimated review time: {{ calc.etr }} minutes.
+            Deletes files: {{ has.deleted_files }}.
+            Touches a sensitive surface: {{ files | match(list=sensitive) | some }}.
+
+            Sensitive surfaces are credential handling, batch persistence, and direct HTTP clients. `pr-labels.yml` still applies `area/*`, `kind/*`, `risk/*`, and `size/*`. This check does not approve the pull request.
+
+is:
+  bot: {{ pr.author | match(list=['github-actions','_bot_','[bot]','dependabot','renovate','gitstream-cm','prvalidation','aida-bot']) | some }}
+
+calc:
+  etr: {{ branch | estimatedReviewTime }}
+
+has:
+  deleted_files: {{ source.diff.files | map(attr='new_file') | match(term='/dev/null') | some }}
+
+# Sensitive surfaces for this extension.
+sensitive:
+  - src/credentials/
+  - src/batch/persistence.ts
+  - src/features/direct-http.ts
+  - src/features/direct-http-multi.ts
