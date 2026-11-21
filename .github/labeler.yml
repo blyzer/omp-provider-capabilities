@@ -1,0 +1,88 @@
+# actions/labeler configuration: labels a pull request by the paths it
+# changes. Applied by .github/workflows/pr-labels.yml.
+#
+# Three flat families: area/* (which subsystem), kind/* (what sort of change),
+# risk/* (a surface that deserves a slower review).
+#
+# Globs: https://github.com/isaacs/minimatch (dot files match by default).
+
+# Areas
+
+area/batch:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/batch/**'
+
+area/credentials:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/credentials/**'
+
+area/providers:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/providers/**'
+
+area/features:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/features/**'
+
+area/commands:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/commands/**'
+
+area/configuration:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/configuration/**'
+
+area/types:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/types/**'
+
+area/ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - '.cm/**'
+
+# Kinds
+
+kind/tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+
+kind/docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'docs/**'
+
+kind/dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'package.json'
+          - 'bun.lock'
+          - 'bun.lockb'
+
+# Risks
+
+risk/credentials:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/credentials/**'
+
+risk/batch-persistence:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/batch/persistence.ts'
+
+risk/direct-http:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/features/direct-http.ts'
+          - 'src/features/direct-http-multi.ts'
