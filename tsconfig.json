@@ -15,8 +15,15 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "types": ["node"],
-    "typeRoots": ["./node_modules/@types", "./src/types"],
+    "typeRoots": ["./node_modules/@types", "./packages/core/src/types"],
+    "paths": {
+      "@omp-provider-capabilities/core": ["./packages/core/src"]
+    }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", "dist", "dist", "../../omp"]
+  "include": [
+    "src/**/*.ts",
+    "packages/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "../../omp"]
 }

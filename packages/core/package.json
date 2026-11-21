@@ -1,0 +1,16 @@
+{
+  "name": "@omp-provider-capabilities/core",
+  "version": "0.1.0",
+  "description": "Shared infrastructure for OMP provider capabilities: batch execution, credential resolution, capability registry.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*"
+  }
+}

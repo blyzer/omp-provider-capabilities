@@ -1,0 +1,17 @@
+{
+  "name": "@omp-provider-capabilities/anthropic",
+  "version": "0.1.0",
+  "description": "Anthropic provider extension: batch execution, Advisor Tool, Tool Search, Programmatic Tool Calling.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omp-provider-capabilities/core": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*"
+  }
+}
