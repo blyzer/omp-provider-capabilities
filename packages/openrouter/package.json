@@ -3,9 +3,28 @@
   "version": "0.1.0",
   "description": "OpenRouter provider extension: batch execution, server tools (shell, web search).",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "scripts": { "build": "tsc --noEmit" },
-  "dependencies": { "@omp-provider-capabilities/core": "^0.1.0" },
-  "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" }
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omp-provider-capabilities/core": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*"
+  },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "files": [
+    "src/",
+    "!src/**/*.test.ts",
+    "package.json"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
