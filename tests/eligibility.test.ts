@@ -2,9 +2,7 @@
  * Tests for batch eligibility evaluator.
  */
 
-import { CapabilityRegistry, ProviderId } from "../src/providers/capabilities.js";
-import { BatchEligibility } from "../src/batch/eligibility.js";
-import { BatchRequest } from "../src/batch/state-machine.js";
+import { CapabilityRegistry, ProviderId, BatchEligibility, BatchRequest } from "@omp-provider-capabilities/core";
 
 describe("BatchEligibility", () => {
   let registry: CapabilityRegistry;
