@@ -20,5 +20,11 @@
   ],
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi"
+  ]
 }

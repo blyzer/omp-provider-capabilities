@@ -22,7 +22,17 @@ Modular OMPv1 extension for provider-native features, batch execution, credentia
 
 ## Installation in OMPv1
 
-This extension loads through OMPv1's extension system. There are **four ways** to install:
+This extension loads through OMPv1's extension system. There are **five ways** to install:
+
+### Method 0: omppackages.com (Public Catalog)
+
+Browse [omppackages.com](https://omppackages.com) to discover and install packages. The catalog auto-discovers packages published to npm with OMP-related keywords. Once published, all 11 packages appear automatically:
+
+```bash
+# Install directly from npm via OMP's plugin manager
+omp plugin install @omp-provider-capabilities/harness
+omp plugin install @omp-provider-capabilities/anthropic
+```
 
 ### Method 1: User-level (recommended for personal use)
 
@@ -40,7 +50,18 @@ ln -s $(pwd) ~/.omp/agent/extensions/omp-provider-capabilities
 
 OMPv1 auto-discovers `.ts` and `.js` files in `~/.omp/agent/extensions/`. The extension's `package.json` with `omp.extensions` manifest tells OMP which entry points to load.
 
-### Method 2: Project-level (for team projects)
+### Method 2: Direct Symlink (fastest for local development)
+
+The fastest way to get started locally:
+
+```bash
+cd ~/repositories/omp-provider-capabilities/omp1
+bash scripts/install.sh user
+```
+
+This symlinks all 11 packages to `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+
+### Method 3: Project-level (for team projects)
 
 ```bash
 # Clone into your project
@@ -52,7 +73,7 @@ bun install
 
 OMPv1 discovers extensions in `<project>/.omp/extensions/`.
 
-### Method 3: Configured path in settings
+### Method 4: Configured path in settings
 
 Add the extension path to your OMP config:
 
@@ -71,7 +92,7 @@ Or in project settings:
 }
 ```
 
-### Method 4: CLI flag (temporary/testing)
+### Method 5: CLI flag (temporary/testing)
 
 ```bash
 omp -e /path/to/omp-provider-capabilities/omp1

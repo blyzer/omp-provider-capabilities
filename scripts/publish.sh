@@ -161,11 +161,13 @@ main() {
         echo ""
         echo -e "${GREEN}All packages published successfully!${NC}"
         echo ""
+        echo "Packages will appear on omppackages.com within 30 minutes."
+        echo ""
         echo "To install in OMPv1, users can now run:"
+        echo "  omp plugin install @omp-provider-capabilities/harness"
         echo "  npm install @omp-provider-capabilities/core @omp-provider-capabilities/harness"
         echo ""
-        echo "Or load directly via OMP extension path:"
-        echo "  omp -e 'node_modules/@omp-provider-capabilities/harness/src/extension.ts'"
+        echo "Or browse omppackages.com to discover and install all packages."
       else
         publish_package "$package"
       fi

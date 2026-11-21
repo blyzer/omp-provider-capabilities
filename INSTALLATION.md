@@ -1,6 +1,6 @@
 # Installation Guide
 
-This extension can be installed in **3 ways**, depending on your needs.
+This extension can be installed in **4 ways**, depending on your needs.
 
 ## Quick Start
 
@@ -51,9 +51,9 @@ omp plugin install anthropic@omp-provider-capabilities
 
 ---
 
-## Method 2: npm Publish (For npm-based Installation)
+## Method 2: npm + omppackages.com (Recommended for Public Distribution)
 
-Each package can be published to npm independently. OMPv1 loads extensions from `node_modules/` via the `omp.extensions` manifest in each package's `package.json`.
+Each package is published to npm. Once on npm, the packages automatically appear on [omppackages.com](https://omppackages.com) — the official OMP plugin catalog — within 30 minutes. The catalog reads npm for packages with the keywords `omp-package`, `omp-plugin`, `omp-extension`, or `oh-my-pi`.
 
 ### Publish to npm
 
@@ -68,17 +68,28 @@ bash scripts/publish.sh publish
 bash scripts/publish.sh publish harness
 ```
 
-### Install from npm
+### How omppackages.com discovers your package
 
-Once published, users can install via OMP's plugin manager:
+The site scans npm every 30 minutes for packages with OMP-related keywords. All 11 packages in this repository include the required keywords (`omp-package`, `omp-plugin`, `omp-extension`, `oh-my-pi`), so they appear automatically after publishing.
+
+Package status on omppackages.com:
+- **Built for omp** — Package has an OMP keyword
+- **Works on omp** — At least one user reports it works
+- **Broken on omp** — More users report broken than working
+- **Tested by omp packages** — The catalog's automated test passed
+
+### Install from npm or omppackages.com
+
+Once published, users can browse [omppackages.com](https://omppackages.com) to find and install:
 
 ```bash
-# Install via npm into OMP plugins directory
+# Install via OMP's plugin manager (fetches from npm)
+omp plugin install @omp-provider-capabilities/harness
+omp plugin install @omp-provider-capabilities/anthropic
+
+# Or install via npm into OMP plugins directory
 cd ~/.omp/plugins
 npm install @omp-provider-capabilities/harness @omp-provider-capabilities/anthropic
-
-# Or install globally
-npm install -g @omp-provider-capabilities/harness
 ```
 
 The `omp.extensions` manifest in each package tells OMPv1 exactly which TypeScript files to load as extensions. No compilation step is needed — OMPv1 loads `.ts` files directly via Bun.
