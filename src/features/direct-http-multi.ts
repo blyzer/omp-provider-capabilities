@@ -5,7 +5,7 @@
  * via direct HTTP calls outside OMP's request pipeline. This module provides
  * clients for:
  *
- * - OpenAI: MCP server-side tools via Responses API
+ * - OpenAI: Server-side tools (Code Interpreter, Web Search, File Search)
  * - Gemini: Server-side Google Search, Map, and context circulation
  * - Groq: Built-in tools (web search, code execution, Wolfram) + Compound agent
  * - xAI: Agentic server-side tool calling (web browse, X search, code execution)
@@ -15,32 +15,30 @@
  */
 
 // ============================================================================
-// OpenAI — MCP Server-Side Tools (Responses API)
+// OpenAI — Server-Side Tools (Responses API)
 // ============================================================================
 
-export interface OpenAIMCPToolConfig {
-  /** Enable MCP server-side tools */
-  enabled: boolean;
-  /** MCP server configuration */
-  serverLabel: string;
-  serverUrl: string;
-  /** Optional auth headers for the MCP server */
-  headers?: Record<string, string>;
-  /** Tool approval policy */
-  requireApproval?: "never" | "always" | "auto";
-  /** Allowed tools (whitelist) */
-  allowedTools?: string[];
+export interface OpenAIServerSideToolConfig {
+  /** Enable Code Interpreter (server-side code execution) */
+  codeInterpreter: boolean;
+  /** Enable Web Search (server-side web search) */
+  webSearch: boolean;
+  /** Enable File Search (server-side document retrieval) */
+  fileSearch: boolean;
+  /** Vector store IDs for file search */
+  fileSearchVectorStoreIds?: string[];
 }
 
 export interface OpenAIDirectHttpConfig {
   baseUrl: string;
   apiKeySource: "environment" | "omp";
   envVar?: string;
-  mcpTools: OpenAIMCPToolConfig[];
+  serverSideTools: OpenAIServerSideToolConfig;
 }
 
 /**
- * Direct HTTP client for OpenAI's Responses API with MCP server-side tools.
+ * Direct HTTP client for OpenAI's Responses API with server-side tools.
+ * Supports: Code Interpreter, Web Search, File Search.
  */
 export class OpenAIDirectHttpClient {
   private config: OpenAIDirectHttpConfig;
@@ -50,7 +48,7 @@ export class OpenAIDirectHttpClient {
   }
 
   /**
-   * Make a direct request to OpenAI's Responses API with MCP server-side tools.
+   * Make a direct request to OpenAI's Responses API with server-side tools.
    */
   async sendMessage(
     input: string | Array<{ role: string; content: string }>,
@@ -73,26 +71,27 @@ export class OpenAIDirectHttpClient {
       input: typeof input === "string" ? input : input,
     };
 
-    // Add MCP server-side tools if enabled
-    const enabledMCPTools = this.config.mcpTools.filter((t) => t.enabled);
-    if (enabledMCPTools.length > 0) {
-      body.tools = enabledMCPTools.map((tool) => {
-        const toolDef: Record<string, unknown> = {
-          type: "mcp",
-          server_label: tool.serverLabel,
-          server_url: tool.serverUrl,
-        };
-        if (tool.headers && Object.keys(tool.headers).length > 0) {
-          toolDef.headers = tool.headers;
-        }
-        if (tool.requireApproval) {
-          toolDef.require_approval = tool.requireApproval;
-        }
-        if (tool.allowedTools && tool.allowedTools.length > 0) {
-          toolDef.allowed_tools = tool.allowedTools;
-        }
-        return toolDef;
-      });
+    // Add server-side tools if enabled
+    const tools: Array<Record<string, unknown>> = [];
+
+    if (this.config.serverSideTools.codeInterpreter) {
+      tools.push({ type: "code_interpreter" });
+    }
+
+    if (this.config.serverSideTools.webSearch) {
+      tools.push({ type: "web_search" });
+    }
+
+    if (this.config.serverSideTools.fileSearch) {
+      const fileSearchTool: Record<string, unknown> = { type: "file_search" };
+      if (this.config.serverSideTools.fileSearchVectorStoreIds?.length) {
+        fileSearchTool.vector_store_ids = this.config.serverSideTools.fileSearchVectorStoreIds;
+      }
+      tools.push(fileSearchTool);
+    }
+
+    if (tools.length > 0) {
+      body.tools = tools;
     }
 
     const response = await fetch(`${this.config.baseUrl}/v1/responses`, {
@@ -440,7 +439,11 @@ export const DEFAULT_OPENAI_DIRECT_HTTP_CONFIG: OpenAIDirectHttpConfig = {
   baseUrl: "https://api.openai.com",
   apiKeySource: "environment",
   envVar: "OPENAI_API_KEY",
-  mcpTools: [],
+  serverSideTools: {
+    codeInterpreter: false,
+    webSearch: false,
+    fileSearch: false,
+  },
 };
 
 export const DEFAULT_GEMINI_DIRECT_HTTP_CONFIG: GeminiDirectHttpConfig = {
@@ -507,12 +510,12 @@ export class ProviderServerSideFeatureRegistry {
   }
 
   private initializeDefaultFeatures() {
-    // OpenAI MCP server-side tools
-    this.features.set("openai:mcp_tools", {
+    // OpenAI server-side tools
+    this.features.set("openai:code_interpreter", {
       provider: "openai",
-      feature: "mcp_tools",
+      feature: "code_interpreter",
       description:
-        "OpenAI MCP server-side tools — connect to remote MCP servers for tool execution",
+        "OpenAI Code Interpreter — server-side sandboxed code execution",
       enabled: false,
       compatibleModels: [
         "gpt-4o",
@@ -523,7 +526,39 @@ export class ProviderServerSideFeatureRegistry {
         "gpt-oss-20b",
         "gpt-oss-120b",
       ],
-      docsUrl: "https://developers.openai.com/api/docs/guides/tools-connectors-mcp",
+      docsUrl: "https://platform.openai.com/docs/guides/sandboxed-code-execution",
+    });
+
+    this.features.set("openai:web_search", {
+      provider: "openai",
+      feature: "web_search",
+      description: "OpenAI Web Search — server-side real-time web search",
+      enabled: false,
+      compatibleModels: [
+        "gpt-4o",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4.1-nano",
+        "gpt-6.2-astra",
+        "gpt-oss-20b",
+        "gpt-oss-120b",
+      ],
+    });
+
+    this.features.set("openai:file_search", {
+      provider: "openai",
+      feature: "file_search",
+      description: "OpenAI File Search — server-side document retrieval over uploaded files",
+      enabled: false,
+      compatibleModels: [
+        "gpt-4o",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4.1-nano",
+        "gpt-6.2-astra",
+        "gpt-oss-20b",
+        "gpt-oss-120b",
+      ],
     });
 
     // Gemini server-side tools
