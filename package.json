@@ -8,10 +8,7 @@
     "build": "tsc --noEmit",
     "test": "bun test"
   },
-  "dependencies": {
-    "@oh-my-pi/pi-coding-agent": "link:../../omp/packages/coding-agent",
-    "@oh-my-pi/pi-ai": "link:../../omp/packages/ai"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "^22.0.0",
     "bun-types": "^1.4.5",
