@@ -2,7 +2,7 @@
  * Tests for provider capability registry.
  */
 
-import { CapabilityRegistry, ProviderId, FeatureStatus } from "../src/providers/capabilities.js";
+import { CapabilityRegistry, ProviderId, FeatureStatus } from "@omp-provider-capabilities/core";
 
 describe("CapabilityRegistry", () => {
   let registry: CapabilityRegistry;

@@ -36,10 +36,12 @@ export { CredentialResolver } from "./credentials/resolver.js";
 export type { ResolvedCredential, CredentialAdapter } from "./credentials/resolver.js";
 
 // Provider capabilities
-export { CapabilityRegistry } from "./providers/capabilities.js";
-export type {
+export {
+  CapabilityRegistry,
   FeatureStatus,
   ProviderId,
+} from "./providers/capabilities.js";
+export type {
   FeatureDef,
   BatchCapability,
   ProviderCapability,

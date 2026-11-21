@@ -2,7 +2,7 @@
  * Tests for beta features registry.
  */
 
-import { BetaFeatureRegistry } from "../src/features/beta-features.js";
+import { BetaFeatureRegistry } from "@omp-provider-capabilities/core";
 
 describe("BetaFeatureRegistry", () => {
   let registry: BetaFeatureRegistry;
