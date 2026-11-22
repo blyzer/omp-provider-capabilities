@@ -72,6 +72,8 @@
 | Together AI | OpenAI-compatible | OpenAI-compatible batch | `together` | ✅ Implemented |
 | Qwen/Alibaba | OpenAI-compatible | OpenAI-compatible batch | `qwen` | ✅ Implemented |
 | Cloudflare | Workers AI | Queue-based async | `cloudflare` | ✅ Implemented |
+| **Devin (Cognition)** | Native API (SWE-2, SWE-1.7, SWE-1.6) | No batch | — | Inference provider + harness |
+| **Meta** | Meta Model API (Muse Spark, Muse Wonder, Muse Ember) | No batch | — | Inference provider + Muse Code harness |
 | Google Gemini | ✓ Native | No native batch | — | Research only |
 | Groq | OpenAI-compatible | No native batch | — | Research only |
 | Azure OpenAI | OpenAI-compatible | No native batch | — | Research only |
