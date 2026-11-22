@@ -5,9 +5,11 @@
  * request pipeline, this module makes direct HTTP calls to Anthropic's API
  * endpoints for features that require special handling:
  *
- * - Advisor Tool: server-side agent for research and analysis
  * - Tool Search: server-side tool discovery
  * - Programmatic Tool Calling: provider-defined tool execution
+ *
+ * Note: Advisor Tool is NOT implemented here — OMPv1 provides native
+ * Advisor/Watchdog via `packages/coding-agent/src/advisor/` (WATCHDOG.yml).
  *
  * Credentials are resolved through OMP's auth system or environment variables,
  * never stored in extension settings.
@@ -20,21 +22,6 @@ export interface DirectHttpConfig {
   apiKeySource: "environment" | "omp";
   /** Environment variable name if using environment source */
   envVar?: string;
-}
-
-export interface AdvisorToolConfig {
-  /** Enable Advisor Tool */
-  enabled: boolean;
-  /** Advisor model (e.g., claude-sonnet-4-20250514) */
-  advisorModel: string;
-  /** Executor model for the main request */
-  executorModel: string;
-  /** Maximum number of advisor invocations per request */
-  maxInvocations?: number;
-  /** Max tokens for advisor responses */
-  maxTokens: number;
-  /** Beta header value */
-  betaHeader: string;
 }
 
 export interface ToolSearchConfig {
@@ -52,21 +39,12 @@ export interface ProgrammaticToolConfig {
 }
 
 export interface DirectHttpFeaturesConfig {
-  advisor: AdvisorToolConfig;
   toolSearch: ToolSearchConfig;
   programmaticTools: ProgrammaticToolConfig;
 }
 
 /** Default configuration for direct HTTP features */
 export const DEFAULT_DIRECT_HTTP_CONFIG: DirectHttpFeaturesConfig = {
-  advisor: {
-    enabled: false,
-    advisorModel: "claude-sonnet-4-20250514",
-    executorModel: "claude-sonnet-4-20250514",
-    maxInvocations: 10,
-    maxTokens: 4096,
-    betaHeader: "advisor-tool-2025-06-18",
-  },
   toolSearch: {
     enabled: false,
     betaHeader: "tool-search-2025-02-24",
@@ -97,9 +75,6 @@ export function resolveApiKey(config: DirectHttpConfig): string | null {
 export function buildBetaHeader(config: DirectHttpFeaturesConfig): string | undefined {
   const headers: string[] = [];
 
-  if (config.advisor.enabled) {
-    headers.push(config.advisor.betaHeader);
-  }
   if (config.toolSearch.enabled) {
     headers.push(config.toolSearch.betaHeader);
   }
@@ -108,21 +83,6 @@ export function buildBetaHeader(config: DirectHttpFeaturesConfig): string | unde
   }
 
   return headers.length > 0 ? headers.join(",") : undefined;
-}
-
-/**
- * Build the server_tools array for Advisor Tool requests.
- */
-export function buildAdvisorToolDefinition(config: AdvisorToolConfig) {
-  if (!config.enabled) return undefined;
-
-  return {
-    type: "advisor_20250618" as const,
-    name: "advisor",
-    executor_model: config.executorModel,
-    advisor_model: config.advisorModel,
-    max_invocations: config.maxInvocations,
-  };
 }
 
 /**
@@ -144,20 +104,6 @@ export function validateFeatureCompatibility(
   model: string,
 ): string[] {
   const errors: string[] = [];
-
-  // Advisor requires specific models
-  if (config.advisor.enabled) {
-    const compatibleModels = [
-      "claude-sonnet-4-20250514",
-      "claude-opus-4-20250514",
-      "claude-sonnet-4-20250514:beta",
-    ];
-    if (!compatibleModels.includes(model)) {
-      errors.push(
-        `Advisor Tool requires a compatible model. Supported: ${compatibleModels.join(", ")}. Got: ${model}`,
-      );
-    }
-  }
 
   // Tool Search requires specific models
   if (config.toolSearch.enabled) {
@@ -217,13 +163,6 @@ export class AnthropicDirectHttpClient {
       messages,
       max_tokens: maxTokens,
     };
-
-    // Add server_tools if Advisor is enabled
-    const advisorTool = buildAdvisorToolDefinition(this.features.advisor);
-    if (advisorTool) {
-      body.tools = body.tools || [];
-      (body.tools as unknown[]).push(advisorTool);
-    }
 
     // Add server_tools if Tool Search is enabled
     const toolSearch = buildToolSearchDefinition(this.features.toolSearch);
