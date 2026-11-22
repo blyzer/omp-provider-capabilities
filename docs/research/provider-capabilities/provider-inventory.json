@@ -1,34 +1,68 @@
 {
-  "version": "1.0.0",
-  "generated": "2025-11-22",
+  "version": "2.0.0",
+  "generated": "2026-11-22",
+  "note": "Corrected from v1.0.0 — all providers now marked with accurate OMPv1 catalog presence",
+  "ompv1_catalog": {
+    "provider_definitions": 107,
+    "auth_rules": 111,
+    "model_classes": 19,
+    "taxonomy_entries": 23,
+    "ai_provider_implementations": 87,
+    "location": "packages/catalog/src/compat/rules/"
+  },
   "categories": {
     "foundation_model_developers": [
-      {"name": "Anthropic", "models": ["Claude Sonnet", "Claude Opus", "Claude Haiku"], "native_api": "/v1/messages", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/anthropic"},
-      {"name": "OpenAI", "models": ["GPT-4o", "o1", "o3"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/openai"},
-      {"name": "Google", "models": ["Gemini 2.0", "Gemini 2.5 Pro"], "native_api": "/v1beta/models", "ompv1_provider": true, "extension_package": null},
-      {"name": "xAI", "models": ["Grok-3", "Grok-4"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/xai"},
-      {"name": "Meta", "models": ["Llama 3.x", "Muse Spark", "Muse Wonder"], "native_api": "Via providers", "ompv1_provider": false, "extension_package": null},
-      {"name": "Alibaba/Qwen", "models": ["Qwen-Max", "Qwen-Plus"], "native_api": "Dashscope API", "ompv1_provider": false, "extension_package": "@omp-provider-capabilities/qwen"},
-      {"name": "DeepSeek", "models": ["DeepSeek-V3", "R1"], "native_api": "/v1/chat/completions", "ompv1_provider": false, "extension_package": null},
-      {"name": "Mistral AI", "models": ["Mistral Large", "Mistral Small"], "native_api": "/v1/chat/completions", "ompv1_provider": false, "extension_package": "@omp-provider-capabilities/mistral"},
-      {"name": "Moonshot/Kimi", "models": ["Kimi K2"], "native_api": "Kimi API", "ompv1_provider": true, "extension_package": null},
-      {"name": "Devin", "models": ["SWE-2", "SWE-1.7", "Kevin-32B"], "native_api": "Devin API", "ompv1_provider": true, "extension_package": null}
+      {"name": "Anthropic", "models": ["Claude Sonnet", "Claude Opus", "Claude Haiku"], "native_api": "/v1/messages", "ompv1_provider": true, "ompv1_catalog": "anthropic.kdl", "ompv1_class": "anthropic.kdl", "extension_package": "@omp-provider-capabilities/anthropic"},
+      {"name": "OpenAI", "models": ["GPT-4o", "o1", "o3"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "ompv1_catalog": "openai.kdl", "ompv1_class": "openai.kdl", "extension_package": "@omp-provider-capabilities/openai"},
+      {"name": "Google", "models": ["Gemini 2.0", "Gemini 2.5 Pro"], "native_api": "/v1beta/models", "ompv1_provider": true, "ompv1_catalog": "google.kdl", "ompv1_class": "gemini.kdl, gemma.kdl", "extension_package": null},
+      {"name": "xAI", "models": ["Grok-3", "Grok-4"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "ompv1_catalog": "xai.kdl", "ompv1_class": "xai.kdl", "extension_package": "@omp-provider-capabilities/xai"},
+      {"name": "Meta", "models": ["Muse Spark 1.1-1.3", "Muse Wonder", "Muse Ember"], "native_api": "https://api.meta.ai/v1", "ompv1_provider": true, "ompv1_catalog": "meta.kdl, muse-code.kdl", "ompv1_class": "meta.kdl", "extension_package": null},
+      {"name": "Alibaba/Qwen", "models": ["Qwen-Max", "Qwen-Plus", "Qwen-Coder"], "native_api": "Dashscope API", "ompv1_provider": true, "ompv1_catalog": "qwen-portal.kdl", "ompv1_class": "qwen.kdl", "extension_package": "@omp-provider-capabilities/qwen"},
+      {"name": "DeepSeek", "models": ["DeepSeek-V3", "R1", "V4-Pro"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "ompv1_catalog": "deepseek.kdl", "ompv1_class": "deepseek.kdl", "extension_package": null},
+      {"name": "Mistral AI", "models": ["Mistral Large", "Mistral Small", "Devstral"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "ompv1_catalog": "mistral.kdl", "ompv1_class": "mistral.kdl", "extension_package": "@omp-provider-capabilities/mistral"},
+      {"name": "Moonshot/Kimi", "models": ["Kimi K2", "K2.7-Code"], "native_api": "Kimi API", "ompv1_provider": true, "ompv1_catalog": "moonshot.kdl", "ompv1_class": "kimi.kdl", "extension_package": null},
+      {"name": "Devin", "models": ["SWE-2", "SWE-1.7", "SWE-1.6", "Kevin-32B"], "native_api": "Devin API", "ompv1_provider": true, "ompv1_catalog": "devin.kdl", "extension_package": null},
+      {"name": "Cohere", "models": ["Command R", "Command R Plus"], "native_api": "Cohere API", "ompv1_provider": true, "ompv1_catalog": "Via OpenRouter", "ompv1_class": "cohere.kdl", "extension_package": null},
+      {"name": "MiniMax", "models": ["MiniMax-M3"], "native_api": "MiniMax API", "ompv1_provider": true, "ompv1_catalog": "minimax.kdl, minimax-code.kdl", "ompv1_class": "minimax.kdl", "extension_package": null},
+      {"name": "Xiaomi/MiMo", "models": ["MiMo v2.6-Flash"], "native_api": "Xiaomi API", "ompv1_provider": true, "ompv1_catalog": "xiaomi.kdl", "ompv1_class": "mimo.kdl", "extension_package": null},
+      {"name": "Z.ai", "models": ["GLM-5.3"], "native_api": "Z.ai API", "ompv1_provider": true, "ompv1_catalog": "zai.kdl", "ompv1_class": "zai.kdl", "extension_package": null},
+      {"name": "Liquid AI", "models": ["Liquid"], "native_api": "Liquid API", "ompv1_provider": true, "ompv1_catalog": "liquid.kdl", "extension_package": null},
+      {"name": "StepFun", "models": ["StepFun models"], "native_api": "StepFun API", "ompv1_provider": true, "ompv1_catalog": "stepfun.kdl", "ompv1_class": "stepfun.kdl", "extension_package": null}
     ],
     "hosted_inference_platforms": [
-      {"name": "Cloudflare Workers AI", "models": "129+ via AI Gateway", "free_tier": true, "extension_package": "@omp-provider-capabilities/cloudflare"},
-      {"name": "Together AI", "models": "200+ open-source", "free_tier": true, "extension_package": "@omp-provider-capabilities/together"},
-      {"name": "Hugging Face", "models": "150K+ models", "free_tier": true, "extension_package": null},
-      {"name": "GroqCloud", "models": "Llama, Mixtral", "free_tier": true, "extension_package": null},
-      {"name": "NVIDIA", "models": "Various", "free_tier": true, "extension_package": null}
+      {"name": "Cloudflare Workers AI", "models": "129+ via AI Gateway", "free_tier": true, "ompv1_provider": true, "ompv1_catalog": "cloudflare-workers-ai.kdl", "extension_package": "@omp-provider-capabilities/cloudflare"},
+      {"name": "Together AI", "models": "200+ open-source", "free_tier": true, "ompv1_provider": true, "ompv1_catalog": "together.kdl", "extension_package": "@omp-provider-capabilities/together"},
+      {"name": "Hugging Face", "models": "150K+ models", "free_tier": true, "ompv1_provider": true, "ompv1_catalog": "huggingface.kdl", "extension_package": null},
+      {"name": "GroqCloud", "models": "Llama, Mixtral, Qwen", "free_tier": true, "ompv1_provider": true, "ompv1_catalog": "groq.kdl", "extension_package": null},
+      {"name": "NVIDIA", "models": "Nemotron, Llama variants", "free_tier": true, "ompv1_provider": true, "ompv1_catalog": "nvidia.kdl", "extension_package": null},
+      {"name": "Fireworks AI", "models": "Kimi-K3, various", "ompv1_provider": true, "ompv1_catalog": "fireworks.kdl", "extension_package": null},
+      {"name": "SambaNova Cloud", "ompv1_provider": true, "ompv1_catalog": "sambanova.kdl", "extension_package": null},
+      {"name": "Cerebras", "ompv1_provider": true, "ompv1_catalog": "cerebras.kdl (auth)", "extension_package": null},
+      {"name": "SiliconFlow", "ompv1_provider": true, "ompv1_catalog": "siliconflow.kdl, siliconflow-cn.kdl", "extension_package": null},
+      {"name": "DeepInfra", "ompv1_provider": true, "ompv1_catalog": "deepinfra.kdl (auth)", "extension_package": null},
+      {"name": "Baseten", "ompv1_provider": true, "ompv1_catalog": "baseten.kdl (auth)", "extension_package": null},
+      {"name": "Novita AI", "ompv1_provider": true, "ompv1_catalog": "novita.kdl", "extension_package": null},
+      {"name": "CoreWeave", "ompv1_provider": true, "ompv1_catalog": "coreweave.kdl (auth)", "extension_package": null},
+      {"name": "Scaleway", "ompv1_provider": true, "ompv1_catalog": "scaleway.kdl", "extension_package": null},
+      {"name": "Modal", "ompv1_provider": true, "ompv1_catalog": "modal.kdl", "extension_package": null},
+      {"name": "Chutes", "ompv1_provider": true, "ompv1_catalog": "chutes.kdl (auth)", "extension_package": null},
+      {"name": "Snowflake", "ompv1_provider": true, "ompv1_catalog": "snowflake.kdl", "extension_package": null},
+      {"name": "Perplexity", "ompv1_provider": true, "ompv1_catalog": "perplexity.kdl (auth)", "extension_package": null}
     ],
     "model_gateways": [
-      {"name": "OpenRouter", "models": "640+", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/openrouter"},
-      {"name": "Kilo Gateway", "models": "500+", "ompv1_provider": false, "extension_package": null}
+      {"name": "OpenRouter", "models": "640+", "ompv1_provider": true, "ompv1_catalog": "openrouter.kdl", "extension_package": "@omp-provider-capabilities/openrouter"},
+      {"name": "Kilo Gateway", "models": "500+", "ompv1_provider": true, "ompv1_catalog": "kilo.kdl", "extension_package": null},
+      {"name": "Vercel AI Gateway", "ompv1_provider": true, "ompv1_catalog": "vercel-ai-gateway.kdl", "extension_package": null},
+      {"name": "Cloudflare AI Gateway", "ompv1_provider": true, "ompv1_catalog": "cloudflare-ai-gateway.kdl (auth)", "extension_package": null},
+      {"name": "LiteLLM", "ompv1_provider": true, "ompv1_catalog": "litellm.kdl", "extension_package": null},
+      {"name": "Bifrost", "ompv1_provider": true, "ompv1_catalog": "bifrost.kdl (auth)", "extension_package": null},
+      {"name": "Portkey", "ompv1_provider": false, "rejected": "Duplicates OMPv1 routing/retry"}
     ],
     "cloud_ai_platforms": [
-      {"name": "Amazon Bedrock", "ompv1_provider": true, "extension_package": null},
-      {"name": "Azure OpenAI", "ompv1_provider": true, "extension_package": null},
-      {"name": "Google Vertex AI", "ompv1_provider": true, "extension_package": null}
+      {"name": "Amazon Bedrock", "ompv1_provider": true, "ompv1_catalog": "amazon-bedrock.kdl, bedrock-mantle.kdl", "ompv1_ai": "bedrock-anthropic.ts"},
+      {"name": "Azure OpenAI", "ompv1_provider": true, "ompv1_catalog": "azure.kdl (auth)", "ompv1_ai": "azure-openai-responses.ts"},
+      {"name": "Google Vertex AI", "ompv1_provider": true, "ompv1_catalog": "google-vertex.kdl", "ompv1_ai": "google-vertex.ts"},
+      {"name": "Alibaba Cloud Model Studio", "ompv1_provider": true, "ompv1_catalog": "qwen-portal.kdl"}
     ],
     "coding_agent_ecosystems": [
       {"name": "Claude Code", "control_interface": "CLI -p", "extension_adapter": "claude-code.ts"},
@@ -42,7 +76,7 @@
       {"name": "Kimi Code", "control_interface": "CLI + ACP", "extension_adapter": "kimi-code.ts"},
       {"name": "Mistral Vibe", "control_interface": "CLI --prompt", "extension_adapter": "mistral-vibe.ts"},
       {"name": "Hermes Agent", "control_interface": "REST API", "extension_adapter": "hermes-agent.ts"},
-      {"name": "Xiaomi MiMo", "control_interface": "CLI -p", "extension_adapter": "mimo-code.ts"},
+      {"name": "Xiaomi MiMo Code", "control_interface": "CLI -p", "extension_adapter": "mimo-code.ts"},
       {"name": "Command Code", "control_interface": "CLI -p", "extension_adapter": "command-code.ts"},
       {"name": "OpenCode", "control_interface": "HTTP/SSE", "extension_adapter": "opencode.ts"},
       {"name": "Cline", "control_interface": "CLI --json", "extension_adapter": "cline.ts"},
@@ -52,7 +86,8 @@
       {"name": "GitHub Copilot", "control_interface": "CLI -p", "extension_adapter": "github-copilot.ts"},
       {"name": "Grok Build", "control_interface": "CLI + ACP", "extension_adapter": "grok-build.ts"},
       {"name": "Meta Muse Code", "control_interface": "CLI exec", "extension_adapter": "muse-code.ts"},
-      {"name": "JetBrains Junie", "control_interface": "ACP + headless", "extension_adapter": "junie.ts"}
+      {"name": "JetBrains Junie", "control_interface": "ACP + headless", "extension_adapter": "junie.ts"},
+      {"name": "Google Antigravity", "control_interface": "CLI -p", "extension_adapter": "antigravity.ts"}
     ],
     "agent_sdks": [
       {"name": "Claude Agent SDK", "provider": "Anthropic", "extension_wrapper": "packages/anthropic/src/agent-sdk.ts"},
