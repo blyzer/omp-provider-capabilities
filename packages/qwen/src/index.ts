@@ -1,4 +1,11 @@
-/** Qwen/Alibaba provider extension for OMPv1. */
+/**
+ * Qwen/Alibaba provider extension for OMPv1.
+ *
+ * Covers: Qwen Code harness, Qwen models (Qwen-Max, Qwen-Plus, Qwen-Coder),
+ * batch API via Dashscope.
+ *
+ * OMPv1 native: `qwen-portal.kdl` catalog, `qwen.kdl` class.
+ */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
@@ -7,6 +14,17 @@ import {
   BatchEligibility,
   OpenAICompatibleBatchClient,
 } from "@omp-provider-capabilities/core";
+import type { HarnessDriver } from "@omp-provider-capabilities/harness";
+import { createQwenCodeAdapter } from "@omp-provider-capabilities/harness";
+
+export const QWEN_PROVIDER_ID = "qwen";
+
+export interface QwenCapabilities {
+  /** Qwen Code harness adapter */
+  qwenCode: HarnessDriver;
+  /** Batch API client */
+  batchClient: OpenAICompatibleBatchClient | null;
+}
 
 export default function qwenExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
@@ -15,6 +33,7 @@ export default function qwenExtension(pi: ExtensionAPI) {
   const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAICompatibleBatchClient | null = null;
+  let qwenCodeAdapter: HarnessDriver | null = null;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("Qwen provider extension loaded");
@@ -29,6 +48,7 @@ export default function qwenExtension(pi: ExtensionAPI) {
         );
       }
     }
+    qwenCodeAdapter = createQwenCodeAdapter();
     await store.restore();
   });
 

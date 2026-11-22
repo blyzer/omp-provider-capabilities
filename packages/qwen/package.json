@@ -9,7 +9,8 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.1.0",
+    "@omp-provider-capabilities/harness": "^0.1.0"
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
