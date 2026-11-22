@@ -4,30 +4,91 @@
 
 OMPv1 (`~/repositories/omp`) provides extensive native provider infrastructure. The extension should **not** duplicate these capabilities.
 
-### Provider Implementations (87 files)
+### Catalog System (107 providers, 111 auth rules, 19 classes, 23 taxonomy entries)
+
+Location: `packages/catalog/src/compat/rules/`
+
+The catalog system is the authoritative source of provider definitions, authentication rules, model classes, and taxonomy. Every provider listed here is natively supported by OMPv1.
+
+| Component | Count | Location |
+|---|---|---|
+| **Provider definitions** | 107 | `providers/*.kdl` |
+| **Authentication rules** | 111 | `auth/*.kdl` |
+| **Model classes** | 19 | `classes/*.kdl` |
+| **Taxonomy entries** | 23 | `taxonomy/*.kdl` |
+
+### AI Provider Implementations (87 files)
 
 Location: `packages/ai/src/providers/`
 
 | Provider | Files | Key Features |
 |---|---|---|
-| **Anthropic** | `anthropic.ts`, `anthropic-client.ts`, `anthropic-wire.ts`, `anthropic-state.ts`, `anthropic-threads.ts`, `anthropic-compaction.ts`, `anthropic-headers.ts`, `anthropic-http-options.ts`, `anthropic-identity.ts`, `anthropic-images.ts`, `anthropic-messages-server.ts`, `anthropic-messages-server-schema.ts`, `anthropic-signature.ts`, `anthropic-slow-mode.ts`, `anthropic-user-profiles.ts` | Full Messages API, streaming, tool use, thinking, images, compaction, user profiles |
-| **OpenAI** | `openai-responses.ts`, `openai-completions.ts`, `openai-shared.ts`, `openai-responses-server.ts`, `openai-responses-wire.ts`, `openai-responses-state.ts`, `openai-responses-session.ts`, `openai-chat-server.ts`, `openai-chat-wire.ts`, `openai-chat-server-schema.ts`, `openai-chat-wire.ts`, `openai-codex-responses.ts`, `openai-codex-state.ts`, `openai-codex-transport.ts`, `openai-codex-compaction.ts`, `openai-codex-attestation.ts`, `openai-configuration-update.ts`, `openai-data-uri.ts`, `openai-reasoning-fallback.ts`, `openai-request-error.ts`, `openai-responses-server-schema.ts`, `openai-anthropic-shim.ts` | Responses API, Completions API, Codex integration, structured output |
-| **Google** | `google.ts`, `google-vertex.ts`, `google-shared.ts`, `google-types.ts`, `google-auth.ts`, `google-gemini-cli.ts` | Gemini API, Vertex AI, OAuth, Gemini CLI harness |
+| **Anthropic** | 15 files | Full Messages API, streaming, tool use, thinking, images, compaction, user profiles |
+| **OpenAI** | 22 files | Responses API, Completions API, Codex integration, structured output |
+| **Google** | 6 files | Gemini API, Vertex AI, OAuth, Gemini CLI harness |
 | **xAI** | `xai-base-url.ts` | Grok API via OpenAI-compatible endpoint |
-| **Amazon Bedrock** | `amazon-bedrock.ts`, `bedrock-anthropic.ts`, `bedrock-mantle.ts`, `bedrock-request-metadata.ts`, `aws-credentials.ts`, `aws-eventstream.ts`, `aws-sigv4.ts` | Full Bedrock support, Anthropic on Bedrock, AWS SigV4 auth |
+| **Amazon Bedrock** | 7 files | Full Bedrock support, Anthropic on Bedrock, AWS SigV4 auth |
 | **Azure** | `azure-openai-responses.ts` | Azure OpenAI Responses API |
 | **OpenRouter** | `openrouter-generation.ts` | Model aggregation via OpenRouter |
 | **Kimi** | `kimi.ts` | Moonshot Kimi API |
 | **Cursor** | `cursor.ts`, `cursor-pi-args.ts` | Cursor provider integration |
 | **Devin** | `devin.ts` | Devin AI inference provider |
 | **Factory Droid** | `factory-droid.ts` | Factory Droid agent harness |
-| **Antigravity CLI** | `antigravity-cli.ts`, `antigravity-cli/host.ts` | Google's Antigravity coding agent |
+| **Antigravity CLI** | `antigravity-cli.ts` | Google's Antigravity coding agent |
 | **Kiro** | `kiro/stream.ts` | Kiro streaming provider |
 | **GitLab** | `gitlab-duo.ts`, `gitlab-duo-workflow.ts` | GitLab Duo integration |
 | **GitHub Copilot** | `github-copilot-headers.ts` | GitHub Copilot headers |
 | **Apple** | `apple-foundation-models.ts` | Apple Foundation Models |
 | **Ollama** | `ollama.ts` | Local Ollama support |
 | **PI Native** | `pi-native-client.ts`, `pi-native-server.ts` | OMP/Pi native protocol |
+
+### Providers Previously Claimed as "Missing" — ALL Present in OMPv1
+
+The following providers were incorrectly listed as "not in OMPv1" in earlier research. They are all present in the catalog:
+
+| Provider | Catalog Provider | Auth Rule | Model Class | AI Provider |
+|---|---|---|---|---|
+| **Meta/Muse** | `meta.kdl`, `muse-code.kdl` | `meta.kdl` | `meta.kdl` | Via catalog |
+| **Qwen** | `qwen-portal.kdl` | `alibaba-coding-plan.kdl` | `qwen.kdl` | Via catalog |
+| **Mistral** | `mistral.kdl` | `mistral.kdl` | `mistral.kdl` | Via catalog |
+| **Cohere** | Via OpenRouter | — | `cohere.kdl` | Via OpenRouter |
+| **MiniMax** | `minimax.kdl`, `minimax-code.kdl` | — | `minimax.kdl` | Via catalog |
+| **Moonshot/Kimi** | `moonshot.kdl` | `kimi-code.kdl` | `kimi.kdl` | `kimi.ts` |
+| **Xiaomi/MiMo** | `xiaomi.kdl` | `xiaomi-token-plan-*.kdl` | `mimo.kdl` | Via catalog |
+| **DeepSeek** | `deepseek.kdl` | `deepseek.kdl` | `deepseek.kdl` | Via catalog |
+| **Groq** | `groq.kdl` | `groq.kdl` | — | Via catalog |
+| **HuggingFace** | `huggingface.kdl` | `huggingface.kdl` | — | Via catalog |
+| **NVIDIA** | `nvidia.kdl` | — | — | Via catalog |
+| **Fireworks AI** | `fireworks.kdl` | `fireworks.kdl` | — | Via catalog |
+| **Together AI** | `together.kdl` | — | — | Via catalog |
+| **Kilo** | `kilo.kdl` | `kilo.kdl` | — | Via catalog |
+| **Z.ai** | `zai.kdl` | `zai.kdl` | `zai.kdl` | Via catalog |
+| **SambaNova** | `sambanova.kdl` | — | — | Via catalog |
+| **Cerebras** | — | `cerebras.kdl` | — | Via catalog |
+| **Cloudflare** | — | `cloudflare-workers-ai.kdl` | — | Via catalog |
+| **LiteLLM** | `litellm.kdl` | — | — | Via catalog |
+| **Baseten** | — | `baseten.kdl` | — | Via catalog |
+| **CoreWeave** | — | `coreweave.kdl` | — | Via catalog |
+| **DeepInfra** | — | `deepinfra.kdl` | — | Via catalog |
+| **Novita AI** | `novita.kdl` | — | — | Via catalog |
+| **SiliconFlow** | `siliconflow.kdl` | — | — | Via catalog |
+| **Scaleway** | `scaleway.kdl` | — | — | Via catalog |
+| **Modal** | `modal.kdl` | — | — | Via catalog |
+| **Chutes** | — | `chutes.kdl` | — | Via catalog |
+| **Snowflake** | `snowflake.kdl` | — | — | Via catalog |
+| **Liquid AI** | `liquid.kdl` | — | — | Via catalog |
+| **Bifrost** | — | `bifrost.kdl` | — | Via catalog |
+| **Vercel AI Gateway** | `vercel-ai-gateway.kdl` | — | — | Via catalog |
+| **Perplexity** | — | `perplexity.kdl` | — | Via catalog |
+| **StepFun** | `stepfun.kdl` | — | `stepfun.kdl` | Via catalog |
+| **Zhipu** | — | `zhipu-coding-plan.kdl` | — | Via catalog |
+| **Qianfan** | `qianfan.kdl` | — | — | Via catalog |
+| **AI21** | — | — | — | `ai21.kdl` taxonomy |
+| **GLM** | — | — | `glm.kdl` | Via catalog |
+| **GPT-OSS** | — | — | `gpt-oss.kdl` | Via catalog |
+| **Gemini/Gemma** | — | — | `gemini.kdl`, `gemma.kdl` | Via catalog |
+| **Bytedance** | — | — | — | `bytedance.kdl` taxonomy |
+| **Baidu** | — | — | `baidu.kdl` | Via catalog |
 
 ### Server-Side Capabilities
 
@@ -95,11 +156,18 @@ Location: `packages/ai/src/providers/`
 | **Agent SDK wrappers** | ❌ No | ✅ 4 provider SDKs wrapped |
 | **macOS Keychain adapter** | ❌ No | ✅ Swift-based adapter |
 
-## Key Finding
+## Key Finding (MAJOR CORRECTION)
 
-**The extension correctly focuses on capabilities OMPv1 does NOT provide.** The main areas are:
-1. Batch APIs for cost optimization (50% discount)
-2. Server-side tools beyond Advisor (xAI, OpenRouter, Mistral)
-3. External harness orchestration (22 coding-agent runtimes)
-4. AI SDK compatibility for React UI integration
-5. A2A protocol for cross-provider agent delegation
+**OMPv1's catalog covers virtually ALL major providers.** The previous research claim of "87 provider files" was incomplete — it counted only `packages/ai/src/providers/*.ts` but missed the entire catalog system (`packages/catalog/src/compat/rules/`) with 107 provider definitions, 111 auth rules, 19 model classes, and 23 taxonomy entries.
+
+**Providers previously claimed as "missing" are ALL present in OMPv1:** Meta/Muse, Qwen, Mistral, Cohere, MiniMax, Moonshot/Kimi, Xiaomi/MiMo, DeepSeek, Groq, HuggingFace, NVIDIA, Fireworks, Together, Kilo, Z.ai, Devin, SambaNova, Cerebras, Cloudflare, LiteLLM, Baseten, CoreWeave, DeepInfra, Novita, SiliconFlow, Scaleway, Modal, Chutes, Snowflake, Liquid AI, Bifrost, Vercel AI Gateway, Perplexity, StepFun, Zhipu, Qianfan, AI21, GLM, GPT-OSS, Gemini/Gemma, Bytedance, Baidu, and more.
+
+**The extension's provider packages (qwen, together, mistral, cloudflare) are largely duplicating catalog entries that already exist.** The extension's unique value is:
+1. **Batch APIs** — Not in OMPv1 natively. ✅ 8 providers implemented.
+2. **Server-side tools** — Partially native (Advisor/Watchdog). Extension adds Tool Search, Programmatic Tools, xAI/OpenRouter/Mistral tools.
+3. **Harness orchestration** — Not in OMPv1. ✅ 22 adapters.
+4. **Sandbox isolation** — OMPv1 native (Apfs, Btrfs, ZFS). Extension adds VibeMon/E2B cross-platform.
+5. **AI SDK compatibility** — Not in OMPv1. ✅ `AISDKHarnessAgent` wrapper.
+6. **A2A/ACP/MCP protocols** — ACP/MCP native in OMPv1. Extension adds A2A protocol.
+7. **Agent SDK wrappers** — Not in OMPv1. ✅ 4 provider SDKs wrapped.
+8. **macOS Keychain adapter** — Not in OMPv1. ✅ Swift-based adapter.
