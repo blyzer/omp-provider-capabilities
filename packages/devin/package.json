@@ -1,0 +1,22 @@
+{
+  "name": "@omp-provider-capabilities/devin",
+  "version": "0.1.0",
+  "description": "Devin provider extension: ACP harness, SWE models, REST API",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src/", "README.md"],
+  "omp.extensions": {
+    "name": "Devin Provider",
+    "version": "0.1.0",
+    "description": "Devin AI harness adapter (ACP + REST), SWE model capabilities"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": ["omp-package", "omp-plugin", "omp-extension", "oh-my-pi", "devin", "cognition"],
+  "dependencies": {
+    "@omp-provider-capabilities/core": "^0.1.0",
+    "@omp-provider-capabilities/harness": "^0.1.0"
+  }
+}
