@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "generated": "2025-11-22",
+  "categories": {
+    "foundation_model_developers": [
+      {"name": "Anthropic", "models": ["Claude Sonnet", "Claude Opus", "Claude Haiku"], "native_api": "/v1/messages", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/anthropic"},
+      {"name": "OpenAI", "models": ["GPT-4o", "o1", "o3"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/openai"},
+      {"name": "Google", "models": ["Gemini 2.0", "Gemini 2.5 Pro"], "native_api": "/v1beta/models", "ompv1_provider": true, "extension_package": null},
+      {"name": "xAI", "models": ["Grok-3", "Grok-4"], "native_api": "/v1/chat/completions", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/xai"},
+      {"name": "Meta", "models": ["Llama 3.x", "Muse Spark", "Muse Wonder"], "native_api": "Via providers", "ompv1_provider": false, "extension_package": null},
+      {"name": "Alibaba/Qwen", "models": ["Qwen-Max", "Qwen-Plus"], "native_api": "Dashscope API", "ompv1_provider": false, "extension_package": "@omp-provider-capabilities/qwen"},
+      {"name": "DeepSeek", "models": ["DeepSeek-V3", "R1"], "native_api": "/v1/chat/completions", "ompv1_provider": false, "extension_package": null},
+      {"name": "Mistral AI", "models": ["Mistral Large", "Mistral Small"], "native_api": "/v1/chat/completions", "ompv1_provider": false, "extension_package": "@omp-provider-capabilities/mistral"},
+      {"name": "Moonshot/Kimi", "models": ["Kimi K2"], "native_api": "Kimi API", "ompv1_provider": true, "extension_package": null},
+      {"name": "Devin", "models": ["SWE-2", "SWE-1.7", "Kevin-32B"], "native_api": "Devin API", "ompv1_provider": true, "extension_package": null}
+    ],
+    "hosted_inference_platforms": [
+      {"name": "Cloudflare Workers AI", "models": "129+ via AI Gateway", "free_tier": true, "extension_package": "@omp-provider-capabilities/cloudflare"},
+      {"name": "Together AI", "models": "200+ open-source", "free_tier": true, "extension_package": "@omp-provider-capabilities/together"},
+      {"name": "Hugging Face", "models": "150K+ models", "free_tier": true, "extension_package": null},
+      {"name": "GroqCloud", "models": "Llama, Mixtral", "free_tier": true, "extension_package": null},
+      {"name": "NVIDIA", "models": "Various", "free_tier": true, "extension_package": null}
+    ],
+    "model_gateways": [
+      {"name": "OpenRouter", "models": "640+", "ompv1_provider": true, "extension_package": "@omp-provider-capabilities/openrouter"},
+      {"name": "Kilo Gateway", "models": "500+", "ompv1_provider": false, "extension_package": null}
+    ],
+    "cloud_ai_platforms": [
+      {"name": "Amazon Bedrock", "ompv1_provider": true, "extension_package": null},
+      {"name": "Azure OpenAI", "ompv1_provider": true, "extension_package": null},
+      {"name": "Google Vertex AI", "ompv1_provider": true, "extension_package": null}
+    ],
+    "coding_agent_ecosystems": [
+      {"name": "Claude Code", "control_interface": "CLI -p", "extension_adapter": "claude-code.ts"},
+      {"name": "OpenAI Codex", "control_interface": "App Server", "extension_adapter": "codex-app-server.ts"},
+      {"name": "OMP/Pi", "control_interface": "RPC JSONL", "extension_adapter": "omp-rpc.ts"},
+      {"name": "Devin", "control_interface": "ACP + REST", "extension_adapter": "devin.ts"},
+      {"name": "DSH (DeepSeek)", "control_interface": "Headless CLI", "extension_adapter": "dsh.ts"},
+      {"name": "Qwen Code", "control_interface": "CLI -p", "extension_adapter": "qwen-code.ts"},
+      {"name": "Kiro", "control_interface": "ACP", "extension_adapter": "kiro.ts"},
+      {"name": "Kilo Code", "control_interface": "ACP", "extension_adapter": "kilo-code.ts"},
+      {"name": "Kimi Code", "control_interface": "CLI + ACP", "extension_adapter": "kimi-code.ts"},
+      {"name": "Mistral Vibe", "control_interface": "CLI --prompt", "extension_adapter": "mistral-vibe.ts"},
+      {"name": "Hermes Agent", "control_interface": "REST API", "extension_adapter": "hermes-agent.ts"},
+      {"name": "Xiaomi MiMo", "control_interface": "CLI -p", "extension_adapter": "mimo-code.ts"},
+      {"name": "Command Code", "control_interface": "CLI -p", "extension_adapter": "command-code.ts"},
+      {"name": "OpenCode", "control_interface": "HTTP/SSE", "extension_adapter": "opencode.ts"},
+      {"name": "Cline", "control_interface": "CLI --json", "extension_adapter": "cline.ts"},
+      {"name": "Cursor", "control_interface": "CLI agent -p", "extension_adapter": "cursor.ts"},
+      {"name": "Deep Agents", "control_interface": "CLI -n", "extension_adapter": "deepagents.ts"},
+      {"name": "fx (Vercel Labs)", "control_interface": "CLI + ACP", "extension_adapter": "fx.ts"},
+      {"name": "GitHub Copilot", "control_interface": "CLI -p", "extension_adapter": "github-copilot.ts"},
+      {"name": "Grok Build", "control_interface": "CLI + ACP", "extension_adapter": "grok-build.ts"},
+      {"name": "Meta Muse Code", "control_interface": "CLI exec", "extension_adapter": "muse-code.ts"},
+      {"name": "JetBrains Junie", "control_interface": "ACP + headless", "extension_adapter": "junie.ts"}
+    ],
+    "agent_sdks": [
+      {"name": "Claude Agent SDK", "provider": "Anthropic", "extension_wrapper": "packages/anthropic/src/agent-sdk.ts"},
+      {"name": "OpenAI Agents SDK", "provider": "OpenAI", "extension_wrapper": "packages/openai/src/agent-sdk.ts"},
+      {"name": "Mistral SDK", "provider": "Mistral", "extension_wrapper": "packages/mistral/src/agent-sdk.ts"},
+      {"name": "xAI SDK", "provider": "xAI", "extension_wrapper": "packages/xai/src/agent-sdk.ts"}
+    ],
+    "interoperability_protocols": [
+      {"name": "A2A", "purpose": "Cross-provider delegation", "location": "packages/core/src/a2a.ts", "ompv1_native": false},
+      {"name": "ACP", "purpose": "IDE-agent communication", "location": "packages/core/src/acp.ts", "ompv1_native": true},
+      {"name": "MCP", "purpose": "Tool sharing", "location": "packages/core/src/mcp.ts", "ompv1_native": true}
+    ]
+  }
+}

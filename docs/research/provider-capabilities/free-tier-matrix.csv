@@ -1,0 +1,17 @@
+provider,entitlement_type,quota,renewal,models,programmatic,orchestration,confidence,verified_date
+Google Gemini API,recurring_inference_api,"1,500 req/min",Monthly,"Gemini 2.0 Flash, 2.5 Pro",yes,no,high,2025-11-21
+GroqCloud,recurring_inference_api,Rate-limited,Monthly,"Llama 3.x, Mixtral",yes,no,high,2025-11-21
+Cloudflare Workers AI,recurring_inference_api,"5,000 req/day",Daily,129+ via AI Gateway,yes,no,high,2025-11-21
+OpenRouter,free_developer_plan,Varies by model,N/A,Free models available,yes,no,high,2025-11-21
+Mistral AI,trial_credit,€3 credits,One-time,"Mistral Small, Large",yes,no,medium,2025-11-21
+NVIDIA API Catalog,trial_credit,Varies,One-time,Various,yes,no,medium,2025-11-21
+Hugging Face,recurring_inference_api,Rate-limited,Monthly,Serverless models,yes,no,high,2025-11-21
+Together AI,trial_credit,$500 credits,One-time,200+ open-source,yes,no,medium,2025-11-21
+GitHub Copilot,free_developer_plan,Open-source repos,N/A,Various,yes,yes,high,2025-11-21
+JetBrains Junie,free_developer_plan,Lite tier,N/A,Various,yes,yes,high,2025-11-21
+Kilo Code,free_developer_plan,"500+ models, zero markup",N/A,500+ models,yes,yes,high,2025-11-21
+Kiro,free_developer_plan,Free tier,N/A,Various,yes,yes,high,2025-11-21
+Cline,byok_only,N/A,N/A,Any provider,yes,yes,high,2025-11-21
+OpenCode,free_developer_plan,Self-hosted,N/A,Any provider,yes,yes,high,2025-11-21
+Devin,paid_only,N/A,N/A,"SWE-2, Kevin-32B",yes,yes,high,2025-11-21
+Meta Muse,byok_only,N/A,N/A,"Muse Spark, Wonder, Ember",yes,yes,high,2025-11-21

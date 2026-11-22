@@ -1,0 +1,132 @@
+{
+  "version": "1.0.0",
+  "generated": "2025-11-22",
+  "packages": {
+    "@omp-provider-capabilities/core": {
+      "version": "0.1.2",
+      "dependencies": [],
+      "dependents": [
+        "@omp-provider-capabilities/keychain",
+        "@omp-provider-capabilities/anthropic",
+        "@omp-provider-capabilities/openai",
+        "@omp-provider-capabilities/xai",
+        "@omp-provider-capabilities/openrouter",
+        "@omp-provider-capabilities/qwen",
+        "@omp-provider-capabilities/together",
+        "@omp-provider-capabilities/mistral",
+        "@omp-provider-capabilities/cloudflare",
+        "@omp-provider-capabilities/harness",
+        "@omp-provider-capabilities/junie"
+      ],
+      "optional_peer_dependencies": [],
+      "capabilities": ["batch", "credentials", "a2a", "acp", "mcp", "agent-sdk", "beta-features"]
+    },
+    "@omp-provider-capabilities/keychain": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["keychain-credentials"]
+    },
+    "@omp-provider-capabilities/anthropic": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": ["@anthropic-ai/claude-agent-sdk"],
+      "capabilities": ["batch-anthropic", "tool-search", "programmatic-tools", "agent-sdk-anthropic"]
+    },
+    "@omp-provider-capabilities/openai": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": ["@openai/agents"],
+      "capabilities": ["batch-openai", "code-interpreter", "web-search", "file-search", "agent-sdk-openai"]
+    },
+    "@omp-provider-capabilities/xai": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": ["@xai-official/sdk"],
+      "capabilities": ["batch-xai", "xai-web-search", "xai-x-search", "xai-code-exec", "agent-sdk-xai"]
+    },
+    "@omp-provider-capabilities/openrouter": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["batch-openrouter", "openrouter-shell", "openrouter-web-search"]
+    },
+    "@omp-provider-capabilities/qwen": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["batch-qwen"]
+    },
+    "@omp-provider-capabilities/together": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["batch-together"]
+    },
+    "@omp-provider-capabilities/mistral": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": ["@mistralai/mistralai"],
+      "capabilities": ["batch-mistral", "mistral-code-exec", "mistral-web-search", "agent-sdk-mistral"]
+    },
+    "@omp-provider-capabilities/cloudflare": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["batch-cloudflare"]
+    },
+    "@omp-provider-capabilities/harness": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": ["@ai-sdk/sandbox-vercel", "@e2b/sdk"],
+      "capabilities": ["harness-driver", "harness-registry", "harness-session", "harness-orchestrator", "sandbox", "ai-sdk-compat"]
+    },
+    "@omp-provider-capabilities/junie": {
+      "version": "0.1.2",
+      "dependencies": ["@omp-provider-capabilities/core"],
+      "dependents": [],
+      "optional_peer_dependencies": [],
+      "capabilities": ["junie-byok", "junie-mellum", "junie-mcp", "junie-acp"]
+    }
+  },
+  "dependency_graph": {
+    "layers": [
+      {
+        "name": "core",
+        "packages": ["@omp-provider-capabilities/core"],
+        "description": "Shared infrastructure: batch, credentials, A2A/ACP/MCP, Agent SDK"
+      },
+      {
+        "name": "provider-extensions",
+        "packages": [
+          "@omp-provider-capabilities/keychain",
+          "@omp-provider-capabilities/anthropic",
+          "@omp-provider-capabilities/openai",
+          "@omp-provider-capabilities/xai",
+          "@omp-provider-capabilities/openrouter",
+          "@omp-provider-capabilities/qwen",
+          "@omp-provider-capabilities/together",
+          "@omp-provider-capabilities/mistral",
+          "@omp-provider-capabilities/cloudflare",
+          "@omp-provider-capabilities/junie"
+        ],
+        "description": "Provider-specific extensions: batch APIs, server-side tools, Agent SDK wrappers"
+      },
+      {
+        "name": "harness",
+        "packages": ["@omp-provider-capabilities/harness"],
+        "description": "Multi-harness orchestration: 22 adapters, sandbox, AI SDK compatibility"
+      }
+    ]
+  }
+}
