@@ -887,7 +887,7 @@ describe("HarnessRegistry with all adapters", () => {
 	});
 });
 
-describe("JustBashSandbox", () => {
+describe("NativeIsolationSandbox", () => {
 	const tmpDir = "/tmp/junie-sandbox-test-" + Date.now();
 
 	beforeAll(async () => {
@@ -902,19 +902,21 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("creates sandbox with workspace path", () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		expect(sandbox.workspacePath).toContain("junie-sandbox-test");
 	});
 
 	it("restricts paths to workspace", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		// Path outside workspace should throw
 		try {
@@ -926,10 +928,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("writes and reads files", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		await sandbox.writeTextFile("test.txt", "hello world");
 		const content = await sandbox.readTextFile("test.txt");
@@ -938,10 +941,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("lists directory entries", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		await sandbox.writeTextFile("list-test.txt", "data");
 		const entries = await sandbox.listDirectory(".");
@@ -952,10 +956,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("stats files", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		await sandbox.writeTextFile("stat-test.txt", "x");
 		const stat = await sandbox.stat("stat-test.txt");
@@ -967,10 +972,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("rejects disallowed commands", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 			allowedCommands: ["echo"],
 		});
 		try {
@@ -983,10 +989,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("runs allowed commands", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		const result = await sandbox.run({ command: "echo", args: ["hello"] });
 		expect(result.exitCode).toBe(0);
@@ -995,10 +1002,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("throws after destroy", async () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		await sandbox.destroy();
 		try {
@@ -1010,10 +1018,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("restricted sandbox blocks lifecycle methods", () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		const restricted = sandbox.restricted();
 		try {
@@ -1026,10 +1035,11 @@ describe("JustBashSandbox", () => {
 	});
 
 	it("strips sensitive env vars", () => {
-		const { JustBashSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new JustBashSandbox({
-			provider: "just-bash" as const,
+		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
+		const sandbox = new NativeIsolationSandbox({
+			provider: "native" as const,
 			workspacePath: tmpDir,
+			agentId: "test-" + Date.now(),
 		});
 		expect(sandbox.env["ANTHROPIC_API_KEY"]).toBeUndefined();
 		expect(sandbox.env["OPENAI_API_KEY"]).toBeUndefined();
@@ -1038,11 +1048,12 @@ describe("JustBashSandbox", () => {
 });
 
 describe("createSandbox factory", () => {
-	it("creates just-bash sandbox", async () => {
+	it("creates native sandbox", async () => {
 		const { createSandbox } = require("../src/sandbox");
 		const sandbox = await createSandbox({
-			provider: "just-bash",
+			provider: "native",
 			workspacePath: "/tmp",
+			agentId: "test-factory",
 		});
 		expect(sandbox.workspacePath).toBe("/tmp");
 		await sandbox.destroy();
@@ -1463,13 +1474,14 @@ describe("JunieAdapter", () => {
 });
 
 describe("HarnessOrchestrator with sandbox", () => {
-	it("accepts sandbox config", () => {
+	it("accepts native sandbox config", () => {
 		const { HarnessOrchestrator } = require("../src/orchestrator");
 		const orchestrator = new HarnessOrchestrator({
 			useSandbox: true,
 			sandboxConfig: {
-				provider: "just-bash",
+				provider: "native",
 				workspacePath: "/tmp",
+				agentId: "test-agent",
 			},
 		});
 		expect(orchestrator).toBeDefined();
@@ -1485,5 +1497,72 @@ describe("HarnessOrchestrator with sandbox", () => {
 			},
 		});
 		expect(orchestrator).toBeDefined();
+	});
+});
+
+describe("AntigravityAdapter", () => {
+	it("has correct identity", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter();
+		expect(adapter.id).toBe("antigravity");
+		expect(adapter.name).toBe("Google Antigravity CLI");
+	});
+
+	it("has correct capabilities", async () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter();
+		const caps = await adapter.capabilities();
+		expect(caps.protocol).toBe("structured_cli");
+		expect(caps.structuredEvents).toBe(true);
+		expect(caps.cancellation).toBe(true);
+	});
+
+ it("builds CLI args with model and effort", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter({ model: "gemini-2.5-pro", effort: "high" });
+		const args = adapter["buildCliArgs"]({ task: "fix the bug" });
+		expect(args).toContain("-p");
+		expect(args).toContain("fix the bug");
+		expect(args).toContain("--output-format");
+		expect(args).toContain("json");
+		expect(args).toContain("--model");
+		expect(args).toContain("gemini-2.5-pro");
+		expect(args).toContain("--effort");
+		expect(args).toContain("high");
+	});
+
+ it("normalizes text event", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter();
+		const event = adapter["normalizeEvent"]("test-session", { type: "text", text: "hello" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("message");
+		expect(event!.text).toBe("hello");
+	});
+
+	it("normalizes tool_call event", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter();
+		const event = adapter["normalizeEvent"]("test-session", { type: "tool_call", tool_call: { name: "bash", input: { cmd: "ls" } } });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("tool_requested");
+	});
+
+	it("normalizes done event", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const adapter = new AntigravityAdapter();
+		const event = adapter["normalizeEvent"]("test-session", { type: "done" });
+		expect(event).not.toBeNull();
+		expect(event!.type).toBe("turn_completed");
+	});
+
+	it("can be selected from registry", () => {
+		const { AntigravityAdapter } = require("../src/adapter/antigravity");
+		const registry = new HarnessRegistry();
+		const adapter = new AntigravityAdapter();
+		registry.register(adapter);
+
+		const result = registry.select({ protocol: "structured_cli" });
+		expect(result).not.toBeNull();
 	});
 });
