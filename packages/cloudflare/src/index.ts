@@ -168,3 +168,4 @@ export default function cloudflareExtension(pi: ExtensionAPI) {
     await store.save();
   });
 }
+export { CloudflareAgentSDK } from './agent-sdk';

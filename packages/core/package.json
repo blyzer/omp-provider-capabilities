@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/core",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Shared infrastructure for OMP provider capabilities: batch execution, credential resolution, capability registry, A2A/ACP/MCP protocols.",
   "type": "module",
   "main": "src/index.ts",
@@ -23,7 +23,12 @@
     "settings": {
       "ui.language": {
         "type": "enum",
-        "values": ["en", "es", "zh", "pt"],
+        "values": [
+          "en",
+          "es",
+          "zh",
+          "pt"
+        ],
         "default": "en",
         "description": "UI language for settings output"
       }

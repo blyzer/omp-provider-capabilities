@@ -73,3 +73,4 @@ export default function togetherExtension(pi: ExtensionAPI) {
     await store.save();
   });
 }
+export { TogetherAgentSDK } from './agent-sdk';

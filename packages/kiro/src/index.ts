@@ -52,3 +52,4 @@ export default function kiroExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { KiroAgentSDK } from './agent-sdk';

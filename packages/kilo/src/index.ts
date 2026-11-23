@@ -52,3 +52,4 @@ export default function kiloExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { KiloAgentSDK } from './agent-sdk';

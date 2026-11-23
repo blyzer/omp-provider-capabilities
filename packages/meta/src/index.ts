@@ -52,3 +52,4 @@ export default function metaExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { MetaAgentSDK } from './agent-sdk';

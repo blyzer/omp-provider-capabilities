@@ -43,7 +43,7 @@
 
 import type { HarnessDriver } from "./driver";
 import type { HarnessEvent } from "./types";
-import type { HarnessRegistry } from "./registry";
+import type { HarnessRegistry } from "./orchestrator";
 import type {
 	AISDKTextStreamPart,
 	AISDKStreamTextResult,

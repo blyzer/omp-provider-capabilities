@@ -52,3 +52,4 @@ export default function deepseekExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { DeepSeekAgentSDK } from './agent-sdk';

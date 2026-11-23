@@ -93,3 +93,4 @@ export default function qwenExtension(pi: ExtensionAPI) {
     await store.save();
   });
 }
+export { QwenAgentSDK } from './agent-sdk';

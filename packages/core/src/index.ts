@@ -61,26 +61,7 @@ export type {
   AgentSDK,
 } from "./agent-sdk.js";
 
-// Agent-to-Agent (A2A) protocol
-export { A2AClient, A2AServer } from "./a2a.js";
-export type {
-  A2AConfig,
-  A2AMessage,
-  A2ATask,
-  A2ATaskStatus,
-  A2ACapability,
-} from "./a2a.js";
-
-// Agent Client Protocol (ACP)
-export { ACPHandler, ACPClient } from "./acp.js";
-export type {
-  ACPMessage,
-  ACPSession,
-  ACPInfo,
-  ACPSessionState,
-} from "./acp.js";
-
-// Model Context Protocol (MCP) — official SDK re-exports
+// Model Context Protocol (MCP) — using official @modelcontextprotocol/sdk
 export {
   McpServer,
   Server,

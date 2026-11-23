@@ -5,10 +5,20 @@ Multi-harness orchestration for coding-agent runtimes. Control 21 different AI c
 ## Features
 
 - **21 Harness Adapters**: Claude Code, Codex, OMP/Pi, DSH, Devin, Qwen Code, Kiro, Kilo Code, Kimi Code, Mistral Vibe, Hermes Agent, Xiaomi MiMo Code, Command Code, OpenCode, Cline, Cursor, Deep Agents, fx, GitHub Copilot, Grok Build, Meta Muse Code, JetBrains Junie
-- **Sandboxed Execution**: 4 sandbox providers — JustBash (in-process), OVNFS (copy-on-write filesystem), Vercel Sandbox, E2B/VibeMon (microVMs)
-- **AI SDK Compatibility**: `AISDKHarnessAgent` wrapper for `useChat` React hooks and UI rendering
 - **Session Management**: Durable sessions with event normalization, usage tracking, and recovery
 - **Capability-Based Selection**: Deterministic harness selection based on protocol, capabilities, and preferences
+- **Daemon**: Optional persistent session management across reconnects
+
+## Split Packages (Category-Based)
+
+To reduce memory consumption, sandbox and AI SDK capabilities have been split into separate packages. Install only what you need:
+
+| Capability | Package | Category |
+|---|---|---|
+| **Sandbox** | `@omp-provider-capabilities/sandbox` | Agent Harnesses (Cat 7) |
+| **AI SDK** | `@omp-provider-capabilities/ai-sdk` | Agent SDKs (Cat 8) |
+
+The harness package still re-exports these for backward compatibility, but installing the dedicated packages avoids loading unused code.
 
 ## Installation
 

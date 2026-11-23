@@ -174,3 +174,4 @@ export const JUNIE_ENV_VARS = {
 	/** Log prompt usage. */
 	logPromptUsage: "JUNIE_LOG_PROMPT_USAGE",
 } as const;
+export { JunieAgentSDK } from './agent-sdk';

@@ -17,7 +17,8 @@
     "types": ["node"],
     "typeRoots": ["./node_modules/@types", "./packages/core/src/types"],
     "paths": {
-      "@omp-provider-capabilities/core": ["./packages/core/src"]
+      "@omp-provider-capabilities/core": ["./packages/core/src"],
+      "@omp-provider-capabilities/harness": ["./packages/harness/src"]
     }
   },
   "include": [
