@@ -9,7 +9,10 @@
     "build": "tsc --noEmit",
     "test": "bun test"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
   },
@@ -27,8 +30,9 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
-  ]
-,
+    "oh-my-pi",
+    "mcp",
+    "model-context-protocol"
+  ],
   "license": "MIT"
 }
