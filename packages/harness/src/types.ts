@@ -49,7 +49,8 @@ export type HarnessProtocol =
 	| "grpc"           // gRPC
 	| "mcp"            // Model Context Protocol
 	| "pty"            // PTY fallback (last resort)
-	| "acp";           // Agent Client Protocol
+	| "acp"            // Agent Client Protocol
+	| "sdk";           // Official npm SDK (e.g., @microsoft/copilot-sdk, @anthropic-ai/claude-agent-sdk)
 
 // ============================================================================
 // Session Lifecycle
