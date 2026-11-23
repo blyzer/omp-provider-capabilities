@@ -29,7 +29,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-# 13 packages: core, harness, and 11 provider packages
+# 19 packages: core, harness, and 17 provider packages
 PACKAGES=(
   "core"
   "anthropic"
@@ -49,6 +49,7 @@ PACKAGES=(
   "kimi"
   "kiro"
   "meta"
+  "copilot"
 )
 
 usage() {
