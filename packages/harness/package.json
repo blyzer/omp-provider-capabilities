@@ -61,7 +61,17 @@
     "@omp-provider-capabilities/core": "workspace:*"
   },
   "devDependencies": {
+    "@opencode/sdk": ">=2.4.0",
     "typescript": "^5.7.0"
+  },
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*",
+    "@opencode/sdk": ">=2.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/sdk": {
+      "optional": true
+    }
   },
   "files": [
     "LICENSE",
