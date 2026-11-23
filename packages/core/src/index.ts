@@ -89,3 +89,21 @@ export type {
   MCPCapabilities,
   MCPServerInfo,
 } from "./mcp.js";
+
+// Settings system
+export {
+  getSettings,
+  writeSettings,
+  getSettingsSummary,
+  DEFAULT_SETTINGS,
+} from "./settings.js";
+export type {
+  OmpProviderCapabilitiesSettings,
+  BatchSettings,
+  HarnessSettings,
+  HarnessDaemonSettings,
+  SandboxSettings,
+  CredentialsSettings,
+  ProviderBatchSettings,
+  ProviderToolSettings,
+} from "./settings.js";
