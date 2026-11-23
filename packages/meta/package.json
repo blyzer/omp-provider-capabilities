@@ -5,7 +5,11 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src/", "README.md"],
+  "files": [
+    "LICENSE",
+    "src/",
+    "README.md"
+  ],
   "omp.extensions": {
     "name": "Meta Provider",
     "version": "0.1.0",
@@ -14,9 +18,18 @@
   "publishConfig": {
     "access": "public"
   },
-  "keywords": ["omp-package", "omp-plugin", "omp-extension", "oh-my-pi", "meta", "muse"],
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "meta",
+    "muse"
+  ],
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0"
-  }
+    "@omp-provider-capabilities/harness": "^0.1.0",
+    "license": "MIT"
+  },
+  "license": "MIT"
 }

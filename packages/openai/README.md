@@ -10,35 +10,30 @@ OpenAI provider features for OMP: batch execution, server-side tools, and Agent 
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/openai @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/openai
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { OpenAIBatchClient } from "@omp-provider-capabilities/openai";
-
-const batch = new OpenAIBatchClient({ apiKey: process.env.OPENAI_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "gpt-4o",
-  requests: [{ prompt: "Analyze this code..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/openai
 ```
 
-## Server-Side Tools
+Link a local checkout:
 
-- **Code Interpreter**: Execute code in a sandboxed environment
-- **Web Search**: Real-time web search integration
-- **File Search**: Search uploaded files
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/openai
+```
 
-## Batch API
+Load the extension source for one invocation:
 
-- **Endpoint**: `/v1/batches`
-- **Discount**: 50% off real-time pricing
-- **Status**: Stable
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/openai/src/index.ts
+```
+
+## License
+
+MIT

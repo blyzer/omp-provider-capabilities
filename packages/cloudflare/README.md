@@ -10,28 +10,30 @@ Cloudflare Workers AI provider features for OMP: async batch execution via queue
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/cloudflare @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/cloudflare
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { CloudflareBatchClient } from "@omp-provider-capabilities/cloudflare";
-
-const batch = new CloudflareBatchClient({ apiToken: process.env.CLOUDFLARE_API_TOKEN });
-
-// Submit async batch job
-const job = await batch.create({
-  model: "@cf/meta/llama-3.3-70b-instruct",
-  requests: [{ prompt: "Analyze this..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/cloudflare
 ```
 
-## Async Batch API
+Link a local checkout:
 
-- **Protocol**: Queue-based async (beta)
-- **Status**: Beta
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/cloudflare
+```
+
+Load the extension source for one invocation:
+
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/cloudflare/src/index.ts
+```
+
+## License
+
+MIT
