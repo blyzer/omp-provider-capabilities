@@ -10,34 +10,30 @@ OpenRouter provider features for OMP: batch execution and server tools.
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/openrouter @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/openrouter
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { OpenRouterBatchClient } from "@omp-provider-capabilities/openrouter";
-
-const batch = new OpenRouterBatchClient({ apiKey: process.env.OPENROUTER_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "anthropic/claude-sonnet-4",
-  requests: [{ prompt: "Analyze this..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/openrouter
 ```
 
-## Server Tools
+Link a local checkout:
 
-- **Shell**: Execute shell commands (beta)
-- **Web Search**: Real-time web search (beta)
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/openrouter
+```
 
-## Batch API
+Load the extension source for one invocation:
 
-- **Endpoint**: `/v1/batches` (multi-endpoint support)
-- **Discount**: 50% off real-time pricing
-- **Status**: Stable
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/openrouter/src/index.ts
+```
+
+## License
+
+MIT

@@ -15,30 +15,30 @@ Shared infrastructure for OMP provider capabilities.
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/core
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { BatchStateMachine, CredentialResolver, CapabilityRegistry } from "@omp-provider-capabilities/core";
-
-// Batch execution
-const batch = new BatchStateMachine({ provider: "anthropic" });
-
-// Credential resolution
-const resolver = new CredentialResolver();
-const creds = await resolver.resolve("anthropic");
-
-// Capability registry
-const registry = new CapabilityRegistry();
-const caps = registry.getCapabilities("anthropic");
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/core
 ```
 
-## Related Packages
+Link a local checkout:
 
-- `@omp-provider-capabilities/harness` — Multi-harness orchestration with 21 adapters
-- `@omp-provider-capabilities/keychain` — macOS Keychain credential adapter
-- `@omp-provider-capabilities/anthropic` — Anthropic provider features
-- `@omp-provider-capabilities/openai` — OpenAI provider features
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/core
+```
+
+Load the extension source for one invocation:
+
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/core/src/index.ts
+```
+
+## License
+
+MIT

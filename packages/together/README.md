@@ -9,29 +9,30 @@ Together AI provider features for OMP: batch execution via OpenAI-compatible API
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/together @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/together
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { TogetherBatchClient } from "@omp-provider-capabilities/together";
-
-const batch = new TogetherBatchClient({ apiKey: process.env.TOGETHER_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-  requests: [{ prompt: "Analyze this..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/together
 ```
 
-## Batch API
+Link a local checkout:
 
-- **Endpoint**: `/v1/batches` (OpenAI-compatible)
-- **Discount**: 50% off real-time pricing
-- **Status**: Stable
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/together
+```
+
+Load the extension source for one invocation:
+
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/together/src/index.ts
+```
+
+## License
+
+MIT

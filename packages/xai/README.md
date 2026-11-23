@@ -10,36 +10,30 @@ xAI provider features for OMP: batch execution, agentic tools, and Agent SDK wra
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/xai @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/xai
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { xAIBatchClient } from "@omp-provider-capabilities/xai";
-
-const batch = new xAIBatchClient({ apiKey: process.env.XAI_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "grok-3",
-  requests: [{ prompt: "Search and summarize..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/xai
 ```
 
-## Agentic Tools
+Link a local checkout:
 
-- **Web Search**: Real-time web search via Responses API
-- **X Search**: Search X (Twitter) content
-- **Code Execution**: Execute code in sandboxed environment
-- **Collections Search**: Search X collections
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/xai
+```
 
-## Batch API
+Load the extension source for one invocation:
 
-- **Endpoint**: `/v1/batches` (file upload + JSONL)
-- **Discount**: 20% off real-time pricing
-- **Status**: Stable
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/xai/src/index.ts
+```
+
+## License
+
+MIT

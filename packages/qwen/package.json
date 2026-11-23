@@ -21,6 +21,7 @@
     ]
   },
   "files": [
+    "LICENSE",
     "src/",
     "README.md",
     "!src/**/*.test.ts",
@@ -35,4 +36,6 @@
     "omp-extension",
     "oh-my-pi"
   ]
+,
+  "license": "MIT"
 }
