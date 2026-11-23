@@ -23,11 +23,24 @@ These adapters use the Agent Client Protocol (ACP) — a standardized protocol f
 
 | Adapter | Protocol | Command | Package |
 |---|---|---|---|
-| **Grok Build** | ACP | `grok agent stdio` | `harness` |
+| **Grok Build** | ACP (stdio) | `grok agent stdio` | `harness` |
 | **DeepSeek Harness** | ACP | `dsh acp` | `harness` |
 | **Kimi Code** | ACP | `kimi acp` | `harness` |
 | **Kiro** | ACP | `kiro acp` | `harness` |
 | **Kilo Code** | ACP | `kilo acp` | `harness` |
+
+### Grok Build Additional Modes
+
+Grok Build supports additional execution modes beyond ACP stdio. These are documented here for reference but not yet implemented as harness adapters:
+
+| Mode | Command | Use Case |
+|---|---|---|
+| **Headless** | `grok -p "prompt" --output-format json` | One-shot scripts, CI/CD |
+| **Headless streaming** | `grok -p "prompt" --output-format streaming-json` | NDJSON event stream |
+| **WebSocket server** | `grok agent serve --bind 127.0.0.1:2419 --secret <token>` | Persistent server; survives client reconnects |
+| **WebSocket relay** | `grok agent headless --grok-ws-url wss://relay` | Remote access via relay server |
+
+The WebSocket server mode (`grok agent serve`) is a persistent server that maintains state across client reconnects. Clients connect over WebSocket and authenticate with a secret token. This is suitable for detached execution scenarios where the agent should outlive the orchestrator process.
 
 ### SDK-Based Harness Adapter
 
@@ -51,21 +64,24 @@ These adapters use the Agent Client Protocol (ACP) — a standardized protocol f
 - ✅ Real-time streaming with live steering
 - ✅ Multi-turn interactive sessions
 
-**When NOT to use ACP adapters:**
-- ❌ Detached background execution — use the provider's headless mode instead
+**When NOT to use ACP stdio adapters:**
+- ❌ Detached background execution — use the provider's headless or WebSocket server mode
 - ❌ CI/CD pipelines — use `grok -p` or `dsh --profile headless`
 - ❌ Fire-and-forget tasks — use headless mode with `--output-format json`
+- ❌ Agent should outlive orchestrator — use `grok agent serve` (WebSocket server mode)
 
-## Headless Mode Alternatives
+## Headless and Server Mode Alternatives
 
-For scenarios that don't require real-time streaming:
+For scenarios that don't require real-time stdio streaming:
 
-| Provider | Headless Command | Output |
-|---|---|---|
-| **Grok Build** | `grok -p "prompt" --output-format json` | Single JSON result |
-| **Grok Build** | `grok -p "prompt" --output-format streaming-json` | NDJSON stream |
-| **DeepSeek** | `dsh --profile headless "job" --json` | NDJSON events |
-| **DeepSeek** | `dsh --profile headless "job" --session-id <id>` | Resume session |
+| Provider | Mode | Command | Output |
+|---|---|---|---|
+| **Grok Build** | Headless | `grok -p "prompt" --output-format json` | Single JSON result |
+| **Grok Build** | Headless streaming | `grok -p "prompt" --output-format streaming-json` | NDJSON stream |
+| **Grok Build** | WebSocket server | `grok agent serve --bind 127.0.0.1:2419 --secret <token>` | Persistent server |
+| **Grok Build** | WebSocket relay | `grok agent headless --grok-ws-url wss://relay` | Remote access |
+| **DeepSeek** | Headless | `dsh --profile headless "job" --json` | NDJSON events |
+| **DeepSeek** | Headless resume | `dsh --profile headless "job" --session-id <id>` | Resume session |
 
 ## Why no CLI wrapper adapters?
 
