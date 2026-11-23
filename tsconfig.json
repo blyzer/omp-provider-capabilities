@@ -23,8 +23,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "packages/**/*.ts",
-    "tests/**/*.ts"
+    "packages/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist", "../../omp"]
+  "exclude": ["node_modules", "dist", "../../omp", "packages/*/tests/**", "tests/**"]
 }
