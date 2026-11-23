@@ -328,36 +328,38 @@ function getSessionList(orchestrator?: HarnessOrchestrator): string {
 }
 
 /**
- * Get settings help text.
+ * Get settings help text using auto-discovery.
  */
 function getSettingsHelp(): string {
+	// Try to use the auto-discovery summary from core
+	try {
+		const { getUnifiedSettingsSummary } = require("@omp-provider-capabilities/core");
+		if (typeof getUnifiedSettingsSummary === "function") {
+			return getUnifiedSettingsSummary();
+		}
+	} catch {
+		// Fall through to static help
+	}
+
 	return `## @omp-provider-capabilities Settings
 
-Configure all 19 packages under a single namespace in \`~/.omp/agent/config.yml\`:
+Settings are auto-discovered from installed packages. Each package declares its settings in \`package.json\` under \`omp.settings\`.
+
+Configure in \`~/.omp/agent/config.yml\`:
 
 \`\`\`yaml
 ompProviderCapabilities:
-  batch:
-    enabled: true
-    maxConcurrency: 5
-    timeout: 3600
-    pollInterval: 30
+  core:
+    ui:
+      language: "en"    # en, es, zh, pt
   harness:
-    enabled: true
-    maxConcurrentSessions: 3
-    defaultSandbox: "native"
-    useSandbox: false
     daemon:
-      enabled: false          # Enable persistent session daemon
-      timeout: 300            # Idle timeout in seconds
-      maxSessions: 10         # Max sessions managed
-  sandbox:
-    ovnfsPath: ""             # Auto-detected if empty
-    e2bApiUrl: ""             # Empty = E2B cloud
-    e2bApiKey: ""             # For VibeMon/E2B sandboxes
-  credentials:
-    keychainEnabled: true
-    sanitizeEnv: true
+      enabled: false
+      timeout: 300
+      maxSessions: 10
+    sandbox:
+      provider: "native"
+      useSandbox: false
   anthropic:
     batch:
       enabled: true

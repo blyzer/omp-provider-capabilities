@@ -17,7 +17,19 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "settings": {
+      "batch.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable OpenRouter batch API"
+      },
+      "tools.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable OpenRouter server tools"
+      }
+    }
   },
   "files": [
     "LICENSE",

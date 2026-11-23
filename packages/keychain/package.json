@@ -11,6 +11,18 @@
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0"
   },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable macOS Keychain adapter"
+      }
+    }
+  },
   "files": [
     "LICENSE",
     "src/",

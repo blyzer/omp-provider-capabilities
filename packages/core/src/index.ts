@@ -127,3 +127,20 @@ export type {
   ProviderBatchSettings,
   ProviderToolSettings,
 } from "./settings.js";
+
+// Auto-discovery settings registry
+export {
+  discoverPackages,
+  getAllSettings,
+  getPackageSettings,
+  getUnifiedSettingsSummary,
+  getUiLanguage,
+  setSettingValue,
+  BUILTIN_SETTINGS,
+} from "./settings-registry.js";
+export type {
+  PluginSettingSchema,
+  PackageSettingsDeclaration,
+  SettingValue,
+  DiscoveredPackage,
+} from "./settings-registry.js";

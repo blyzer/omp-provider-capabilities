@@ -16,6 +16,19 @@
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
   },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "ui.language": {
+        "type": "enum",
+        "values": ["en", "es", "zh", "pt"],
+        "default": "en",
+        "description": "UI language for settings output"
+      }
+    }
+  },
   "files": [
     "LICENSE",
     "src/",
