@@ -9,7 +9,7 @@
 
 import { spawn, ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { AcpClient } from "../protocol/acp";
+import { AcpClient } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,

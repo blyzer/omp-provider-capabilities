@@ -1,15 +1,15 @@
 import { describe, test, expect } from "bun:test";
-import { OpenCodeAdapter, createOpenCodeAdapter } from "../../src/adapter/opencode.js";
+import { GrokBuildAdapter, createGrokBuildAdapter } from "../src/grok-build.js";
 
-describe("OpenCodeAdapter", () => {
+describe("GrokBuildAdapter", () => {
   test("has correct identity", () => {
-    const adapter = new OpenCodeAdapter();
-    expect(adapter.id).toBe("opencode");
-    expect(adapter.name).toBe("OpenCode");
+    const adapter = new GrokBuildAdapter();
+    expect(adapter.id).toBe("grok-build");
+    expect(adapter.name).toBe("Grok Build");
   });
 
   test("reports capabilities", () => {
-    const adapter = new OpenCodeAdapter();
+    const adapter = new GrokBuildAdapter();
     const caps = adapter.capabilities();
     expect(caps.persistentSessions).toBe(true);
     expect(caps.liveSteering).toBe(true);
@@ -21,22 +21,22 @@ describe("OpenCodeAdapter", () => {
     expect(caps.modelSelection).toBe(true);
     expect(caps.workspaceIsolation).toBe(true);
     expect(caps.concurrentSessions).toBe(true);
-    expect(caps.protocol).toBe("sdk");
+    expect(caps.protocol).toBe("acp");
   });
 
-  test("createOpenCodeAdapter factory works", () => {
-    const adapter = createOpenCodeAdapter();
-    expect(adapter).toBeInstanceOf(OpenCodeAdapter);
-    expect(adapter.id).toBe("opencode");
+  test("createGrokBuildAdapter factory works", () => {
+    const adapter = createGrokBuildAdapter();
+    expect(adapter).toBeInstanceOf(GrokBuildAdapter);
+    expect(adapter.id).toBe("grok-build");
   });
 
   test("dispose clears sessions", async () => {
-    const adapter = new OpenCodeAdapter();
+    const adapter = new GrokBuildAdapter();
     await adapter.dispose();
   });
 
   test("cancel emits session_cancelled event", async () => {
-    const adapter = new OpenCodeAdapter();
+    const adapter = new GrokBuildAdapter();
     let receivedEvent: any = null;
     adapter.on("event", (e: any) => {
       if (e.type === "session_cancelled") receivedEvent = e;
@@ -44,7 +44,7 @@ describe("OpenCodeAdapter", () => {
 
     const session = {
       id: "test_session",
-      harnessId: "opencode",
+      harnessId: "grok-build",
       state: "running" as const,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -59,10 +59,10 @@ describe("OpenCodeAdapter", () => {
   });
 
   test("status returns correct state", async () => {
-    const adapter = new OpenCodeAdapter();
+    const adapter = new GrokBuildAdapter();
     const session = {
       id: "test_session",
-      harnessId: "opencode",
+      harnessId: "grok-build",
       state: "running" as const,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -78,44 +78,43 @@ describe("OpenCodeAdapter", () => {
     expect(status.usage).toEqual({ inputTokens: 100, outputTokens: 200, requests: 1, durationMs: 5000 });
   });
 
-  test("start emits session_created event", async () => {
-    const adapter = new OpenCodeAdapter();
-    let receivedEvent: any = null;
-    adapter.on("event", (e: any) => {
-      if (e.type === "session_created") receivedEvent = e;
-    });
-
-    const session = await adapter.start({
-      task: "test task",
-      workspacePath: "/tmp/test",
-    });
-
-    expect(receivedEvent).not.toBeNull();
-    expect(receivedEvent.type).toBe("session_created");
-    expect(session.id).toContain("opencode_");
-    // State may be "running" because _runAgent starts immediately in the background
-    expect(["created", "running"]).toContain(session.state);
-  });
-
-  test("approve is a no-op", async () => {
-    const adapter = new OpenCodeAdapter();
-    await adapter.approve({
-      id: "test",
-      harnessId: "opencode",
-      state: "created",
+  test("approve is a no-op without ACP client", async () => {
+    const adapter = new GrokBuildAdapter();
+    const session = {
+      id: "test_session",
+      harnessId: "grok-build",
+      state: "running" as const,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    }, { toolName: "test", approved: true });
+    };
+
+    // Should not throw when there's no ACP client
+    await adapter.approve(session, { requestId: "perm_1", approved: true });
   });
 
-  test("send is a no-op", async () => {
-    const adapter = new OpenCodeAdapter();
-    await adapter.send({
-      id: "test",
-      harnessId: "opencode",
-      state: "created",
+  test("send throws without ACP client", async () => {
+    const adapter = new GrokBuildAdapter();
+    const session = {
+      id: "test_session",
+      harnessId: "grok-build",
+      state: "running" as const,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    }, { text: "hello" });
+    };
+
+    await expect(adapter.send(session, { content: "test" })).rejects.toThrow("No ACP client");
+  });
+
+  test("resume throws without remoteId", async () => {
+    const adapter = new GrokBuildAdapter();
+    const session = {
+      id: "test_session",
+      harnessId: "grok-build",
+      state: "completed" as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    await expect(adapter.resume(session)).rejects.toThrow("no remote ID");
   });
 });

@@ -6,7 +6,9 @@
  * - Advisor Tool (direct HTTP)
  * - Tool Search (direct HTTP)
  * - Programmatic Tool Calling (direct HTTP)
- * - Claude Code harness adapter (official SDK)
+ *
+ * For Claude Code harness, install separately:
+ *   omp plugin install @omp-provider-capabilities/claude-code
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
@@ -23,10 +25,6 @@ import {
   DEFAULT_DIRECT_HTTP_CONFIG,
   DirectHttpFeaturesConfig,
 } from "./direct-http.js";
-import { createClaudeCodeAdapter, ClaudeCodeAdapter } from "./claude-code.js";
-
-// Re-export Claude Code adapter for direct use
-export { createClaudeCodeAdapter, ClaudeCodeAdapter };
 
 export default function anthropicExtension(pi: ExtensionAPI) {
   const store = new BatchStore();

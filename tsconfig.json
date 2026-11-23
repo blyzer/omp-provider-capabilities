@@ -18,7 +18,17 @@
     "typeRoots": ["./node_modules/@types", "./packages/core/src/types"],
     "paths": {
       "@omp-provider-capabilities/core": ["./packages/core/src"],
-      "@omp-provider-capabilities/harness": ["./packages/harness/src"]
+      "@omp-provider-capabilities/harness": ["./packages/harness/src"],
+      "@omp-provider-capabilities/claude-code": ["./packages/claude-code/src"],
+      "@omp-provider-capabilities/codex": ["./packages/codex/src"],
+      "@omp-provider-capabilities/antigravity": ["./packages/antigravity/src"],
+      "@omp-provider-capabilities/muse-code-harness": ["./packages/muse-code-harness/src"],
+      "@omp-provider-capabilities/opencode-harness": ["./packages/opencode-harness/src"],
+      "@omp-provider-capabilities/grok-build": ["./packages/grok-build/src"],
+      "@omp-provider-capabilities/dsh": ["./packages/dsh/src"],
+      "@omp-provider-capabilities/kimi-code": ["./packages/kimi-code/src"],
+      "@omp-provider-capabilities/kiro-harness": ["./packages/kiro-harness/src"],
+      "@omp-provider-capabilities/kilo-code": ["./packages/kilo-code/src"]
     }
   },
   "include": [

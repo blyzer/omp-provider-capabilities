@@ -1,15 +1,15 @@
 /**
- * Grok Build harness adapter using the shared ACP client.
+ * DeepSeek Harness (DSH) adapter using the shared ACP client.
  *
- * Implements HarnessDriver by spawning `grok agent stdio` and connecting
+ * Implements HarnessDriver by spawning `dsh acp` and connecting
  * the ACP protocol client for session management, streaming, and cancellation.
  *
- * @see https://github.com/xai-org/grok-build
+ * @see https://github.com/deepseek-ai/deepseek-harness
  */
 
 import { spawn, ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { AcpClient, AcpSessionState } from "../protocol/acp";
+import { AcpClient } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -34,12 +34,12 @@ import type {
 } from "@omp-provider-capabilities/harness";
 
 // ============================================================================
-// Grok Build ACP Adapter
+// DSH ACP Adapter
 // ============================================================================
 
-export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
-  readonly id = "grok-build";
-  readonly name = "Grok Build";
+export class DshAdapter extends EventEmitter implements HarnessDriver {
+  readonly id = "dsh";
+  readonly name = "DeepSeek Harness";
 
   private _sessions = new Map<string, HarnessSession>();
   private _acpClients = new Map<string, AcpClient>();
@@ -48,12 +48,11 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
   private _usageStore = new Map<string, HarnessUsage>();
   private _sessionState = new Map<string, HarnessSessionState>();
   private _startTime = new Map<string, number>();
-  private _grokSessionIds = new Map<string, string>();
+  private _dshSessionIds = new Map<string, string>();
   private _eventQueues = new Map<string, HarnessEvent[]>();
-  private _resolvers = new Map<string, (value: void) => void>();
 
-  /** Path to the Grok Build executable */
-  private _binaryPath = process.env.GROK_BUILD_PATH || "grok";
+  /** Path to the DSH executable */
+  private _binaryPath = process.env.DSH_PATH || "dsh";
 
   capabilities(): HarnessCapabilities {
     return {
@@ -74,7 +73,7 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
 
   async start(request: HarnessTaskRequest): Promise<HarnessSession> {
     const now = new Date().toISOString();
-    const sessionId = `grok_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const sessionId = `dsh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     const session: HarnessSession = {
       id: sessionId,
@@ -94,15 +93,12 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     this._startTime.set(sessionId, Date.now());
     this._eventQueues.set(sessionId, []);
 
-    // Spawn the Grok Build ACP process
+    // Spawn the DSH ACP process
     const env = { ...process.env, ...(request.env || {}) };
-    if (request.workspacePath) {
-      env.CWD = request.workspacePath;
-    }
 
     const child = spawn(
       this._binaryPath,
-      ["agent", "stdio"],
+      ["acp"],
       {
         cwd: request.workspacePath || process.cwd(),
         env,
@@ -123,21 +119,19 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     this._acpClients.set(sessionId, acpClient);
 
     // Initialize ACP connection
-    const capabilities = await acpClient.initialize();
+    await acpClient.initialize();
 
     // Create ACP session
     const acpSession = await acpClient.createSession({
       model: request.model,
-      system: request.thinkingLevel ? `Thinking level: ${request.thinkingLevel}` : undefined,
     });
 
-    this._grokSessionIds.set(sessionId, acpSession.sessionId);
+    this._dshSessionIds.set(sessionId, acpSession.sessionId);
     session.remoteId = acpSession.sessionId;
 
-    // Wire up ACP events to HarnessEvent normalization
+    // Wire up ACP events
     this._wireAcpEvents(sessionId, acpClient);
 
-    // Handle process exit
     child.on("exit", (code) => this._handleProcessExit(sessionId, code));
     child.stderr!.on("data", (chunk) => {
       const stderr = chunk.toString().trim();
@@ -161,7 +155,6 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     };
     this.emit("event", createdEvent);
 
-    // Send the initial prompt
     if (request.task) {
       await this.send(session, { content: request.task });
     }
@@ -171,11 +164,8 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
 
   async resume(session: HarnessSession): Promise<HarnessSession> {
     const existing = this._sessions.get(session.id);
-    if (existing) {
-      return existing;
-    }
+    if (existing) return existing;
 
-    // Resume via ACP session ID
     if (!session.remoteId) {
       throw new Error(`Session ${session.id} has no remote ID for resumption`);
     }
@@ -194,10 +184,9 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     this._startTime.set(session.id, Date.now());
     this._eventQueues.set(session.id, []);
 
-    // Spawn and resume
     const child = spawn(
       this._binaryPath,
-      ["agent", "stdio"],
+      ["acp"],
       {
         cwd: session.workspacePath || process.cwd(),
         env: { ...process.env },
@@ -219,7 +208,7 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     await acpClient.initialize();
     const acpSession = await acpClient.resumeSession(session.remoteId);
 
-    this._grokSessionIds.set(session.id, acpSession.sessionId);
+    this._dshSessionIds.set(session.id, acpSession.sessionId);
     resumedSession.remoteId = acpSession.sessionId;
 
     this._wireAcpEvents(session.id, acpClient);
@@ -249,14 +238,13 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     const turnId = `turn_${Date.now()}`;
     const turnNumber = this._turnCounters.get(session.id) || 1;
 
-    const turnEvent: TurnStartedEvent = {
+    this.emit("event", {
       type: "turn_started",
       timestamp: new Date().toISOString(),
       sessionId: session.id,
       turnId,
       turnNumber,
-    };
-    this.emit("event", turnEvent);
+    } as TurnStartedEvent);
 
     await acpClient.sendPrompt(input.content);
   }
@@ -311,11 +299,7 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
   async cancel(session: HarnessSession): Promise<void> {
     const acpClient = this._acpClients.get(session.id);
     if (acpClient) {
-      try {
-        await acpClient.cancel();
-      } catch {
-        // Ignore cancellation errors
-      }
+      try { await acpClient.cancel(); } catch { /* ignore */ }
     }
 
     const child = this._processes.get(session.id);
@@ -328,12 +312,11 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     session.state = "cancelled";
     session.updatedAt = now;
 
-    const cancelledEvent: SessionCancelledEvent = {
+    this.emit("event", {
       type: "session_cancelled",
       timestamp: now,
       sessionId: session.id,
-    };
-    this.emit("event", cancelledEvent);
+    } as SessionCancelledEvent);
   }
 
   async approve(session: HarnessSession, decision: ApprovalDecision): Promise<void> {
@@ -342,9 +325,7 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
 
     try {
       await acpClient.respondPermission(decision.requestId, decision.approved);
-    } catch {
-      // Ignore approval errors
-    }
+    } catch { /* ignore */ }
 
     this.emit("event", {
       type: "permission_resolved",
@@ -364,9 +345,7 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     }
 
     for (const [, child] of this._processes) {
-      if (!child.killed) {
-        child.kill("SIGTERM");
-      }
+      if (!child.killed) { child.kill("SIGTERM"); }
     }
 
     this._sessions.clear();
@@ -376,9 +355,8 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
     this._usageStore.clear();
     this._sessionState.clear();
     this._startTime.clear();
-    this._grokSessionIds.clear();
+    this._dshSessionIds.clear();
     this._eventQueues.clear();
-    this._resolvers.clear();
   }
 
   // ============================================================================
@@ -402,19 +380,18 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
 
     acpClient.on("tool_use", ({ toolCall }: { toolCall: { toolCallId: string; name: string; input: Record<string, unknown> } }) => {
       toolCallCount++;
-      const execId = `exec_${toolCallCount}`;
       this.emit("event", {
         type: "tool_requested",
         timestamp: new Date().toISOString(),
         sessionId,
         turnId: currentTurnId,
-        toolExecutionId: execId,
+        toolExecutionId: `exec_${toolCallCount}`,
         toolName: toolCall.name,
         parameters: toolCall.input || {},
       } as ToolRequestedEvent);
     });
 
-    acpClient.on("tool_result", ({ toolResult }: { toolResult: { toolCallId: string; output: string; success: boolean } }) => {
+    acpClient.on("tool_result", ({ toolResult }: { toolResult: { toolCallId: string; success: boolean } }) => {
       this.emit("event", {
         type: "tool_completed",
         timestamp: new Date().toISOString(),
@@ -521,6 +498,6 @@ export class GrokBuildAdapter extends EventEmitter implements HarnessDriver {
   }
 }
 
-export function createGrokBuildAdapter(): GrokBuildAdapter {
-  return new GrokBuildAdapter();
+export function createDshAdapter(): DshAdapter {
+  return new DshAdapter();
 }

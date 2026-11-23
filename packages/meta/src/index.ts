@@ -20,4 +20,5 @@ export default function metaExtension(pi: ExtensionAPI) {
   });
 }
 export { MetaAgentSDK } from './agent-sdk';
-export { MuseCodeAdapter, createMuseCodeAdapter } from './muse-code';
+// For Muse Code harness, install separately:
+//   omp plugin install @omp-provider-capabilities/muse-code-harness

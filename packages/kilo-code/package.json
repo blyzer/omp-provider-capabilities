@@ -1,0 +1,56 @@
+{
+  "name": "@omp-provider-capabilities/kilo-code",
+  "version": "0.1.0",
+  "description": "kilo code harness adapter",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
+    "directory": "packages/kilo-code"
+  },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/kilo-code",
+  "bugs": {
+    "url": "https://github.com/blyzer/omp-provider-capabilities/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "kilo-code",
+    "harness",
+    "acp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@omp-provider-capabilities/harness": "^0.3.0"
+  },
+  "omp": {
+    "extensions": [
+      {
+        "entry": "src/index.ts"
+      }
+    ],
+    "settings": [
+      {
+        "key": "kilo-code.enabled",
+        "type": "boolean",
+        "default": true,
+        "description": "Enable kilo-code harness adapter"
+      }
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

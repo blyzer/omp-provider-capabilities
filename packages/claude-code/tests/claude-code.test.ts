@@ -6,7 +6,7 @@
  */
 
 import { expect, test } from "bun:test";
-import { ClaudeCodeAdapter, createClaudeCodeAdapter } from "../src/claude-code";
+import { ClaudeCodeAdapter, createClaudeCodeAdapter } from "../src/claude-code.js";
 
 test("ClaudeCodeAdapter > has correct identity", () => {
   const adapter = new ClaudeCodeAdapter();

@@ -1,19 +1,24 @@
 /**
  * Harness infrastructure — driver contract, types, session management,
- * protocol clients, and ACP-based harness adapters.
+ * and shared protocol clients (ACP, JSON-RPC).
  *
- * All 23 CLI wrapper adapters were removed because they were subprocess-based
- * CLI wrappers that duplicated what OMP already provides natively via direct
- * API integrations (cursor.ts 7,599 lines, devin.ts 906 lines, etc.).
+ * This package is the foundation for all harness adapters. Each harness
+ * adapter is now a separate independently installable package:
  *
- * The remaining adapters use the Agent Client Protocol (ACP) — a standardized
- * protocol for IDE-to-agent communication. ACP requires the orchestrator to
- * maintain an active stdio connection to the agent process. This is by design:
- * ACP is for IDE/tool integration, not detached service execution.
+ * - @omp-provider-capabilities/claude-code — Claude Code via @anthropic-ai/claude-agent-sdk
+ * - @omp-provider-capabilities/codex — OpenAI Codex via @openai/agents
+ * - @omp-provider-capabilities/antigravity — Google Antigravity via @google/adk
+ * - @omp-provider-capabilities/muse-code-harness — Meta Muse Code via @muse-code/sdk
+ * - @omp-provider-capabilities/opencode-harness — OpenCode via @opencode/sdk
+ * - @omp-provider-capabilities/copilot — GitHub Copilot via @microsoft/copilot-sdk
+ * - @omp-provider-capabilities/grok-build — xAI Grok Build via ACP
+ * - @omp-provider-capabilities/dsh — DeepSeek Harness via ACP
+ * - @omp-provider-capabilities/kimi-code — Kimi Code via ACP
+ * - @omp-provider-capabilities/kiro-harness — Kiro via ACP
+ * - @omp-provider-capabilities/kilo-code — Kilo Code via ACP
  *
- * For fire-and-forget scenarios, use the provider's headless mode instead:
- * - Grok Build: `grok -p "prompt" --output-format json`
- * - DeepSeek: `dsh --profile headless "job" --json`
+ * Install only what you need:
+ *   omp plugin install @omp-provider-capabilities/claude-code
  */
 
 export * from "./types";
@@ -23,13 +28,3 @@ export * from "./session";
 // Protocol layer — shared infrastructure for ACP-compatible harnesses
 export * from "./protocol/jsonrpc";
 export * from "./protocol/acp";
-
-// ACP-based harness adapters
-export { GrokBuildAdapter, createGrokBuildAdapter } from "./adapter/grok-build";
-export { DshAdapter, createDshAdapter } from "./adapter/dsh";
-export { KimiCodeAdapter, createKimiCodeAdapter } from "./adapter/kimi-code";
-export { KiroAdapter, createKiroAdapter } from "./adapter/kiro";
-export { KiloCodeAdapter, createKiloCodeAdapter } from "./adapter/kilo-code";
-
-// SDK-based harness adapter
-export { OpenCodeAdapter, createOpenCodeAdapter } from "./adapter/opencode";

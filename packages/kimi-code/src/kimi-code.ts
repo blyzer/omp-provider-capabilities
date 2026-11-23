@@ -1,15 +1,15 @@
 /**
- * Kilo Code adapter using the shared ACP client.
+ * Kimi Code adapter using the shared ACP client.
  *
- * Implements HarnessDriver by spawning `kilo acp` and connecting
+ * Implements HarnessDriver by spawning `kimi acp` and connecting
  * the ACP protocol client for session management, streaming, and cancellation.
  *
- * @see https://github.com/kilo-code/kilo
+ * @see https://github.com/MoonshotAI/kimi-code
  */
 
 import { spawn, ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { AcpClient } from "../protocol/acp";
+import { AcpClient } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -33,9 +33,9 @@ import type {
   SessionCancelledEvent,
 } from "@omp-provider-capabilities/harness";
 
-export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
-  readonly id = "kilo-code";
-  readonly name = "Kilo Code";
+export class KimiCodeAdapter extends EventEmitter implements HarnessDriver {
+  readonly id = "kimi-code";
+  readonly name = "Kimi Code";
 
   private _sessions = new Map<string, HarnessSession>();
   private _acpClients = new Map<string, AcpClient>();
@@ -44,10 +44,10 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
   private _usageStore = new Map<string, HarnessUsage>();
   private _sessionState = new Map<string, HarnessSessionState>();
   private _startTime = new Map<string, number>();
-  private _kiloSessionIds = new Map<string, string>();
+  private _kimiSessionIds = new Map<string, string>();
   private _eventQueues = new Map<string, HarnessEvent[]>();
 
-  private _binaryPath = process.env.KILO_CODE_PATH || "kilo";
+  private _binaryPath = process.env.KIMI_CODE_PATH || "kimi";
 
   capabilities(): HarnessCapabilities {
     return {
@@ -68,7 +68,7 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
 
   async start(request: HarnessTaskRequest): Promise<HarnessSession> {
     const now = new Date().toISOString();
-    const sessionId = `kilo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const sessionId = `kimi_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     const session: HarnessSession = {
       id: sessionId,
@@ -107,7 +107,7 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
 
     await acpClient.initialize();
     const acpSession = await acpClient.createSession({ model: request.model });
-    this._kiloSessionIds.set(sessionId, acpSession.sessionId);
+    this._kimiSessionIds.set(sessionId, acpSession.sessionId);
     session.remoteId = acpSession.sessionId;
 
     this._wireAcpEvents(sessionId, acpClient);
@@ -167,7 +167,7 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
 
     await acpClient.initialize();
     const acpSession = await acpClient.resumeSession(session.remoteId);
-    this._kiloSessionIds.set(session.id, acpSession.sessionId);
+    this._kimiSessionIds.set(session.id, acpSession.sessionId);
     resumed.remoteId = acpSession.sessionId;
 
     this._wireAcpEvents(session.id, acpClient);
@@ -270,7 +270,7 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
     for (const [, c] of this._processes) { if (!c.killed) c.kill("SIGTERM"); }
     this._sessions.clear(); this._acpClients.clear(); this._processes.clear();
     this._turnCounters.clear(); this._usageStore.clear(); this._sessionState.clear();
-    this._startTime.clear(); this._kiloSessionIds.clear(); this._eventQueues.clear();
+    this._startTime.clear(); this._kimiSessionIds.clear(); this._eventQueues.clear();
   }
 
   private _wireAcpEvents(sessionId: string, acpClient: AcpClient): void {
@@ -344,6 +344,6 @@ export class KiloCodeAdapter extends EventEmitter implements HarnessDriver {
   }
 }
 
-export function createKiloCodeAdapter(): KiloCodeAdapter {
-  return new KiloCodeAdapter();
+export function createKimiCodeAdapter(): KimiCodeAdapter {
+  return new KimiCodeAdapter();
 }
