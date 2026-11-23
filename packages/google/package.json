@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/google",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Google provider extension: Antigravity CLI harness, Gemini models, Vertex AI",
   "type": "module",
   "main": "src/index.ts",
