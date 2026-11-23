@@ -8,7 +8,6 @@
 
 export * from "./types";
 export * from "./driver";
-export * from "./registry";
 export * from "./session";
 export * from "./orchestrator";
 export * from "./extension";
@@ -36,8 +35,6 @@ export * from "./adapter/muse-code";
 export * from "./adapter/junie";
 export * from "./adapter/antigravity";
 export * from "./sandbox";
-export { NativeIsolationSandbox, createNativeIsolationSandbox, detectNativeBackend, isNativeIsolationAvailable } from "./sandbox/just-bash";
-export { OvnfsSandbox, createOvnfsSandbox, isOvnfsAvailable } from "./sandbox/ovnfs";
 export * from "./sandbox/vercel";
 export * from "./sandbox/e2b";
 export * from "./ai-sdk-types";

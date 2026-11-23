@@ -52,3 +52,4 @@ export default function kimiExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { KimiAgentSDK } from './agent-sdk';

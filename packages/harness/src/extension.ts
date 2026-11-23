@@ -11,8 +11,8 @@
 import {
 	HarnessOrchestrator,
 	type OrchestratorConfig,
+	harnessRegistry,
 } from "./orchestrator";
-import { harnessRegistry } from "./registry";
 import { createOmpRpcAdapter } from "./adapter/omp-rpc";
 import { createClaudeCodeAdapter } from "./adapter/claude-code";
 import { createCodexAppServerAdapter } from "./adapter/codex-app-server";

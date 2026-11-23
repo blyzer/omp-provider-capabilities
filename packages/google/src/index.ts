@@ -55,3 +55,4 @@ export default function googleExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { GoogleAgentSDK } from './agent-sdk';

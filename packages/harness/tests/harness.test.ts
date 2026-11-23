@@ -4,8 +4,9 @@
 
 import {
 	HarnessRegistry,
+	harnessRegistry,
 	type HarnessSelectionCriteria,
-} from "../src/registry";
+} from "../src/orchestrator";
 import type { HarnessDriver } from "../src/driver";
 import type { HarnessCapabilities, HarnessSession, HarnessStatus } from "../src/types";
 import { checkCapability, requireCapability } from "../src/driver";
@@ -887,191 +888,7 @@ describe("HarnessRegistry with all adapters", () => {
 	});
 });
 
-describe("NativeIsolationSandbox", () => {
-	const tmpDir = "/tmp/junie-sandbox-test-" + Date.now();
 
-	beforeAll(async () => {
-		// Create temp directory for sandbox tests
-		const { execSync } = require("node:child_process");
-		execSync(`mkdir -p "${tmpDir}"`);
-	});
-
-	afterAll(async () => {
-		const { execSync } = require("node:child_process");
-		execSync(`rm -rf "${tmpDir}"`);
-	});
-
-	it("creates sandbox with workspace path", () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		expect(sandbox.workspacePath).toContain("junie-sandbox-test");
-	});
-
-	it("restricts paths to workspace", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		// Path outside workspace should throw
-		try {
-			await sandbox.readTextFile("/etc/passwd");
-			expect(false).toBe(true); // Should not reach here
-		} catch (e: any) {
-			expect(e.message).toContain("outside sandbox workspace");
-		}
-	});
-
-	it("writes and reads files", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		await sandbox.writeTextFile("test.txt", "hello world");
-		const content = await sandbox.readTextFile("test.txt");
-		expect(content).toBe("hello world");
-		await sandbox.destroy();
-	});
-
-	it("lists directory entries", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		await sandbox.writeTextFile("list-test.txt", "data");
-		const entries = await sandbox.listDirectory(".");
-		expect(entries).not.toBeNull();
-		expect(entries!.some((e: any) => e.name === "list-test.txt")).toBe(true);
-		await sandbox.deleteFile("list-test.txt");
-		await sandbox.destroy();
-	});
-
-	it("stats files", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		await sandbox.writeTextFile("stat-test.txt", "x");
-		const stat = await sandbox.stat("stat-test.txt");
-		expect(stat).not.toBeNull();
-		expect(stat!.isFile).toBe(true);
-		expect(stat!.size).toBe(1);
-		await sandbox.deleteFile("stat-test.txt");
-		await sandbox.destroy();
-	});
-
-	it("rejects disallowed commands", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-			allowedCommands: ["echo"],
-		});
-		try {
-			await sandbox.run({ command: "rm", args: ["-rf", "/"] });
-			expect(false).toBe(true);
-		} catch (e: any) {
-			expect(e.message).toContain("not allowed");
-		}
-		await sandbox.destroy();
-	});
-
-	it("runs allowed commands", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		const result = await sandbox.run({ command: "echo", args: ["hello"] });
-		expect(result.exitCode).toBe(0);
-		expect(result.stdout.trim()).toBe("hello");
-		await sandbox.destroy();
-	});
-
-	it("throws after destroy", async () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		await sandbox.destroy();
-		try {
-			await sandbox.readTextFile("test.txt");
-			expect(false).toBe(true);
-		} catch (e: any) {
-			expect(e.message).toBe("Sandbox has been destroyed");
-		}
-	});
-
-	it("restricted sandbox blocks lifecycle methods", () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		const restricted = sandbox.restricted();
-		try {
-			restricted.destroy();
-			expect(false).toBe(true);
-		} catch (e: any) {
-			expect(e.message).toContain("restricted");
-		}
-		sandbox.destroy();
-	});
-
-	it("strips sensitive env vars", () => {
-		const { NativeIsolationSandbox } = require("../src/sandbox/just-bash");
-		const sandbox = new NativeIsolationSandbox({
-			provider: "native" as const,
-			workspacePath: tmpDir,
-			agentId: "test-" + Date.now(),
-		});
-		expect(sandbox.env["ANTHROPIC_API_KEY"]).toBeUndefined();
-		expect(sandbox.env["OPENAI_API_KEY"]).toBeUndefined();
-		sandbox.destroy();
-	});
-});
-
-describe("createSandbox factory", () => {
-	it("creates native sandbox", async () => {
-		const { createSandbox } = require("../src/sandbox");
-		const sandbox = await createSandbox({
-			provider: "native",
-			workspacePath: "/tmp",
-			agentId: "test-factory",
-		});
-		expect(sandbox.workspacePath).toBe("/tmp");
-		await sandbox.destroy();
-	});
-
-	it("rejects unknown provider", async () => {
-		const { createSandbox } = require("../src/sandbox");
-		try {
-			await createSandbox({
-				provider: "unknown" as any,
-				workspacePath: "/tmp",
-			});
-			expect(false).toBe(true);
-		} catch (e: any) {
-			expect(e.message).toContain("Unknown sandbox provider");
-		}
-	});
-});
 
 describe("AISDKHarnessAgent", () => {
 	it("creates agent with harness ID", () => {
@@ -1244,51 +1061,7 @@ describe("AI SDK event conversion", () => {
 	});
 });
 
-describe("OvnfsSandbox", () => {
-	it("exports createOvnfsSandbox and isOvnfsAvailable", () => {
-		const ovnfs = require("../src/sandbox/ovnfs");
-		expect(typeof ovnfs.createOvnfsSandbox).toBe("function");
-		expect(typeof ovnfs.isOvnfsAvailable).toBe("function");
-		expect(typeof ovnfs.OvnfsSandbox).toBe("function");
-	});
 
-	it("isOvnfsAvailable returns null when not installed", async () => {
-		const { isOvnfsAvailable } = require("../src/sandbox/ovnfs");
-		// ovnfs is unlikely to be on PATH in CI
-		const result = await isOvnfsAvailable();
-		// Result is either a path or null — both are valid
-		expect(result === null || typeof result === "string").toBe(true);
-	});
-
-	it("createOvnfsSandbox throws when ovnfs not found", async () => {
-		const { createOvnfsSandbox } = require("../src/sandbox/ovnfs");
-		try {
-			await createOvnfsSandbox({
-				provider: "ovnfs" as const,
-				workspacePath: "/tmp",
-			});
-			// If we get here, ovnfs is installed — that's fine
-		} catch (e: any) {
-			expect(e.message).toContain("ovnfs binary not found");
-		}
-	});
-});
-
-describe("createSandbox factory with ovnfs", () => {
-	it("accepts ovnfs provider in config", async () => {
-		const { createSandbox } = require("../src/sandbox");
-		try {
-			await createSandbox({
-				provider: "ovnfs",
-				workspacePath: "/tmp",
-			});
-			// If ovnfs is installed, sandbox is created
-		} catch (e: any) {
-			// If ovnfs is not installed, it throws — that's expected
-			expect(e.message).toContain("ovnfs");
-		}
-	});
-});
 
 describe("MuseCodeAdapter", () => {
 	it("has correct identity", () => {

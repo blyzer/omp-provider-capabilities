@@ -2,7 +2,7 @@
 #
 # Publish omp-provider-capabilities packages to npm.
 #
-# This script publishes all 11 packages to the npm registry.
+# This script publishes all 24 packages to the npm registry.
 # OMPv1 extensions load as .ts files directly, so npm publish is
 # optional — it's only needed for distribution via npm install.
 #
@@ -29,10 +29,9 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-# All packages in publish order (dependencies first)
+# 13 packages: core, harness, and 11 provider packages
 PACKAGES=(
   "core"
-  "keychain"
   "anthropic"
   "openai"
   "xai"
@@ -42,6 +41,14 @@ PACKAGES=(
   "mistral"
   "cloudflare"
   "harness"
+  "deepseek"
+  "devin"
+  "google"
+  "junie"
+  "kilo"
+  "kimi"
+  "kiro"
+  "meta"
 )
 
 usage() {

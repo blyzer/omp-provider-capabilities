@@ -605,12 +605,12 @@ export const BUILTIN_SETTINGS: Record<string, Record<string, PluginSettingSchema
 			max: 100,
 			description: "Maximum sessions managed by daemon",
 		},
-		"sandbox.provider": {
-			type: "enum",
-			values: ["native", "ovnfs", "vercel", "e2b"],
-			default: "native",
-			description: "Default sandbox provider",
-		},
+  "sandbox.provider": {
+            type: "enum",
+            values: ["vercel", "e2b"],
+            default: "e2b",
+            description: "Default sandbox provider (vercel or e2b for VM isolation)",
+        },
 		"sandbox.useSandbox": {
 			type: "boolean",
 			default: false,
@@ -696,13 +696,6 @@ export const BUILTIN_SETTINGS: Record<string, Record<string, PluginSettingSchema
 			type: "boolean",
 			default: true,
 			description: "Enable Cloudflare async batch",
-		},
-	},
-	keychain: {
-		"enabled": {
-			type: "boolean",
-			default: true,
-			description: "Enable macOS Keychain adapter",
 		},
 	},
 };

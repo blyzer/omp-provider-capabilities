@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/openrouter",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "OpenRouter provider extension: batch execution, server tools (shell, web search).",
   "type": "module",
   "main": "src/index.ts",
@@ -46,7 +46,6 @@
     "omp-plugin",
     "omp-extension",
     "oh-my-pi"
-  ]
-,
+  ],
   "license": "MIT"
 }

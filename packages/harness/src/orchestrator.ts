@@ -16,10 +16,101 @@ import type {
 	HarnessStatus,
 	ApprovalDecision,
 } from "./types";
-import { HarnessRegistry, type HarnessSelectionCriteria } from "./registry";
 import { SessionManager } from "./session";
 import type { SandboxConfig, SandboxSession } from "./sandbox";
 import { createSandbox } from "./sandbox";
+
+/** Criteria for selecting a harness. */
+export interface HarnessSelectionCriteria {
+	/** Preferred harness ID. */
+	harnessId?: string;
+	/** Preferred protocol. */
+	protocol?: string;
+	/** Preferred capabilities. */
+	capabilities?: string[];
+	/** Require cancellation support. */
+	requiresCancellation?: boolean;
+	/** Require permissions support. */
+	requiresPermissions?: boolean;
+	/** Preferred harness order. */
+	preferredHarnesses?: string[];
+}
+
+/**
+ * Simple in-memory harness registry.
+ * OMP handles tool aggregation natively — this is only for the orchestrator convenience layer.
+ * @deprecated OMP aggregates tools from all extensions natively. This registry is kept only for the orchestrator convenience feature.
+ */
+export class HarnessRegistry {
+	private drivers = new Map<string, HarnessDriver>();
+
+	register(driver: HarnessDriver): void {
+		this.drivers.set(driver.id, driver);
+	}
+
+	unregister(id: string): void {
+		this.drivers.delete(id);
+	}
+
+	get(id: string): HarnessDriver | undefined {
+		return this.drivers.get(id);
+	}
+
+	list(): HarnessDriver[] {
+		return Array.from(this.drivers.values());
+	}
+
+	findByProtocol(protocol: string): HarnessDriver[] {
+		return this.list().filter((d) => d.capabilities().protocol === protocol);
+	}
+
+	findByCapability(capability: string): HarnessDriver[] {
+		return this.list().filter((d) => {
+			const caps = d.capabilities();
+			return Object.keys(caps).some((key) => caps[key as keyof typeof caps] === true);
+		});
+	}
+
+	select(criteria: HarnessSelectionCriteria): { driver: HarnessDriver } | null {
+		let candidates = this.list();
+
+		// Filter by harness ID
+		if (criteria.harnessId) {
+			const driver = this.drivers.get(criteria.harnessId);
+			if (driver) return { driver };
+		}
+
+		// Filter by protocol
+		if (criteria.protocol) {
+			candidates = candidates.filter((d) => d.capabilities().protocol === criteria.protocol);
+		}
+
+		// Filter by required cancellation
+		if (criteria.requiresCancellation) {
+			candidates = candidates.filter((d) => d.capabilities().cancellation === true);
+		}
+
+		// Filter by required permissions
+		if (criteria.requiresPermissions) {
+			candidates = candidates.filter((d) => d.capabilities().permissionHandling === true);
+		}
+
+		if (candidates.length === 0) return null;
+
+		// Apply preference order
+		if (criteria.preferredHarnesses && criteria.preferredHarnesses.length > 0) {
+			for (const pref of criteria.preferredHarnesses) {
+				const found = candidates.find((d) => d.id === pref);
+				if (found) return { driver: found };
+			}
+		}
+
+		return { driver: candidates[0] };
+	}
+}
+
+/** Global harness registry singleton (deprecated — OMP handles tool aggregation natively). */
+export const harnessRegistry = new HarnessRegistry();
 
 /**
  * Configuration for the orchestrator.

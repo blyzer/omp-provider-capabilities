@@ -13,28 +13,16 @@
  *
  * | Provider | Isolation Level | Use Case |
  * |---|---|---|
- * | **NativeIsolationSandbox** | Apfs/Btrfs/ZFS clone | OMPv1 native isolation (preferred) |
- * | **OvnfsSandbox** | Copy-on-write checkout | Filesystem isolation, native to OMP1 |
  * | **E2BSandbox** | Firecracker microVM | Execution isolation (E2B cloud or VibeMon self-hosted) |
  * | **VercelSandbox** | VM isolation | Production use via `@ai-sdk/sandbox-vercel` |
  *
- * ## OMPv1 Native Isolation
+ * ## Note on OMPv1 Native Isolation
  *
- * The `native` provider delegates to OMPv1's `IsoBackendKind` backends:
- * - **Apfs** (macOS): Native clone-based isolation
- * - **Btrfs** (Linux): Subvolume-based copy-on-write
- * - **ZFS** (macOS/Linux): Snapshot-based isolation
- * - **Overlayfs** (Linux): Overlay filesystem isolation
- * - **Projfs** (Windows): Projected filesystem isolation
- *
- * This is the preferred provider when running inside OMPv1, as it provides
- * true filesystem-level isolation without VM overhead.
- *
- * ## Two-Layer Isolation
- *
- * For full isolation matching Vercel AI SDK harness capabilities, combine:
- * - **OVNFS** for filesystem isolation (copy-on-write checkouts)
- * - **VibeMon/E2B** for execution isolation (hardware-virtualized microVMs)
+ * OMPv1 provides native isolation via `IsoBackendKind` (Apfs, Btrfs, ZFS,
+ * Overlayfs, Projfs) and OVNFS for copy-on-write filesystem checkouts.
+ * Those are handled by OMPv1 core — this sandbox layer provides cross-platform
+ * VM-based isolation for environments where OMPv1 native backends are not
+ * available (e.g., containerized environments).
  *
  * VibeMon (`stencil-hq/vibemon`) is created by the OMP team and speaks the
  * E2B API, so the E2B SDK works with both E2B cloud and self-hosted VibeMon.
@@ -42,27 +30,16 @@
  * ## Example
  *
  * ```typescript
- * import { createSandbox, isNativeIsolationAvailable } from "@omp-provider-capabilities/harness";
+ * import { createSandbox } from "@omp-provider-capabilities/harness";
  *
- * // Prefer OMPv1 native isolation, fall back to OVNFS or in-process
- * let provider: string;
- * if (isNativeIsolationAvailable()) {
- *   provider = "native";
- * } else {
- *   provider = "ovnfs";
- * }
  * const sandbox = await createSandbox({
- *   provider,
+ *   provider: "e2b",
  *   workspacePath: "/path/to/project",
- *   agentId: "harness-session-1",
  * });
  *
  * // Run a command in isolation
  * const result = await sandbox.run({ command: "npm", args: ["install"] });
  * console.log(result.stdout);
- *
- * // Read a file
- * const content = await sandbox.readTextFile("package.json");
  *
  * // Clean up
  * await sandbox.destroy();
@@ -150,15 +127,9 @@ export interface SandboxStatResult {
 /** Configuration for creating a sandbox. */
 export interface SandboxConfig {
 	/** Sandbox provider. */
-	provider: "native" | "ovnfs" | "vercel" | "e2b";
+	provider: "vercel" | "e2b";
 	/** Workspace path to isolate. */
 	workspacePath: string;
-	/** Stable ID for the isolation workspace (required for "native" provider). */
-	agentId?: string;
-	/** Allowed commands (for native provider). */
-	allowedCommands?: string[];
-	/** Deny list of paths (for native provider). */
-	deniedPaths?: string[];
 	/** Environment variables. */
 	env?: Record<string, string>;
 	/** Default timeout for commands in milliseconds. */
@@ -185,10 +156,6 @@ export interface SandboxSession {
 /** Factory to create a sandbox session. */
 export async function createSandbox(config: SandboxConfig): Promise<SandboxSession> {
 	switch (config.provider) {
-		case "native":
-			return createNativeIsolationSandbox(config);
-		case "ovnfs":
-			return createOvnfsSandbox(config);
 		case "vercel":
 			return createVercelSandbox(config);
 		case "e2b":
@@ -201,16 +168,6 @@ export async function createSandbox(config: SandboxConfig): Promise<SandboxSessi
 // ============================================================================
 // Provider Factories
 // ============================================================================
-
-async function createNativeIsolationSandbox(config: SandboxConfig): Promise<SandboxSession> {
-	const { createNativeIsolationSandbox: _create } = require("./sandbox/just-bash");
-	return _create({ ...config, agentId: config.agentId || `harness-${Date.now().toString(36)}` });
-}
-
-async function createOvnfsSandbox(config: SandboxConfig): Promise<SandboxSession> {
-	const { createOvnfsSandbox: _createOvnfsSandbox } = require("./sandbox/ovnfs");
-	return _createOvnfsSandbox(config);
-}
 
 async function createVercelSandbox(config: SandboxConfig): Promise<SandboxSession> {
 	// Optional peer dependency - only available if installed

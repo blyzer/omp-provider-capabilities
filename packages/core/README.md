@@ -7,11 +7,23 @@ Shared infrastructure for OMP provider capabilities.
 - **Batch Execution**: State machine, persistence, eligibility evaluation, OpenAI-compatible batch client
 - **Credential Resolution**: Pluggable credential adapters (env vars, OMP stored credentials, macOS Keychain)
 - **Capability Registry**: Provider capability metadata and discovery
-- **A2A Protocol**: Cross-provider agent delegation (Linux Foundation Agent-to-Agent v1.0)
-- **ACP**: Agent Client Protocol for IDE-agent communication (JSON-RPC 2.0)
-- **MCP**: Model Context Protocol client for tool sharing between agents
 - **Agent SDK**: Unified wrapper for provider-native agent frameworks
 - **Beta Features**: Provider beta configuration management
+- **Settings**: Auto-discovery settings registry with i18n support
+
+## Split Packages (Category-Based)
+
+To reduce memory consumption, protocol capabilities have been split into separate packages. Install only what you need:
+
+| Capability | Package | Category |
+|---|---|---|
+| **A2A Protocol** | `@omp-provider-capabilities/a2a` | Agent Interoperability (Cat 9) |
+| **ACP** | `@omp-provider-capabilities/acp` | Agent Interoperability (Cat 9) |
+| **MCP** | `@omp-provider-capabilities/mcp` | Agent Interoperability (Cat 9) |
+| **Sandbox** | `@omp-provider-capabilities/sandbox` | Agent Harnesses (Cat 7) |
+| **AI SDK** | `@omp-provider-capabilities/ai-sdk` | Agent SDKs (Cat 8) |
+
+The core package still re-exports these for backward compatibility (marked `@deprecated`), but installing the dedicated packages avoids loading unused code.
 
 ## Installation
 

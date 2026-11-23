@@ -53,3 +53,4 @@ export default function devinExtension(pi: ExtensionAPI) {
     // cleanup
   });
 }
+export { DevinAgentSDK } from './agent-sdk';

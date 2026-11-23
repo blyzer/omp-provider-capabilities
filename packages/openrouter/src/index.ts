@@ -145,3 +145,4 @@ export default function openrouterExtension(pi: ExtensionAPI) {
     await store.save();
   });
 }
+export { OpenRouterAgentSDK } from './agent-sdk';
