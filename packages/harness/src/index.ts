@@ -14,3 +14,7 @@
 export * from "./types";
 export * from "./driver";
 export * from "./session";
+
+// Protocol layer — shared infrastructure for ACP-compatible harnesses
+export * from "./protocol/jsonrpc";
+export * from "./protocol/acp";
