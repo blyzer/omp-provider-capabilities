@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Meta Provider",
-    "version": "0.1.0",
-    "description": "Meta Muse Code harness adapter, Muse model capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Meta Muse Code harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

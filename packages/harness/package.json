@@ -15,7 +15,38 @@
   "omp": {
     "extensions": [
       "./src/extension.ts"
-    ]
+    ],
+    "settings": {
+      "daemon.enabled": {
+        "type": "boolean",
+        "default": false,
+        "description": "Enable daemon process for session persistence"
+      },
+      "daemon.timeout": {
+        "type": "number",
+        "default": 300,
+        "min": 0,
+        "description": "Daemon idle timeout in seconds (0 = never)"
+      },
+      "daemon.maxSessions": {
+        "type": "number",
+        "default": 10,
+        "min": 1,
+        "max": 100,
+        "description": "Maximum sessions managed by daemon"
+      },
+      "sandbox.provider": {
+        "type": "enum",
+        "values": ["native", "ovnfs", "vercel", "e2b"],
+        "default": "native",
+        "description": "Default sandbox provider"
+      },
+      "sandbox.useSandbox": {
+        "type": "boolean",
+        "default": false,
+        "description": "Enable sandbox isolation for harness sessions"
+      }
+    }
   },
   "scripts": {
     "build": "tsc",

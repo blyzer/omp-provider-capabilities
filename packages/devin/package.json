@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Devin Provider",
-    "version": "0.1.0",
-    "description": "Devin AI harness adapter (ACP + REST), SWE model capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Devin AI harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"
