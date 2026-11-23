@@ -1,111 +1,59 @@
 # OMP Provider Capabilities
 
-Modular OMPv1 extension for provider-native features, batch execution, credential resolution, multi-harness orchestration with sandboxing, and agent interoperability protocols.
+Modular OMPv1 extension for provider-native features: batch execution, server-side tools, Agent SDK wrappers, and harness protocol adapters (ACP, official SDKs).
 
-**11 packages** · **20 harness adapters** · **4 sandbox providers** · **160 tests passing**
+**19 packages** · **138 tests passing** · **v0.3.0+**
 
 ## Packages
 
 | Package | Description |
 |---|---|
-| [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, credential resolver, capability registry, A2A/ACP/MCP protocols, Agent SDK registry |
-| [`@omp-provider-capabilities/keychain`](packages/keychain/) | macOS Keychain credential adapter (Swift Security.framework) |
-| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch, Advisor Tool, Tool Search, Agent SDK wrapper |
-| [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch, server-side tools (Code Interpreter, Web Search, File Search), Agent SDK wrapper |
-| [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch, agentic tools (web browse, X search, code execution), Agent SDK wrapper |
-| [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch, server tools (shell, web search) |
-| [`@omp-provider-capabilities/qwen`](packages/qwen/) | Qwen/Alibaba: batch (OpenAI-compatible) |
-| [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch (OpenAI-compatible) |
-| [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch, Agents API (code execution, web search), Agent SDK wrapper |
-| [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based) |
-| [`@omp-provider-capabilities/harness`](packages/harness/) | Multi-harness orchestration: 20 adapters, sandboxing, AI SDK compatibility |
+| [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
+| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Claude Code harness (Agent SDK) |
+| [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Codex harness (Agent SDK) |
+| [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/qwen`](packages/qwen/) | Qwen/Alibaba: batch API (OpenAI-compatible), Agent SDK wrapper |
+| [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
+| [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
+| [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
+| [`@omp-provider-capabilities/google`](packages/google/) | Google: Antigravity harness (Agent SDK), Gemini models |
+| [`@omp-provider-capabilities/devin`](packages/devin/) | Devin AI: ACP harness adapter, SWE models |
+| [`@omp-provider-capabilities/meta`](packages/meta/) | Meta: Muse Code harness (MSP SDK), Muse models |
+| [`@omp-provider-capabilities/deepseek`](packages/deepseek/) | DeepSeek: DSH harness adapter, DeepSeek models |
+| [`@omp-provider-capabilities/kimi`](packages/kimi/) | Kimi: Kimi Code harness adapter, Kimi models |
+| [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Kiro harness adapter, Kiro models |
+| [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Kilo Code harness adapter, Kilo gateway |
+| [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Junie harness adapter, BYOK config |
+| [`@omp-provider-capabilities/copilot`](packages/copilot/) | GitHub Copilot: Copilot harness (Microsoft SDK) |
+| [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, ACP protocol client, 6 ACP adapters, OpenCode SDK adapter |
 
 ## Installation in OMPv1
 
-This extension loads through OMPv1's extension system. There are **five ways** to install:
-
-### Method 0: omppackages.com (Public Catalog)
-
-Browse [omppackages.com](https://omppackages.com) to discover and install packages. The catalog auto-discovers packages published to npm with OMP-related keywords. Once published, all 11 packages appear automatically:
+Each package is an independent OMPv1 extension. Install only what you need:
 
 ```bash
-# Install directly from npm via OMP's plugin manager
-omp plugin install @omp-provider-capabilities/harness
+# Install a single package
 omp plugin install @omp-provider-capabilities/anthropic
-```
+omp plugin install @omp-provider-capabilities/harness
 
-### Method 1: User-level (recommended for personal use)
+# Install from GitHub
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/anthropic
 
-Place the extension in your OMP agent directory:
+# Link a local checkout
+omp plugin link /path/to/omp-provider-capabilities/packages/anthropic
 
-```bash
-# Clone the extension
-git clone https://github.com/blyzer/omp-provider-capabilities.git
-cd omp-provider-capabilities/omp1
-bun install
-
-# Link to your OMP extensions directory
-ln -s $(pwd) ~/.omp/agent/extensions/omp-provider-capabilities
-```
-
-OMPv1 auto-discovers `.ts` and `.js` files in `~/.omp/agent/extensions/`. The extension's `package.json` with `omp.extensions` manifest tells OMP which entry points to load.
-
-### Method 2: Direct Symlink (fastest for local development)
-
-The fastest way to get started locally:
-
-```bash
-cd ~/repositories/omp-provider-capabilities/omp1
-bash scripts/install.sh user
-```
-
-This symlinks all 11 packages to `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
-
-### Method 3: Project-level (for team projects)
-
-```bash
-# Clone into your project
-cd /path/to/project
-git clone https://github.com/blyzer/omp-provider-capabilities.git .omp/extensions/omp-provider-capabilities
-cd .omp/extensions/omp-provider-capabilities
-bun install
-```
-
-OMPv1 discovers extensions in `<project>/.omp/extensions/`.
-
-### Method 4: Configured path in settings
-
-Add the extension path to your OMP config:
-
-```yaml
-# ~/.omp/agent/config.yml
-extensions:
-  - /path/to/omp-provider-capabilities/omp1
-```
-
-Or in project settings:
-
-```json
-// <project>/.omp/settings.json
-{
-  "extensions": ["./omp-provider-capabilities/omp1"]
-}
-```
-
-### Method 5: CLI flag (temporary/testing)
-
-```bash
-omp -e /path/to/omp-provider-capabilities/omp1
+# Load from source (one invocation)
+omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
 
 ### How OMPv1 Detects the Extension
 
 OMPv1 scans extension directories for:
-1. `package.json` with `omp.extensions` or `pi.extensions` manifest → uses declared entries
+1. `package.json` with `omp.extensions` manifest → uses declared entries
 2. `index.ts` or `index.js` → loads as the entry point
-3. One-level scan for `.ts`/`.js` files and subdirectories with `index.ts`/`index.js`
 
-The extension uses the `package.json` manifest approach. Each package in `packages/` is an independent extension that OMP loads separately.
+Each package in `packages/` is an independent extension that OMP loads separately.
 
 ### Verify Installation
 
@@ -115,29 +63,13 @@ After installing, verify the extension loaded:
 /extensions
 ```
 
-You should see entries from `omp-provider-capabilities` packages. The harness tools will be available as LLM-callable tools, and slash commands will be registered.
+You should see entries from `omp-provider-capabilities` packages.
 
 ## System Requirements
 
-### Required
 - **OMPv1** — The extension runs inside OMPv1's extension runtime
-- **Node.js 18+** or **Bun** — For development and building
+- **Node.js 20+** or **Bun** — For development and building
 - **TypeScript 5.6+** — For type checking
-
-### Optional (for full harness orchestration)
-- **OVNFS** — OMP1's copy-on-write filesystem isolation (auto-detected). Install as part of OMP1 or set `OVNFS_PATH` environment variable.
-- **VibeMon** or **E2B** — MicroVM execution isolation for production use. VibeMon (`stencil-hq/vibemon`) is E2B-compatible and created by the OMP team. Set `E2B_API_URL` to point to your VibeMon instance.
-- **Harness CLIs** — Each harness adapter requires the corresponding CLI tool installed and on PATH:
-  - `claude` (Claude Code)
-  - `codex` (OpenAI Codex App Server)
-  - `dsh` (DeepSeek Harness)
-  - `devin` (Devin AI)
-  - `qwen` (Qwen Code)
-  - `kilo` (Kilo Code)
-  - `kimi` (Kimi Code)
-  - `vibe` (Mistral Vibe)
-  - `hermes` (Hermes Agent)
-  - And others — see the harness table below
 
 ## Core Features
 
@@ -158,214 +90,64 @@ Submit, poll, and collect results from provider batch APIs (up to 50% cost reduc
 
 All batch clients share the same state machine, durable JSON persistence, and eligibility evaluator from `core`.
 
-### Credential Resolution
+### Agent SDK Wrappers
 
-Multi-source credential resolver with adapter pattern:
+Each provider package wraps the official npm Agent SDK with a `HarnessDriver` interface:
 
-1. Environment variables
-2. OMP stored credentials
-3. macOS Keychain (via `keychain` package)
-
-```typescript
-import { CredentialResolver } from "@omp-provider-capabilities/core";
-import { KeychainCredentialAdapter } from "@omp-provider-capabilities/keychain";
-
-const resolver = new CredentialResolver();
-resolver.addAdapter(new KeychainCredentialAdapter());
-const creds = await resolver.resolveForProvider("anthropic");
-```
-
-### Agent Interoperability Protocols
-
-The `core` package includes implementations for cross-agent communication:
-
-- **A2A** (Agent-to-Agent) — Linux Foundation v1.0 agent delegation
-- **ACP** (Agent Client Protocol) — IDE-agent JSON-RPC 2.0 communication
-- **MCP** (Model Context Protocol) — Tool sharing between agents
-- **Agent SDK Registry** — Unified wrapper for provider-native agent frameworks
-
-### Provider Agent SDK Wrappers
-
-Each provider package with a native Agent SDK includes a wrapper with graceful HTTP fallback:
-
-| Provider | SDK Package | Fallback |
+| Provider | SDK Package | Harness Adapter |
 |---|---|---|
-| Anthropic | `@anthropic-ai/claude-agent-sdk` | Direct HTTP |
-| OpenAI | `@openai/agents` | Direct HTTP |
-| Mistral | `@mistralai/mistralai` | Direct HTTP |
-| xAI | `@xai-official/sdk` | Direct HTTP |
+| Anthropic | `@anthropic-ai/claude-agent-sdk` | Claude Code (`claude-code.ts`) |
+| OpenAI | `@openai/agents` | Codex (`codex.ts`) |
+| Google | `@google/adk` | Antigravity (`antigravity.ts`) |
+| Microsoft | `@microsoft/copilot-sdk` | Copilot (`copilot.ts`) |
+| Meta | `@muse-code/sdk` | Muse Code (`muse-code.ts`) |
+| OpenCode | `@opencode/sdk` | OpenCode (`opencode.ts`) |
 
 SDK imports are optional peer dependencies — the extension compiles and runs without them.
 
-## Harness Orchestration
+### ACP Protocol Adapters
 
-The `harness` package enables OMPv1 to orchestrate **20 external coding-agent harnesses** through their native control interfaces, with sandboxed execution and AI SDK compatibility.
+The `harness` package includes a shared ACP (Agent Client Protocol) client with thin adapters for:
 
-### Supported Harnesses (20)
-
-| Harness | Protocol | Session | Streaming | Cancellation | Resumption |
-|---|---|---|---|---|---|
-| **OMP/Pi RPC** | JSONL stdio | ✓ | ✓ | ✓ | ✓ |
-| **Claude Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Codex App Server** | JSON-RPC HTTP + SSE | ✓ | ✓ SSE | ✓ | ✓ |
-| **OpenCode** | HTTP/SSE REST API | ✓ | ✓ SSE | ✓ | ✓ |
-| **DSH (DeepSeek)** | Headless CLI NDJSON | ✓ | ✓ | ✓ | ✓ |
-| **Devin AI** | ACP stdio + REST | ✓ | ✓ | ✓ | ✓ |
-| **Qwen Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Kiro** | ACP stdio | ✓ | ✓ | ✓ | ✓ |
-| **Kilo Code** | ACP stdio | ✓ | ✓ | ✓ | ✓ |
-| **Kimi Code** | CLI + ACP | ✓ | ✓ | ✓ | ✓ |
-| **Mistral Vibe** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Hermes Agent** | REST API + SSE | ✓ | ✓ SSE | ✓ | ✓ |
-| **Xiaomi MiMo Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Command Code** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Cline** | Structured CLI | ✓ | ✓ | ✓ | ✓ |
-| **Cursor** | Headless CLI | ✓ | ✓ | ✓ | ✓ |
-| **Deep Agents** | Python CLI | ✓ | ✓ | ✓ | ✓ |
-| **fx (Vercel Labs)** | CLI + ACP | ✓ | ✓ | ✓ | ✓ |
-| **GitHub Copilot** | Headless CLI | ✓ | ✓ | ✓ | ✓ |
-| **Grok Build** | CLI + ACP | ✓ | ✓ | ✓ | ✓ |
-
-### Sandbox Isolation
-
-The harness package provides **4 sandbox providers** for isolated execution:
-
-| Sandbox | Isolation Type | Use Case |
+| Adapter | Command | Protocol |
 |---|---|---|
-| **JustBashSandbox** | Path restrictions | Local development, no VM overhead |
-| **OvnfsSandbox** | Copy-on-write filesystem | OMP1-native filesystem isolation |
-| **VercelSandbox** | VM isolation | Production use (optional peer dep) |
-| **E2B/VibeMon Sandbox** | MicroVM isolation | Self-hosted or cloud execution |
+| **Grok Build** | `grok agent stdio` | ACP (stdio) |
+| **DeepSeek Harness** | `dsh --profile acp` | ACP (stdio) |
+| **Kimi Code** | `kimi acp` | ACP (stdio) |
+| **Kiro** | `kiro acp` | ACP (stdio) |
+| **Kilo Code** | `kilo acp` | ACP (stdio) |
 
-**Two-layer isolation**: OVNFS (filesystem) + VibeMon/E2B (execution) provides full isolation equivalent to Vercel AI SDK harness.
+ACP requires an active stdio connection — it's for IDE/tool integration, not detached execution. See `packages/harness/README.md` for headless mode alternatives.
 
-```typescript
-import { HarnessRegistry, Orchestrator, createSandbox } from "@omp-provider-capabilities/harness";
+### Official MCP SDK
 
-const registry = new HarnessRegistry();
-registry.register(new ClaudeCodeAdapter());
-registry.register(new CodexAppServerAdapter());
+The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2) with stdio, SSE, and HTTP transports, plus Zod type safety.
 
-// With sandbox isolation
-const orchestrator = new Orchestrator(registry, {
-  sandboxConfig: { provider: "just-bash", workspacePath: "/path/to/project" },
-});
+### Settings Auto-Discovery
 
-const session = await orchestrator.spawn({
-  harness: "claude-code",
-  task: "Refactor the auth module",
-  model: "claude-sonnet-4-20250514",
-});
-
-// Stream normalized events
-for await (const event of orchestrator.events(session)) {
-  console.log(event.type, event);
-}
-
-// Cancel
-await orchestrator.cancel(session);
-```
-
-### AI SDK Compatibility
-
-The `AISDKHarnessAgent` wrapper converts harness events to AI SDK-compatible streams for React integration:
-
-```typescript
-import { AISDKHarnessAgent } from "@omp-provider-capabilities/harness";
-
-const agent = new AISDKHarnessAgent(orchestrator, { harness: "claude-code" });
-
-// Compatible with useChat() React hook
-const result = await agent.stream({ prompt: "Refactor the auth module" });
-```
-
-### Extension Tools and Commands
-
-The harness package registers with OMP's ExtensionAPI:
-
-**LLM-callable tools:**
-- `harness_spawn` — Start a task on a harness
-- `harness_list` — List available harnesses
-- `harness_status` — Get session status
-- `harness_cancel` — Cancel a running session
-
-**Slash commands:**
-- `/harness list` — Show available harnesses and capabilities
-- `/harness status` — Show active sessions
-
-## Architecture
-
-```
-packages/
-├── core/                         # Shared infrastructure
-│   ├── batch/                    # State machine, persistence, eligibility
-│   ├── credentials/              # Multi-source credential resolver
-│   ├── providers/                # Capability registry (14 providers)
-│   ├── features/                 # Beta features registry
-│   ├── a2a.ts                    # Agent-to-Agent protocol
-│   ├── acp.ts                    # Agent Client Protocol
-│   ├── mcp.ts                    # Model Context Protocol client
-│   └── agent-sdk.ts              # Unified Agent SDK interface
-│
-├── keychain/                     # macOS Keychain adapter
-├── anthropic/                    # Anthropic provider + Agent SDK
-├── openai/                       # OpenAI provider + Agent SDK
-├── xai/                          # xAI provider + Agent SDK
-├── openrouter/                   # OpenRouter provider
-├── qwen/                         # Qwen provider
-├── together/                     # Together AI provider
-├── mistral/                      # Mistral provider + Agent SDK
-├── cloudflare/                   # Cloudflare provider
-│
-└── harness/                      # Multi-harness orchestration
-    ├── adapter/                  # 20 harness-specific adapters
-    │   ├── omp-rpc.ts            # OMP/Pi JSONL stdio
-    │   ├── claude-code.ts        # Claude Code CLI
-    │   ├── codex-app-server.ts   # Codex JSON-RPC HTTP
-    │   ├── opencode.ts           # OpenCode HTTP/SSE
-    │   ├── dsh.ts                # DeepSeek headless CLI
-    │   ├── devin.ts              # Devin ACP + REST
-    │   ├── qwen-code.ts          # Qwen Code CLI
-    │   ├── kiro.ts               # Kiro ACP
-    │   ├── kilo-code.ts          # Kilo Code ACP
-    │   ├── kimi-code.ts          # Kimi CLI + ACP
-    │   ├── mistral-vibe.ts       # Mistral Vibe CLI
-    │   ├── hermes-agent.ts       # Hermes REST API
-    │   ├── mimo-code.ts          # Xiaomi MiMo CLI
-    │   ├── command-code.ts       # Command Code CLI
-    │   ├── cline.ts              # Cline CLI
-    │   ├── cursor.ts             # Cursor headless
-    │   ├── deepagents.ts         # Deep Agents CLI
-    │   ├── fx.ts                 # fx CLI + ACP
-    │   ├── github-copilot.ts     # GitHub Copilot CLI
-    │   └── grok-build.ts         # Grok Build CLI + ACP
-    ├── sandbox/                  # 4 sandbox providers
-    │   ├── just-bash.ts          # Path restriction sandbox
-    │   ├── ovnfs.ts              # OMP1 CoW filesystem
-    │   ├── vercel.ts             # Vercel VM sandbox
-    │   └── e2b.ts                # E2B/VibeMon microVM
-    ├── driver.ts                 # HarnessDriver contract
-    ├── registry.ts               # Capability-based selection
-    ├── session.ts                # Session management
-    ├── orchestrator.ts           # Multi-harness coordination
-    ├── sandbox.ts                # SandboxSession interface
-    ├── ai-sdk.ts                 # AI SDK compatibility wrapper
-    ├── ai-sdk-types.ts           # AI SDK-compatible types
-    └── extension.ts              # OMP ExtensionAPI integration
-```
+Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings UI (⌘,) renders settings automatically. The core `settings-registry.ts` provides programmatic access for slash commands and cross-package configuration.
 
 ## Provider Coverage
 
-| Provider | Package | Batch | Server Tools | Agent SDK |
-|---|---|---|---|---|
-| Anthropic | `anthropic` | ✓ | ✓ Advisor, Tool Search | ✓ |
-| OpenAI | `openai` | ✓ | ✓ Code Interpreter, Web Search | ✓ |
-| xAI | `xai` | ✓ | ✓ Agentic tools | ✓ |
-| OpenRouter | `openrouter` | ✓ | ✓ Server tools | — |
-| Qwen | `qwen` | ✓ | — | — |
-| Together AI | `together` | ✓ | — | — |
-| Mistral | `mistral` | ✓ | ✓ Agents API | ✓ |
-| Cloudflare | `cloudflare` | ✓ async | — | — |
+| Provider | Package | Batch | Server Tools | Agent SDK | Harness |
+|---|---|---|---|---|---|
+| Anthropic | `anthropic` | ✓ | ✓ Advisor, Tool Search | ✓ | Claude Code |
+| OpenAI | `openai` | ✓ | ✓ Code Interpreter, Web Search | ✓ | Codex |
+| xAI | `xai` | ✓ | ✓ Agentic tools | ✓ | — |
+| Google | `google` | — | — | ✓ | Antigravity |
+| Meta | `meta` | — | — | ✓ | Muse Code (MSP) |
+| Microsoft | `copilot` | — | — | ✓ | Copilot |
+| OpenRouter | `openrouter` | ✓ | ✓ Server tools | ✓ | — |
+| Qwen | `qwen` | ✓ | — | ✓ | — |
+| Together AI | `together` | ✓ | — | ✓ | — |
+| Mistral | `mistral` | ✓ | ✓ Agents API | ✓ | — |
+| Cloudflare | `cloudflare` | ✓ async | — | ✓ | — |
+| Devin | `devin` | — | — | ✓ | ACP |
+| DeepSeek | `deepseek` | — | — | ✓ | ACP |
+| Kimi | `kimi` | — | — | ✓ | ACP |
+| Kiro | `kiro` | — | — | ✓ | ACP |
+| Kilo | `kilo` | — | — | ✓ | ACP |
+| Junie | `junie` | — | — | ✓ | ACP |
 
 ## Tests
 
@@ -374,27 +156,27 @@ bun install
 bun test
 ```
 
-**Results:** 160 tests across 6 files, all passing. Tests run without real API credentials.
+**Results:** 138 tests across 13 files, all passing. Tests run without real API credentials.
 
 | Test file | Coverage |
 |---|---|
-| `tests/capabilities.test.ts` | Provider registry, batch eligibility, model compatibility |
-| `tests/batch.test.ts` | State machine transitions, persistence CRUD, status counts |
-| `tests/credentials.test.ts` | Env var resolution, OAuth detection, secret safety |
-| `tests/eligibility.test.ts` | Batch eligibility evaluation, deadline/budget warnings |
-| `tests/beta-features.test.ts` | Feature registry, enable/disable, native change requirements |
-| `packages/harness/tests/harness.test.ts` | 20 harness adapters, sandbox providers, AI SDK, registry, session manager |
+| `packages/core/tests/*.test.ts` | Batch state machine, persistence, eligibility, capabilities |
+| `packages/harness/tests/harness.test.ts` | Driver contract, types, session manager |
+| `packages/harness/tests/protocol/acp.test.ts` | ACP protocol client, JSON-RPC transport (20 tests) |
+| `packages/harness/tests/adapter/*.test.ts` | ACP adapters (Grok Build, DSH, Kimi, Kiro, Kilo) |
+| `packages/anthropic/tests/*.test.ts` | Claude Code harness adapter, Agent SDK |
+| `packages/openai/tests/*.test.ts` | Codex harness adapter, Agent SDK |
+| `packages/google/tests/*.test.ts` | Antigravity harness adapter, Agent SDK |
+| `packages/meta/tests/*.test.ts` | Muse Code harness adapter, Agent SDK |
+| `packages/copilot/tests/*.test.ts` | Copilot harness adapter, Agent SDK |
 
-## RFCs
+## Documentation
 
-- [RFC A: Unified Extension Configuration](docs/research/provider-capabilities/RFC_A_Unified_Configuration.md) — Settings schema, credential profiles, Keychain API.
-- [RFC B: Native Batch API](docs/research/provider-capabilities/RFC_B_Native_Batch_API.md) — Header injection, body mutation, server-side tools.
-- [Modular Architecture Design](docs/research/provider-capabilities/MODULAR_ARCHITECTURE.md) — Package structure and migration plan (implemented).
-
-## Capability Matrix
-
-Full provider capability analysis at [CAPABILITY_MATRIX.md](docs/research/provider-capabilities/CAPABILITY_MATRIX.md).
+- [Capability Matrix](docs/research/provider-capabilities/CAPABILITY_MATRIX.md) — Full provider capability analysis
+- [Modular Architecture](docs/research/provider-capabilities/MODULAR_ARCHITECTURE.md) — Package structure and design
+- [Installation Guide](INSTALLATION.md) — Detailed installation instructions
+- [i18n Documentation](docs/i18n/) — Translated docs in Spanish (es, es-do), Portuguese (pt, pt-br), and Chinese (zh)
 
 ## License
 
-Same as OMPv1.
+MIT
