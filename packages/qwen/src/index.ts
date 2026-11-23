@@ -1,61 +1,42 @@
 /**
  * Qwen/Alibaba provider extension for OMPv1.
  *
- * Covers: Qwen Code harness, Qwen models (Qwen-Max, Qwen-Plus, Qwen-Coder),
- * batch API via Dashscope.
+ * Covers: Qwen models (Qwen-Max, Qwen-Plus, Qwen-Coder) with batch API
+ * via Dashscope and Agent SDK wrapper.
  *
  * OMPv1 native: `qwen-portal.kdl` catalog, `qwen.kdl` class.
+ * The Qwen Code CLI wrapper was removed — it was a CLI abstraction.
  */
-import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
-  CredentialResolver,
-  CapabilityRegistry,
-  BatchEligibility,
   OpenAICompatibleBatchClient,
 } from "@omp-provider-capabilities/core";
-import type { HarnessDriver } from "@omp-provider-capabilities/harness";
-import { createQwenCodeAdapter } from "@omp-provider-capabilities/harness";
 
 export const QWEN_PROVIDER_ID = "qwen";
 
-export interface QwenCapabilities {
-  /** Qwen Code harness adapter */
-  qwenCode: HarnessDriver;
-  /** Batch API client */
-  batchClient: OpenAICompatibleBatchClient | null;
-}
-
 export default function qwenExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
-  const credentialResolver = new CredentialResolver();
-  const registry = new CapabilityRegistry();
-  const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAICompatibleBatchClient | null = null;
-  let qwenCodeAdapter: HarnessDriver | null = null;
 
-  pi.on("session_start", async (_event, ctx) => {
+  pi.on("session_start", async () => {
     pi.logger.debug("Qwen provider extension loaded");
-    const creds = await credentialResolver.resolveForProvider("qwen", ctx);
-    if (creds && credentialResolver.isBatchEligible(creds)) {
-      const apiKey = process.env.DASHSCOPE_API_KEY || "";
-      if (apiKey) {
-        batchClient = new OpenAICompatibleBatchClient(
-          { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode", apiKey },
-          store,
-          "qwen",
-        );
-      }
+    const apiKey = process.env.DASHSCOPE_API_KEY || "";
+    if (apiKey) {
+      batchClient = new OpenAICompatibleBatchClient(
+        { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode", apiKey },
+        store,
+        "qwen",
+      );
     }
-    qwenCodeAdapter = createQwenCodeAdapter();
     await store.restore();
   });
 
   pi.registerTool({
     name: "qwen_batch_submit",
     label: "Qwen Batch Submit",
-    description: "Submit a batch job to Qwen/Alibaba.",
+    description: "Submit a batch job to Qwen/Alibaba via Dashscope.",
     parameters: pi.zod.object({
       requests: pi.zod
         .array(

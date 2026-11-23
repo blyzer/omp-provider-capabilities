@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/meta",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Meta provider extension: Muse Code harness, Muse models (Spark, Wonder, Ember)",
   "type": "module",
   "main": "src/index.ts",

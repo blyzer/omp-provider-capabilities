@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/junie",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "JetBrains Junie provider capabilities - BYOK agent, Mellum models, MCP, ACP",
   "type": "module",
   "main": "src/index.ts",
@@ -39,7 +39,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/blyzer/omp-provider-capabilities.git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
     "directory": "packages/junie"
   },
   "omp": {
