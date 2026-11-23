@@ -1,10 +1,10 @@
 /**
  * Meta provider extension for OMPv1.
  *
- * Covers: Muse models (Spark 1.1-1.3, Wonder, Ember) with Agent SDK wrapper.
+ * Covers: Muse models (Spark 1.1-1.3, Wonder, Ember), Agent SDK wrapper,
+ * and Muse Code harness adapter using @muse-code/sdk.
  *
  * OMPv1 native: `meta.kdl`, `muse-code.kdl` catalog entries.
- * The Muse Code CLI wrapper was removed — it was a CLI abstraction.
  */
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
@@ -20,3 +20,4 @@ export default function metaExtension(pi: ExtensionAPI) {
   });
 }
 export { MetaAgentSDK } from './agent-sdk';
+export { MuseCodeAdapter, createMuseCodeAdapter } from './muse-code';
