@@ -27,8 +27,7 @@
   ],
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0",
-    "license": "MIT"
+    "@omp-provider-capabilities/harness": "^0.1.0"
   },
   "license": "MIT"
 }
