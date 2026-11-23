@@ -80,14 +80,34 @@ export type {
   ACPSessionState,
 } from "./acp.js";
 
-// Model Context Protocol (MCP)
-export { MCPClient, RemoteMCPClient } from "./mcp.js";
+// Model Context Protocol (MCP) — official SDK re-exports
+export {
+  McpServer,
+  Server,
+  StdioServerTransport,
+  SSEServerTransport,
+  Client,
+  StdioClientTransport,
+  SSEClientTransport,
+  StreamableHTTPClientTransport,
+  createMCPServer,
+  createStdioMCPServer,
+  // Legacy compatibility (deprecated)
+  MCPClient,
+  RemoteMCPClient,
+  // Zod for type-safe tool schemas
+  z,
+} from "./mcp.js";
 export type {
   MCPTool,
   MCPToolCall,
   MCPToolResult,
   MCPCapabilities,
   MCPServerInfo,
+  CallToolResult,
+  ToolAnnotations,
+  Implementation,
+  Result,
 } from "./mcp.js";
 
 // Settings system
@@ -107,3 +127,20 @@ export type {
   ProviderBatchSettings,
   ProviderToolSettings,
 } from "./settings.js";
+
+// Auto-discovery settings registry
+export {
+  discoverPackages,
+  getAllSettings,
+  getPackageSettings,
+  getUnifiedSettingsSummary,
+  getUiLanguage,
+  setSettingValue,
+  BUILTIN_SETTINGS,
+} from "./settings-registry.js";
+export type {
+  PluginSettingSchema,
+  PackageSettingsDeclaration,
+  SettingValue,
+  DiscoveredPackage,
+} from "./settings-registry.js";

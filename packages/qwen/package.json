@@ -18,7 +18,14 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "settings": {
+      "batch.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Qwen batch API"
+      }
+    }
   },
   "files": [
     "LICENSE",

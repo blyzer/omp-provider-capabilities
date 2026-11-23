@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Kilo Provider",
-    "version": "0.1.0",
-    "description": "Kilo Code harness adapter (ACP), Kilo gateway capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Kilo Code harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

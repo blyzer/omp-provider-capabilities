@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Google Provider",
-    "version": "0.1.0",
-    "description": "Antigravity CLI harness adapter, Gemini and Vertex AI capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Antigravity CLI harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

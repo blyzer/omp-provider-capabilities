@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "DeepSeek Provider",
-    "version": "0.1.0",
-    "description": "DeepSeek Harness adapter, DeepSeek model capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable DeepSeek harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

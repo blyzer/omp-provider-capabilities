@@ -42,20 +42,26 @@
     "url": "https://github.com/blyzer/omp-provider-capabilities.git",
     "directory": "packages/junie"
   },
-  "omp.extensions": {
-    "name": "Junie Provider",
-    "version": "0.1.2",
-    "description": "JetBrains Junie provider capabilities - BYOK agent, Mellum models, MCP, ACP",
-    "type": "provider",
-    "provider": "junie",
-    "capabilities": {
-      "batchApi": false,
-      "serverSideTools": false,
-      "mcpIntegration": true,
-      "debuggerTools": true,
-      "acpSupport": true,
-      "byokSupport": true,
-      "mellumSelfHosted": true
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Junie harness"
+      },
+      "mcp.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable MCP integration"
+      },
+      "acp.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable ACP protocol support"
+      }
     }
   }
 }
