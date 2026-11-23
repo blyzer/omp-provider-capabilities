@@ -16,17 +16,24 @@
     },
     "packages/anthropic": {
       "name": "@omp-provider-capabilities/anthropic",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
+      "devDependencies": {
+        "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
+      },
       "peerDependencies": {
+        "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
         "@oh-my-pi/pi-coding-agent": "*",
       },
+      "optionalPeers": [
+        "@anthropic-ai/claude-agent-sdk",
+      ],
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -36,14 +43,18 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.1.2",
+      "version": "0.3.0",
+      "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "zod": "^4.6.7",
+      },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
       },
     },
     "packages/deepseek": {
       "name": "@omp-provider-capabilities/deepseek",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -51,7 +62,7 @@
     },
     "packages/devin": {
       "name": "@omp-provider-capabilities/devin",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -59,7 +70,7 @@
     },
     "packages/google": {
       "name": "@omp-provider-capabilities/google",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -67,7 +78,7 @@
     },
     "packages/harness": {
       "name": "@omp-provider-capabilities/harness",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "workspace:*",
       },
@@ -77,21 +88,14 @@
     },
     "packages/junie": {
       "name": "@omp-provider-capabilities/junie",
-      "version": "0.1.2",
-      "dependencies": {
-        "@omp-provider-capabilities/core": "^0.1.0",
-      },
-    },
-    "packages/keychain": {
-      "name": "@omp-provider-capabilities/keychain",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
     },
     "packages/kilo": {
       "name": "@omp-provider-capabilities/kilo",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -99,7 +103,7 @@
     },
     "packages/kimi": {
       "name": "@omp-provider-capabilities/kimi",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -107,7 +111,7 @@
     },
     "packages/kiro": {
       "name": "@omp-provider-capabilities/kiro",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -115,7 +119,7 @@
     },
     "packages/meta": {
       "name": "@omp-provider-capabilities/meta",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -123,7 +127,7 @@
     },
     "packages/mistral": {
       "name": "@omp-provider-capabilities/mistral",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -133,7 +137,7 @@
     },
     "packages/openai": {
       "name": "@omp-provider-capabilities/openai",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -143,7 +147,7 @@
     },
     "packages/openrouter": {
       "name": "@omp-provider-capabilities/openrouter",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -153,7 +157,7 @@
     },
     "packages/qwen": {
       "name": "@omp-provider-capabilities/qwen",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
         "@omp-provider-capabilities/harness": "^0.1.0",
@@ -164,7 +168,7 @@
     },
     "packages/together": {
       "name": "@omp-provider-capabilities/together",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -174,7 +178,7 @@
     },
     "packages/xai": {
       "name": "@omp-provider-capabilities/xai",
-      "version": "0.1.2",
+      "version": "0.3.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.1.0",
       },
@@ -184,11 +188,33 @@
     },
   },
   "packages": {
+    "@anthropic-ai/claude-agent-sdk": ["@anthropic-ai/claude-agent-sdk@0.3.330", "", { "optionalDependencies": { "@anthropic-ai/claude-agent-sdk-darwin-arm64": "0.3.330", "@anthropic-ai/claude-agent-sdk-darwin-x64": "0.3.330", "@anthropic-ai/claude-agent-sdk-linux-arm64": "0.3.330", "@anthropic-ai/claude-agent-sdk-linux-arm64-musl": "0.3.330", "@anthropic-ai/claude-agent-sdk-linux-x64": "0.3.330", "@anthropic-ai/claude-agent-sdk-linux-x64-musl": "0.3.330", "@anthropic-ai/claude-agent-sdk-win32-arm64": "0.3.330", "@anthropic-ai/claude-agent-sdk-win32-x64": "0.3.330" }, "peerDependencies": { "@anthropic-ai/sdk": ">=0.93.0", "@modelcontextprotocol/sdk": "^1.29.0", "zod": "^4.0.0" } }, "sha512-7om9Xus6tfkeCUCfzg6ilJuN6Z7okkEvJ0mx+ukXa/Id5U/6BGtPkOYni+3ebedwa3b9SVF7A05+ln+/9EoU/w=="],
+
+    "@anthropic-ai/claude-agent-sdk-darwin-arm64": ["@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.330", "", { "os": "darwin", "cpu": "arm64" }, "sha512-J9nqvcfD2V90O5uoR8At66R51VYtSMKnxSmPc0S4A4F5oX1VbokcpJLXU1yVCOuTtzr/OIHjRr9nn2vKi/S6rQ=="],
+
+    "@anthropic-ai/claude-agent-sdk-darwin-x64": ["@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.330", "", { "os": "darwin", "cpu": "x64" }, "sha512-woe+f9qeZYWML5fACibNyth0xMDf22riNRNDryIYuhdteh7IoWrK6zC31cC2MrZRoqDZcPVtfOLND79+iZbrLA=="],
+
+    "@anthropic-ai/claude-agent-sdk-linux-arm64": ["@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.330", "", { "os": "linux", "cpu": "arm64" }, "sha512-2Q+kfzaoTvJv1rsyu+iR4UHDZ3nxiOfdXISk+2ydQShU9DqXNlgQAt3BdJMh0Yx4MrxB66TMphVvVQeRslwwhA=="],
+
+    "@anthropic-ai/claude-agent-sdk-linux-arm64-musl": ["@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.330", "", { "os": "linux", "cpu": "arm64" }, "sha512-fXmuAEegw31v+kiBd51yn7RVhjs7Rz2lnhfx/+XJXqt5lyqR2v7Ul/U/9r1CQZKuIw8M3ms9jQqGpmKbgKndqQ=="],
+
+    "@anthropic-ai/claude-agent-sdk-linux-x64": ["@anthropic-ai/claude-agent-sdk-linux-x64@0.3.330", "", { "os": "linux", "cpu": "x64" }, "sha512-9w4uMdA3vNZXocwOUhivOGotXoRDxN/C/xPMkZMY9WPpKLAlj8upMZskNgPjQKlVRXhxPfNagcBijGPUH4WepA=="],
+
+    "@anthropic-ai/claude-agent-sdk-linux-x64-musl": ["@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.330", "", { "os": "linux", "cpu": "x64" }, "sha512-kooZMdp6tFwNFkDXbGoNTZMgFcPQfJVfG+gZ2qAdkk11S6MFts9ybHRLQmzUK3VrqlahH7T9fmI2mNfzYgOXkw=="],
+
+    "@anthropic-ai/claude-agent-sdk-win32-arm64": ["@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.330", "", { "os": "win32", "cpu": "arm64" }, "sha512-6jscch7vk/XBSn7mm1i6zwTeiz05q98nKrQ3HdTavQEDGvXycMcB/QxIdMrs3vrdNEjWuoxwrL1qlT1lOyAWLg=="],
+
+    "@anthropic-ai/claude-agent-sdk-win32-x64": ["@anthropic-ai/claude-agent-sdk-win32-x64@0.3.330", "", { "os": "win32", "cpu": "x64" }, "sha512-ooThWbUXlXKTDgj2VgWBXQ/6vSOTaAbBDWPvvCGNHi20haoSkw4uPX9gczkX+HJuVTslvvLiYIfe8zleVPzi7A=="],
+
+    "@anthropic-ai/sdk": ["@anthropic-ai/sdk@1.12.0", "", { "dependencies": { "@opentelemetry/api": "^1.4.1", "json-schema-to-ts": "^3.1.1", "standardwebhooks": "^1.0.0" }, "peerDependencies": { "zod": "^3.25.0 || ^4.0.0" }, "optionalPeers": ["zod"], "bin": { "anthropic-ai-sdk": "bin/cli" } }, "sha512-0j9zwiQdkvr90LoiiBDUh7kae1lsNW2EqeE0vGceYne4BrmMDdDVoQ4KGOieUee0zWZbVJKsf/06JY8U5i63Xg=="],
+
     "@babel/helper-string-parser": ["@babel/helper-string-parser@7.29.15", "", {}, "sha512-C2FuapQ2Kh1OnVHAoLi5rD3GBJ8COb9Q609T6HEpLqaBAo560PDP5OxBE5dCI/h951MBO/+bCUYU5SZ+8ZlV+w=="],
 
     "@babel/helper-validator-identifier": ["@babel/helper-validator-identifier@7.29.7", "", {}, "sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg=="],
 
     "@babel/parser": ["@babel/parser@7.29.15", "", { "dependencies": { "@babel/types": "^7.29.15" }, "bin": "./bin/babel-parser.js" }, "sha512-RpKWyisHoP81twtSCgmE02iU0RnPcq1DN5bBEbpUePrjA9Q3wXhufnCJrrayPpoZieqFh3zyZQqwtSK0gGccRA=="],
+
+    "@babel/runtime": ["@babel/runtime@7.29.15", "", {}, "sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q=="],
 
     "@babel/types": ["@babel/types@7.29.15", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.15", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ=="],
 
@@ -248,8 +274,6 @@
 
     "@omp-provider-capabilities/junie": ["@omp-provider-capabilities/junie@workspace:packages/junie"],
 
-    "@omp-provider-capabilities/keychain": ["@omp-provider-capabilities/keychain@workspace:packages/keychain"],
-
     "@omp-provider-capabilities/kilo": ["@omp-provider-capabilities/kilo@workspace:packages/kilo"],
 
     "@omp-provider-capabilities/kimi": ["@omp-provider-capabilities/kimi@workspace:packages/kimi"],
@@ -305,6 +329,8 @@
     "@opentelemetry/semantic-conventions": ["@opentelemetry/semantic-conventions@1.45.0", "", {}, "sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw=="],
 
     "@puppeteer/browsers": ["@puppeteer/browsers@3.0.6", "", { "dependencies": { "modern-tar": "^0.7.6", "yargs": "^18.0.0" }, "peerDependencies": { "proxy-agent": ">=8.0.1", "yauzl": "^2.10.0 || ^3.4.0" }, "optionalPeers": ["proxy-agent", "yauzl"], "bin": { "browsers": "lib/main-cli.js" } }, "sha512-B/gKoqlFkzhvzsI6jo9K1cZz9o5ypviVv/xu8CwA4grZzyVwN+XfkT+tu8T1zrauuEXv6VhS2oGX+6NL95WcKA=="],
+
+    "@stablelib/base64": ["@stablelib/base64@1.0.1", "", {}, "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ=="],
 
     "@types/node": ["@types/node@22.20.5", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA=="],
 
@@ -382,6 +408,8 @@
 
     "fast-deep-equal": ["fast-deep-equal@3.1.3", "", {}, "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q=="],
 
+    "fast-sha256": ["fast-sha256@1.3.0", "", {}, "sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ=="],
+
     "fast-uri": ["fast-uri@3.1.9", "", {}, "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ=="],
 
     "finalhandler": ["finalhandler@2.1.1", "", { "dependencies": { "debug": "^4.4.0", "encodeurl": "^2.0.0", "escape-html": "^1.0.3", "on-finished": "^2.4.1", "parseurl": "^1.3.3", "statuses": "^2.0.1" } }, "sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA=="],
@@ -423,6 +451,8 @@
     "isexe": ["isexe@2.0.0", "", {}, "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw=="],
 
     "jose": ["jose@6.2.18", "", {}, "sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg=="],
+
+    "json-schema-to-ts": ["json-schema-to-ts@3.1.1", "", { "dependencies": { "@babel/runtime": "^7.18.3", "ts-algebra": "^2.0.0" } }, "sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g=="],
 
     "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
@@ -504,6 +534,8 @@
 
     "side-channel-weakmap": ["side-channel-weakmap@1.0.2", "", { "dependencies": { "call-bound": "^1.0.2", "es-errors": "^1.3.0", "get-intrinsic": "^1.2.5", "object-inspect": "^1.13.3", "side-channel-map": "^1.0.1" } }, "sha512-WPS/HvHQTYnHisLo9McqBHOJk2FkHO/tlpvldyrnem4aeQp4hai3gythswg6p01oSoTl58rcpiFAjF2br2Ak2A=="],
 
+    "standardwebhooks": ["standardwebhooks@1.3.0", "", { "dependencies": { "@stablelib/base64": "^1.0.0", "fast-sha256": "^1.3.0" } }, "sha512-5W9skHjqAm2dlA9wWvglTP+oX47JX4lFXVk1aJV7+TG1snvTR4QXaVgPscEzvOw9GRreeavMwbqEeL+MGhZHCg=="],
+
     "statuses": ["statuses@2.0.2", "", {}, "sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw=="],
 
     "string-width": ["string-width@8.3.0", "", { "dependencies": { "get-east-asian-width": "^1.5.0", "strip-ansi": "^7.1.2" } }, "sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ=="],
@@ -511,6 +543,8 @@
     "strip-ansi": ["strip-ansi@7.2.0", "", { "dependencies": { "ansi-regex": "^6.2.2" } }, "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w=="],
 
     "toidentifier": ["toidentifier@1.0.1", "", {}, "sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA=="],
+
+    "ts-algebra": ["ts-algebra@2.0.0", "", {}, "sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw=="],
 
     "type-is": ["type-is@2.1.0", "", { "dependencies": { "content-type": "^2.0.0", "media-typer": "^1.1.0", "mime-types": "^3.0.0" } }, "sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA=="],
 
@@ -544,6 +578,54 @@
 
     "zod-to-json-schema": ["zod-to-json-schema@3.25.2", "", { "peerDependencies": { "zod": "^3.25.28 || ^4" } }, "sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA=="],
 
+    "@omp-provider-capabilities/anthropic/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/cloudflare/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/deepseek/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/deepseek/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/devin/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/devin/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/google/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/google/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/junie/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/kilo/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/kilo/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/kimi/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/kimi/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/kiro/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/kiro/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/meta/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/meta/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/mistral/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/openai/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/openrouter/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/qwen/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/qwen/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
+
+    "@omp-provider-capabilities/together/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
+    "@omp-provider-capabilities/xai/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@0.1.2", "", { "peerDependencies": { "@oh-my-pi/pi-coding-agent": "*" } }, "sha512-4huFVAf39jDHiTcpSFlwEaGHVf8OylQw+G9eNCcNlhHgY9N2Guxkqttgx6Q7JvAIp50io72Gngqi0SxYDKsS0Q=="],
+
     "body-parser/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
 
     "bun-types/@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
@@ -561,6 +643,22 @@
     "type-is/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
 
     "wrap-ansi/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
+
+    "@omp-provider-capabilities/deepseek/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/devin/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/google/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/kilo/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/kimi/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/kiro/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/meta/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
+
+    "@omp-provider-capabilities/qwen/@omp-provider-capabilities/harness/@omp-provider-capabilities/core": ["@omp-provider-capabilities/core@workspace:packages/core"],
 
     "bun-types/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
