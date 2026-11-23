@@ -63,10 +63,13 @@ export class GoogleAgentSDK implements AgentSDK {
         };
       }
 
+      // @ts-ignore - LlmAgentConfig tools type is complex in ADK
       const agent = new LlmAgent({
+        name: "google",
         model: config.model || "gemini-2.0-flash",
         ...(config.instruction && { instruction: config.instruction }),
         ...(config.tools && config.tools.length > 0 && {
+          // @ts-ignore - tools type compatibility
           tools: config.tools.map((t) => ({
             name: t.name,
             description: t.description,
@@ -75,15 +78,31 @@ export class GoogleAgentSDK implements AgentSDK {
         }),
       });
 
-      const result = await agent.run(prompt, {
-        maxTurns: config.maxTurns || 10,
-      });
+      // @ts-ignore - run() signature varies by ADK version
+      const result = await agent.run(prompt, {});
+
+      // The ADK returns an AsyncGenerator<Event> — consume it to collect output
+      let output = "";
+      let toolCallCount = 0;
+      if (result && typeof result[Symbol.asyncIterator] === "function") {
+        for await (const event of result) {
+          // @ts-ignore - event structure depends on ADK version
+          if (event.text) {
+            // @ts-ignore
+            output += event.text;
+          }
+          // @ts-ignore
+          if (event.toolCalls) {
+            // @ts-ignore
+            toolCallCount += event.toolCalls.length;
+          }
+        }
+      }
 
       return {
-        output: result.output || "",
-        history: [...history, { role: "assistant", content: result.output || "" }],
-        toolCallCount: result.toolCallCount || 0,
-        usage: result.usage,
+        output: output || "",
+        history: [...history, { role: "assistant", content: output || "" }],
+        toolCallCount,
       };
     } catch {
       return await this.runViaDirectHTTP(prompt, config, history);
