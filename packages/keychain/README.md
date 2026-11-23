@@ -10,27 +10,30 @@ macOS Keychain credential adapter for OMP provider capabilities.
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/keychain @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/keychain
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { KeychainCredentialAdapter } from "@omp-provider-capabilities/keychain";
-import { CredentialResolver } from "@omp-provider-capabilities/core";
-
-const keychain = new KeychainCredentialAdapter();
-
-// Register with core resolver
-const resolver = new CredentialResolver();
-resolver.registerAdapter(keychain);
-
-// Resolve credentials from Keychain
-const creds = await resolver.resolve("anthropic");
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/keychain
 ```
 
-## Requirements
+Link a local checkout:
 
-- macOS only
-- Swift 5.0+ or `security` CLI tool
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/keychain
+```
+
+Load the extension source for one invocation:
+
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/keychain/src/index.ts
+```
+
+## License
+
+MIT

@@ -12,6 +12,7 @@
     "@omp-provider-capabilities/core": "^0.1.0"
   },
   "files": [
+    "LICENSE",
     "src/",
     "README.md",
     "scripts/",
@@ -26,4 +27,6 @@
     "omp-extension",
     "oh-my-pi"
   ]
+,
+  "license": "MIT"
 }

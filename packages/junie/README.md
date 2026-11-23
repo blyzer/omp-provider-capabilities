@@ -12,34 +12,30 @@ JetBrains Junie provider features for OMP: BYOK support, self-hosted models, MCP
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/junie @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/junie
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { JunieProvider } from "@omp-provider-capabilities/junie";
-
-// Configure BYOK provider
-const provider = new JunieProvider({
-  provider: "anthropic",
-  apiKey: process.env.ANTHROPIC_API_KEY
-});
-
-// Or use self-hosted model via Mellum
-const selfHosted = new JunieProvider({
-  provider: "ollama",
-  endpoint: "http://localhost:11434"
-});
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/junie
 ```
 
-## Supported BYOK Providers
+Link a local checkout:
 
-- Anthropic, OpenAI, Google, xAI, OpenRouter, GitHub Copilot, LiteLLM, Ollama, LM Studio
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/junie
+```
 
-## Self-Hosted Models
+Load the extension source for one invocation:
 
-- **Ollama**: Local model serving
-- **vLLM**: High-throughput serving
-- **Hugging Face**: Model hub integration
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/junie/src/index.ts
+```
+
+## License
+
+MIT

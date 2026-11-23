@@ -10,29 +10,30 @@ Anthropic provider features for OMP: batch execution, direct HTTP tools, and Age
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/anthropic @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/anthropic
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { AnthropicBatchClient } from "@omp-provider-capabilities/anthropic";
-
-const batch = new AnthropicBatchClient({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "claude-sonnet-4-20250514",
-  requests: [{ message: "Summarize this document..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/anthropic
 ```
 
-## Batch API
+Link a local checkout:
 
-- **Endpoint**: `/v1/message_batches`
-- **Discount**: 50% off real-time pricing
-- **Status**: Stable
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/anthropic
+```
+
+Load the extension source for one invocation:
+
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
+```
+
+## License
+
+MIT

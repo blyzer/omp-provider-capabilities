@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "files": [
+    "LICENSE",
     "src/",
     "README.md",
     "omp.extensions.json"

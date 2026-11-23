@@ -10,36 +10,30 @@ Mistral provider features for OMP: batch execution, Agents API, and Agent SDK wr
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/mistral @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/mistral
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { MistralBatchClient } from "@omp-provider-capabilities/mistral";
-
-const batch = new MistralBatchClient({ apiKey: process.env.MISTRAL_API_KEY });
-
-// Submit batch job
-const job = await batch.create({
-  model: "mistral-large-latest",
-  requests: [{ prompt: "Analyze this..." }]
-});
-
-// Poll for results
-const results = await batch.waitForCompletion(job.id);
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/mistral
 ```
 
-## Agents API
+Link a local checkout:
 
-- **Code Execution**: Run code in sandboxed environment
-- **Web Search**: Real-time web search
-- **Image Generation**: Generate images via API
-- **MCP**: Model Context Protocol integration
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/mistral
+```
 
-## Batch API
+Load the extension source for one invocation:
 
-- **Endpoint**: `/v1/batches` (OpenAI-compatible)
-- **Discount**: 50% off real-time pricing
-- **Status**: Stable
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/mistral/src/index.ts
+```
+
+## License
+
+MIT

@@ -12,48 +12,30 @@ Multi-harness orchestration for coding-agent runtimes. Control 21 different AI c
 
 ## Installation
 
-```bash
-npm install @omp-provider-capabilities/harness @omp-provider-capabilities/core
+Install via OMP plugin manager:
+
+```sh
+omp plugin install @omp-provider-capabilities/harness
 ```
 
-## Usage
+Install from GitHub:
 
-```typescript
-import { HarnessRegistry, Orchestrator } from "@omp-provider-capabilities/harness";
-
-// Select harness by capabilities
-const registry = new HarnessRegistry();
-const harness = registry.select({ protocol: "acp", capabilities: ["streaming", "cancellation"] });
-
-// Orchestrate multiple harnesses
-const orchestrator = new Orchestrator({
-  useSandbox: true,
-  sandboxConfig: { provider: "just-bash" }
-});
-
-const session = await orchestrator.spawn("claude-code", {
-  task: "Refactor the authentication module",
-  model: "claude-sonnet-4-20250514"
-});
-
-// Stream events
-for await (const event of session.events()) {
-  console.log(event.type, event.data);
-}
+```sh
+omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/harness
 ```
 
-## Supported Protocols
+Link a local checkout:
 
-| Protocol | Harnesses |
-|---|---|
-| **Structured CLI** | Claude Code, DSH, Qwen Code, Mistral Vibe, Cline, Cursor, Deep Agents, fx, GitHub Copilot, Grok Build, Muse Code, Xiaomi MiMo Code, Command Code |
-| **ACP (JSON-RPC)** | Devin, Kiro, Kilo Code, Kimi Code, fx, Grok Build, JetBrains Junie |
-| **HTTP/SSE** | Codex App Server, OpenCode, Hermes Agent |
-| **JSONL stdio** | OMP/Pi RPC |
+```sh
+omp plugin link /path/to/omp-provider-capabilities/packages/harness
+```
 
-## Sandbox Providers
+Load the extension source for one invocation:
 
-- **JustBash**: In-process isolation with path restrictions and command allowlist
-- **OVNFS**: Native OMP1 copy-on-write filesystem isolation
-- **Vercel Sandbox**: Production VM isolation via `@ai-sdk/sandbox-vercel`
-- **E2B/VibeMon**: Hardware-virtualized microVMs via `@e2b/sdk`
+```sh
+omp -e /path/to/omp-provider-capabilities/packages/harness/src/index.ts
+```
+
+## License
+
+MIT
