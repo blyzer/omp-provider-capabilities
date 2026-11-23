@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Kimi Provider",
-    "version": "0.1.0",
-    "description": "Kimi Code harness adapter, Kimi model capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Kimi Code harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

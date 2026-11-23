@@ -17,7 +17,19 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "settings": {
+      "batch.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable xAI batch API"
+      },
+      "tools.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable xAI agentic tools"
+      }
+    }
   },
   "files": [
     "LICENSE",
@@ -34,7 +46,6 @@
     "omp-plugin",
     "omp-extension",
     "oh-my-pi"
-  ]
-,
+  ],
   "license": "MIT"
 }

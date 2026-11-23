@@ -10,10 +10,17 @@
     "src/",
     "README.md"
   ],
-  "omp.extensions": {
-    "name": "Kiro Provider",
-    "version": "0.1.0",
-    "description": "Kiro harness adapter (ACP), Kiro model capabilities"
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "harness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Kiro harness"
+      }
+    }
   },
   "publishConfig": {
     "access": "public"

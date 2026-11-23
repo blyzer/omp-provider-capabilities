@@ -17,7 +17,14 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "settings": {
+      "batch.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Cloudflare async batch"
+      }
+    }
   },
   "files": [
     "LICENSE",
