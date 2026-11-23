@@ -1,42 +1,16 @@
 /**
- * Unified harness driver contract and normalized event types.
+ * Harness infrastructure only — no CLI adapter wrappers.
  *
- * This module defines the shared interface that all external coding-agent
- * harness adapters implement, along with normalized event types, capabilities,
- * and session lifecycle management.
+ * All 23 harness adapters were removed because they were CLI wrappers
+ * that duplicate what OMP already provides natively. OMP has direct API
+ * integrations for all providers (cursor.ts 7,599 lines, devin.ts 906 lines,
+ * antigravity-cli.ts ~600 lines, etc.) that are far more capable than
+ * subprocess-based CLI wrappers.
+ *
+ * This package provides only the shared types and driver contract that
+ * could be used by future non-CLI integrations.
  */
 
 export * from "./types";
 export * from "./driver";
 export * from "./session";
-export * from "./orchestrator";
-export * from "./extension";
-export * from "./adapter/omp-rpc";
-export * from "./adapter/claude-code";
-export * from "./adapter/codex-app-server";
-export * from "./adapter/dsh";
-export * from "./adapter/devin";
-export * from "./adapter/qwen-code";
-export * from "./adapter/kiro";
-export * from "./adapter/kilo-code";
-export * from "./adapter/kimi-code";
-export * from "./adapter/mistral-vibe";
-export * from "./adapter/hermes-agent";
-export * from "./adapter/mimo-code";
-export * from "./adapter/command-code";
-export * from "./adapter/opencode";
-export * from "./adapter/cline";
-export * from "./adapter/cursor";
-export * from "./adapter/deepagents";
-export * from "./adapter/fx";
-export * from "./adapter/github-copilot";
-export * from "./adapter/grok-build";
-export * from "./adapter/muse-code";
-export * from "./adapter/junie";
-export * from "./adapter/antigravity";
-export * from "./sandbox";
-export * from "./sandbox/vercel";
-export * from "./sandbox/e2b";
-export * from "./ai-sdk-types";
-export * from "./ai-sdk";
-export * from "./daemon";
