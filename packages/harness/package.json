@@ -42,5 +42,6 @@
     "omp-plugin",
     "omp-extension",
     "oh-my-pi"
-  ]
+  ],
+  "license": "MIT"
 }
