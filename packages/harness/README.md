@@ -1,24 +1,28 @@
 # @omp-provider-capabilities/harness
 
-Multi-harness orchestration for coding-agent runtimes. Control 21 different AI coding agents through a unified interface with sandboxed execution and AI SDK compatibility.
+Shared harness infrastructure — driver contract, normalized event types, and session management.
 
-## Features
+**All CLI adapter wrappers have been removed.** They were subprocess-based CLI wrappers that duplicated what OMP already provides natively via direct API integrations (cursor.ts at 7,599 lines, devin.ts at 906 lines, antigravity-cli.ts at ~600 lines, etc.).
 
-- **21 Harness Adapters**: Claude Code, Codex, OMP/Pi, DSH, Devin, Qwen Code, Kiro, Kilo Code, Kimi Code, Mistral Vibe, Hermes Agent, Xiaomi MiMo Code, Command Code, OpenCode, Cline, Cursor, Deep Agents, fx, GitHub Copilot, Grok Build, Meta Muse Code, JetBrains Junie
-- **Session Management**: Durable sessions with event normalization, usage tracking, and recovery
-- **Capability-Based Selection**: Deterministic harness selection based on protocol, capabilities, and preferences
-- **Daemon**: Optional persistent session management across reconnects
+This package provides only the shared types and interfaces that could be used by future non-CLI integrations:
 
-## Split Packages (Category-Based)
+- **`HarnessDriver`** — Unified interface for controlling external coding agents
+- **`HarnessCapabilities`** — Capability model for feature detection
+- **`HarnessSession`** — Session lifecycle and state management
+- **`HarnessEvent`** — Normalized event types across all protocols
+- **`SessionManager`** — Session tracking, state transitions, usage accumulation
 
-To reduce memory consumption, sandbox and AI SDK capabilities have been split into separate packages. Install only what you need:
+## Why no harness adapters?
 
-| Capability | Package | Category |
-|---|---|---|
-| **Sandbox** | `@omp-provider-capabilities/sandbox` | Agent Harnesses (Cat 7) |
-| **AI SDK** | `@omp-provider-capabilities/ai-sdk` | Agent SDKs (Cat 8) |
+Every harness adapter was a CLI wrapper — it spawned a subprocess, sent a prompt, and parsed JSON output. OMP already has direct API integrations for all providers that are far more capable:
 
-The harness package still re-exports these for backward compatibility, but installing the dedicated packages avoids loading unused code.
+| Provider | OMPv1 Native | Lines | What it does |
+|---|---|---|---|
+| **Cursor** | `cursor.ts` | 7,599 | Full protobuf API, HTTP/2 bidi streams, MCP tools |
+| **Devin** | `devin.ts` | 906 | Protobuf-based API, JWT auth, Connect protocol |
+| **Antigravity** | `antigravity-cli.ts` | ~600 | ACP sessions, credential staging, conversations |
+
+Our CLI wrappers were strictly less capable than OMP's native providers.
 
 ## Installation
 

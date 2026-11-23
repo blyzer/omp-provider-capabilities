@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/harness",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Multi-harness orchestration for OMPv1 — unified HarnessDriver contract, 20 adapters, sandboxing, AI SDK compatibility",
   "type": "module",
   "main": "src/index.ts",
