@@ -31,11 +31,25 @@
     "omp-extension",
     "oh-my-pi",
     "meta",
-    "muse"
+    "muse",
+    "muse-code",
+    "agent-sdk"
   ],
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0",
     "@omp-provider-capabilities/harness": "^0.1.0"
+  },
+  "devDependencies": {
+    "@muse-code/sdk": ">=1.4.0"
+  },
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*",
+    "@muse-code/sdk": ">=1.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@muse-code/sdk": {
+      "optional": true
+    }
   },
   "license": "MIT"
 }
