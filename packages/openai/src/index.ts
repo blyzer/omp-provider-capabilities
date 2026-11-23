@@ -69,6 +69,8 @@ export class OpenAIDirectHttpClient {
   }
 }
 
+export { CodexAdapter, createCodexAdapter } from "./codex.js";
+
 export default function openaiExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
   const credentialResolver = new CredentialResolver();
