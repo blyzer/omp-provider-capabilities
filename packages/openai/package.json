@@ -11,8 +11,17 @@
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.1.0"
   },
+  "devDependencies": {
+    "@openai/agents": ">=0.22.0"
+  },
   "peerDependencies": {
-    "@oh-my-pi/pi-coding-agent": "*"
+    "@oh-my-pi/pi-coding-agent": "*",
+    "@openai/agents": ">=0.22.0"
+  },
+  "peerDependenciesMeta": {
+    "@openai/agents": {
+      "optional": true
+    }
   },
   "omp": {
     "extensions": [
@@ -45,7 +54,11 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "openai",
+    "codex",
+    "batch-api",
+    "agent-sdk"
   ],
   "license": "MIT"
 }
