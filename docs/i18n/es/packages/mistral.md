@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/mistral
 
-Características del proveedor Mistral para OMP: ejecución por lotes, Agents API y wrapper de Agent SDK.
+Mistral provider extension: batch execution, Agents API (code execution, web search).
 
-## Características
+**Version:** 0.3.0
 
-- **API por Lotes**: `/v1/batches` con 50% de descuento de costo (compatible con OpenAI)
-- **Agents API**: Code Execution, Web Search, Image Generation, integración MCP
-- **Agent SDK**: Wrapper de `@mistralai/mistralai` con fallback HTTP directo
+## Dependencies
 
-## Instalación
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
-Instalar vía el gestor de plugins de OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/mistral
 ```
 
-Instalar desde GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/mistral
-```
-
-Enlazar un checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/mistral
-```
-
-Cargar la fuente de la extensión para una invocación:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/mistral/src/index.ts
-```
-
-## Licencia
+## License
 
 MIT
-

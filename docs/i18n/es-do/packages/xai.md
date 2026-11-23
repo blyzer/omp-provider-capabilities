@@ -1,37 +1,20 @@
 # @omp-provider-capabilities/xai
 
-xAI provider features for OMP: batch execution, agentic tools, and Agent SDK wrapper.
+xAI provider extension: batch execution, agentic tools (web browse, X search, code execution).
 
-## Features
+**Version:** 0.3.0
 
-- **Batch API**: `/v1/batches` with 20% cost discount (OpenAI-compatible)
-- **Agentic Tools**: Web Search, X Search, Code Execution, Collections Search
-- **Agent SDK**: Wraps `@xai-official/sdk` with direct HTTP fallback
+## Dependencies
+
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
 ## Installation
 
-Install via OMP plugin manager:
-
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/xai
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/xai
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/xai
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/xai/src/index.ts
 ```
 
 ## License

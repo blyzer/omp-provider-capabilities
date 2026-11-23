@@ -1,39 +1,22 @@
 # @omp-provider-capabilities/together
 
-Recursos do provedor Together AI para OMP: execução em lote via API compatível com OpenAI.
+Together AI provider extension: batch execution (OpenAI-compatible).
 
-## Recursos
+**Version:** 0.3.0
 
-- **Batch API**: `/v1/batches` com 50% de desconto de custo (compatível com OpenAI)
-- **Agregação de Modelos**: Acesso a uma ampla gama de modelos de código aberto
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/together
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/together
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/together
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/together/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

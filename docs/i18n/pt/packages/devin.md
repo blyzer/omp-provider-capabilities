@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/devin
 
-Adaptador de harness Devin AI (ACP + REST) e modelos SWE (SWE-2, SWE-1.7, Kevin-32B)
+Devin provider extension: ACP harness, SWE models, REST API
 
-## Recursos
+**Version:** 0.3.0
 
-- Harness Devin AI (ACP + fallback REST)
-- Metadados do modelo SWE
-- Retomada de sessão
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/devin
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/devin
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/devin
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/devin/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

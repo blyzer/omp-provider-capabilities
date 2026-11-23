@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/openrouter
 
-Características del proveedor OpenRouter para OMP: ejecución por lotes y herramientas del servidor.
+OpenRouter provider extension: batch execution, server tools (shell, web search).
 
-## Características
+**Version:** 0.3.0
 
-- **API por Lotes**: `/v1/batches` con 50% de descuento de costo (compatible con OpenAI, multi-endpoint)
-- **Herramientas del Servidor**: Shell, Web Search (beta)
-- **640+ Modelos**: Acceso a una amplia gama de modelos a través de OpenRouter
+## Dependencies
 
-## Instalación
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
-Instalar vía el gestor de plugins de OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/openrouter
 ```
 
-Instalar desde GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/openrouter
-```
-
-Enlazar un checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/openrouter
-```
-
-Cargar la fuente de la extensión para una invocación:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/openrouter/src/index.ts
-```
-
-## Licencia
+## License
 
 MIT
-
