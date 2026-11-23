@@ -42,3 +42,4 @@ export * from "./sandbox/vercel";
 export * from "./sandbox/e2b";
 export * from "./ai-sdk-types";
 export * from "./ai-sdk";
+export * from "./daemon";

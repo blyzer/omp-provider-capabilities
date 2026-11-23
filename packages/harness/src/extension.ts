@@ -141,6 +141,14 @@ export function initHarnessOrchestrator(pi: ExtensionAPI, orchestrator?: Harness
 		},
 	});
 
+	// Register settings command
+	pi.registerCommand("harness-settings", {
+		description: "View and configure @omp-provider-capabilities settings",
+		async run() {
+			return getSettingsHelp();
+		},
+	});
+
 	// Subscribe to session shutdown for cleanup
 	pi.on("session_before_shutdown", async () => {
 		if (orchestrator) {
@@ -317,4 +325,85 @@ function getSessionList(orchestrator?: HarnessOrchestrator): string {
 	}
 
 	return output;
+}
+
+/**
+ * Get settings help text.
+ */
+function getSettingsHelp(): string {
+	return `## @omp-provider-capabilities Settings
+
+Configure all 19 packages under a single namespace in \`~/.omp/agent/config.yml\`:
+
+\`\`\`yaml
+ompProviderCapabilities:
+  batch:
+    enabled: true
+    maxConcurrency: 5
+    timeout: 3600
+    pollInterval: 30
+  harness:
+    enabled: true
+    maxConcurrentSessions: 3
+    defaultSandbox: "native"
+    useSandbox: false
+    daemon:
+      enabled: false          # Enable persistent session daemon
+      timeout: 300            # Idle timeout in seconds
+      maxSessions: 10         # Max sessions managed
+  sandbox:
+    ovnfsPath: ""             # Auto-detected if empty
+    e2bApiUrl: ""             # Empty = E2B cloud
+    e2bApiKey: ""             # For VibeMon/E2B sandboxes
+  credentials:
+    keychainEnabled: true
+    sanitizeEnv: true
+  anthropic:
+    batch:
+      enabled: true
+    tools:
+      enabled: true
+  openai:
+    batch:
+      enabled: true
+    tools:
+      enabled: true
+  xai:
+    batch:
+      enabled: true
+    tools:
+      enabled: true
+\`\`\`
+
+### Environment Variables
+
+Override any setting with \`OMP_PROVIDER_CAPABILITIES_*\`:
+
+\`\`\`bash
+export OMP_PROVIDER_CAPABILITIES_HARNESS_DAEMON_ENABLED=true
+export OMP_PROVIDER_CAPABILITIES_SANDBOX_E2B_API_KEY=your-key
+export OMP_PROVIDER_CAPABILITIES_BATCH_MAX_CONCURRENCY=10
+\`\`\`
+
+### Daemon
+
+The daemon (\`harness.daemon.enabled: true\`) provides:
+- Session persistence across agent restarts
+- State store for session IDs and progress
+- Automatic cleanup of idle sessions
+- Maximum session limits
+
+### Commands
+
+- \`/harness-list\` — List available harnesses
+- \`/harness-sessions\` — List active sessions
+- \`/harness-settings\` — Show this help
+
+### Packages
+
+All 19 packages share the same settings namespace:
+core, keychain, harness, anthropic, openai, xai, openrouter,
+qwen, together, mistral, cloudflare, junie, google, devin,
+meta, deepseek, kimi, kiro, kilo
+`;
 }
