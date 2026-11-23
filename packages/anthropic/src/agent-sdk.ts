@@ -102,34 +102,40 @@ export class AnthropicAgentSDK implements AgentSDK {
         },
       });
 
-      for await (const message of stream) {
+      for await (const raw of stream) {
+        // Cast to Record<string, unknown> since the SDK stream types are complex
+        // and evolve frequently. We only read the fields we need.
+        const message = raw as Record<string, unknown>;
+
         if (message.type === "result") {
           if (message.subtype === "success") {
-            output = message.result || "";
-          } else if (message.subtype === "error") {
+            output = (message.result as string) || "";
+          } else if (typeof message.subtype === "string" && message.subtype.startsWith("error")) {
             return {
               output,
               history,
               toolCallCount,
               cost: totalCost,
-              error: message.error || "Agent failed",
+              error: (message.error as string) || "Agent failed",
             };
           }
         }
 
-        if (message.type === "tool_use" || message.type === "tool_result") {
+        if (message.type === "tool_progress" || message.type === "tool_use_summary") {
           toolCallCount++;
         }
 
         if (message.total_cost_usd !== undefined) {
-          totalCost = message.total_cost_usd;
+          totalCost = message.total_cost_usd as number;
         }
 
         // Track messages in history
-        if (message.type === "assistant_message") {
-          history.push({ role: "assistant", content: message.content || "" });
-        } else if (message.type === "user_message") {
-          history.push({ role: "user", content: message.content || "" });
+        if (message.type === "assistant") {
+          const content = (message as any).message?.content || "";
+          history.push({ role: "assistant", content: String(content) });
+        } else if (message.type === "user") {
+          const content = (message as any).message?.content || "";
+          history.push({ role: "user", content: String(content) });
         }
       }
     } catch (importError) {
