@@ -26,6 +26,7 @@
 
 - [claude-code](packages/claude-code.md)
 - [codex](packages/codex.md)
+- [google-adk](packages/google-adk.md)
 - [copilot](packages/copilot.md)
 - [muse-code-harness](packages/muse-code-harness.md)
 - [opencode-harness](packages/opencode-harness.md)

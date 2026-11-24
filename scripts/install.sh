@@ -37,6 +37,7 @@ OMP_PROJECT_DIR="./.omp/extensions"
 # core and harness are libraries only — excluded on purpose.
 # Promoted extensions only (see docs/research/provider-capabilities/19-native-first-cutover.md).
 # Hollow catalog wrappers and Antigravity (OMP-native) are intentionally omitted.
+# google-adk is the rescued ADK harness (not Antigravity).
 PACKAGES=(
   "anthropic"
   "openai"
@@ -48,6 +49,7 @@ PACKAGES=(
   "cloudflare"
   "claude-code"
   "codex"
+  "google-adk"
   "copilot"
   "muse-code-harness"
   "opencode-harness"
@@ -69,7 +71,8 @@ PACKAGE_DESC[together]="Together AI provider (batch)"
 PACKAGE_DESC[mistral]="Mistral provider (batch, Agents API)"
 PACKAGE_DESC[cloudflare]="Cloudflare Workers AI provider (async batch)"
 PACKAGE_DESC[claude-code]="Claude Code harness adapter"
-PACKAGE_DESC[codex]="OpenAI Codex harness adapter"
+PACKAGE_DESC[codex]="OpenAI Codex harness (@openai/codex-sdk)"
+PACKAGE_DESC[google-adk]="Google ADK harness (@google/adk)"
 PACKAGE_DESC[copilot]="GitHub Copilot harness adapter"
 PACKAGE_DESC[muse-code-harness]="Meta Muse Code harness adapter"
 PACKAGE_DESC[opencode-harness]="OpenCode harness adapter"

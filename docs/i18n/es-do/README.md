@@ -28,8 +28,9 @@
 | Package | SDK / protocolo |
 |---|---|
 | [`claude-code`](packages/claude-code.md) | `@anthropic-ai/claude-agent-sdk` |
-| [`codex`](packages/codex.md) | Meta: `@openai/codex-sdk` (ahora `@openai/agents`, temporal) |
-| ~~`antigravity`~~ | **Deprecado** — Antigravity nativo OMPv1 / `omp-antigravity-cli` |
+| [`codex`](packages/codex.md) | `@openai/codex-sdk` |
+| [`google-adk`](packages/google-adk.md) | `@google/adk` (no es Antigravity) |
+| ~~`antigravity`~~ | **Deprecado** — Antigravity nativo OMPv1; ADK → `google-adk` |
 | [`copilot`](packages/copilot.md) | `@microsoft/copilot-sdk` |
 | [`muse-code-harness`](packages/muse-code-harness.md) | `@muse-code/sdk` |
 | [`opencode-harness`](packages/opencode-harness.md) | `@opencode/sdk` |

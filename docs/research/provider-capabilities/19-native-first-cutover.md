@@ -24,10 +24,11 @@ Use **maker official SDKs / APIs** for external agentic control. Prefer **OMPv1 
 | Package | Correct maker surface |
 |---|---|
 | `claude-code` | `@anthropic-ai/claude-agent-sdk` ✓ |
-| `codex` | **`@openai/codex-sdk`** (today wrongly uses `@openai/agents`) |
-| `copilot` | `@microsoft/copilot-sdk` ✓ |
-| `muse-code-harness` | `@muse-code/sdk` ✓ |
-| `opencode-harness` | `@opencode/sdk` ✓ |
+| `codex` | `@openai/codex-sdk` ✓ (`Codex` / `Thread.runStreamed`) |
+| `google-adk` | `@google/adk` ✓ (`LlmAgent` + `InMemoryRunner`) — **rescued** from misnamed `antigravity` |
+| `copilot` | `@microsoft/copilot-sdk` ✓ (`CopilotClient` / `createSession`) |
+| `muse-code-harness` | `@muse-code/sdk` ✓ (`MuseClient.spawn` / `session.run`) |
+| `opencode-harness` | `@opencode/sdk` ✓ (`OpenCode.create` / `sessions.prompt`) |
 | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code` | Maker ACP CLIs ✓ |
 
 ## Delete / stop promoting (OMP already owns or wrong surface)
@@ -37,7 +38,7 @@ Use **maker official SDKs / APIs** for external agentic control. Prefer **OMPv1 
 | `anthropic_advisor_call` | OMP Advisor/Watchdog is native |
 | Direct HTTP **web_search** paths (OpenAI/xAI/OpenRouter/Mistral as primary) | OMP `web_search` stack |
 | OpenRouter shell as primary | OMP `bash` + approvals |
-| `packages/antigravity` as promoted plugin | OMP `antigravity-cli.ts` + npm `omp-antigravity-cli` |
+| `packages/antigravity` as promoted plugin | OMP `antigravity-cli.ts` + npm `omp-antigravity-cli`; ADK lives in `google-adk` |
 | Hollow provider plugins: `google`, `deepseek`, `devin`, `meta`, `kimi`, `kiro`, `kilo`, `junie` | Catalog/streaming already native; no real maker control surface |
 | MCP re-host in `core` as a plugin | OMP MCP manager owns host |
 | Docs claiming sandboxes/A2A/Orchestrator in-tree | Not present; do not reintroduce |
@@ -51,9 +52,9 @@ Use **maker official SDKs / APIs** for external agentic control. Prefer **OMPv1 
 
 ## Implementation waves
 
-1. **This PR:** remove Advisor tool; stop promoting hollow + antigravity packages; document SDK corrections; soft-fix web_search wording/defaults.
-2. **Next:** migrate `codex` → `@openai/codex-sdk`; replace or retire `antigravity` ADK package; prefer official clients for batch HTTP where available.
-3. **Later:** deprecate/unpublish hollow npm packages; RFC B for native beta headers; AsyncJobManager for durable harness jobs.
+1. **Done:** remove Advisor tool; stop promoting hollow + antigravity packages; document SDK corrections; soft-fix web_search wording/defaults.
+2. **Done (this change):** migrate `codex` → `@openai/codex-sdk`; rescue ADK as `google-adk` (antigravity → deprecated shim); align Copilot / Muse / OpenCode adapters to maker APIs.
+3. **Later:** deprecate/unpublish hollow npm packages; RFC B for native beta headers; AsyncJobManager for durable harness jobs; prefer official clients for batch HTTP where available.
 
 ## Non-goals
 
