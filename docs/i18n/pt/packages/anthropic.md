@@ -1,23 +1,11 @@
 # @omp-provider-capabilities/anthropic
 
-Anthropic provider extension: batch execution, Advisor Tool, Tool Search, Programmatic Tool Calling.
+Fornecedor Anthropic: Message Batches e Tool Search. Advisor é nativo do OMPv1.
 
-**Version:** 0.3.0
-
-## Dependencies
-
-| Dependency | Type |
-|---|---|
-| `@anthropic-ai/claude-agent-sdk` | peer |
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
-
-## Installation
+**Version:** 0.3.2
 
 ```bash
 omp plugin install @omp-provider-capabilities/anthropic
 ```
-
-## License
 
 MIT

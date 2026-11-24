@@ -1,13 +1,17 @@
 # OMP Provider Capabilities — ES
 
-## Paquetes
+## Navegación
 
-### Infraestructura Central
+- [README](README.md)
+- [Instalación](INSTALLATION.md)
+- [Corte native-first (EN)](../../research/provider-capabilities/19-native-first-cutover.md)
+
+## Bibliotecas
 
 - [core](packages/core.md)
 - [harness](packages/harness.md)
 
-### Paquetes de Proveedores (17)
+## Proveedores promocionados
 
 - [anthropic](packages/anthropic.md)
 - [openai](packages/openai.md)
@@ -17,21 +21,12 @@
 - [together](packages/together.md)
 - [mistral](packages/mistral.md)
 - [cloudflare](packages/cloudflare.md)
-- [google](packages/google.md)
-- [devin](packages/devin.md)
-- [meta](packages/meta.md)
-- [deepseek](packages/deepseek.md)
-- [kimi](packages/kimi.md)
-- [kiro](packages/kiro.md)
-- [kilo](packages/kilo.md)
-- [junie](packages/junie.md)
-- [copilot](packages/copilot.md)
 
-### Adaptadores de Harness (11)
+## Harnesses promocionados
 
 - [claude-code](packages/claude-code.md)
 - [codex](packages/codex.md)
-- [antigravity](packages/antigravity.md)
+- [copilot](packages/copilot.md)
 - [muse-code-harness](packages/muse-code-harness.md)
 - [opencode-harness](packages/opencode-harness.md)
 - [grok-build](packages/grok-build.md)
@@ -40,9 +35,11 @@
 - [kiro-harness](packages/kiro-harness.md)
 - [kilo-code](packages/kilo-code.md)
 
-## Other Languages
+## No promocionados / deprecados
 
-- [ES-DO](../es-do/INDEX.md)
-- [PT](../pt/INDEX.md)
-- [PT-BR](../pt-br/INDEX.md)
-- [ZH](../zh/INDEX.md)
+- [antigravity](packages/antigravity.md) — deprecado (nativo OMPv1)
+- [google](packages/google.md), [deepseek](packages/deepseek.md), [devin](packages/devin.md), [meta](packages/meta.md), [kimi](packages/kimi.md), [kiro](packages/kiro.md), [kilo](packages/kilo.md), [junie](packages/junie.md) — wrappers huecos
+
+## Otros idiomas
+
+- [ES-DO](../es-do/INDEX.md) · [PT](../pt/INDEX.md) · [PT-BR](../pt-br/INDEX.md) · [ZH](../zh/INDEX.md)

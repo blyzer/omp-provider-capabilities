@@ -39,7 +39,7 @@ Every harness package registers three OMP tools:
 | Package | SDK/Protocol | OMP Tools |
 |---|---|---|
 | [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | `claude_code_spawn`, `claude_code_status`, `claude_code_cancel` |
-| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | `codex_spawn`, `codex_status`, `codex_cancel` |
+| [`@omp-provider-capabilities/codex`](packages/codex/) | `@openai/codex-sdk` (transitional `@openai/agents`) | `codex_spawn`, `codex_status`, `codex_cancel` |
 | ~~`antigravity`~~ | **Deprecated** — use OMPv1 native Antigravity / `omp-antigravity-cli` | — |
 | [`@omp-provider-capabilities/copilot`](packages/copilot/) | @microsoft/copilot-sdk | `copilot_spawn`, `copilot_status`, `copilot_cancel` |
 | [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | `muse_code_spawn`, `muse_code_status`, `muse_code_cancel` |
@@ -120,20 +120,21 @@ Submit, poll, and collect results from provider batch APIs (up to 50% cost reduc
 
 All batch clients share the same state machine, durable JSON persistence, and eligibility evaluator from `core`.
 
-### Agent SDK Wrappers
+### Maker SDK / ACP harnesses
 
-Each provider package wraps the official npm Agent SDK. The corresponding harness adapter is a separate independently installable package:
+Harness adapters wrap **official maker SDKs or ACP CLIs**. They do not replace OMPv1 chat providers.
 
-| Provider | SDK Package | Harness Package |
+| Maker | Official surface | Harness package |
 |---|---|---|
 | Anthropic | `@anthropic-ai/claude-agent-sdk` | `@omp-provider-capabilities/claude-code` |
-| OpenAI | `@openai/agents` | `@omp-provider-capabilities/codex` |
-| Google | `@google/adk` | `@omp-provider-capabilities/antigravity` |
+| OpenAI Codex | `@openai/codex-sdk` (migration; transitional `@openai/agents`) | `@omp-provider-capabilities/codex` |
 | Microsoft | `@microsoft/copilot-sdk` | `@omp-provider-capabilities/copilot` |
-| Meta | `@muse-code/sdk` | `@omp-provider-capabilities/muse-code-harness` |
+| Meta Muse | `@muse-code/sdk` | `@omp-provider-capabilities/muse-code-harness` |
 | OpenCode | `@opencode/sdk` | `@omp-provider-capabilities/opencode-harness` |
+| xAI / DeepSeek / Kimi / Kiro / Kilo | Maker ACP CLI | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code` |
+| Google Antigravity | **OMPv1 native** (not this repo) | deprecated package |
 
-SDK imports are optional peer dependencies — the extension compiles and runs without them.
+SDK imports are optional peer dependencies where applicable.
 
 ### ACP Protocol Adapters
 

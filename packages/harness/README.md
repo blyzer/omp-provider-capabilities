@@ -24,7 +24,7 @@ Each harness adapter is now a separate independently installable package. Instal
 | Harness | Package | Protocol |
 |---|---|---|
 | **Claude Code** | `@omp-provider-capabilities/claude-code` | SDK (@anthropic-ai/claude-agent-sdk) |
-| **OpenAI Codex** | `@omp-provider-capabilities/codex` | SDK (@openai/agents) |
+| **OpenAI Codex** | `@omp-provider-capabilities/codex` | Maker SDK `@openai/codex-sdk` (transitional `@openai/agents`) |
 | **Antigravity** | `@omp-provider-capabilities/antigravity` | SDK (@google/adk) |
 | **GitHub Copilot** | `@omp-provider-capabilities/copilot` | SDK (@microsoft/copilot-sdk) |
 | **Muse Code** | `@omp-provider-capabilities/muse-code-harness` | SDK (@muse-code/sdk) |
