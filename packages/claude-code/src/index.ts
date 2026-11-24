@@ -2,5 +2,106 @@
  * @omp-provider-capabilities/claude-code
  *
  * Claude Code harness adapter using @anthropic-ai/claude-agent-sdk.
+ * Registers OMP tools for spawning and managing Claude Code sessions.
  */
-export { ClaudeCodeAdapter, createClaudeCodeAdapter } from "./claude-code";
+import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { ClaudeCodeAdapter, createClaudeCodeAdapter } from "./claude-code";
+
+export { ClaudeCodeAdapter, createClaudeCodeAdapter };
+
+let adapter: ClaudeCodeAdapter | null = null;
+
+export default function claudeCodeExtension(pi: ExtensionAPI) {
+  pi.on("session_start", async (_event, ctx: ExtensionContext) => {
+    pi.logger.debug("Claude Code harness extension loaded");
+    const apiKey = process.env.ANTHROPIC_API_KEY || "";
+    adapter = createClaudeCodeAdapter(apiKey);
+  });
+
+  pi.registerTool({
+    name: "claude_code_spawn",
+    label: "Claude Code Spawn",
+    description: "Start a Claude Code session to execute a coding task.",
+    parameters: pi.zod.object({
+      task: pi.zod.string().describe("The coding task or prompt"),
+      workspacePath: pi.zod.string().optional().describe("Workspace directory"),
+      model: pi.zod.string().optional().describe("Claude model to use"),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
+      if (!adapter) {
+        return {
+          content: [{ type: "text", text: "Claude Code adapter not initialized. Ensure ANTHROPIC_API_KEY is set." }],
+          isError: true,
+        };
+      }
+      const p = params as { task: string; workspacePath?: string; model?: string };
+      try {
+        const session = await adapter.start({
+          task: p.task,
+          workspacePath: p.workspacePath,
+        });
+        return {
+          content: [{ type: "text", text: `Claude Code session started: ${session.id}` }],
+          details: { sessionId: session.id },
+        };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return { content: [{ type: "text", text: `Failed to start Claude Code: ${msg}` }], isError: true };
+      }
+    },
+  });
+
+  pi.registerTool({
+    name: "claude_code_status",
+    label: "Claude Code Status",
+    description: "Get the status of a Claude Code session.",
+    parameters: pi.zod.object({
+      sessionId: pi.zod.string().describe("Session ID"),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
+      if (!adapter) {
+        return { content: [{ type: "text", text: "Claude Code adapter not initialized." }], isError: true };
+      }
+      const p = params as { sessionId: string };
+      try {
+        const status = await adapter.status({ id: p.sessionId, harnessId: "claude-code", state: "created", createdAt: "", updatedAt: "" });
+        return {
+          content: [{ type: "text", text: JSON.stringify(status, null, 2) }],
+          details: { status },
+        };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return { content: [{ type: "text", text: `Status failed: ${msg}` }], isError: true };
+      }
+    },
+  });
+
+  pi.registerTool({
+    name: "claude_code_cancel",
+    label: "Claude Code Cancel",
+    description: "Cancel a running Claude Code session.",
+    parameters: pi.zod.object({
+      sessionId: pi.zod.string().describe("Session ID"),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
+      if (!adapter) {
+        return { content: [{ type: "text", text: "Claude Code adapter not initialized." }], isError: true };
+      }
+      const p = params as { sessionId: string };
+      try {
+        await adapter.cancel({ id: p.sessionId, harnessId: "claude-code", state: "running", createdAt: "", updatedAt: "" });
+        return { content: [{ type: "text", text: `Session ${p.sessionId} cancelled` }] };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return { content: [{ type: "text", text: `Cancel failed: ${msg}` }], isError: true };
+      }
+    },
+  });
+
+  pi.on("session_shutdown", async () => {
+    if (adapter) {
+      await adapter.dispose();
+      adapter = null;
+    }
+  });
+}

@@ -1,12 +1,14 @@
 # @omp-provider-capabilities/meta
 
-Meta Muse Code harness and Muse models (Spark 1.1-1.3, Wonder, Ember)
+Meta provider extension: Agent SDK wrapper and Muse models (Spark 1.1-1.3, Wonder, Ember).
 
 ## Features
 
-- Muse Code harness adapter
+- Meta Agent SDK wrapper
 - Muse model metadata
-- Contributor mode control
+
+For the Muse Code harness adapter, install separately:
+  omp plugin install @omp-provider-capabilities/muse-code-harness
 
 ## Installation
 

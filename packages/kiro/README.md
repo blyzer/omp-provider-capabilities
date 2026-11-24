@@ -1,11 +1,14 @@
 # @omp-provider-capabilities/kiro
 
-Kiro harness adapter (ACP) and Kiro models
+Kiro provider extension: Agent SDK wrapper and Kiro models.
 
 ## Features
 
-- Kiro harness (ACP)
+- Kiro Agent SDK wrapper
 - Kiro model metadata
+
+For the Kiro harness adapter, install separately:
+  omp plugin install @omp-provider-capabilities/kiro-harness
 
 ## Installation
 

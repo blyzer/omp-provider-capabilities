@@ -1,12 +1,9 @@
 # @omp-provider-capabilities/devin
 
-Devin AI harness adapter (ACP + REST) and SWE models (SWE-2, SWE-1.7, Kevin-32B)
+Devin AI provider extension: Agent SDK wrapper and SWE models (SWE-2, SWE-1.7, Kevin-32B).
 
-## Features
-
-- Devin AI harness (ACP + REST fallback)
-- SWE model metadata
-- Session resumption
+OMPv1 already handles Devin API streaming natively via `devin.ts`.
+This package provides only the Agent SDK wrapper for programmatic agent loops.
 
 ## Installation
 

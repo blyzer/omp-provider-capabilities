@@ -1,12 +1,14 @@
 # @omp-provider-capabilities/google
 
-Google Antigravity CLI harness and Gemini models
+Google provider extension: Agent SDK wrapper and Gemini models.
 
 ## Features
 
-- Antigravity CLI harness adapter
+- Google Agent SDK wrapper
 - Gemini model metadata
-- Vertex AI support
+
+For the Antigravity harness adapter, install separately:
+  omp plugin install @omp-provider-capabilities/antigravity
 
 ## Installation
 
