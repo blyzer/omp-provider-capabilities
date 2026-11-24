@@ -34,7 +34,7 @@
     "moonshot"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.3.0"
   },
   "license": "MIT"
 }

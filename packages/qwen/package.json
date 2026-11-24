@@ -9,7 +9,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0",
+    "@omp-provider-capabilities/core": "^0.3.0",
     "@omp-provider-capabilities/harness": "^0.1.0"
   },
   "peerDependencies": {

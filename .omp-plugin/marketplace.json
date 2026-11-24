@@ -6,19 +6,11 @@
     "email": "blyzer@users.noreply.github.com"
   },
   "metadata": {
-    "description": "Provider capabilities, harness orchestration, sandboxing, and AI SDK compatibility for OMPv1",
-    "version": "0.1.0",
+    "description": "Provider capabilities and harness adapters for OMPv1 — batch APIs, server-side tools, Agent SDK wrappers, and ACP/SDK harness spawn tools",
+    "version": "0.3.1",
     "pluginRoot": "./packages"
   },
   "plugins": [
-    {
-      "name": "harness",
-      "description": "Multi-harness orchestration — 20 adapters, sandboxing, AI SDK compatibility",
-      "category": "development",
-      "source": "./packages/harness",
-      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
-      "keywords": ["harness", "orchestration", "sandbox", "claude-code", "codex", "agents"]
-    },
     {
       "name": "anthropic",
       "description": "Anthropic provider — batch execution, Advisor Tool, Tool Search",
@@ -82,6 +74,158 @@
       "source": "./packages/cloudflare",
       "homepage": "https://github.com/blyzer/omp-provider-capabilities",
       "keywords": ["cloudflare", "workers-ai", "batch"]
+    },
+    {
+      "name": "google",
+      "description": "Google provider — Agent SDK wrapper (Antigravity harness is separate)",
+      "category": "development",
+      "source": "./packages/google",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["google", "gemini", "agent-sdk"]
+    },
+    {
+      "name": "deepseek",
+      "description": "DeepSeek provider — Agent SDK wrapper (DSH harness is separate)",
+      "category": "development",
+      "source": "./packages/deepseek",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["deepseek", "agent-sdk"]
+    },
+    {
+      "name": "devin",
+      "description": "Devin provider — Agent SDK wrapper",
+      "category": "development",
+      "source": "./packages/devin",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["devin", "agent-sdk"]
+    },
+    {
+      "name": "meta",
+      "description": "Meta provider — Agent SDK wrapper (Muse Code harness is separate)",
+      "category": "development",
+      "source": "./packages/meta",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["meta", "muse", "agent-sdk"]
+    },
+    {
+      "name": "kimi",
+      "description": "Kimi provider — Agent SDK wrapper (kimi-code harness is separate)",
+      "category": "development",
+      "source": "./packages/kimi",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kimi", "agent-sdk"]
+    },
+    {
+      "name": "kiro",
+      "description": "Kiro provider — Agent SDK wrapper (kiro-harness is separate)",
+      "category": "development",
+      "source": "./packages/kiro",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kiro", "agent-sdk"]
+    },
+    {
+      "name": "kilo",
+      "description": "Kilo provider — Agent SDK wrapper (kilo-code harness is separate)",
+      "category": "development",
+      "source": "./packages/kilo",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kilo", "agent-sdk"]
+    },
+    {
+      "name": "junie",
+      "description": "JetBrains Junie — BYOK / Mellum capability metadata and Agent SDK wrapper",
+      "category": "development",
+      "source": "./packages/junie",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["junie", "jetbrains", "mellum", "byok"]
+    },
+    {
+      "name": "claude-code",
+      "description": "Claude Code harness — spawn/status/cancel via @anthropic-ai/claude-agent-sdk",
+      "category": "development",
+      "source": "./packages/claude-code",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["claude-code", "harness", "agent-sdk"]
+    },
+    {
+      "name": "codex",
+      "description": "OpenAI Codex harness — spawn/status/cancel via @openai/agents",
+      "category": "development",
+      "source": "./packages/codex",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["codex", "harness", "openai"]
+    },
+    {
+      "name": "antigravity",
+      "description": "Google Antigravity harness — spawn/status/cancel via @google/adk",
+      "category": "development",
+      "source": "./packages/antigravity",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["antigravity", "harness", "google"]
+    },
+    {
+      "name": "copilot",
+      "description": "GitHub Copilot harness — spawn/status/cancel via @microsoft/copilot-sdk",
+      "category": "development",
+      "source": "./packages/copilot",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["copilot", "harness", "github"]
+    },
+    {
+      "name": "muse-code-harness",
+      "description": "Meta Muse Code harness — spawn/status/cancel via @muse-code/sdk",
+      "category": "development",
+      "source": "./packages/muse-code-harness",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["muse", "harness", "meta"]
+    },
+    {
+      "name": "opencode-harness",
+      "description": "OpenCode harness — spawn/status/cancel via @opencode/sdk",
+      "category": "development",
+      "source": "./packages/opencode-harness",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["opencode", "harness"]
+    },
+    {
+      "name": "grok-build",
+      "description": "xAI Grok Build harness — ACP stdio spawn/status/cancel",
+      "category": "development",
+      "source": "./packages/grok-build",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["grok", "harness", "acp"]
+    },
+    {
+      "name": "dsh",
+      "description": "DeepSeek DSH harness — ACP stdio spawn/status/cancel",
+      "category": "development",
+      "source": "./packages/dsh",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["deepseek", "dsh", "harness", "acp"]
+    },
+    {
+      "name": "kimi-code",
+      "description": "Kimi Code harness — ACP stdio spawn/status/cancel",
+      "category": "development",
+      "source": "./packages/kimi-code",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kimi", "harness", "acp"]
+    },
+    {
+      "name": "kiro-harness",
+      "description": "Kiro harness — ACP stdio spawn/status/cancel",
+      "category": "development",
+      "source": "./packages/kiro-harness",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kiro", "harness", "acp"]
+    },
+    {
+      "name": "kilo-code",
+      "description": "Kilo Code harness — ACP stdio spawn/status/cancel",
+      "category": "development",
+      "source": "./packages/kilo-code",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["kilo", "harness", "acp"]
     }
   ]
 }
