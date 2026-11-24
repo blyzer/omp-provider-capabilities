@@ -1,37 +1,21 @@
 # @omp-provider-capabilities/anthropic
 
-Anthropic provider features for OMP: batch execution, direct HTTP tools, and Agent SDK wrapper.
+Anthropic provider extension: batch execution, Advisor Tool, Tool Search, Programmatic Tool Calling.
 
-## Features
+**Version:** 0.3.0
 
-- **Batch API**: `/v1/message_batches` with 50% cost discount
-- **Direct HTTP Tools**: Advisor Tool, Tool Search, Programmatic Tools
-- **Agent SDK**: Wraps `@anthropic-ai/claude-agent-sdk` with direct HTTP fallback
+## Dependencies
+
+| Dependency | Type |
+|---|---|
+| `@anthropic-ai/claude-agent-sdk` | peer |
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
 ## Installation
 
-Install via OMP plugin manager:
-
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/anthropic
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/anthropic
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/anthropic
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
 
 ## License

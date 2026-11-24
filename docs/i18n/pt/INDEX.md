@@ -1,40 +1,48 @@
-# Documentação em Português 🇵🇹
+# OMP Provider Capabilities — PT
 
-Documentação traduzida do projeto `omp-provider-capabilities`.
+## Pacotes
 
-## Documentos Principais
+### Infraestrutura Central
 
-- [README.md](README.md) — Visão geral do projeto
-- [INSTALLATION.md](INSTALLATION.md) — Guia completo de instalação
+- [core](packages/core.md)
+- [harness](packages/harness.md)
 
-## Pacotes (19)
+### Pacotes de Provedores (17)
 
-| Pacote | Descrição |
-|---|---|
-| [core](packages/core.md) | Infraestrutura compartilhada (batch, MCP SDK, settings auto-discovery) |
-| [harness](packages/harness.md) | Infraestrutura harness: driver contract, ACP protocol, 6 ACP adapters |
-| [anthropic](packages/anthropic.md) | Anthropic: batch, server-side tools, Claude Code harness (Agent SDK) |
-| [openai](packages/openai.md) | OpenAI: batch, server-side tools, Codex harness (Agent SDK) |
-| [xai](packages/xai.md) | xAI: batch, agentic tools, Agent SDK |
-| [openrouter](packages/openrouter.md) | OpenRouter: batch, server tools, Agent SDK |
-| [mistral](packages/mistral.md) | Mistral: batch, Agents API, Agent SDK |
-| [qwen](packages/qwen.md) | Qwen/Alibaba: batch, Agent SDK |
-| [together](packages/together.md) | Together AI: batch, Agent SDK |
-| [cloudflare](packages/cloudflare.md) | Cloudflare Workers AI: async batch, Agent SDK |
-| [google](packages/google.md) | Google: Antigravity harness (Agent SDK), Gemini models |
-| [devin](packages/devin.md) | Devin AI: ACP harness, SWE models |
-| [deepseek](packages/deepseek.md) | DeepSeek: DSH harness, DeepSeek models |
-| [kimi](packages/kimi.md) | Kimi Code: ACP harness, Kimi models |
-| [kiro](packages/kiro.md) | Kiro: ACP harness, Kiro models |
-| [kilo](packages/kilo.md) | Kilo Code: ACP harness, Kilo gateway |
-| [meta](packages/meta.md) | Meta: Muse Code harness (MSP SDK), Muse models |
-| [junie](packages/junie.md) | JetBrains Junie: ACP harness, BYOK config |
-| [copilot](packages/copilot.md) | GitHub Copilot: Copilot harness (Microsoft SDK) |
+- [anthropic](packages/anthropic.md)
+- [openai](packages/openai.md)
+- [xai](packages/xai.md)
+- [openrouter](packages/openrouter.md)
+- [qwen](packages/qwen.md)
+- [together](packages/together.md)
+- [mistral](packages/mistral.md)
+- [cloudflare](packages/cloudflare.md)
+- [google](packages/google.md)
+- [devin](packages/devin.md)
+- [meta](packages/meta.md)
+- [deepseek](packages/deepseek.md)
+- [kimi](packages/kimi.md)
+- [kiro](packages/kiro.md)
+- [kilo](packages/kilo.md)
+- [junie](packages/junie.md)
+- [copilot](packages/copilot.md)
 
-## Idiomas Disponíveis
+### Adaptadores de Harness (11)
 
-- [English](../) (original)
-- [Español](../es/) (Spanish)
-- [Español Dominicano](../es-do/) (Dominican Spanish)
-- [中文](../zh/) (Chinese)
-- [Português Brasileiro](../pt-br/) (Brazilian Portuguese)
+- [claude-code](packages/claude-code.md)
+- [codex](packages/codex.md)
+- [antigravity](packages/antigravity.md)
+- [muse-code-harness](packages/muse-code-harness.md)
+- [opencode-harness](packages/opencode-harness.md)
+- [grok-build](packages/grok-build.md)
+- [dsh](packages/dsh.md)
+- [kimi-code](packages/kimi-code.md)
+- [kiro-harness](packages/kiro-harness.md)
+- [kilo-code](packages/kilo-code.md)
+
+## Other Languages
+
+- [ES](../es/INDEX.md)
+- [ES-DO](../es-do/INDEX.md)
+- [PT-BR](../pt-br/INDEX.md)
+- [ZH](../zh/INDEX.md)

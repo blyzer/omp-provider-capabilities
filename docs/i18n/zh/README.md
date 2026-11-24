@@ -1,28 +1,115 @@
-# OMP 提供商能力和批量执行
+# OMP Provider Capabilities
 
-本仓库包含 OhMyPi (OMP) 的扩展，提供提供商原生功能、批量执行、凭证解析和能力注册表。
+OMPv1的模块化扩展，用于提供商原生功能：批处理执行、服务器端工具、Agent SDK包装器和harness协议适配器（ACP、官方SDK）。
 
-## 结构
+**29 个包** · **129 个测试通过** · **v0.3.0+**
 
-| 目录 | 版本 | 语言 | 状态 |
+## 个包
+
+### 核心基础设施
+
+| Package | 描述 |
+|---|---|
+| [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
+| [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, types, session management, ACP protocol client, JSON-RPC transport |
+
+### 提供商包（17个）
+
+| Package | 描述 |
+|---|---|
+| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/qwen`](packages/qwen/) | Qwen/Alibaba: batch API (OpenAI-compatible), Agent SDK wrapper |
+| [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
+| [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
+| [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
+| [`@omp-provider-capabilities/google`](packages/google/) | Google: Agent SDK wrapper, Gemini models |
+| [`@omp-provider-capabilities/devin`](packages/devin/) | Devin AI: Agent SDK wrapper, SWE models |
+| [`@omp-provider-capabilities/meta`](packages/meta/) | Meta: Agent SDK wrapper, Muse models |
+| [`@omp-provider-capabilities/deepseek`](packages/deepseek/) | DeepSeek: Agent SDK wrapper, DeepSeek models |
+| [`@omp-provider-capabilities/kimi`](packages/kimi/) | Kimi: Agent SDK wrapper, Kimi models |
+| [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Agent SDK wrapper, Kiro models |
+| [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Agent SDK wrapper, Kilo gateway |
+| [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Agent SDK wrapper, BYOK config |
+| [`@omp-provider-capabilities/copilot`](packages/copilot/) | GitHub Copilot: Copilot harness (Microsoft SDK) |
+
+### Harness适配器（11个）
+
+Each harness adapter is independently installable. Install only what you need.
+
+| Package | SDK/协议 | 描述 |
+|---|---|---|
+| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | Claude Code harness adapter using @anthropic-ai/claude-agent-sdk |
+| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | OpenAI Codex harness adapter using @openai/agents SDK |
+| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | Google Antigravity harness adapter using @google/adk SDK |
+| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol) |
+| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | OpenCode harness adapter using @opencode/sdk |
+| [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | xAI Grok Build harness adapter using shared ACP client |
+| [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | DeepSeek Harness adapter using shared ACP client |
+| [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | Kimi Code harness adapter using shared ACP client |
+| [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | Kiro harness adapter using shared ACP client |
+| [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | Kilo Code harness adapter using shared ACP client |
+
+## 在OMPv1中安装
+
+每个包都是独立的OMPv1扩展。只安装你需要的：
+
+```bash
+# Install a provider package
+omp plugin install @omp-provider-capabilities/anthropic
+
+# Install a harness adapter
+omp plugin install @omp-provider-capabilities/claude-code
+```
+
+## 核心功能
+
+### 批处理执行
+
+提交、轮询和收集提供商批处理API的结果（最多降低50%成本）：
+
+| Provider | Package | Discount | Protocol |
 |---|---|---|---|
-| `omp1/` | OMPv1 | TypeScript | 当前实现 |
-| `omp2/` | OMPv2 | Python | 额外扩展 |
+| Anthropic | `anthropic` | 50% | Message Batches API |
+| OpenAI | `openai` | 50% | Batch API |
+| xAI | `xai` | 20% | OpenAI-compatible batch |
+| OpenRouter | `openrouter` | 50% | OpenAI-compatible batch |
+| Qwen | `qwen` | 50% | OpenAI-compatible batch |
+| Together AI | `together` | 50% | OpenAI-compatible batch |
+| Mistral | `mistral` | 50% | OpenAI-compatible batch |
+| Cloudflare | `cloudflare` | N/A | Queue-based async |
 
-## 功能
+### Agent SDK包装器
 
-- **提供商能力注册表** — 跟踪提供商特定功能、模型兼容性、Beta 状态和已知不兼容项。
-- **批量执行** — Anthropic Message Batches 和 OpenAI Batch API 集成，支持持久状态。
-- **凭证解析** — 多源凭证解析，安全处理密钥。
-- **Beta 功能** — Anthropic Beta 功能配置（Advisor、Tool Search、Programmatic Tools）。
-- **命令和工具** — LLM 可调用的工具，用于批量管理和提供商信息。
-- **Harness 编排** — 23 个适配器，通过统一接口控制 AI 编码代理。
-- **沙箱隔离** — 4 个沙箱提供商（JustBash、OVNFS、Vercel、E2B/VibeMon）。
-- **AI SDK 兼容性** — `AISDKHarnessAgent` 包装器，支持 React `useChat` hooks 和 UI 渲染。
+| Provider | SDK Package | Harness Package |
+|---|---|---|
+| Anthropic | `@anthropic-ai/claude-agent-sdk` | `claude-code` |
+| OpenAI | `@openai/agents` | `codex` |
+| Google | `@google/adk` | `antigravity` |
+| Microsoft | `@microsoft/copilot-sdk` | `copilot` |
+| Meta | `@muse-code/sdk` | `muse-code-harness` |
+| OpenCode | `@opencode/sdk` | `opencode-harness` |
 
-## 参考
+### ACP协议适配器
 
-- OMP 仓库：`~/repositories/omp/` (oh-my-pi, commit `0831a640c8`)
-- 能力矩阵：`omp2/docs/research/provider-capabilities/CAPABILITY_MATRIX.md`
-- RFC A：统一扩展配置 — `omp2/docs/research/provider-capabilities/RFC_A.md`
-- RFC B：原生批量 API — `omp2/docs/research/provider-capabilities/RFC_B.md`
+| Harness Package | Command | Protocol |
+|---|---|---|
+| `grok-build` | `grok agent stdio` | ACP (stdio) |
+| `dsh` | `dsh --profile acp` | ACP (stdio) |
+| `kimi-code` | `kimi acp` | ACP (stdio) |
+| `kiro-harness` | `kiro acp` | ACP (stdio) |
+| `kilo-code` | `kilo acp` | ACP (stdio) |
+
+### 官方MCP SDK
+
+The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2).
+
+### 设置自动发现
+
+Each package declares `omp.settings` in `package.json`.
+
+## MIT
+
+MIT

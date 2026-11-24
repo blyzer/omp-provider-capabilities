@@ -1,40 +1,24 @@
 # @omp-provider-capabilities/meta
 
-Harness Meta Muse Code y modelos Muse (Spark 1.1-1.3, Wonder, Ember)
+Meta provider extension: Muse Code harness, Muse models (Spark, Wonder, Ember)
 
-## Características
+**Version:** 0.3.0
 
-- Adaptador de harness Muse Code
-- Metadatos del modelo Muse
-- Control de modo colaborador
+## Dependencies
 
-## Instalación
+| Dependency | Type |
+|---|---|
+| `@muse-code/sdk` | peer |
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar vía el gestor de plugins de OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/meta
 ```
 
-Instalar desde GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/meta
-```
-
-Enlazar un checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/meta
-```
-
-Cargar la fuente de la extensión para una invocación:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/meta/src/index.ts
-```
-
-## Licencia
+## License
 
 MIT
-

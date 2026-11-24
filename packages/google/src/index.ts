@@ -20,4 +20,5 @@ export default function googleExtension(pi: ExtensionAPI) {
   });
 }
 export { GoogleAgentSDK } from './agent-sdk';
-export { AntigravityAdapter, createAntigravityAdapter } from './antigravity';
+// For Antigravity harness, install separately:
+//   omp plugin install @omp-provider-capabilities/antigravity

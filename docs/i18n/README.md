@@ -31,8 +31,10 @@ docs/i18n/
 
 ## Packages Covered
 
-All 19 packages are documented:
-`anthropic`, `cloudflare`, `copilot`, `core`, `deepseek`, `devin`, `google`, `harness`, `junie`, `kilo`, `kimi`, `kiro`, `meta`, `mistral`, `openai`, `openrouter`, `qwen`, `together`, `xai`
+All 29 packages are documented:
+- **Core infrastructure** (2): `core`, `harness`
+- **Provider packages** (17): `anthropic`, `openai`, `xai`, `openrouter`, `qwen`, `together`, `mistral`, `cloudflare`, `google`, `devin`, `meta`, `deepseek`, `kimi`, `kiro`, `kilo`, `junie`, `copilot`
+- **Harness adapters** (11): `claude-code`, `codex`, `antigravity`, `muse-code-harness`, `opencode-harness`, `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code`
 
 ## Contributing
 

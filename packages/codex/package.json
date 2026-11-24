@@ -1,0 +1,24 @@
+{
+  "name": "@omp-provider-capabilities/codex",
+  "version": "0.1.0",
+  "description": "OpenAI Codex harness adapter using @openai/agents SDK",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src/", "README.md", "LICENSE"],
+  "repository": { "type": "git", "url": "git+https://github.com/blyzer/omp-provider-capabilities.git", "directory": "packages/codex" },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/codex",
+  "bugs": { "url": "https://github.com/blyzer/omp-provider-capabilities/issues" },
+  "engines": { "node": ">=20" },
+  "keywords": ["omp-package", "omp-plugin", "omp-extension", "oh-my-pi", "codex", "openai", "harness", "agent-sdk"],
+  "license": "MIT",
+  "dependencies": { "@omp-provider-capabilities/harness": "^0.3.0" },
+  "peerDependencies": { "@openai/agents": ">=0.22.0" },
+  "peerDependenciesMeta": { "@openai/agents": { "optional": true } },
+  "devDependencies": { "@openai/agents": ">=0.22.0" },
+  "omp": {
+    "extensions": [{ "entry": "src/index.ts" }],
+    "settings": [{ "key": "codex.enabled", "type": "boolean", "default": true, "description": "Enable OpenAI Codex harness adapter" }]
+  },
+  "publishConfig": { "access": "public" }
+}

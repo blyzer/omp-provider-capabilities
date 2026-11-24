@@ -1,37 +1,20 @@
 # @omp-provider-capabilities/cloudflare
 
-Cloudflare Workers AI provider features for OMP: async batch execution via queue-based API.
+Cloudflare Workers AI provider extension: async batch execution (queue-based).
 
-## Features
+**Version:** 0.3.0
 
-- **Async Batch API**: Queue-based async execution (`queueRequest: true` + poll)
-- **Workers AI**: Serverless model inference on Cloudflare's edge network
-- **AI Gateway**: 129+ models through Cloudflare AI Gateway
+## Dependencies
+
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
 
 ## Installation
 
-Install via OMP plugin manager:
-
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/cloudflare
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/cloudflare
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/cloudflare
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/cloudflare/src/index.ts
 ```
 
 ## License

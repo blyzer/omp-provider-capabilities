@@ -69,7 +69,8 @@ export class OpenAIDirectHttpClient {
   }
 }
 
-export { CodexAdapter, createCodexAdapter } from "./codex.js";
+// For Codex harness, install separately:
+//   omp plugin install @omp-provider-capabilities/codex
 
 export default function openaiExtension(pi: ExtensionAPI) {
   const store = new BatchStore();

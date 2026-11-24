@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/deepseek
 
-Adaptador de harness DeepSeek DSH e modelos DeepSeek (V3, R1, V4-Pro)
+DeepSeek provider extension: DSH harness, DeepSeek models (V3, R1, V4-Pro)
 
-## Recursos
+**Version:** 0.3.0
 
-- Adaptador de harness DSH (ACP + headless)
-- Metadados do modelo DeepSeek
-- Suporte de Batch API
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/deepseek
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/deepseek
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/deepseek
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/deepseek/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

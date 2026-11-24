@@ -1,37 +1,21 @@
 # @omp-provider-capabilities/qwen
 
-Qwen (Alibaba/Dashscope) provider features for OMP: batch execution via OpenAI-compatible API.
+Qwen/Alibaba provider extension: batch execution (OpenAI-compatible).
 
-## Features
+**Version:** 0.3.0
 
-- **Batch API**: `/v1/batches` with 50% cost discount (OpenAI-compatible)
-- **256K Context**: Extended context window for batch jobs
-- **Dashscope Integration**: Native support for Alibaba Cloud's Dashscope platform
+## Dependencies
+
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
 ## Installation
 
-Install via OMP plugin manager:
-
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/qwen
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/qwen
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/qwen
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/qwen/src/index.ts
 ```
 
 ## License

@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/kilo
 
-Kilo Code harness 适配器（ACP）和 Kilo gateway（500+ 模型，60+ 提供商）
+Kilo provider extension: Kilo Code harness (ACP), Kilo gateway (500+ models)
 
-## 功能
+**Version:** 0.3.0
 
-- Kilo Code harness（ACP）
-- Kilo gateway 元数据
-- 500+ 模型支持
+## Dependencies
 
-## 安装
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-通过 OMP 插件管理器安装：
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/kilo
 ```
 
-从 GitHub 安装：
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/kilo
-```
-
-链接本地 checkout：
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/kilo
-```
-
-加载扩展源用于单次调用：
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/kilo/src/index.ts
-```
-
-## 许可证
+## License
 
 MIT
-
