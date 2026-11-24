@@ -1,115 +1,86 @@
 # OMP Provider Capabilities
 
-Extensión modular de OMPv1 para características nativas de proveedores: ejecución por lotes, herramientas del lado del servidor, envoltorios de Agent SDK y adaptadores de protocolo de harness (ACP, SDK oficiales).
+**Agentes externos de OMP** para OMPv1: harnesses con SDK/ACP oficiales del fabricante + APIs de **batch**. Prefiere lo nativo de OMPv1 (Advisor, web_search, auth, catálogo, Antigravity) — ver [`19-native-first-cutover.md`](../../research/provider-capabilities/19-native-first-cutover.md).
 
-**29 paquetes** · **129 pruebas pasando** · **v0.3.0+**
+**29 paquetes en el árbol** · **18 extensiones promocionadas** · **bibliotecas core + harness** · **pruebas con `bun test`**
 
 ## Paquetes
 
-### Infraestructura Central
+### Infraestructura central
 
 | Package | Descripción |
 |---|---|
-| [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
-| [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, types, session management, ACP protocol client, JSON-RPC transport |
+| [`@omp-provider-capabilities/core`](packages/core.md) | Biblioteca: máquina de estados batch, persistencia, elegibilidad, registro de capacidades |
+| [`@omp-provider-capabilities/harness`](packages/harness.md) | Biblioteca: contrato HarnessDriver, sesiones, cliente ACP, transporte JSON-RPC |
 
-### Paquetes de Proveedores (17)
+### Proveedores (promocionados)
 
 | Package | Descripción |
 |---|---|
-| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/qwen`](packages/qwen/) | Qwen/Alibaba: batch API (OpenAI-compatible), Agent SDK wrapper |
-| [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
-| [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
-| [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
-| [`@omp-provider-capabilities/google`](packages/google/) | Google: Agent SDK wrapper, Gemini models |
-| [`@omp-provider-capabilities/devin`](packages/devin/) | Devin AI: Agent SDK wrapper, SWE models |
-| [`@omp-provider-capabilities/meta`](packages/meta/) | Meta: Agent SDK wrapper, Muse models |
-| [`@omp-provider-capabilities/deepseek`](packages/deepseek/) | DeepSeek: Agent SDK wrapper, DeepSeek models |
-| [`@omp-provider-capabilities/kimi`](packages/kimi/) | Kimi: Agent SDK wrapper, Kimi models |
-| [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Agent SDK wrapper, Kiro models |
-| [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Agent SDK wrapper, Kilo gateway |
-| [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Agent SDK wrapper, BYOK config |
-| [`@omp-provider-capabilities/copilot`](packages/copilot/) | GitHub Copilot: Copilot harness (Microsoft SDK) |
+| [`anthropic`](packages/anthropic.md) | Message Batches, Tool Search (Advisor = nativo OMPv1) |
+| [`openai`](packages/openai.md) | Batch API, Code Interpreter / File Search |
+| [`xai`](packages/xai.md) | Batch + herramientas agenticas (no sustituye web_search) |
+| [`openrouter`](packages/openrouter.md) | Batch |
+| [`qwen`](packages/qwen.md) | Batch (compatible OpenAI) |
+| [`together`](packages/together.md) | Batch (compatible OpenAI) |
+| [`mistral`](packages/mistral.md) | Batch, Agents API |
+| [`cloudflare`](packages/cloudflare.md) | Batch async (cola) |
+| `google` … `junie` | **No promocionados** — OMPv1 ya tiene catálogo/streaming |
 
-### Adaptadores de Harness (11)
+### Adaptadores de harness (promocionados)
 
-Each harness adapter is independently installable. Install only what you need.
+Cada adaptador registra `*_spawn` / `*_status` / `*_cancel`.
 
-| Package | SDK/Protocolo | Descripción |
-|---|---|---|
-| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | Claude Code harness adapter using @anthropic-ai/claude-agent-sdk |
-| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | OpenAI Codex harness adapter using @openai/agents SDK |
-| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | Google Antigravity harness adapter using @google/adk SDK |
-| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol) |
-| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | OpenCode harness adapter using @opencode/sdk |
-| [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | xAI Grok Build harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | DeepSeek Harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | Kimi Code harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | Kiro harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | Kilo Code harness adapter using shared ACP client |
+| Package | SDK / protocolo |
+|---|---|
+| [`claude-code`](packages/claude-code.md) | `@anthropic-ai/claude-agent-sdk` |
+| [`codex`](packages/codex.md) | Objetivo: `@openai/codex-sdk` (hoy transicional `@openai/agents`) |
+| ~~`antigravity`~~ | **Deprecado** — usar Antigravity nativo de OMPv1 / `omp-antigravity-cli` |
+| [`copilot`](packages/copilot.md) | `@microsoft/copilot-sdk` |
+| [`muse-code-harness`](packages/muse-code-harness.md) | `@muse-code/sdk` |
+| [`opencode-harness`](packages/opencode-harness.md) | `@opencode/sdk` |
+| [`grok-build`](packages/grok-build.md) | ACP CLI (`grok agent stdio`) |
+| [`dsh`](packages/dsh.md) | ACP CLI |
+| [`kimi-code`](packages/kimi-code.md) | ACP CLI |
+| [`kiro-harness`](packages/kiro-harness.md) | ACP CLI |
+| [`kilo-code`](packages/kilo-code.md) | ACP CLI |
 
-## Instalación en OMPv1
-
-Cada paquete es una extensión independiente de OMPv1. Instala solo lo que necesites:
+## Instalación
 
 ```bash
-# Install a provider package
 omp plugin install @omp-provider-capabilities/anthropic
-
-# Install a harness adapter
 omp plugin install @omp-provider-capabilities/claude-code
+omp plugin marketplace add blyzer/omp-provider-capabilities
+bash scripts/install.sh user
 ```
 
-## Características Principales
+Guía completa: [INSTALLATION.md](INSTALLATION.md).
 
-### Ejecución por Lotes
+## Nombre
 
-Enviar, consultar y recopilar resultados de APIs por lotes de proveedores (hasta 50% de reducción de costos):
+- Posicionamiento: **OMP External Agents**
+- Scope npm actual: `@omp-provider-capabilities/*` (ya publicado)
+- Renombre opcional futuro: `@omp-ext/*` / `@omp-external-agents/*`
 
-| Provider | Package | Discount | Protocol |
+## Cobertura
+
+| Proveedor | Batch | Herramientas | Harness |
 |---|---|---|---|
-| Anthropic | `anthropic` | 50% | Message Batches API |
-| OpenAI | `openai` | 50% | Batch API |
-| xAI | `xai` | 20% | OpenAI-compatible batch |
-| OpenRouter | `openrouter` | 50% | OpenAI-compatible batch |
-| Qwen | `qwen` | 50% | OpenAI-compatible batch |
-| Together AI | `together` | 50% | OpenAI-compatible batch |
-| Mistral | `mistral` | 50% | OpenAI-compatible batch |
-| Cloudflare | `cloudflare` | N/A | Queue-based async |
+| Anthropic | ✓ | Tool Search | `claude-code` |
+| OpenAI | ✓ | Code Interpreter / File Search | `codex` |
+| xAI | ✓ | Agentic (no search) | `grok-build` |
+| OpenRouter / Qwen / Together / Mistral / Cloudflare | ✓ | — | — |
+| Microsoft / Meta Muse / OpenCode | — | — | SDK harness |
+| DeepSeek / Kimi / Kiro / Kilo | — | — | ACP |
+| Google Antigravity | — | — | **Nativo OMPv1** |
 
-### Envoltorios de Agent SDK
+## Documentación
 
-| Provider | SDK Package | Harness Package |
-|---|---|---|
-| Anthropic | `@anthropic-ai/claude-agent-sdk` | `claude-code` |
-| OpenAI | `@openai/agents` | `codex` |
-| Google | `@google/adk` | `antigravity` |
-| Microsoft | `@microsoft/copilot-sdk` | `copilot` |
-| Meta | `@muse-code/sdk` | `muse-code-harness` |
-| OpenCode | `@opencode/sdk` | `opencode-harness` |
+- [Índice](INDEX.md)
+- [Instalación](INSTALLATION.md)
+- [Corte native-first (EN)](../../research/provider-capabilities/19-native-first-cutover.md)
+- [i18n](../README.md)
 
-### Adaptadores de Protocolo ACP
-
-| Harness Package | Command | Protocol |
-|---|---|---|
-| `grok-build` | `grok agent stdio` | ACP (stdio) |
-| `dsh` | `dsh --profile acp` | ACP (stdio) |
-| `kimi-code` | `kimi acp` | ACP (stdio) |
-| `kiro-harness` | `kiro acp` | ACP (stdio) |
-| `kilo-code` | `kilo acp` | ACP (stdio) |
-
-### MCP Oficial
-
-The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2).
-
-### Auto-Detección de Configuración
-
-Each package declares `omp.settings` in `package.json`.
-
-## MIT
+## Licencia
 
 MIT
