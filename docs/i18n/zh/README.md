@@ -1,115 +1,60 @@
 # OMP Provider Capabilities
 
-OMPv1的模块化扩展，用于提供商原生功能：批处理执行、服务器端工具、Agent SDK包装器和harness协议适配器（ACP、官方SDK）。
+面向 OMPv1 的 **OMP External Agents**：使用厂商官方 SDK/ACP 的 harness，以及提供商 **batch** API。优先使用 OMPv1 原生能力（Advisor、web_search、auth、目录、Antigravity）——见 [`19-native-first-cutover.md`](../../research/provider-capabilities/19-native-first-cutover.md)。
 
-**29 个包** · **129 个测试通过** · **v0.3.0+**
+**树内 29 个包** · **推广安装 18 个扩展** · **core + harness 库** · **`bun test`**
 
-## 个包
+## 包
 
-### 核心基础设施
+### 基础设施
 
-| Package | 描述 |
+| Package | 说明 |
 |---|---|
-| [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
-| [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, types, session management, ACP protocol client, JSON-RPC transport |
+| [`core`](packages/core.md) | 库：batch 状态机、持久化、资格判定、能力注册 |
+| [`harness`](packages/harness.md) | 库：HarnessDriver、会话、ACP 客户端、JSON-RPC |
 
-### 提供商包（17个）
+### 推广的提供商包
 
-| Package | 描述 |
+| Package | 说明 |
 |---|---|
-| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |
-| [`@omp-provider-capabilities/qwen`](packages/qwen/) | Qwen/Alibaba: batch API (OpenAI-compatible), Agent SDK wrapper |
-| [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
-| [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
-| [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
-| [`@omp-provider-capabilities/google`](packages/google/) | Google: Agent SDK wrapper, Gemini models |
-| [`@omp-provider-capabilities/devin`](packages/devin/) | Devin AI: Agent SDK wrapper, SWE models |
-| [`@omp-provider-capabilities/meta`](packages/meta/) | Meta: Agent SDK wrapper, Muse models |
-| [`@omp-provider-capabilities/deepseek`](packages/deepseek/) | DeepSeek: Agent SDK wrapper, DeepSeek models |
-| [`@omp-provider-capabilities/kimi`](packages/kimi/) | Kimi: Agent SDK wrapper, Kimi models |
-| [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Agent SDK wrapper, Kiro models |
-| [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Agent SDK wrapper, Kilo gateway |
-| [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Agent SDK wrapper, BYOK config |
-| [`@omp-provider-capabilities/copilot`](packages/copilot/) | GitHub Copilot: Copilot harness (Microsoft SDK) |
+| [`anthropic`](packages/anthropic.md) | Message Batches、Tool Search（Advisor = OMPv1 原生） |
+| [`openai`](packages/openai.md) | Batch、Code Interpreter / File Search |
+| [`xai`](packages/xai.md) | Batch + 代理工具（不替代 web_search） |
+| [`openrouter`](packages/openrouter.md) / [`qwen`](packages/qwen.md) / [`together`](packages/together.md) / [`mistral`](packages/mistral.md) / [`cloudflare`](packages/cloudflare.md) | Batch |
+| `google` … `junie` | **不推广** — OMPv1 已有目录/流式能力 |
 
-### Harness适配器（11个）
+### 推广的 harness 适配器
 
-Each harness adapter is independently installable. Install only what you need.
+| Package | SDK / 协议 |
+|---|---|
+| [`claude-code`](packages/claude-code.md) | `@anthropic-ai/claude-agent-sdk` |
+| [`codex`](packages/codex.md) | 目标：`@openai/codex-sdk`（当前过渡为 `@openai/agents`） |
+| ~~`antigravity`~~ | **已弃用** — 使用 OMPv1 原生 Antigravity / `omp-antigravity-cli` |
+| [`copilot`](packages/copilot.md) | `@microsoft/copilot-sdk` |
+| [`muse-code-harness`](packages/muse-code-harness.md) | `@muse-code/sdk` |
+| [`opencode-harness`](packages/opencode-harness.md) | `@opencode/sdk` |
+| [`grok-build`](packages/grok-build.md)、[`dsh`](packages/dsh.md)、[`kimi-code`](packages/kimi-code.md)、[`kiro-harness`](packages/kiro-harness.md)、[`kilo-code`](packages/kilo-code.md) | 厂商 ACP CLI |
 
-| Package | SDK/协议 | 描述 |
-|---|---|---|
-| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | Claude Code harness adapter using @anthropic-ai/claude-agent-sdk |
-| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | OpenAI Codex harness adapter using @openai/agents SDK |
-| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | Google Antigravity harness adapter using @google/adk SDK |
-| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol) |
-| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | OpenCode harness adapter using @opencode/sdk |
-| [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | xAI Grok Build harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | DeepSeek Harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | Kimi Code harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | Kiro harness adapter using shared ACP client |
-| [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | Kilo Code harness adapter using shared ACP client |
-
-## 在OMPv1中安装
-
-每个包都是独立的OMPv1扩展。只安装你需要的：
+## 安装
 
 ```bash
-# Install a provider package
 omp plugin install @omp-provider-capabilities/anthropic
-
-# Install a harness adapter
 omp plugin install @omp-provider-capabilities/claude-code
+bash scripts/install.sh user
 ```
 
-## 核心功能
+详见 [INSTALLATION.md](INSTALLATION.md)。
 
-### 批处理执行
+## 命名
 
-提交、轮询和收集提供商批处理API的结果（最多降低50%成本）：
+- 产品定位：**OMP External Agents**
+- 当前 npm scope：`@omp-provider-capabilities/*`
+- 可选未来重命名：`@omp-external-agents/*`
 
-| Provider | Package | Discount | Protocol |
-|---|---|---|---|
-| Anthropic | `anthropic` | 50% | Message Batches API |
-| OpenAI | `openai` | 50% | Batch API |
-| xAI | `xai` | 20% | OpenAI-compatible batch |
-| OpenRouter | `openrouter` | 50% | OpenAI-compatible batch |
-| Qwen | `qwen` | 50% | OpenAI-compatible batch |
-| Together AI | `together` | 50% | OpenAI-compatible batch |
-| Mistral | `mistral` | 50% | OpenAI-compatible batch |
-| Cloudflare | `cloudflare` | N/A | Queue-based async |
+## 文档
 
-### Agent SDK包装器
+- [索引](INDEX.md) · [安装](INSTALLATION.md) · [native-first 切换](../../research/provider-capabilities/19-native-first-cutover.md) · [i18n](../README.md)
 
-| Provider | SDK Package | Harness Package |
-|---|---|---|
-| Anthropic | `@anthropic-ai/claude-agent-sdk` | `claude-code` |
-| OpenAI | `@openai/agents` | `codex` |
-| Google | `@google/adk` | `antigravity` |
-| Microsoft | `@microsoft/copilot-sdk` | `copilot` |
-| Meta | `@muse-code/sdk` | `muse-code-harness` |
-| OpenCode | `@opencode/sdk` | `opencode-harness` |
-
-### ACP协议适配器
-
-| Harness Package | Command | Protocol |
-|---|---|---|
-| `grok-build` | `grok agent stdio` | ACP (stdio) |
-| `dsh` | `dsh --profile acp` | ACP (stdio) |
-| `kimi-code` | `kimi acp` | ACP (stdio) |
-| `kiro-harness` | `kiro acp` | ACP (stdio) |
-| `kilo-code` | `kilo acp` | ACP (stdio) |
-
-### 官方MCP SDK
-
-The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2).
-
-### 设置自动发现
-
-Each package declares `omp.settings` in `package.json`.
-
-## MIT
+## 许可证
 
 MIT

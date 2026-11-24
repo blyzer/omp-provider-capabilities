@@ -167,7 +167,7 @@ For each directory found, OMPv1:
 | Harness package | Required |
 |---|---|
 | `claude-code` | `@anthropic-ai/claude-agent-sdk` / Claude Code |
-| `codex` | `@openai/agents` |
+| `codex` | `@openai/codex-sdk` (transitional `@openai/agents`) |
 | `antigravity` | `@google/adk` |
 | `copilot` | `@microsoft/copilot-sdk` |
 | `muse-code-harness` | `@muse-code/sdk` |
