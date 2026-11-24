@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/google",
   "version": "0.3.0",
-  "description": "Google provider extension: Antigravity CLI harness, Gemini models, Vertex AI",
+  "description": "Google provider extension: Agent SDK wrapper for Gemini models via @google/adk. For Antigravity harness, install @omp-provider-capabilities/antigravity.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -15,10 +15,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "agentSdk.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable Antigravity CLI harness"
+        "description": "Enable Google Agent SDK wrapper"
       }
     }
   },
@@ -36,8 +36,7 @@
     "agent-sdk"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.1.0"
   },
   "devDependencies": {
     "@google/adk": ">=2.5.0"

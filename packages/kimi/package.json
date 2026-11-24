@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/kimi",
   "version": "0.3.0",
-  "description": "Kimi provider extension: Kimi Code harness, Kimi models (K2, K2.7-Code)",
+  "description": "Kimi provider extension: Agent SDK wrapper for Kimi models (K2, K2.7-Code). For Kimi Code harness, install @omp-provider-capabilities/kimi-code.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -15,10 +15,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "agentSdk.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable Kimi Code harness"
+        "description": "Enable Kimi Agent SDK wrapper"
       }
     }
   },
@@ -34,8 +34,7 @@
     "moonshot"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.1.0"
   },
   "license": "MIT"
 }
