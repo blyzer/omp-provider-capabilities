@@ -2,7 +2,7 @@
 
 Translated documentation for **OMP External Agents** (`omp-provider-capabilities`).
 
-Aligned with the native-first rule: official maker SDKs/ACP + batch APIs; prefer OMPv1-native Advisor, web_search, auth, catalog, and Antigravity. See [`19-native-first-cutover.md`](../research/provider-capabilities/19-native-first-cutover.md).
+Aligned with the native-first rule: official maker SDKs/ACP + batch APIs + maker server tools (e.g. Anthropic Advisor Tool). Prefer OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — case-by-case in [`19-native-first-cutover.md`](../research/provider-capabilities/19-native-first-cutover.md).
 
 ## Available languages
 

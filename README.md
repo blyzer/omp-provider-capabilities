@@ -1,6 +1,6 @@
 # OMP Provider Capabilities
 
-OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs. Prefers OMPv1-native Advisor, web_search, auth, catalog, and Antigravity — see [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
+OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs + maker **server tools** (e.g. Anthropic Advisor Tool). Prefers OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — case-by-case matrix in [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
 
 **30 packages in tree** · **19 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
 
@@ -17,7 +17,7 @@ OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** 
 
 | Package | Description |
 |---|---|
-| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch, Advisor Tool / Tool Search / Programmatic Tools (direct HTTP), Agent SDK wrapper |
 | [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Agent SDK wrapper |
 | [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
 | [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |

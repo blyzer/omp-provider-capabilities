@@ -82,12 +82,14 @@ export class CapabilityRegistry {
         {
           name: "advisor",
           status: FeatureStatus.BETA,
-          description: "Anthropic Advisor Tool — server-side agent that can perform research and analysis",
+          description:
+            "Anthropic Advisor Tool (advisor_20260301) — maker server tool; not OMPv1 Watchdog Advisor",
           betaHeader: "anthropic-beta",
           requiredTools: ["advisor"],
           compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
-          docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/advisor",
-          notes: "Requires native OMP change: custom header injection + server-side tool support",
+          docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/advisor-tool",
+          notes:
+            "Extension surface via anthropic_advisor_call (direct HTTP). OMP Watchdog Advisor is a separate native product.",
         },
         {
           name: "tool_search",
@@ -163,6 +165,7 @@ export class CapabilityRegistry {
           description: "Prompt caching via suffix caching",
           compatibleModels: ["gpt-4o"],
           docsUrl: "https://platform.openai.com/docs/guides/prompt-caching",
+          notes: "Chat-pipeline feature — OMPv1 PromptCacheCaps; not an extension batch/server tool",
         },
       ],
       batch: {

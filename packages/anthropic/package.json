@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/anthropic",
   "version": "0.3.2",
-  "description": "Anthropic provider extension: Message Batches, Tool Search, Programmatic Tool Calling. Advisor is OMPv1-native.",
+  "description": "Anthropic provider extension: Message Batches, Advisor Tool, Tool Search, Programmatic Tool Calling. Watchdog Advisor and chat prompt-cache stay OMPv1-native.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

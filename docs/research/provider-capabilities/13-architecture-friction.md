@@ -2,19 +2,22 @@
 
 ## Duplicate Abstractions
 
-### 1. Advisor Tool — OMPv1 Native vs Extension
+### 1. Advisor Tool — two different products (corrected)
 
-**Finding:** The extension's `packages/anthropic/src/direct-http.ts` originally claimed to provide "Advisor Tool" — but OMPv1 has full Advisor implementation natively.
+**Finding (superseded):** An earlier cutover treated Anthropic’s **Advisor Tool** as a duplicate of OMPv1 Watchdog Advisor and removed the extension surface.
 
-**OMPv1 Native:**
-- `packages/coding-agent/src/advisor/` — Full Advisor runtime
-- `WATCHDOG.yml` — Multi-model roster with fallback chains
-- Session integration, multi-model support, fallback chains
+**Correction (2026-11-24):** They are not the same capability.
 
-**Extension Duplication:**
-- `direct-http.ts` Advisor endpoint duplicated native functionality
+**OMPv1 Native (Watchdog Advisor):**
+- `packages/coding-agent/src/advisor/` — session-level review agent
+- `WATCHDOG.yml` — multi-model roster with fallback chains
 
-**Resolution:** Removed Advisor from extension. Extension keeps only Tool Search and Programmatic Tools which are NOT native in OMPv1.
+**Extension (Anthropic Advisor Tool):**
+- Maker Messages server tool `advisor_20260301` + beta `advisor-tool-2026-03-01`
+- Executor consults a stronger advisor **mid-turn on Anthropic’s servers**
+- Exposed as `anthropic_advisor_call` via direct HTTP until RFC B
+
+**Resolution:** Keep both. Do not delete maker advisor tools from the extension surface. See `19-native-first-cutover.md` case-by-case matrix.
 
 ### 2. JustBashSandbox — OMPv1 Native Isolation
 
@@ -123,7 +126,7 @@
 
 | Friction Type | Finding | Resolution |
 |---|---|---|
-| **Duplicate abstraction** | Advisor Tool in extension | ✅ Removed — use OMPv1 native |
+| **False duplicate** | Anthropic Advisor Tool vs Watchdog | ✅ Kept both — different products (see §1) |
 | **Duplicate abstraction** | JustBashSandbox path restrictions | ⚠️ Keep for local dev, prefer OMPv1 native |
 | **Incorrect claim** | Two-layer isolation equivalence | ✅ Corrected documentation |
 | **Shallow wrapper** | Agent SDK wrappers | ✅ Justified — optional peer deps |

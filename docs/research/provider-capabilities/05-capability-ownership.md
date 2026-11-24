@@ -24,19 +24,22 @@ Each capability has a stable ID, owner, and interface.
 
 | Capability ID | Description | Owner | Interface |
 |---|---|---|---|
-| `tool.advisor` | Anthropic Advisor / Watchdog | **OMPv1 native** | `packages/coding-agent/src/advisor/` |
+| `tool.anthropic-advisor` | Anthropic **Advisor Tool** (Messages server tool) | Extension (`anthropic`) | `anthropic_advisor_call` / `DirectHTTPClient` |
+| `omp.advisor-watchdog` | OMPv1 session Watchdog Advisor | **OMPv1 native** | `packages/coding-agent/src/advisor/` |
 | `tool.tool-search` | Anthropic Tool Search | Extension (`anthropic`) | `DirectHTTPClient` |
 | `tool.programmatic` | Anthropic Programmatic Tools | Extension (`anthropic`) | `DirectHTTPClient` |
-| `tool.code-interpreter` | OpenAI Code Interpreter | Extension (`openai`) | `OpenAIClient` |
-| `tool.web-search` | OpenAI Web Search | Extension (`openai`) | `OpenAIClient` |
-| `tool.file-search` | OpenAI File Search | Extension (`openai`) | `OpenAIClient` |
-| `tool.xai-web-search` | xAI Web Search | Extension (`xai`) | `DirectHTTPClient` |
-| `tool.xai-x-search` | xAI X Search | Extension (`xai`) | `DirectHTTPClient` |
-| `tool.xai-code-exec` | xAI Code Execution | Extension (`xai`) | `DirectHTTPClient` |
-| `tool.mistral-code-exec` | Mistral Code Execution | Extension (`mistral`) | `DirectHTTPClient` |
-| `tool.mistral-web-search` | Mistral Web Search | Extension (`mistral`) | `DirectHTTPClient` |
-| `tool.openrouter-shell` | OpenRouter Shell | Extension (`openrouter`) | `DirectHTTPClient` |
-| `tool.openrouter-web-search` | OpenRouter Web Search | Extension (`openrouter`) | `DirectHTTPClient` |
+| `tool.code-interpreter` | OpenAI Code Interpreter (hosted) | Extension (`openai`) | Responses direct call |
+| `tool.openai-web-search` | OpenAI hosted web_search in Responses | Extension (`openai`) — optional; prefer OMP browse | Responses direct call |
+| `tool.file-search` | OpenAI File Search | Extension (`openai`) | Responses direct call |
+| `tool.xai-web-search` | xAI hosted web search | Extension (`xai`) — optional; prefer OMP browse | DirectHTTP |
+| `tool.xai-x-search` | xAI X Search | Extension (`xai`) | DirectHTTP |
+| `tool.xai-code-exec` | xAI Code Execution | Extension (`xai`) | DirectHTTP |
+| `tool.mistral-code-exec` | Mistral Code Execution | Extension (`mistral`) | DirectHTTP |
+| `tool.mistral-web-search` | Mistral Web Search | Extension (`mistral`) — optional; prefer OMP browse | DirectHTTP |
+| `tool.openrouter-shell` | OpenRouter Shell | Extension (`openrouter`) — prefer OMP bash | DirectHTTP |
+| `tool.openrouter-web-search` | OpenRouter Web Search | Extension (`openrouter`) — optional; prefer OMP browse | DirectHTTP |
+| `omp.web-search` | OMPv1 browse/search stack | **OMPv1 native** | `web_search` tool |
+| `omp.prompt-cache` | Chat prompt-cache keys / warming | **OMPv1 native** | `PromptCacheCaps` / ContextSpec |
 
 ### Harness Orchestration
 
@@ -153,7 +156,7 @@ Each capability has a stable ID, owner, and interface.
 | `agent.worktree` | Git worktree isolation | OMPv1 native |
 | `agent.rpc` | JSONL stdio RPC | OMPv1 native |
 | `extension.api` | Extension system | OMPv1 native |
-| `server.advisor` | Advisor/Watchdog | OMPv1 native |
+| `server.advisor` | OMPv1 Watchdog Advisor (not Anthropic Advisor Tool) | OMPv1 native |
 | `server.embeddings` | Embeddings server | OMPv1 native |
 | `server.images` | Images server | OMPv1 native |
 | `server.speech` | Speech server | OMPv1 native |
