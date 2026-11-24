@@ -17,36 +17,25 @@ Shared harness infrastructure — driver contract, normalized event types, sessi
 - **`AcpClient`** — Shared ACP (Agent Client Protocol) client for JSON-RPC 2.0 over stdio
 - **`JsonRpcTransport`** — JSON-RPC 2.0 transport layer for stdio communication
 
-### ACP-Based Harness Adapters
+### Individual Harness Adapter Packages
 
-These adapters use the Agent Client Protocol (ACP) — a standardized protocol for IDE-to-agent communication. They spawn the provider's CLI as a subprocess and communicate via JSON-RPC over stdio.
+Each harness adapter is now a separate independently installable package. Install only what you need:
 
-| Adapter | Protocol | Command | Package |
-|---|---|---|---|
-| **Grok Build** | ACP (stdio) | `grok agent stdio` | `harness` |
-| **DeepSeek Harness** | ACP | `dsh acp` | `harness` |
-| **Kimi Code** | ACP | `kimi acp` | `harness` |
-| **Kiro** | ACP | `kiro acp` | `harness` |
-| **Kilo Code** | ACP | `kilo acp` | `harness` |
-
-### Grok Build Additional Modes
-
-Grok Build supports additional execution modes beyond ACP stdio. These are documented here for reference but not yet implemented as harness adapters:
-
-| Mode | Command | Use Case |
+| Harness | Package | Protocol |
 |---|---|---|
-| **Headless** | `grok -p "prompt" --output-format json` | One-shot scripts, CI/CD |
-| **Headless streaming** | `grok -p "prompt" --output-format streaming-json` | NDJSON event stream |
-| **WebSocket server** | `grok agent serve --bind 127.0.0.1:2419 --secret <token>` | Persistent server; survives client reconnects |
-| **WebSocket relay** | `grok agent headless --grok-ws-url wss://relay` | Remote access via relay server |
+| **Claude Code** | `@omp-provider-capabilities/claude-code` | SDK (@anthropic-ai/claude-agent-sdk) |
+| **OpenAI Codex** | `@omp-provider-capabilities/codex` | SDK (@openai/agents) |
+| **Antigravity** | `@omp-provider-capabilities/antigravity` | SDK (@google/adk) |
+| **GitHub Copilot** | `@omp-provider-capabilities/copilot` | SDK (@microsoft/copilot-sdk) |
+| **Muse Code** | `@omp-provider-capabilities/muse-code-harness` | SDK (@muse-code/sdk) |
+| **OpenCode** | `@omp-provider-capabilities/opencode-harness` | SDK (@opencode/sdk) |
+| **Grok Build** | `@omp-provider-capabilities/grok-build` | ACP (shared client) |
+| **DeepSeek Harness** | `@omp-provider-capabilities/dsh` | ACP (shared client) |
+| **Kimi Code** | `@omp-provider-capabilities/kimi-code` | ACP (shared client) |
+| **Kiro** | `@omp-provider-capabilities/kiro-harness` | ACP (shared client) |
+| **Kilo Code** | `@omp-provider-capabilities/kilo-code` | ACP (shared client) |
 
-The WebSocket server mode (`grok agent serve`) is a persistent server that maintains state across client reconnects. Clients connect over WebSocket and authenticate with a secret token. This is suitable for detached execution scenarios where the agent should outlive the orchestrator process.
-
-### SDK-Based Harness Adapter
-
-| Adapter | Protocol | Package |
-|---|---|---|
-| **OpenCode** | HTTP SDK | `harness` |
+Each harness package registers 3 OMP tools automatically: `*_spawn`, `*_status`, `*_cancel`.
 
 ## Important: ACP Adapters Require Active stdio Connection
 
