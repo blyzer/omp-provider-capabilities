@@ -35,6 +35,8 @@ OMP_PROJECT_DIR="./.omp/extensions"
 
 # Installable OMPv1 extension packages (have export default factories).
 # core and harness are libraries only — excluded on purpose.
+# Promoted extensions only (see docs/research/provider-capabilities/19-native-first-cutover.md).
+# Hollow catalog wrappers and Antigravity (OMP-native) are intentionally omitted.
 PACKAGES=(
   "anthropic"
   "openai"
@@ -44,17 +46,8 @@ PACKAGES=(
   "together"
   "mistral"
   "cloudflare"
-  "google"
-  "deepseek"
-  "devin"
-  "meta"
-  "kimi"
-  "kiro"
-  "kilo"
-  "junie"
   "claude-code"
   "codex"
-  "antigravity"
   "copilot"
   "muse-code-harness"
   "opencode-harness"
@@ -67,7 +60,7 @@ PACKAGES=(
 
 # Package descriptions
 declare -A PACKAGE_DESC
-PACKAGE_DESC[anthropic]="Anthropic provider (batch, Advisor, Tool Search)"
+PACKAGE_DESC[anthropic]="Anthropic provider (batch, Tool Search)"
 PACKAGE_DESC[openai]="OpenAI provider (batch, server-side tools)"
 PACKAGE_DESC[xai]="xAI provider (batch, agentic tools)"
 PACKAGE_DESC[openrouter]="OpenRouter provider (batch, server tools)"
@@ -75,17 +68,8 @@ PACKAGE_DESC[qwen]="Qwen/Alibaba provider (batch)"
 PACKAGE_DESC[together]="Together AI provider (batch)"
 PACKAGE_DESC[mistral]="Mistral provider (batch, Agents API)"
 PACKAGE_DESC[cloudflare]="Cloudflare Workers AI provider (async batch)"
-PACKAGE_DESC[google]="Google provider (Agent SDK wrapper)"
-PACKAGE_DESC[deepseek]="DeepSeek provider (Agent SDK wrapper)"
-PACKAGE_DESC[devin]="Devin provider (Agent SDK wrapper)"
-PACKAGE_DESC[meta]="Meta provider (Agent SDK wrapper)"
-PACKAGE_DESC[kimi]="Kimi provider (Agent SDK wrapper)"
-PACKAGE_DESC[kiro]="Kiro provider (Agent SDK wrapper)"
-PACKAGE_DESC[kilo]="Kilo provider (Agent SDK wrapper)"
-PACKAGE_DESC[junie]="Junie provider (BYOK / Mellum metadata)"
 PACKAGE_DESC[claude-code]="Claude Code harness adapter"
 PACKAGE_DESC[codex]="OpenAI Codex harness adapter"
-PACKAGE_DESC[antigravity]="Google Antigravity harness adapter"
 PACKAGE_DESC[copilot]="GitHub Copilot harness adapter"
 PACKAGE_DESC[muse-code-harness]="Meta Muse Code harness adapter"
 PACKAGE_DESC[opencode-harness]="OpenCode harness adapter"
@@ -99,7 +83,7 @@ usage() {
   echo -e "${BLUE}omp-provider-capabilities Installer${NC}"
   echo ""
   echo "Install OMPv1 extensions via symlinks to source packages."
-  echo "Libraries core and harness are not installed as extensions."
+  echo "Libraries core/harness and deprecated/hollow packages are not installed."
   echo ""
   echo "Usage: $0 [package] [mode]"
   echo ""

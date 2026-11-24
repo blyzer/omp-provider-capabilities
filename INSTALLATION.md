@@ -11,9 +11,9 @@ cd /path/to/omp-provider-capabilities
 bash scripts/install.sh user
 ```
 
-This symlinks all **27 installable extension packages** into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+This symlinks the **18 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
 
-`@omp-provider-capabilities/core` and `@omp-provider-capabilities/harness` are **libraries** (no `omp.extensions` entry). They are pulled in as dependencies of the packages you install — do not symlink them into the extensions directory.
+`core` and `harness` are **libraries**. Hollow catalog wrappers and Antigravity are **not** installed (OMPv1-native / deprecated — see `19-native-first-cutover.md`).
 
 ---
 
@@ -35,13 +35,12 @@ omp plugin install claude-code@omp-provider-capabilities
 
 ### Available Marketplace Plugins
 
-All 27 extension packages are listed (providers + harness adapters). Libraries `core` and `harness` are not marketplace plugins.
+Promoted plugins only (batch providers + maker harnesses). Hollow wrappers and Antigravity are omitted.
 
 | Plugin | Description |
 |---|---|
-| `anthropic@…` … `cloudflare@…` | Batch / server-tool providers |
-| `google@…` `deepseek@…` `devin@…` `meta@…` `kimi@…` `kiro@…` `kilo@…` `junie@…` | Agent SDK / metadata providers |
-| `claude-code@…` `codex@…` `antigravity@…` `copilot@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
+| `anthropic@…` … `cloudflare@…` | Batch / unique hosted-tool providers |
+| `claude-code@…` `codex@…` `copilot@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
 | `grok-build@…` `dsh@…` `kimi-code@…` `kiro-harness@…` `kilo-code@…` | ACP harness adapters |
 
 ---
