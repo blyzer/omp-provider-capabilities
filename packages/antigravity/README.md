@@ -1,12 +1,15 @@
-# @omp-provider-capabilities/antigravity
+# @omp-provider-capabilities/antigravity (DEPRECATED)
 
-**DEPRECATED — do not install for new setups.**
+**Do not install this package for new work.**
 
-OMPv1 already owns Google Antigravity via its native provider (`antigravity-cli.ts` / catalog). Community plugins such as [`omp-antigravity-cli`](https://www.npmjs.com/package/omp-antigravity-cli) also cover CLI delegation.
+| Need | Use |
+|---|---|
+| Google **Antigravity** CLI | **OMPv1 native** (`antigravity-cli`) or [`omp-antigravity-cli`](https://www.npmjs.com/package/omp-antigravity-cli) |
+| Google **ADK** (`@google/adk`) | [`@omp-provider-capabilities/google-adk`](../google-adk/) |
 
-This package incorrectly used `@google/adk` (Agent Development Kit), which is **not** the Antigravity maker control surface. It remains in the monorepo only for migration notes and will not be listed in the marketplace or `scripts/install.sh`.
+Earlier releases incorrectly branded `@google/adk` as “Antigravity”. The ADK harness was rescued into `google-adk`. This package remains only as a migration shim: it re-exports the ADK adapter under the old names and logs a deprecation warning. It is **not** listed in the marketplace or `scripts/install.sh`.
 
-See [`docs/research/provider-capabilities/19-native-first-cutover.md`](../../docs/research/provider-capabilities/19-native-first-cutover.md).
+See `docs/research/provider-capabilities/19-native-first-cutover.md`.
 
 ## License
 

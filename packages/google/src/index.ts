@@ -20,5 +20,5 @@ export default function googleExtension(pi: ExtensionAPI) {
   });
 }
 export { GoogleAgentSDK } from './agent-sdk';
-// For Antigravity harness, install separately:
-//   omp plugin install @omp-provider-capabilities/antigravity
+// For Google ADK harness: omp plugin install @omp-provider-capabilities/google-adk
+// Antigravity CLI remains OMPv1-native.
