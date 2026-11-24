@@ -1,12 +1,15 @@
 # @omp-provider-capabilities/kilo
 
-Kilo Code harness adapter (ACP) and Kilo gateway (500+ models from 60+ providers)
+Kilo provider extension: Agent SDK wrapper and Kilo gateway (500+ models from 60+ providers).
 
 ## Features
 
-- Kilo Code harness (ACP)
+- Kilo Agent SDK wrapper
 - Kilo gateway metadata
 - 500+ model support
+
+For the Kilo Code harness adapter, install separately:
+  omp plugin install @omp-provider-capabilities/kilo-code
 
 ## Installation
 

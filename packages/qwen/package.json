@@ -41,7 +41,11 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "qwen",
+    "alibaba",
+    "batch-api",
+    "agent-sdk"
   ],
   "license": "MIT"
 }

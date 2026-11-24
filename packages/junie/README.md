@@ -1,14 +1,14 @@
 # @omp-provider-capabilities/junie
 
-JetBrains Junie provider features for OMP: BYOK support, self-hosted models, MCP integration, and ACP protocol.
+JetBrains Junie provider extension: Agent SDK wrapper with BYOK support and Mellum model hosting.
+
+OMPv1 already handles Junie API streaming natively. This package provides only the Agent SDK wrapper for programmatic agent loops.
 
 ## Features
 
 - **BYOK Support**: Bring Your Own Key for 9 providers (Anthropic, OpenAI, Google, xAI, OpenRouter, GitHub Copilot, LiteLLM, Ollama, LM Studio)
 - **Mellum Model Hosting**: Self-hosted model configuration (Ollama, vLLM, Hugging Face)
-- **MCP Integration**: Model Context Protocol for tool sharing
-- **IDE Debugger Tools**: Native IDE integration with debugger capabilities
-- **ACP Protocol**: Co-lead maintainer of Agent Client Protocol
+- **Agent SDK Wrapper**: Multi-turn agent loops via direct HTTP
 
 ## Installation
 

@@ -45,7 +45,11 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "xai",
+    "grok",
+    "batch-api",
+    "agent-sdk"
   ],
   "license": "MIT"
 }
