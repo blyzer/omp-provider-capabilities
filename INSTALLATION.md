@@ -4,20 +4,22 @@ This extension can be installed in **4 ways**, depending on your needs.
 
 ## Quick Start
 
-The fastest way to get started:
+The fastest way to get started from a local checkout:
 
 ```bash
-cd ~/repositories/omp-provider-capabilities/omp1
+cd /path/to/omp-provider-capabilities
 bash scripts/install.sh user
 ```
 
-This symlinks all 11 packages to `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+This symlinks all **27 installable extension packages** into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+
+`@omp-provider-capabilities/core` and `@omp-provider-capabilities/harness` are **libraries** (no `omp.extensions` entry). They are pulled in as dependencies of the packages you install — do not symlink them into the extensions directory.
 
 ---
 
-## Method 1: OMP Marketplace (Recommended for Distribution)
+## Method 1: OMP Marketplace
 
-The repository contains an OMP marketplace catalog at `.omp-plugin/marketplace.json`. After the repo is pushed to GitHub, users can install individual plugins:
+The repository contains an OMP marketplace catalog at `.omp-plugin/marketplace.json`:
 
 ```bash
 # Add this repository as a marketplace
@@ -26,34 +28,27 @@ omp plugin marketplace add blyzer/omp-provider-capabilities
 # Browse available plugins
 omp plugin discover omp-provider-capabilities
 
-# Install the harness orchestration plugin
-omp plugin install harness@omp-provider-capabilities
-
-# Install a specific provider
+# Install a provider or harness adapter
 omp plugin install anthropic@omp-provider-capabilities
+omp plugin install claude-code@omp-provider-capabilities
 ```
-
-**Note:** The marketplace requires the repository to be on GitHub. Once PR #9 is merged and the `main` branch contains `.omp-plugin/marketplace.json`, this method becomes available.
 
 ### Available Marketplace Plugins
 
+All 27 extension packages are listed (providers + harness adapters). Libraries `core` and `harness` are not marketplace plugins.
+
 | Plugin | Description |
 |---|---|
-| `harness@omp-provider-capabilities` | Multi-harness orchestration (20 adapters, sandboxing) |
-| `anthropic@omp-provider-capabilities` | Anthropic batch, Advisor, Tool Search |
-| `openai@omp-provider-capabilities` | OpenAI batch, server-side tools |
-| `xai@omp-provider-capabilities` | xAI batch, agentic tools |
-| `openrouter@omp-provider-capabilities` | OpenRouter batch, server tools |
-| `mistral@omp-provider-capabilities` | Mistral batch, Agents API |
-| `qwen@omp-provider-capabilities` | Qwen/Alibaba batch |
-| `together@omp-provider-capabilities` | Together AI batch |
-| `cloudflare@omp-provider-capabilities` | Cloudflare Workers AI async batch |
+| `anthropic@…` … `cloudflare@…` | Batch / server-tool providers |
+| `google@…` `deepseek@…` `devin@…` `meta@…` `kimi@…` `kiro@…` `kilo@…` `junie@…` | Agent SDK / metadata providers |
+| `claude-code@…` `codex@…` `antigravity@…` `copilot@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
+| `grok-build@…` `dsh@…` `kimi-code@…` `kiro-harness@…` `kilo-code@…` | ACP harness adapters |
 
 ---
 
 ## Method 2: npm + omppackages.com (Recommended for Public Distribution)
 
-Each package is published to npm. Once on npm, the packages automatically appear on [omppackages.com](https://omppackages.com) — the official OMP plugin catalog — within 30 minutes. The catalog reads npm for packages with the keywords `omp-package`, `omp-plugin`, `omp-extension`, or `oh-my-pi`.
+Each package is published to npm. Once on npm, the packages automatically appear on [omppackages.com](https://omppackages.com) — the official OMP plugin catalog — within ~30 minutes. The catalog reads npm for packages with the keywords `omp-package`, `omp-plugin`, `omp-extension`, or `oh-my-pi`.
 
 ### Publish to npm
 
@@ -64,13 +59,15 @@ bash scripts/publish.sh
 # Publish all packages
 bash scripts/publish.sh publish
 
-# Publish only the harness package
-bash scripts/publish.sh publish harness
+# Publish only one package
+bash scripts/publish.sh publish anthropic
 ```
+
+CI also publishes on push to `main` (`.github/workflows/publish.yml`) when `NPM_TOKEN` is set.
 
 ### How omppackages.com discovers your package
 
-The site scans npm every 30 minutes for packages with OMP-related keywords. All 11 packages in this repository include the required keywords (`omp-package`, `omp-plugin`, `omp-extension`, `oh-my-pi`), so they appear automatically after publishing.
+The site scans npm every 30 minutes for packages with OMP-related keywords. Extension packages in this repository include the required keywords, so they appear automatically after publishing.
 
 Package status on omppackages.com:
 - **Built for omp** — Package has an OMP keyword
@@ -80,45 +77,39 @@ Package status on omppackages.com:
 
 ### Install from npm or omppackages.com
 
-Once published, users can browse [omppackages.com](https://omppackages.com) to find and install:
-
 ```bash
 # Install via OMP's plugin manager (fetches from npm)
-omp plugin install @omp-provider-capabilities/harness
 omp plugin install @omp-provider-capabilities/anthropic
+omp plugin install @omp-provider-capabilities/claude-code
 
 # Or install via npm into OMP plugins directory
 cd ~/.omp/plugins
-npm install @omp-provider-capabilities/harness @omp-provider-capabilities/anthropic
+npm install @omp-provider-capabilities/anthropic @omp-provider-capabilities/claude-code
 ```
 
-The `omp.extensions` manifest in each package tells OMPv1 exactly which TypeScript files to load as extensions. No compilation step is needed — OMPv1 loads `.ts` files directly via Bun.
+The `omp.extensions` manifest in each **extension** package tells OMPv1 which TypeScript files to load. No compilation step is needed — OMPv1 loads `.ts` files directly via Bun.
 
 ---
 
 ## Method 3: Direct Symlink (Development & Local Use)
 
-For development or local use without publishing, the install script creates symlinks from your OMP extensions directory to the source packages:
-
 ```bash
-# Install all packages to user directory (~/.omp/agent/extensions/)
+# Install all extension packages to user directory
 bash scripts/install.sh user
 
-# Install all packages to project directory (.omp/extensions/)
+# Install all to project directory
 bash scripts/install.sh project
 
-# Install only the harness package
-bash scripts/install.sh harness user
-
-# Install only the anthropic provider
+# Install only one package
 bash scripts/install.sh anthropic user
+bash scripts/install.sh claude-code user
 ```
 
 ### What the script does
 
-1. Creates `~/.omp/agent/extensions/@omp-provider-capabilities-harness` → symlink to `packages/harness/`
-2. Creates `~/.omp/agent/extensions/@omp-provider-capabilities-anthropic` → symlink to `packages/anthropic/`
-3. And so on for each package...
+1. Creates `~/.omp/agent/extensions/@omp-provider-capabilities-anthropic` → symlink to `packages/anthropic/`
+2. Creates `~/.omp/agent/extensions/@omp-provider-capabilities-claude-code` → symlink to `packages/claude-code/`
+3. And so on for each **extension** package (not `core` / `harness`)
 
 OMPv1 discovers these directories, reads their `package.json` `omp.extensions` field, and loads the TypeScript extension files directly.
 
@@ -130,6 +121,15 @@ omp /extensions
 
 # Or check the directory
 ls -la ~/.omp/agent/extensions/@omp-provider-capabilities-*
+```
+
+---
+
+## Method 4: One-shot load from source
+
+```bash
+omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
+omp -e /path/to/omp-provider-capabilities/packages/claude-code/src/index.ts
 ```
 
 ---
@@ -158,36 +158,26 @@ For each directory found, OMPv1:
 
 ### Required
 - **OMPv1** — Installed and working (`omp --version`)
-- **Node.js 18+** or **Bun** — For TypeScript execution
+- **Node.js 20+** or **Bun** — For TypeScript execution
 
-### Optional (for full harness orchestration)
-- **OVNFS** — Copy-on-write filesystem isolation (included with OMPv1)
-- **VibeMon/E2B** — MicroVM execution isolation (`stencil-hq/vibeemon` or `e2b.dev`)
-- **Harness CLIs** — The actual harness executables (Claude Code, Codex, etc.)
+### Optional (for harness adapters)
+- **Harness CLIs / SDKs** — The actual harness executables or peer SDKs (Claude Code, Codex, `dsh`, `grok`, etc.)
 
 ### Harness-specific requirements
 
-| Harness | Required |
+| Harness package | Required |
 |---|---|
-| Claude Code | `claude` CLI installed |
-| Codex App Server | `codex` CLI or App Server running |
-| DSH (DeepSeek) | `dsh` CLI installed |
-| Devin AI | `devin` CLI + `devin auth login` |
-| OpenCode | `opencode` server running |
-| Qwen Code | `qwen` CLI installed |
-| Kiro | `kiro-cli` installed |
-| Kilo Code | `kilo` CLI installed |
-| Kimi Code | `kimi` CLI installed |
-| Mistral Vibe | `vibe` CLI installed |
-| Hermes Agent | `hermes` CLI + REST API |
-| Xiaomi MiMo Code | `mimo` CLI installed |
-| Command Code | `cmd` CLI installed |
-| Cline | `cline` CLI installed |
-| Cursor | `agent` CLI installed |
-| Deep Agents | `dcode` CLI installed |
-| fx | `fx` binary installed |
-| GitHub Copilot | `copilot` CLI installed |
-| Grok Build | `grok` CLI installed |
+| `claude-code` | `@anthropic-ai/claude-agent-sdk` / Claude Code |
+| `codex` | `@openai/agents` |
+| `antigravity` | `@google/adk` |
+| `copilot` | `@microsoft/copilot-sdk` |
+| `muse-code-harness` | `@muse-code/sdk` |
+| `opencode-harness` | `@opencode/sdk` |
+| `grok-build` | `grok` CLI (ACP stdio) |
+| `dsh` | `dsh` CLI (ACP stdio) |
+| `kimi-code` | `kimi` CLI (ACP stdio) |
+| `kiro-harness` | `kiro` CLI (ACP stdio) |
+| `kilo-code` | `kilo` CLI (ACP stdio) |
 
 ---
 
@@ -198,7 +188,8 @@ For each directory found, OMPv1:
 ```yaml
 # ~/.omp/agent/config.yml
 extensions:
-  - ~/.omp/agent/extensions/@omp-provider-capabilities-harness/src/extension.ts
+  - ~/.omp/agent/extensions/@omp-provider-capabilities-anthropic
+  - ~/.omp/agent/extensions/@omp-provider-capabilities-claude-code
 ```
 
 ### Project-level config
@@ -206,13 +197,13 @@ extensions:
 ```yaml
 # .omp/config.yml
 extensions:
-  - ./extensions/@omp-provider-capabilities-harness/src/extension.ts
+  - ./extensions/@omp-provider-capabilities-anthropic
 ```
 
 ### CLI flag
 
 ```bash
-omp -e /path/to/omp-provider-capabilities/omp1/packages/harness/src/extension.ts
+omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
 
 ---
@@ -227,12 +218,13 @@ omp -e /path/to/omp-provider-capabilities/omp1/packages/harness/src/extension.ts
    ```
 2. Verify the symlink or path is correct:
    ```bash
-   ls -la ~/.omp/agent/extensions/@omp-provider-capabilities-harness/
+   ls -la ~/.omp/agent/extensions/@omp-provider-capabilities-anthropic/
    ```
 3. Check the `omp.extensions` manifest:
    ```bash
-   cat ~/.omp/agent/extensions/@omp-provider-capabilities-harness/package.json | grep -A2 extensions
+   cat ~/.omp/agent/extensions/@omp-provider-capabilities-anthropic/package.json | grep -A2 extensions
    ```
+4. Confirm the module exports `export default function (pi) { … }` — libraries `core` and `harness` intentionally do not.
 
 ### TypeScript errors
 
@@ -242,7 +234,7 @@ OMPv1 loads `.ts` files directly via Bun. If you see TypeScript errors, ensure:
 
 ### Harness not found
 
-The harness adapter checks for the CLI executable on PATH. Ensure:
+The harness adapter checks for the CLI executable on PATH (ACP adapters) or the optional peer SDK. Ensure:
 ```bash
 which claude  # For Claude Code
 which codex   # For Codex
@@ -255,13 +247,14 @@ which dsh     # For DSH
 
 ### Marketplace plugins
 ```bash
-omp plugin uninstall harness@omp-provider-capabilities
+omp plugin uninstall anthropic@omp-provider-capabilities
+omp plugin uninstall claude-code@omp-provider-capabilities
 ```
 
 ### npm packages
 ```bash
 cd ~/.omp/plugins
-npm uninstall @omp-provider-capabilities/harness
+npm uninstall @omp-provider-capabilities/anthropic @omp-provider-capabilities/claude-code
 ```
 
 ### Symlinked extensions

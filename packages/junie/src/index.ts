@@ -15,6 +15,35 @@
  * This package provides the capability metadata and integration points
  * for Junie-specific features within the OMP provider capabilities ecosystem.
  */
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+
+/**
+ * OMPv1 extension entry — registers lifecycle hooks and exposes Junie
+ * capability metadata via `junie_capabilities`.
+ */
+export default function junieExtension(pi: ExtensionAPI) {
+	pi.on("session_start", async () => {
+		pi.logger.debug("Junie provider extension loaded");
+	});
+
+	pi.registerTool({
+		name: "junie_capabilities",
+		label: "Junie Capabilities",
+		description: "Return Junie provider capability metadata (BYOK, Mellum, MCP, ACP).",
+		parameters: pi.zod.object({}),
+		async execute() {
+			const caps = getJunieCapabilities();
+			return {
+				content: [{ type: "text", text: JSON.stringify(caps, null, 2) }],
+				details: { capabilities: caps },
+			};
+		},
+	});
+
+	pi.on("session_shutdown", async () => {
+		// no-op
+	});
+}
 
 /**
  * Junie provider identifier.

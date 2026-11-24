@@ -6,11 +6,15 @@
 #   bash scripts/install.sh              # Interactive mode
 #   bash scripts/install.sh user         # Install to ~/.omp/agent/extensions/
 #   bash scripts/install.sh project      # Install to ./.omp/extensions/
-#   bash scripts/install.sh all user     # Install all packages to user directory
-#   bash scripts/install.sh harness user # Install only harness package
+#   bash scripts/install.sh all user     # Install all extension packages to user directory
+#   bash scripts/install.sh anthropic user
+#   bash scripts/install.sh claude-code user
 #
 # OMPv1 loads extensions as TypeScript files directly — no compilation needed.
 # This script creates symlinks so the extensions always point to the source.
+#
+# Library-only packages (core, harness) are NOT symlinked here — they load as
+# dependencies of the extension packages via node_modules / workspace links.
 
 set -euo pipefail
 
@@ -29,10 +33,9 @@ NC='\033[0m' # No Color
 OMP_USER_DIR="$HOME/.omp/agent/extensions"
 OMP_PROJECT_DIR="./.omp/extensions"
 
-# Available packages
+# Installable OMPv1 extension packages (have export default factories).
+# core and harness are libraries only — excluded on purpose.
 PACKAGES=(
-  "core"
-  "keychain"
   "anthropic"
   "openai"
   "xai"
@@ -41,13 +44,29 @@ PACKAGES=(
   "together"
   "mistral"
   "cloudflare"
-  "harness"
+  "google"
+  "deepseek"
+  "devin"
+  "meta"
+  "kimi"
+  "kiro"
+  "kilo"
+  "junie"
+  "claude-code"
+  "codex"
+  "antigravity"
+  "copilot"
+  "muse-code-harness"
+  "opencode-harness"
+  "grok-build"
+  "dsh"
+  "kimi-code"
+  "kiro-harness"
+  "kilo-code"
 )
 
 # Package descriptions
 declare -A PACKAGE_DESC
-PACKAGE_DESC[core]="Shared infrastructure (batch, credentials, A2A/ACP/MCP)"
-PACKAGE_DESC[keychain]="macOS Keychain credential adapter"
 PACKAGE_DESC[anthropic]="Anthropic provider (batch, Advisor, Tool Search)"
 PACKAGE_DESC[openai]="OpenAI provider (batch, server-side tools)"
 PACKAGE_DESC[xai]="xAI provider (batch, agentic tools)"
@@ -56,17 +75,36 @@ PACKAGE_DESC[qwen]="Qwen/Alibaba provider (batch)"
 PACKAGE_DESC[together]="Together AI provider (batch)"
 PACKAGE_DESC[mistral]="Mistral provider (batch, Agents API)"
 PACKAGE_DESC[cloudflare]="Cloudflare Workers AI provider (async batch)"
-PACKAGE_DESC[harness]="Multi-harness orchestration (20 adapters, sandboxing)"
+PACKAGE_DESC[google]="Google provider (Agent SDK wrapper)"
+PACKAGE_DESC[deepseek]="DeepSeek provider (Agent SDK wrapper)"
+PACKAGE_DESC[devin]="Devin provider (Agent SDK wrapper)"
+PACKAGE_DESC[meta]="Meta provider (Agent SDK wrapper)"
+PACKAGE_DESC[kimi]="Kimi provider (Agent SDK wrapper)"
+PACKAGE_DESC[kiro]="Kiro provider (Agent SDK wrapper)"
+PACKAGE_DESC[kilo]="Kilo provider (Agent SDK wrapper)"
+PACKAGE_DESC[junie]="Junie provider (BYOK / Mellum metadata)"
+PACKAGE_DESC[claude-code]="Claude Code harness adapter"
+PACKAGE_DESC[codex]="OpenAI Codex harness adapter"
+PACKAGE_DESC[antigravity]="Google Antigravity harness adapter"
+PACKAGE_DESC[copilot]="GitHub Copilot harness adapter"
+PACKAGE_DESC[muse-code-harness]="Meta Muse Code harness adapter"
+PACKAGE_DESC[opencode-harness]="OpenCode harness adapter"
+PACKAGE_DESC[grok-build]="Grok Build ACP harness adapter"
+PACKAGE_DESC[dsh]="DeepSeek DSH ACP harness adapter"
+PACKAGE_DESC[kimi-code]="Kimi Code ACP harness adapter"
+PACKAGE_DESC[kiro-harness]="Kiro ACP harness adapter"
+PACKAGE_DESC[kilo-code]="Kilo Code ACP harness adapter"
 
 usage() {
   echo -e "${BLUE}omp-provider-capabilities Installer${NC}"
   echo ""
   echo "Install OMPv1 extensions via symlinks to source packages."
+  echo "Libraries core and harness are not installed as extensions."
   echo ""
   echo "Usage: $0 [package] [mode]"
   echo ""
   echo "Packages:"
-  echo "  all          - Install all packages (default)"
+  echo "  all          - Install all extension packages (default)"
   for pkg in "${PACKAGES[@]}"; do
     echo "  $pkg         - ${PACKAGE_DESC[$pkg]}"
   done
@@ -76,9 +114,10 @@ usage() {
   echo "  project      - Install to ./.omp/extensions/ (current directory)"
   echo ""
   echo "Examples:"
-  echo "  $0 user              # All packages, user-level"
-  echo "  $0 harness user      # Only harness, user-level"
-  echo "  $0 all project       # All packages, project-level"
+  echo "  $0 user                 # All packages, user-level"
+  echo "  $0 anthropic user       # Only anthropic, user-level"
+  echo "  $0 claude-code project  # Only claude-code, project-level"
+  echo "  $0 all project          # All packages, project-level"
   echo ""
 }
 
@@ -158,15 +197,25 @@ install_mode() {
   echo ""
   if [[ "$target_dir" == "$HOME"* ]]; then
     echo "  1. Extensions are installed user-level — they will auto-load in all OMP sessions"
-    echo "  2. Or explicitly load: omp -e '$target_dir/@omp-provider-capabilities-harness/src/extension.ts'"
+    echo "  2. Or explicitly load: omp -e '$target_dir/@omp-provider-capabilities-anthropic/src/index.ts'"
   else
     echo "  1. Extensions are installed project-level — they will auto-load in this project"
-    echo "  2. Or explicitly load: omp -e '$target_dir/@omp-provider-capabilities-harness/src/extension.ts'"
+    echo "  2. Or explicitly load: omp -e '$target_dir/@omp-provider-capabilities-anthropic/src/index.ts'"
   fi
   echo ""
   echo "To verify installation, run:"
   echo "  omp /extensions"
   echo ""
+}
+
+is_known_package() {
+  local needle="$1"
+  for pkg in "${PACKAGES[@]}"; do
+    if [ "$pkg" == "$needle" ]; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 # Main
@@ -181,9 +230,6 @@ case "${1:-}" in
   all)
     install_mode "${@:2}"
     ;;
-  core|keychain|anthropic|openai|xai|openrouter|qwen|together|mistral|cloudflare|harness)
-    install_mode "${@}"
-    ;;
   "")
     # Default: install all to user directory
     echo -e "${YELLOW}No arguments provided. Installing all packages to user directory.${NC}"
@@ -191,9 +237,13 @@ case "${1:-}" in
     install_mode "all" "user"
     ;;
   *)
-    echo -e "${RED}Unknown package: $1${NC}"
-    echo ""
-    usage
-    exit 1
+    if is_known_package "$1"; then
+      install_mode "${@}"
+    else
+      echo -e "${RED}Unknown package: $1${NC}"
+      echo ""
+      usage
+      exit 1
+    fi
     ;;
 esac

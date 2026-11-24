@@ -1,7 +1,7 @@
 {
   "name": "omp-provider-capabilities",
   "version": "0.1.0",
-  "description": "Modular OMPv1 extension: 11 packages, 20 harness adapters, sandboxing, AI SDK compatibility, batch execution, credential resolution, and agent interoperability protocols.",
+  "description": "Modular OMPv1 extension workspace: 29 packages (core + harness libraries, 16 providers, 11 harness adapters) — batch execution, server-side tools, Agent SDK wrappers, and ACP/SDK harness adapters.",
   "type": "module",
   "workspaces": [
     "packages/*"
