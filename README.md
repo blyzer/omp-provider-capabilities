@@ -2,7 +2,7 @@
 
 Modular OMPv1 extension for provider-native features: batch execution, server-side tools, Agent SDK wrappers, and harness protocol adapters (ACP, official SDKs).
 
-**29 packages** · **129 tests passing** · **v0.4.0**
+**29 packages** · **27 installable extensions** · **core + harness libraries** · **tests via `bun test`**
 
 ## Packages
 
@@ -68,15 +68,21 @@ omp plugin install @omp-provider-capabilities/anthropic
 # Install a harness adapter (independent package)
 omp plugin install @omp-provider-capabilities/claude-code
 
-# Install from GitHub
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/anthropic
+# Install from GitHub marketplace catalog
+omp plugin marketplace add blyzer/omp-provider-capabilities
+omp plugin install anthropic@omp-provider-capabilities
 
 # Link a local checkout
 omp plugin link /path/to/omp-provider-capabilities/packages/anthropic
 
+# Or symlink all installable packages for local development
+bash scripts/install.sh user
+
 # Load from source (one invocation)
 omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
+
+`core` and `harness` are **libraries** (no extension factory). Install provider/adapter packages; they depend on those libraries.
 
 ### How OMPv1 Detects the Extension
 
