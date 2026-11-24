@@ -1,4 +1,12 @@
-/** Mistral provider extension for OMPv1. */
+/**
+ * Mistral provider extension for OMPv1.
+ *
+ * Maker surfaces (case-by-case):
+ * - Batch API
+ * - Agents / server tools: code_execution, image_gen, mcp; optional web_search
+ *
+ * Prefer OMPv1 web_search for browse. Chat catalog stays native.
+ */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
@@ -22,6 +30,17 @@ export const DEFAULT_MISTRAL_CONFIG: MistralAgentToolConfig = {
   mcp: false,
 };
 
+export function buildMistralServerTools(
+  config: MistralAgentToolConfig,
+): Array<Record<string, unknown>> {
+  const tools: Array<Record<string, unknown>> = [];
+  if (config.codeExecution) tools.push({ type: "code_execution" });
+  if (config.webSearch) tools.push({ type: "web_search" });
+  if (config.imageGen) tools.push({ type: "image_gen" });
+  if (config.mcp) tools.push({ type: "mcp" });
+  return tools;
+}
+
 export class MistralDirectHttpClient {
   private apiKey: string;
   private config: MistralAgentToolConfig;
@@ -31,18 +50,20 @@ export class MistralDirectHttpClient {
     this.config = config;
   }
 
-  async sendMessage(messages: Array<{ role: string; content: string }>, model: string): Promise<unknown> {
+  async sendMessage(
+    messages: Array<{ role: string; content: string }>,
+    model: string,
+  ): Promise<unknown> {
     const body: Record<string, unknown> = { model, messages };
-    const tools: Array<Record<string, unknown>> = [];
-    if (this.config.codeExecution) tools.push({ type: "code_execution" });
-    if (this.config.webSearch) tools.push({ type: "web_search" });
-    if (this.config.imageGen) tools.push({ type: "image_gen" });
-    if (this.config.mcp) tools.push({ type: "mcp" });
+    const tools = buildMistralServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
 
     const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.apiKey}`,
+      },
       body: JSON.stringify(body),
     });
     if (!response.ok) {
@@ -60,21 +81,21 @@ export default function mistralExtension(pi: ExtensionAPI) {
   const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAICompatibleBatchClient | null = null;
-  let directClient: MistralDirectHttpClient | null = null;
-  let agentConfig: MistralAgentToolConfig = DEFAULT_MISTRAL_CONFIG;
+  let apiKey = "";
+  void eligibility;
+  void registry;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("Mistral provider extension loaded");
     const creds = await credentialResolver.resolveForProvider("mistral", ctx);
     if (creds && credentialResolver.isBatchEligible(creds)) {
-      const apiKey = process.env.MISTRAL_API_KEY || "";
+      apiKey = process.env.MISTRAL_API_KEY || "";
       if (apiKey) {
         batchClient = new OpenAICompatibleBatchClient(
           { baseUrl: "https://api.mistral.ai", apiKey },
           store,
           "mistral",
         );
-        directClient = new MistralDirectHttpClient(apiKey, agentConfig);
       }
     }
     await store.restore();
@@ -83,7 +104,7 @@ export default function mistralExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "mistral_batch_submit",
     label: "Mistral Batch Submit",
-    description: "Submit a batch job to Mistral.",
+    description: "Submit a batch job to Mistral (async lifecycle).",
     parameters: pi.zod.object({
       requests: pi.zod
         .array(
@@ -103,7 +124,9 @@ export default function mistralExtension(pi: ExtensionAPI) {
         .describe("Batch requests"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
+      const p = params as {
+        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
+      };
       if (!batchClient) {
         return { content: [{ type: "text", text: "Mistral batch client not available." }], isError: true };
       }
@@ -120,7 +143,8 @@ export default function mistralExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "mistral_agent_call",
     label: "Mistral Agent Call",
-    description: "Make a direct API call to Mistral with Agents API tools (code execution, web search).",
+    description:
+      "Direct Mistral call with maker agent tools (code_execution, image_gen, mcp; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model name"),
       messages: pi.zod
@@ -131,14 +155,35 @@ export default function mistralExtension(pi: ExtensionAPI) {
           }),
         )
         .describe("Messages"),
+      codeExecution: pi.zod.boolean().optional().describe("Enable code_execution (default: true)"),
+      imageGen: pi.zod.boolean().optional().describe("Enable image_gen (default: false)"),
+      mcp: pi.zod.boolean().optional().describe("Enable mcp tool (default: false)"),
+      webSearch: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable Mistral hosted web_search (default: false; prefer OMPv1 web_search)"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { model: string; messages: Array<{ role: string; content: string }> };
-      if (!directClient) {
+      const p = params as {
+        model: string;
+        messages: Array<{ role: string; content: string }>;
+        codeExecution?: boolean;
+        imageGen?: boolean;
+        mcp?: boolean;
+        webSearch?: boolean;
+      };
+      if (!apiKey) {
         return { content: [{ type: "text", text: "Mistral direct HTTP client not available." }], isError: true };
       }
       try {
-        const result = await directClient.sendMessage(p.messages, p.model);
+        const config: MistralAgentToolConfig = {
+          codeExecution: p.codeExecution !== false,
+          imageGen: p.imageGen === true,
+          mcp: p.mcp === true,
+          webSearch: p.webSearch === true,
+        };
+        const client = new MistralDirectHttpClient(apiKey, config);
+        const result = await client.sendMessage(p.messages, p.model);
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: { result } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);

@@ -28,29 +28,68 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | **Chat wire feature** already in OMP catalog/caps | Anthropic/OpenAI **prompt caching** markers, structured output | **OMPv1 native** (`PromptCacheCaps`, `ChatCaps`) — not a second extension tool |
 | **OMP product duplicate** | Watchdog Advisor, browse `web_search`, bash/approvals, Antigravity CLI, catalog streaming | **OMPv1 native** — do not promote a second primary |
 
-### Anthropic (worked example)
+### Per-provider matrix (Anthropic was the example — same method for everyone)
+
+#### Anthropic (`packages/anthropic`)
 
 | Capability | Decision | Why |
 |---|---|---|
 | Message Batches | **Keep extension** | Async discounted lifecycle; no OMP batch owner |
-| Advisor Tool (`advisor_20260301`) | **Keep extension** | Maker server tool ≠ Watchdog; needs beta + tool def |
-| Tool Search | **Keep extension** | Server-side discovery; beta headers |
-| Programmatic Tool Calling | **Keep extension** | Provider-defined execution; beta headers |
-| Prompt caching | **OMPv1 native** | Ordinary chat `cache_control` / `PromptCacheCaps` — works inside the chat pipeline, not a standalone server job |
-| Claude Code harness | **Keep extension** (`claude-code`) | External agent spawn |
+| Advisor Tool (`advisor_20260301`) | **Keep extension** | Maker server tool ≠ Watchdog |
+| Tool Search / Programmatic Tool Calling | **Keep extension** | Beta server tools |
+| Prompt caching | **OMPv1 native** | Chat `cache_control` / `PromptCacheCaps` |
 | Catalog Messages streaming | **OMPv1 native** | Already catalogued |
+| Claude Code harness | **Keep** `claude-code` | External agent spawn |
 
-### Other providers (same method)
+#### OpenAI (`packages/openai`)
 
 | Capability | Decision | Why |
 |---|---|---|
-| OpenAI / xAI / OpenRouter / Qwen / Together / Mistral / Cloudflare **batch** | **Keep extension** | Async server APIs |
-| OpenAI `code_interpreter` / `file_search` | **Keep extension** | Hosted server tools not first-class OMP agent tools |
-| OpenAI / xAI / Mistral / OpenRouter **hosted web_search** | **Optional extension**; prefer OMP `web_search` for browse | Soft preference — keep as opt-in maker path, not primary |
-| xAI `code_execution` / `x_search` | **Keep extension** | Not covered by OMP browse |
-| OpenRouter shell | Prefer OMP `bash` | Soft preference |
-| Prompt caching (OpenAI suffix / Anthropic markers) | **OMPv1 native** | Chat pipeline |
-| Google ADK harness | **Keep** `google-adk` | Maker SDK; Antigravity CLI stays native |
+| Batches API | **Keep extension** | Async lifecycle |
+| `code_interpreter` / `file_search` | **Keep extension** | Hosted Responses tools (`openai_server_side_call`) |
+| Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse; keep opt-in flag |
+| Prompt caching / structured output | **OMPv1 native** | Chat pipeline caps |
+| Codex harness | **Keep** `codex` | Maker SDK spawn |
+
+#### xAI (`packages/xai`)
+
+| Capability | Decision | Why |
+|---|---|---|
+| Batch API | **Keep extension** | Async discounted lifecycle |
+| `code_execution` / `x_search` / `collections_search` | **Keep extension** | Maker built-ins (`xai_agentic_call`) |
+| Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse |
+| Catalog streaming | **OMPv1 native** | Already catalogued |
+| Grok Build harness | **Keep** `grok-build` | ACP spawn |
+
+#### Mistral (`packages/mistral`)
+
+| Capability | Decision | Why |
+|---|---|---|
+| Batch | **Keep extension** | Async lifecycle |
+| `code_execution` / `image_gen` / `mcp` | **Keep extension** | Agents tools (`mistral_agent_call`) |
+| Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse |
+
+#### OpenRouter (`packages/openrouter`)
+
+| Capability | Decision | Why |
+|---|---|---|
+| Batch | **Keep extension** | Upstream-dependent async |
+| Hosted `shell` / `web_search` | **Optional extension** | Prefer OMPv1 bash + browse; keep opt-in flags |
+
+#### Together / Qwen / Cloudflare
+
+| Capability | Decision | Why |
+|---|---|---|
+| Batch (Together OpenAI-compat / Dashscope / CF queue) | **Keep extension** | Async server lifecycle only |
+| Maker advisor-style server tools | **N/A in tree** | No unique server-tool surface packaged yet — do not invent |
+
+#### Google / hollow plugins
+
+| Capability | Decision | Why |
+|---|---|---|
+| Google ADK harness | **Keep** `google-adk` | Maker SDK |
+| Antigravity CLI | **OMPv1 native** | Not this repo’s promoted plugin |
+| Hollow `google` / `deepseek` / `meta` / `kimi` / `kiro` / `kilo` / `junie` / `devin` | **Stop promoting** | Catalog/streaming already native; no real maker control surface |
 
 ## Keep (unique extension value)
 
@@ -98,8 +137,9 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 
 1. **Done:** stop promoting hollow + antigravity packages; document SDK corrections; soft-fix web_search wording/defaults.
 2. **Done:** migrate `codex` → `@openai/codex-sdk`; rescue ADK as `google-adk` (antigravity → deprecated shim); align Copilot / Muse / OpenCode adapters to maker APIs.
-3. **Done (this change):** restore Anthropic Advisor Tool on the extension surface; separate Watchdog vs maker Advisor in ownership/cutover docs; document case-by-case server vs chat matrix (batch keep; prompt cache stay OMP-native).
-4. **Later:** deprecate/unpublish hollow npm packages; RFC B for native beta headers; AsyncJobManager for durable harness jobs; prefer official clients for batch HTTP where available.
+3. **Done:** restore Anthropic Advisor Tool; separate Watchdog vs maker Advisor.
+4. **Done (this change):** apply the same case-by-case method to **all** promoted providers — per-call maker tool flags (OpenAI/xAI/Mistral/OpenRouter), registry batch+feature truth, full per-provider matrix.
+5. **Later:** deprecate/unpublish hollow npm packages; RFC B for native beta headers; AsyncJobManager for durable harness jobs; prefer official clients for batch HTTP where available; add Qwen/Cloudflare maker tools only when makers document a real unique surface.
 
 ## Non-goals
 

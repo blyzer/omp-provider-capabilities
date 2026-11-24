@@ -1,6 +1,6 @@
 # OMP Provider Capabilities
 
-OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs + maker **server tools** (e.g. Anthropic Advisor Tool). Prefers OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — case-by-case matrix in [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
+OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs + maker **server tools** (Anthropic Advisor Tool, OpenAI/xAI/Mistral hosted tools, …). Prefers OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — **case-by-case for every provider** in [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
 
 **30 packages in tree** · **19 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
 

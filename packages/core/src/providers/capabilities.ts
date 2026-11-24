@@ -21,6 +21,8 @@ export enum ProviderId {
   OPENROUTER = "openrouter",
   MISTRAL = "mistral",
   TOGETHER = "together",
+  QWEN = "qwen",
+  CLOUDFLARE = "cloudflare",
   AZURE = "azure",
   BEDROCK = "bedrock",
   FIREWORKS = "fireworks",
@@ -158,6 +160,7 @@ export class CapabilityRegistry {
           description: "JSON schema-based structured outputs",
           compatibleModels: ["gpt-4o", "gpt-4o-mini", "o1", "o3-mini"],
           docsUrl: "https://platform.openai.com/docs/guides/structured-outputs",
+          notes: "OMPv1 ChatCaps — chat pipeline",
         },
         {
           name: "prompt_caching",
@@ -165,7 +168,28 @@ export class CapabilityRegistry {
           description: "Prompt caching via suffix caching",
           compatibleModels: ["gpt-4o"],
           docsUrl: "https://platform.openai.com/docs/guides/prompt-caching",
-          notes: "Chat-pipeline feature — OMPv1 PromptCacheCaps; not an extension batch/server tool",
+          notes: "Chat-pipeline feature — OMPv1 PromptCacheCaps; not an extension tool",
+        },
+        {
+          name: "code_interpreter",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted code_interpreter",
+          docsUrl: "https://platform.openai.com/docs/guides/tools-code-interpreter",
+          notes: "Extension via openai_server_side_call",
+        },
+        {
+          name: "file_search",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted file_search",
+          docsUrl: "https://platform.openai.com/docs/guides/tools-file-search",
+          notes: "Extension via openai_server_side_call",
+        },
+        {
+          name: "web_search",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted web_search",
+          docsUrl: "https://platform.openai.com/docs/guides/tools-web-search",
+          notes: "Optional extension path; prefer OMPv1 web_search for browse",
         },
       ],
       batch: {
@@ -222,37 +246,100 @@ export class CapabilityRegistry {
     this.registerProvider({
       provider: ProviderId.XAI,
       name: "xAI (Grok)",
-      features: [],
+      features: [
+        {
+          name: "code_execution",
+          status: FeatureStatus.STABLE,
+          description: "xAI Responses built-in code_execution",
+          docsUrl: "https://docs.x.ai/docs/guides/tools/code-execution",
+          notes: "Extension via xai_agentic_call",
+        },
+        {
+          name: "x_search",
+          status: FeatureStatus.STABLE,
+          description: "xAI X Search built-in tool",
+          docsUrl: "https://docs.x.ai/docs/guides/tools/x-search",
+          notes: "Extension via xai_agentic_call — not OMPv1 browse",
+        },
+        {
+          name: "web_search",
+          status: FeatureStatus.STABLE,
+          description: "xAI hosted web_search",
+          notes: "Optional extension path; prefer OMPv1 web_search for browse",
+        },
+        {
+          name: "collections_search",
+          status: FeatureStatus.STABLE,
+          description: "xAI collections / document retrieval",
+          notes: "Extension via xai_agentic_call",
+        },
+      ],
       batch: {
-        supported: false,
-        endpointBase: "",
+        supported: true,
+        endpointBase: "https://api.x.ai/v1/batches",
+        docsUrl: "https://docs.x.ai/docs/guides/batch-api",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
+      notes: "Batch + Responses built-in tools via extension; catalog streaming OMPv1-native",
     });
 
     // --- OpenRouter ---
     this.registerProvider({
       provider: ProviderId.OPENROUTER,
       name: "OpenRouter",
-      features: [],
+      features: [
+        {
+          name: "shell",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter hosted shell tool",
+          notes: "Optional extension path; prefer OMPv1 bash + approvals",
+        },
+        {
+          name: "web_search",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter hosted web_search",
+          notes: "Optional extension path; prefer OMPv1 web_search for browse",
+        },
+      ],
       batch: {
-        supported: false,
-        endpointBase: "",
+        supported: true,
+        endpointBase: "https://openrouter.ai/api/v1/batches",
+        docsUrl: "https://openrouter.ai/docs",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
-      notes: "Aggregator API — batch support depends on upstream provider",
+      notes: "Aggregator API — batch/tools depend on upstream route",
     });
 
     // --- Mistral ---
     this.registerProvider({
       provider: ProviderId.MISTRAL,
       name: "Mistral",
-      features: [],
+      features: [
+        {
+          name: "code_execution",
+          status: FeatureStatus.STABLE,
+          description: "Mistral Agents code_execution",
+          notes: "Extension via mistral_agent_call",
+        },
+        {
+          name: "image_gen",
+          status: FeatureStatus.BETA,
+          description: "Mistral image generation tool",
+          notes: "Extension via mistral_agent_call",
+        },
+        {
+          name: "web_search",
+          status: FeatureStatus.STABLE,
+          description: "Mistral hosted web_search",
+          notes: "Optional extension path; prefer OMPv1 web_search for browse",
+        },
+      ],
       batch: {
-        supported: false,
-        endpointBase: "",
+        supported: true,
+        endpointBase: "https://api.mistral.ai/v1/batch",
+        docsUrl: "https://docs.mistral.ai/",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
@@ -264,11 +351,42 @@ export class CapabilityRegistry {
       name: "Together AI",
       features: [],
       batch: {
-        supported: false,
-        endpointBase: "",
+        supported: true,
+        endpointBase: "https://api.together.xyz/v1/batches",
+        docsUrl: "https://docs.together.ai/",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
+      notes: "Batch only in this extension — no unique maker server tools surfaced",
+    });
+
+    // --- Qwen / Dashscope ---
+    this.registerProvider({
+      provider: ProviderId.QWEN,
+      name: "Qwen (Dashscope)",
+      features: [],
+      batch: {
+        supported: true,
+        endpointBase: "https://dashscope.aliyuncs.com/compatible-mode/v1/batches",
+      },
+      authModes: ["api_key"],
+      openaiCompatible: true,
+      notes: "Batch via Dashscope OpenAI-compatible API; catalog streaming is OMPv1-native",
+    });
+
+    // --- Cloudflare Workers AI ---
+    this.registerProvider({
+      provider: ProviderId.CLOUDFLARE,
+      name: "Cloudflare Workers AI",
+      features: [],
+      batch: {
+        supported: true,
+        endpointBase: "https://api.cloudflare.com/client/v4/accounts",
+      },
+      authModes: ["api_key"],
+      openaiCompatible: false,
+      notes:
+        "Queue-based async (queueRequest) — not OpenAI Batches shape; no maker advisor-style server tool in this package",
     });
 
     // --- Azure OpenAI ---

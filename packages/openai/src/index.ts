@@ -1,10 +1,12 @@
 /**
  * OpenAI provider extension for OMPv1.
  *
- * Provides:
- * - OpenAI Batch API
- * - Server-side tools: Code Interpreter, File Search
- *   (Web Search is OMPv1-native via the web_search tool — not duplicated here)
+ * Maker surfaces (case-by-case — not Watchdog / catalog duplicates):
+ * - Batch API (async lifecycle)
+ * - Responses hosted tools: code_interpreter, file_search, optional web_search
+ *
+ * Chat prompt-cache markers stay OMPv1 (`PromptCacheCaps`). Prefer OMPv1
+ * `web_search` for browse; OpenAI hosted web_search remains an opt-in maker path.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
@@ -28,6 +30,25 @@ export const DEFAULT_OPENAI_CONFIG: OpenAIServerSideToolConfig = {
   fileSearch: false,
 };
 
+/** Build Responses API tool list from config (pure; unit-tested). */
+export function buildOpenAIServerTools(
+  config: OpenAIServerSideToolConfig,
+): Array<Record<string, unknown>> {
+  const tools: Array<Record<string, unknown>> = [];
+  if (config.codeInterpreter) {
+    tools.push({ type: "code_interpreter", container: { type: "auto" } });
+  }
+  if (config.webSearch) tools.push({ type: "web_search" });
+  if (config.fileSearch) {
+    const fs: Record<string, unknown> = { type: "file_search" };
+    if (config.fileSearchVectorStoreIds?.length) {
+      fs.vector_store_ids = config.fileSearchVectorStoreIds;
+    }
+    tools.push(fs);
+  }
+  return tools;
+}
+
 export class OpenAIDirectHttpClient {
   private config: OpenAIServerSideToolConfig;
   private apiKey: string;
@@ -39,18 +60,7 @@ export class OpenAIDirectHttpClient {
 
   async sendMessage(input: string, model: string): Promise<unknown> {
     const body: Record<string, unknown> = { model, input };
-    const tools: Array<Record<string, unknown>> = [];
-
-    if (this.config.codeInterpreter) tools.push({ type: "code_interpreter" });
-    if (this.config.webSearch) tools.push({ type: "web_search" });
-    if (this.config.fileSearch) {
-      const fs: Record<string, unknown> = { type: "file_search" };
-      if (this.config.fileSearchVectorStoreIds?.length) {
-        fs.vector_store_ids = this.config.fileSearchVectorStoreIds;
-      }
-      tools.push(fs);
-    }
-
+    const tools = buildOpenAIServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
 
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -80,29 +90,27 @@ export default function openaiExtension(pi: ExtensionAPI) {
   const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAIBatchClient | null = null;
-  let directClient: OpenAIDirectHttpClient | null = null;
-  let serverSideConfig: OpenAIServerSideToolConfig = DEFAULT_OPENAI_CONFIG;
+  let apiKey = "";
+  void eligibility;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("OpenAI provider extension loaded");
 
     const creds = await credentialResolver.resolveForProvider("openai", ctx);
     if (creds && credentialResolver.isBatchEligible(creds)) {
-      const apiKey = process.env.OPENAI_API_KEY || "";
+      apiKey = process.env.OPENAI_API_KEY || "";
       if (apiKey) {
         batchClient = new OpenAIBatchClient(apiKey, store);
-        directClient = new OpenAIDirectHttpClient(apiKey, serverSideConfig);
       }
     }
 
     await store.restore();
   });
 
-  // Register batch submit tool
   pi.registerTool({
     name: "openai_batch_submit",
     label: "OpenAI Batch Submit",
-    description: "Submit a batch job to OpenAI Batch API.",
+    description: "Submit a batch job to OpenAI Batch API (async discounted lifecycle).",
     parameters: pi.zod.object({
       requests: pi.zod
         .array(
@@ -122,10 +130,17 @@ export default function openaiExtension(pi: ExtensionAPI) {
         .describe("Batch requests"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
+      const p = params as {
+        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
+      };
       if (!batchClient) {
         return {
-          content: [{ type: "text", text: "OpenAI batch client not available. Ensure OPENAI_API_KEY is set." }],
+          content: [
+            {
+              type: "text",
+              text: "OpenAI batch client not available. Ensure OPENAI_API_KEY is set.",
+            },
+          ],
           isError: true,
         };
       }
@@ -139,26 +154,49 @@ export default function openaiExtension(pi: ExtensionAPI) {
     },
   });
 
-  // Register server-side tools call
   pi.registerTool({
     name: "openai_server_side_call",
     label: "OpenAI Server-Side Call",
     description:
-      "Direct OpenAI Responses call with hosted Code Interpreter and/or File Search. Prefer OMPv1 web_search for search.",
+      "Direct OpenAI Responses call with maker hosted tools. Enable code_interpreter / file_search (and optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model (e.g., gpt-4o)"),
       input: pi.zod.string().describe("Input message"),
+      codeInterpreter: pi.zod.boolean().optional().describe("Enable code_interpreter (default: true)"),
+      fileSearch: pi.zod.boolean().optional().describe("Enable file_search (default: false)"),
+      webSearch: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable OpenAI hosted web_search (default: false; prefer OMPv1 web_search)"),
+      vectorStoreIds: pi.zod
+        .array(pi.zod.string())
+        .optional()
+        .describe("Vector store IDs required when fileSearch is true"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { model: string; input: string };
-      if (!directClient) {
+      const p = params as {
+        model: string;
+        input: string;
+        codeInterpreter?: boolean;
+        fileSearch?: boolean;
+        webSearch?: boolean;
+        vectorStoreIds?: string[];
+      };
+      if (!apiKey) {
         return {
           content: [{ type: "text", text: "OpenAI direct HTTP client not available." }],
           isError: true,
         };
       }
       try {
-        const result = await directClient.sendMessage(p.input, p.model);
+        const config: OpenAIServerSideToolConfig = {
+          codeInterpreter: p.codeInterpreter !== false,
+          fileSearch: p.fileSearch === true,
+          webSearch: p.webSearch === true,
+          fileSearchVectorStoreIds: p.vectorStoreIds,
+        };
+        const client = new OpenAIDirectHttpClient(apiKey, config);
+        const result = await client.sendMessage(p.input, p.model);
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: { result } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);

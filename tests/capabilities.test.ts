@@ -25,16 +25,28 @@ describe("CapabilityRegistry", () => {
     expect(cap!.batch.supported).toBe(true);
   });
 
-  test("registers all 14 providers", () => {
+  test("registers all 16 providers", () => {
     const providers = registry.getAllProviders();
-    expect(providers.length).toBe(14);
+    expect(providers.length).toBe(16);
   });
 
   test("identifies batch-capable providers", () => {
     const batchProviders = registry.getBatchProviders();
-    expect(batchProviders.length).toBe(2);
+    expect(batchProviders.length).toBe(8);
     expect(batchProviders.some((p) => p.provider === ProviderId.ANTHROPIC)).toBe(true);
     expect(batchProviders.some((p) => p.provider === ProviderId.OPENAI)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.XAI)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.OPENROUTER)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.MISTRAL)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.TOGETHER)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.QWEN)).toBe(true);
+    expect(batchProviders.some((p) => p.provider === ProviderId.CLOUDFLARE)).toBe(true);
+  });
+
+  test("registers OpenAI and xAI maker server-tool features", () => {
+    expect(registry.getFeature(ProviderId.OPENAI, "code_interpreter")).toBeDefined();
+    expect(registry.getFeature(ProviderId.XAI, "x_search")).toBeDefined();
+    expect(registry.getFeature(ProviderId.MISTRAL, "code_execution")).toBeDefined();
   });
 
   test("checks model eligibility for batch", () => {
