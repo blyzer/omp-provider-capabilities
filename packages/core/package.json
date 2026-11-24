@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/core",
   "version": "0.3.0",
-  "description": "Shared infrastructure for OMP provider capabilities: batch execution, credential resolution, capability registry, A2A/ACP/MCP protocols.",
+  "description": "Shared infrastructure for OMP provider capabilities: batch execution state machine, capability registry, Agent SDK registry, MCP SDK re-exports, and settings auto-discovery. OMP handles auth natively.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

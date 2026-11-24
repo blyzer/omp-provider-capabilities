@@ -15,10 +15,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "copilot.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable GitHub Copilot harness"
+        "description": "Enable GitHub Copilot harness adapter"
       }
     }
   },
