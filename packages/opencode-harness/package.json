@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/opencode-harness",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenCode harness adapter using @opencode/sdk",
   "type": "module",
   "main": "src/index.ts",
