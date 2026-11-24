@@ -1,40 +1,23 @@
 # @omp-provider-capabilities/openai
 
-OpenAI 提供商功能 for OMP：批量执行、服务端工具和 Agent SDK 包装器。
+OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).
 
-## 功能
+**Version:** 0.3.0
 
-- **批量 API**: `/v1/batches` 50% 成本折扣
-- **服务端工具**: Code Interpreter、Web Search、File Search
-- **Agent SDK**: 包装 `@openai/agents`，支持直接 HTTP 回退
+## Dependencies
 
-## 安装
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
+| `@openai/agents` | peer |
 
-通过 OMP 插件管理器安装：
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/openai
 ```
 
-从 GitHub 安装：
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/openai
-```
-
-链接本地 checkout：
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/openai
-```
-
-加载扩展源用于单次调用：
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/openai/src/index.ts
-```
-
-## 许可证
+## License
 
 MIT
-

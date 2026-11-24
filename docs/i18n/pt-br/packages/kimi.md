@@ -1,37 +1,20 @@
 # @omp-provider-capabilities/kimi
 
-Kimi Code harness adapter (CLI + ACP) and Kimi models (K2, K2.7-Code)
+Kimi provider extension: Kimi Code harness, Kimi models (K2, K2.7-Code)
 
-## Features
+**Version:** 0.3.0
 
-- Kimi Code harness (CLI + ACP)
-- Kimi model metadata
-- Session resumption
+## Dependencies
+
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
 ## Installation
 
-Install via OMP plugin manager:
-
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/kimi
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/kimi
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/kimi
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/kimi/src/index.ts
 ```
 
 ## License

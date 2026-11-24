@@ -1,39 +1,22 @@
 # @omp-provider-capabilities/kiro
 
-Adaptador de harness Kiro (ACP) e modelos Kiro
+Kiro provider extension: Kiro harness (ACP), Kiro models
 
-## Recursos
+**Version:** 0.3.0
 
-- Harness Kiro (ACP)
-- Metadados do modelo Kiro
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/kiro
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/kiro
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/kiro
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/kiro/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

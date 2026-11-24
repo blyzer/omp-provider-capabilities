@@ -1,40 +1,24 @@
 # @omp-provider-capabilities/google
 
-Harness do Google Antigravity CLI e modelos Gemini
+Google provider extension: Antigravity CLI harness, Gemini models, Vertex AI
 
-## Recursos
+**Version:** 0.3.0
 
-- Adaptador de harness Antigravity CLI
-- Metadados do modelo Gemini
-- Suporte Vertex AI
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@google/adk` | peer |
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/google
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/google
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/google
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/google/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

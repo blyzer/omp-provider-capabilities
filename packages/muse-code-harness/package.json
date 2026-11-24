@@ -1,0 +1,24 @@
+{
+  "name": "@omp-provider-capabilities/muse-code-harness",
+  "version": "0.1.0",
+  "description": "Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol)",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src/", "README.md", "LICENSE"],
+  "repository": { "type": "git", "url": "git+https://github.com/blyzer/omp-provider-capabilities.git", "directory": "packages/muse-code-harness" },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/muse-code-harness",
+  "bugs": { "url": "https://github.com/blyzer/omp-provider-capabilities/issues" },
+  "engines": { "node": ">=20" },
+  "keywords": ["omp-package", "omp-plugin", "omp-extension", "oh-my-pi", "muse-code", "meta", "harness", "msp"],
+  "license": "MIT",
+  "dependencies": { "@omp-provider-capabilities/harness": "^0.3.0" },
+  "peerDependencies": { "@muse-code/sdk": ">=1.4.0" },
+  "peerDependenciesMeta": { "@muse-code/sdk": { "optional": true } },
+  "devDependencies": { "@muse-code/sdk": ">=1.4.0" },
+  "omp": {
+    "extensions": [{ "entry": "src/index.ts" }],
+    "settings": [{ "key": "museCodeHarness.enabled", "type": "boolean", "default": true, "description": "Enable Meta Muse Code harness adapter" }]
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -1,40 +1,22 @@
 # @omp-provider-capabilities/kilo
 
-Adaptador de harness Kilo Code (ACP) e gateway Kilo (500+ modelos de 60+ provedores)
+Kilo provider extension: Kilo Code harness (ACP), Kilo gateway (500+ models)
 
-## Recursos
+**Version:** 0.3.0
 
-- Harness Kilo Code (ACP)
-- Metadados do gateway Kilo
-- Suporte de 500+ modelos
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@omp-provider-capabilities/core` | runtime |
+| `@omp-provider-capabilities/harness` | runtime |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/kilo
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/kilo
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/kilo
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/kilo/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

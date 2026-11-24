@@ -1,40 +1,23 @@
 # @omp-provider-capabilities/openai
 
-Recursos do provedor OpenAI para OMP: execução em lote, ferramentas do lado do servidor e wrapper do Agent SDK.
+OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).
 
-## Recursos
+**Version:** 0.3.0
 
-- **Batch API**: `/v1/batches` com 50% de desconto de custo
-- **Ferramentas do Lado do Servidor**: Code Interpreter, Web Search, File Search
-- **Agent SDK**: Wrapper de `@openai/agents` com fallback HTTP direto
+## Dependencies
 
-## Instalação
+| Dependency | Type |
+|---|---|
+| `@oh-my-pi/pi-coding-agent` | peer |
+| `@omp-provider-capabilities/core` | runtime |
+| `@openai/agents` | peer |
 
-Instalar via gerenciador de plugins do OMP:
+## Installation
 
-```sh
+```bash
 omp plugin install @omp-provider-capabilities/openai
 ```
 
-Instalar do GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/openai
-```
-
-Linkar um checkout local:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/openai
-```
-
-Carregar a fonte da extensão para uma invocação:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/openai/src/index.ts
-```
-
-## Licença
+## License
 
 MIT
-

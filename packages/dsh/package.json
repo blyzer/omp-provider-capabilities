@@ -1,0 +1,56 @@
+{
+  "name": "@omp-provider-capabilities/dsh",
+  "version": "0.1.0",
+  "description": "dsh harness adapter",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
+    "directory": "packages/dsh"
+  },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/dsh",
+  "bugs": {
+    "url": "https://github.com/blyzer/omp-provider-capabilities/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "dsh",
+    "harness",
+    "acp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@omp-provider-capabilities/harness": "^0.3.0"
+  },
+  "omp": {
+    "extensions": [
+      {
+        "entry": "src/index.ts"
+      }
+    ],
+    "settings": [
+      {
+        "key": "dsh.enabled",
+        "type": "boolean",
+        "default": true,
+        "description": "Enable dsh harness adapter"
+      }
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
