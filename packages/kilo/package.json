@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/kilo",
   "version": "0.3.0",
-  "description": "Kilo provider extension: Kilo Code harness (ACP), Kilo gateway (500+ models)",
+  "description": "Kilo provider extension: Agent SDK wrapper for Kilo gateway (500+ models). For Kilo Code harness, install @omp-provider-capabilities/kilo-code.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -15,10 +15,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "agentSdk.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable Kilo Code harness"
+        "description": "Enable Kilo Agent SDK wrapper"
       }
     }
   },
@@ -33,8 +33,7 @@
     "kilo"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.1.0"
   },
   "license": "MIT"
 }

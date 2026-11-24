@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/deepseek",
   "version": "0.3.0",
-  "description": "DeepSeek provider extension: DSH harness, DeepSeek models (V3, R1, V4-Pro)",
+  "description": "DeepSeek provider extension: Agent SDK wrapper for DeepSeek models (V3, R1, V4-Pro). For DSH harness, install @omp-provider-capabilities/dsh.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -15,10 +15,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "agentSdk.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable DeepSeek harness"
+        "description": "Enable DeepSeek Agent SDK wrapper"
       }
     }
   },
@@ -33,8 +33,7 @@
     "deepseek"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.1.0",
-    "@omp-provider-capabilities/harness": "^0.1.0"
+    "@omp-provider-capabilities/core": "^0.1.0"
   },
   "license": "MIT"
 }

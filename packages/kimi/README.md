@@ -1,12 +1,14 @@
 # @omp-provider-capabilities/kimi
 
-Kimi Code harness adapter (CLI + ACP) and Kimi models (K2, K2.7-Code)
+Kimi provider extension: Agent SDK wrapper and Kimi models (K2, K2.7-Code).
 
 ## Features
 
-- Kimi Code harness (CLI + ACP)
+- Kimi Agent SDK wrapper
 - Kimi model metadata
-- Session resumption
+
+For the Kimi Code harness adapter, install separately:
+  omp plugin install @omp-provider-capabilities/kimi-code
 
 ## Installation
 

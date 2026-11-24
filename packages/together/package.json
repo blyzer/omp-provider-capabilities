@@ -40,7 +40,10 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "together",
+    "batch-api",
+    "agent-sdk"
   ],
   "license": "MIT"
 }

@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/junie",
   "version": "0.3.0",
-  "description": "JetBrains Junie provider capabilities - BYOK agent, Mellum models, MCP, ACP",
+  "description": "JetBrains Junie provider extension: Agent SDK wrapper with BYOK support (Anthropic, OpenAI, Google, xAI, OpenRouter). Mellum model hosting config.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -47,20 +47,10 @@
       "./src/index.ts"
     ],
     "settings": {
-      "harness.enabled": {
+      "agentSdk.enabled": {
         "type": "boolean",
         "default": true,
-        "description": "Enable Junie harness"
-      },
-      "mcp.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable MCP integration"
-      },
-      "acp.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable ACP protocol support"
+        "description": "Enable Junie Agent SDK wrapper"
       }
     }
   }

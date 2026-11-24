@@ -1,12 +1,17 @@
 # @omp-provider-capabilities/deepseek
 
-DeepSeek DSH harness adapter and DeepSeek models (V3, R1, V4-Pro)
+DeepSeek provider extension: Agent SDK wrapper for DeepSeek models (V3, R1, V4-Pro).
+
+OMPv1 already handles DeepSeek API streaming natively via `deepseek.kdl`.
+This package provides only the Agent SDK wrapper for programmatic agent loops.
 
 ## Features
 
-- DSH harness adapter (ACP + headless)
+- DeepSeek Agent SDK wrapper
 - DeepSeek model metadata
-- Batch API support
+
+For the DeepSeek Harness (DSH) adapter, install separately:
+  omp plugin install @omp-provider-capabilities/dsh
 
 ## Installation
 
