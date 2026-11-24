@@ -1,8 +1,8 @@
 # OMP Provider Capabilities
 
-Modular OMPv1 extension for provider-native features: batch execution, server-side tools, Agent SDK wrappers, and harness protocol adapters (ACP, official SDKs).
+OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs. Prefers OMPv1-native Advisor, web_search, auth, catalog, and Antigravity — see [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
 
-**29 packages** · **27 installable extensions** · **core + harness libraries** · **tests via `bun test`**
+**29 packages in tree** · **18 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
 
 ## Packages
 
@@ -25,14 +25,7 @@ Modular OMPv1 extension for provider-native features: batch execution, server-si
 | [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
 | [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
 | [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
-| [`@omp-provider-capabilities/google`](packages/google/) | Google: Agent SDK wrapper, Gemini models |
-| [`@omp-provider-capabilities/devin`](packages/devin/) | Devin AI: Agent SDK wrapper, SWE models |
-| [`@omp-provider-capabilities/meta`](packages/meta/) | Meta: Agent SDK wrapper, Muse models |
-| [`@omp-provider-capabilities/deepseek`](packages/deepseek/) | DeepSeek: Agent SDK wrapper, DeepSeek models |
-| [`@omp-provider-capabilities/kimi`](packages/kimi/) | Kimi: Agent SDK wrapper, Kimi models |
-| [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Agent SDK wrapper, Kiro models |
-| [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Agent SDK wrapper, Kilo gateway |
-| [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Agent SDK wrapper, BYOK config |
+| [`google`](packages/google/) … [`junie`](packages/junie/) | **Not promoted** — OMPv1 already catalogs/streams these; see cutover doc |
 
 ### Harness Adapters (12)
 
@@ -47,7 +40,7 @@ Every harness package registers three OMP tools:
 |---|---|---|
 | [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | `claude_code_spawn`, `claude_code_status`, `claude_code_cancel` |
 | [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | `codex_spawn`, `codex_status`, `codex_cancel` |
-| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | `antigravity_spawn`, `antigravity_status`, `antigravity_cancel` |
+| ~~`antigravity`~~ | **Deprecated** — use OMPv1 native Antigravity / `omp-antigravity-cli` | — |
 | [`@omp-provider-capabilities/copilot`](packages/copilot/) | @microsoft/copilot-sdk | `copilot_spawn`, `copilot_status`, `copilot_cancel` |
 | [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | `muse_code_spawn`, `muse_code_status`, `muse_code_cancel` |
 | [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | `opencode_spawn`, `opencode_status`, `opencode_cancel` |
@@ -168,24 +161,22 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 
 | Provider | Provider Package | Batch | Server Tools | Agent SDK | Harness Package |
 |---|---|---|---|---|---|
-| Anthropic | `anthropic` | ✓ | ✓ Advisor, Tool Search | ✓ | `claude-code` |
-| OpenAI | `openai` | ✓ | ✓ Code Interpreter, Web Search | ✓ | `codex` |
-| xAI | `xai` | ✓ | ✓ Agentic tools | ✓ | `grok-build` |
-| Google | `google` | — | — | ✓ | `antigravity` |
-| Meta | `meta` | — | — | ✓ | `muse-code-harness` |
-| Microsoft | — | — | — | — | `copilot` |
-| OpenRouter | `openrouter` | ✓ | ✓ Server tools | ✓ | — |
-| Qwen | `qwen` | ✓ | — | ✓ | — |
-| Together AI | `together` | ✓ | — | ✓ | — |
-| Mistral | `mistral` | ✓ | ✓ Agents API | ✓ | — |
-| Cloudflare | `cloudflare` | ✓ async | — | ✓ | — |
-| Devin | `devin` | — | — | ✓ | — |
-| DeepSeek | `deepseek` | — | — | ✓ | `dsh` |
-| Kimi | `kimi` | — | — | ✓ | `kimi-code` |
-| Kiro | `kiro` | — | — | ✓ | `kiro-harness` |
-| Kilo | `kilo` | — | — | ✓ | `kilo-code` |
-| Junie | `junie` | — | — | ✓ | — |
-| OpenCode | — | — | — | — | `opencode-harness` |
+| Anthropic | `anthropic` | ✓ | Tool Search (Advisor = OMP native) | harness | `claude-code` |
+| OpenAI | `openai` | ✓ | Code Interpreter / File Search | harness | `codex` |
+| xAI | `xai` | ✓ | Agentic (non-search) | harness | `grok-build` |
+| OpenRouter | `openrouter` | ✓ | batch-focused | — | — |
+| Qwen | `qwen` | ✓ | — | — | — |
+| Together AI | `together` | ✓ | — | — | — |
+| Mistral | `mistral` | ✓ | Agents API | — | — |
+| Cloudflare | `cloudflare` | ✓ async | — | — | — |
+| Microsoft | — | — | — | harness | `copilot` |
+| Meta Muse | — | — | — | harness | `muse-code-harness` |
+| OpenCode | — | — | — | harness | `opencode-harness` |
+| DeepSeek DSH | — | — | — | ACP | `dsh` |
+| Kimi Code | — | — | — | ACP | `kimi-code` |
+| Kiro | — | — | — | ACP | `kiro-harness` |
+| Kilo Code | — | — | — | ACP | `kilo-code` |
+| Google Antigravity | — | — | — | **OMP native** | deprecated package |
 
 ## Tests
 

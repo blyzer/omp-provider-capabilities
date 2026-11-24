@@ -3,10 +3,10 @@
  *
  * Provides:
  * - Anthropic Message Batches API
- * - Advisor Tool (direct HTTP)
- * - Tool Search (direct HTTP)
+ * - Tool Search (direct HTTP — beta headers until OMP RFC B)
  * - Programmatic Tool Calling (direct HTTP)
  *
+ * Advisor/Watchdog is OMPv1-native — do not reimplement here.
  * For Claude Code harness, install separately:
  *   omp plugin install @omp-provider-capabilities/claude-code
  */
@@ -106,13 +106,15 @@ export default function anthropicExtension(pi: ExtensionAPI) {
     },
   });
 
-  // Register Advisor tool
+  // Tool Search via direct HTTP (OMP has no beta-header mutation API yet).
+  // Advisor/Watchdog remains OMPv1-native — not registered here.
   pi.registerTool({
-    name: "anthropic_advisor_call",
-    label: "Anthropic Advisor Call",
-    description: "Make a direct API call to Anthropic with the Advisor Tool enabled.",
+    name: "anthropic_tool_search_call",
+    label: "Anthropic Tool Search Call",
+    description:
+      "Direct Anthropic Messages call with Tool Search enabled (beta). Prefer OMPv1 Advisor for watchdog review.",
     parameters: pi.zod.object({
-      model: pi.zod.string().describe("Executor model"),
+      model: pi.zod.string().describe("Executor model compatible with Tool Search"),
       messages: pi.zod
         .array(
           pi.zod.object({
@@ -124,7 +126,11 @@ export default function anthropicExtension(pi: ExtensionAPI) {
       maxTokens: pi.zod.number().optional().describe("Max tokens (default: 4096)"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { model: string; messages: Array<{ role: string; content: string }>; maxTokens?: number };
+      const p = params as {
+        model: string;
+        messages: Array<{ role: string; content: string }>;
+        maxTokens?: number;
+      };
       if (!directClient) {
         return {
           content: [{ type: "text", text: "Anthropic direct HTTP client not available." }],
@@ -132,6 +138,18 @@ export default function anthropicExtension(pi: ExtensionAPI) {
         };
       }
       try {
+        directConfig = {
+          ...directConfig,
+          toolSearch: { ...directConfig.toolSearch, enabled: true },
+        };
+        directClient = new AnthropicDirectHttpClient(
+          {
+            baseUrl: "https://api.anthropic.com",
+            apiKeySource: "environment",
+            envVar: "ANTHROPIC_API_KEY",
+          },
+          directConfig,
+        );
         const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || 4096);
         return {
           content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
@@ -139,7 +157,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
         };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Advisor call failed: ${msg}` }], isError: true };
+        return { content: [{ type: "text", text: `Tool Search call failed: ${msg}` }], isError: true };
       }
     },
   });

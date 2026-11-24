@@ -3,7 +3,8 @@
  *
  * Provides:
  * - OpenAI Batch API
- * - Server-side tools: Code Interpreter, Web Search, File Search
+ * - Server-side tools: Code Interpreter, File Search
+ *   (Web Search is OMPv1-native via the web_search tool — not duplicated here)
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
@@ -142,7 +143,8 @@ export default function openaiExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "openai_server_side_call",
     label: "OpenAI Server-Side Call",
-    description: "Make a direct API call to OpenAI with server-side tools (Code Interpreter, Web Search, File Search).",
+    description:
+      "Direct OpenAI Responses call with hosted Code Interpreter and/or File Search. Prefer OMPv1 web_search for search.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model (e.g., gpt-4o)"),
       input: pi.zod.string().describe("Input message"),

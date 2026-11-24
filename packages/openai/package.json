@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/openai",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).",
   "type": "module",
   "main": "src/index.ts",

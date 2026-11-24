@@ -120,7 +120,8 @@ export default function xaiExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "xai_agentic_call",
     label: "xAI Agentic Call",
-    description: "Make a direct API call to xAI with agentic tools (web browse, X search, code execution).",
+    description:
+      "Direct xAI call with hosted agentic tools (prefer code_execution). Prefer OMPv1 web_search for browse/search.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model (e.g., grok-4.1-fast)"),
       messages: pi.zod
