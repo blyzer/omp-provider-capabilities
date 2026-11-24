@@ -203,7 +203,6 @@ export class GoogleAdkAdapter extends EventEmitter implements HarnessDriver {
 		const turnId = `turn_${Date.now()}`;
 
 		try {
-			// @ts-expect-error optional peer dependency
 			const sdk = await import("@google/adk").catch(() => null);
 			if (!sdk) {
 				throw new Error("@google/adk SDK not installed. Run: npm install @google/adk");

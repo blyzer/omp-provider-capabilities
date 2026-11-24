@@ -199,7 +199,6 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 		const turnId = `turn_${Date.now()}`;
 
 		try {
-			// @ts-expect-error optional peer dependency
 			const sdk = await import("@openai/codex-sdk").catch(() => null);
 			if (!sdk?.Codex) {
 				throw new Error("@openai/codex-sdk not installed. Run: npm install @openai/codex-sdk");

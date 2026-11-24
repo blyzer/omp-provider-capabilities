@@ -178,11 +178,13 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 
 		let toolCallCount = 0;
 		const turnId = `turn_${Date.now()}`;
-		let client: { stop?: () => Promise<void> } | null = null;
-		let copilotSession: { disconnect?: () => Promise<void>; abort?: () => Promise<void> } | null = null;
+		type CopilotSdk = typeof import("@microsoft/copilot-sdk");
+		let client: InstanceType<CopilotSdk["CopilotClient"]> | null = null;
+		let copilotSession: Awaited<
+			ReturnType<InstanceType<CopilotSdk["CopilotClient"]>["createSession"]>
+		> | null = null;
 
 		try {
-			// @ts-expect-error optional peer dependency
 			const sdk = await import("@microsoft/copilot-sdk").catch(() => null);
 			if (!sdk?.CopilotClient) {
 				throw new Error("@microsoft/copilot-sdk not installed. Run: npm install @microsoft/copilot-sdk");
@@ -201,18 +203,12 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 			this.emit("event", turnEvent);
 
 			client = new CopilotClient({ mode: "coding-agent" });
-			await (client as { start: () => Promise<void> }).start();
+			await client.start();
 
-			copilotSession = await (client as {
-				createSession: (opts: Record<string, unknown>) => Promise<{
-					send: (opts: { prompt: string }) => Promise<string>;
-					on: (event: string, handler: (e: any) => void) => () => void;
-					disconnect: () => Promise<void>;
-				}>;
-			}).createSession({
+			copilotSession = await client.createSession({
 				...(request.model ? { model: request.model } : {}),
 				...(request.workspacePath ? { workingDirectory: request.workspacePath } : {}),
-				permissions: approveAll ? { onRequest: approveAll } : undefined,
+				...(approveAll ? { permissions: { onRequest: approveAll } } : {}),
 			});
 
 			let output = "";
@@ -226,67 +222,60 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 				}
 				abortController.signal.addEventListener("abort", onAbort, { once: true });
 
-				(copilotSession as { on: (event: string, handler: (e: any) => void) => void }).on(
-					"assistant.message",
-					(event: { data?: { content?: string } }) => {
-						const text = event?.data?.content || "";
-						if (text) {
-							output += text;
-							this.emit("event", {
-								type: "message",
-								timestamp: new Date().toISOString(),
-								sessionId: session.id,
-								turnId,
-								text,
-								isFinal: false,
-							} as MessageEvent);
-						}
-					},
-				);
-
-				(copilotSession as { on: (event: string, handler: (e: any) => void) => void }).on(
-					"tool.execution_start",
-					(event: { data?: { toolName?: string; toolCallId?: string; arguments?: unknown } }) => {
-						toolCallCount++;
-						const execId = event?.data?.toolCallId || `exec_${toolCallCount}`;
+				copilotSession!.on("assistant.message", (event) => {
+					const text = (event as { data?: { content?: string } })?.data?.content || "";
+					if (text) {
+						output += text;
 						this.emit("event", {
-							type: "tool_requested",
+							type: "message",
 							timestamp: new Date().toISOString(),
 							sessionId: session.id,
 							turnId,
-							toolExecutionId: execId,
-							toolName: event?.data?.toolName || "unknown",
-							parameters: (event?.data?.arguments as Record<string, unknown>) || {},
-						} as ToolRequestedEvent);
-					},
-				);
+							text,
+							isFinal: false,
+						} as MessageEvent);
+					}
+				});
 
-				(copilotSession as { on: (event: string, handler: (e: any) => void) => void }).on(
-					"tool.execution_complete",
-					(event: { data?: { toolName?: string; toolCallId?: string; success?: boolean } }) => {
-						const execId = event?.data?.toolCallId || `exec_${toolCallCount}`;
-						this.emit("event", {
-							type: "tool_completed",
-							timestamp: new Date().toISOString(),
-							sessionId: session.id,
-							turnId,
-							toolExecutionId: execId,
-							toolName: event?.data?.toolName || "unknown",
-							success: event?.data?.success !== false,
-							durationMs: 0,
-						} as ToolCompletedEvent);
-					},
-				);
+				copilotSession!.on("tool.execution_start", (event) => {
+					toolCallCount++;
+					const data = (event as { data?: { toolName?: string; toolCallId?: string; arguments?: unknown } })
+						?.data;
+					const execId = data?.toolCallId || `exec_${toolCallCount}`;
+					this.emit("event", {
+						type: "tool_requested",
+						timestamp: new Date().toISOString(),
+						sessionId: session.id,
+						turnId,
+						toolExecutionId: execId,
+						toolName: data?.toolName || "unknown",
+						parameters: (data?.arguments as Record<string, unknown>) || {},
+					} as ToolRequestedEvent);
+				});
 
-				(copilotSession as { on: (event: string, handler: () => void) => void }).on("session.idle", () => {
+				copilotSession!.on("tool.execution_complete", (event) => {
+					const data = (event as { data?: { toolName?: string; toolCallId?: string; success?: boolean } })
+						?.data;
+					const execId = data?.toolCallId || `exec_${toolCallCount}`;
+					this.emit("event", {
+						type: "tool_completed",
+						timestamp: new Date().toISOString(),
+						sessionId: session.id,
+						turnId,
+						toolExecutionId: execId,
+						toolName: data?.toolName || "unknown",
+						success: data?.success !== false,
+						durationMs: 0,
+					} as ToolCompletedEvent);
+				});
+
+				copilotSession!.on("session.idle", () => {
 					abortController.signal.removeEventListener("abort", onAbort);
 					resolve();
 				});
 			});
 
-			await (copilotSession as { send: (opts: { prompt: string }) => Promise<string> }).send({
-				prompt: request.task,
-			});
+			await copilotSession.send({ prompt: request.task });
 			await done;
 
 			if (output) {
@@ -330,12 +319,12 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 			this._handleError(session, error instanceof Error ? error.message : String(error));
 		} finally {
 			try {
-				await copilotSession?.disconnect?.();
+				await copilotSession?.disconnect();
 			} catch {
 				/* ignore */
 			}
 			try {
-				await client?.stop?.();
+				await client?.stop();
 			} catch {
 				/* ignore */
 			}

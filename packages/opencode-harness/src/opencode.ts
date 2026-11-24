@@ -198,10 +198,8 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
     const turnId = `turn_${Date.now()}`;
 
     try {
-      // @ts-expect-error optional peer dependency
       const sdk = await import("@opencode/sdk").catch(() => null);
-      const create = sdk?.OpenCode?.create || sdk?.create;
-      if (!create) {
+      if (!sdk?.OpenCode?.create) {
         throw new Error("@opencode/sdk not installed. Run: npm install @opencode/sdk");
       }
 
@@ -216,7 +214,7 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       this.emit("event", turnEvent);
 
       // Official embedded host: OpenCode.create → sessions.create / prompt / wait
-      const client = await create();
+      const client = await sdk.OpenCode.create();
 
       try {
         const ocSession = await client.sessions.create({
@@ -239,15 +237,23 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
           await client.sessions.wait({ sessionID: ocSession.id });
         }
 
-        // Best-effort final text from generate when available
+        // Best-effort final assistant text from session context
         let finalText = "";
-        if (typeof client.sessions.generate === "function") {
-          try {
-            const generated = await client.sessions.generate({ sessionID: ocSession.id });
-            finalText = generated?.text || "";
-          } catch {
-            /* generate may require different state; ignore */
+        try {
+          const messages = await client.sessions.context({ sessionID: ocSession.id });
+          for (const message of messages || []) {
+            if (
+              message &&
+              typeof message === "object" &&
+              "role" in message &&
+              (message as { role?: string }).role === "assistant" &&
+              "text" in message
+            ) {
+              finalText = String((message as { text?: string }).text || "");
+            }
           }
+        } catch {
+          /* context shape varies; ignore */
         }
 
         if (finalText) {

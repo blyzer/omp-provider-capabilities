@@ -200,7 +200,6 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
     const turnId = `turn_${Date.now()}`;
 
     try {
-      // @ts-expect-error optional peer dependency
       const sdk = await import("@muse-code/sdk").catch(() => null);
       if (!sdk?.MuseClient) {
         throw new Error("@muse-code/sdk not installed. Run: npm install @muse-code/sdk");
@@ -225,22 +224,33 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       try {
         const museSession = await client.startSession({
           workspaceRoot: resolve(request.workspacePath || process.cwd()),
-          ...(request.model ? { model: request.model } : {}),
-          onApproval: async (approvalRequest: { availableChoices: Array<{ choiceId: string }> }) => ({
-            choiceId: approvalRequest.availableChoices[0]?.choiceId,
-          }),
         });
+
+        museSession.onApproval(async (approvalRequest) => ({
+          choiceId: approvalRequest.availableChoices[0]?.choiceId,
+        }));
+
+        if (request.model) {
+          await museSession.setModel({ modelId: request.model });
+        }
 
         const result = await museSession.run(request.task, {
           signal: abortController.signal,
         });
 
         for (const item of result.items || []) {
-          const itemType = item.type || item.itemType;
-          if (itemType === "tool_call" || itemType === "toolCall" || itemType === "tool_result" || itemType === "toolResult") {
+          if (item.kind === "toolCall") {
             toolCallCount++;
-            const execId = item.id || `exec_${toolCallCount}`;
-            const toolName = item.name || item.toolName || "unknown";
+            const execId = item.itemId || `exec_${toolCallCount}`;
+            const toolName = item.tool || "unknown";
+            let parameters: Record<string, unknown> = {};
+            if (item.args) {
+              try {
+                parameters = JSON.parse(item.args) as Record<string, unknown>;
+              } catch {
+                parameters = { args: item.args };
+              }
+            }
             this.emit("event", {
               type: "tool_requested",
               timestamp: new Date().toISOString(),
@@ -248,7 +258,7 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
               turnId,
               toolExecutionId: execId,
               toolName,
-              parameters: item.params || item.input || item.arguments || {},
+              parameters,
             } as ToolRequestedEvent);
             this.emit("event", {
               type: "tool_completed",
@@ -257,21 +267,18 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
               turnId,
               toolExecutionId: execId,
               toolName,
-              success: true,
-              durationMs: 0,
+              success: item.status !== "failed" && item.status !== "rejected",
+              durationMs: item.durationMs || 0,
             } as ToolCompletedEvent);
-          } else if (itemType === "agent_message" || itemType === "agentMessage" || itemType === "text") {
-            const text = item.text || item.content || "";
-            if (text) {
-              this.emit("event", {
-                type: "message",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
-                turnId,
-                text,
-                isFinal: false,
-              } as MessageEvent);
-            }
+          } else if (item.kind === "agentMessage" && item.text) {
+            this.emit("event", {
+              type: "message",
+              timestamp: new Date().toISOString(),
+              sessionId: session.id,
+              turnId,
+              text: item.text,
+              isFinal: false,
+            } as MessageEvent);
           }
         }
 
@@ -287,8 +294,8 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
         }
 
         const usage: HarnessUsage = {
-          inputTokens: result.usage?.inputTokens || result.usage?.input_tokens || 0,
-          outputTokens: result.usage?.outputTokens || result.usage?.output_tokens || 0,
+          inputTokens: result.usage?.inputTokens || 0,
+          outputTokens: result.usage?.outputTokens || 0,
           requests: 1,
           durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
         };
