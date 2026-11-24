@@ -31,7 +31,7 @@ export type { EligibilityResult, EligibilityOptions } from "./batch/eligibility.
 export { OpenAICompatibleBatchClient } from "./batch/openai-compatible.js";
 export type { OpenAICompatibleBatchConfig } from "./batch/openai-compatible.js";
 
-// Credential resolution
+// Credential eligibility for batch API (thin env var checker — OMP handles auth natively)
 export { CredentialResolver } from "./credentials/resolver.js";
 export type { ResolvedCredential, CredentialAdapter } from "./credentials/resolver.js";
 

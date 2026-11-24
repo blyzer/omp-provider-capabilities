@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/grok-build",
   "version": "0.1.0",
-  "description": "grok uuild harness adapter",
+  "description": "Grok Build harness adapter using shared ACP protocol client.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
