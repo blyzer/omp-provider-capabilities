@@ -2,7 +2,7 @@
 
 Modular OMPv1 extension for provider-native features: batch execution, server-side tools, Agent SDK wrappers, and harness protocol adapters (ACP, official SDKs).
 
-**29 packages** · **129 tests passing** · **v0.3.0+**
+**29 packages** · **129 tests passing** · **v0.4.0**
 
 ## Packages
 
@@ -13,7 +13,7 @@ Modular OMPv1 extension for provider-native features: batch execution, server-si
 | [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
 | [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, types, session management, ACP protocol client, JSON-RPC transport |
 
-### Provider Packages (17)
+### Provider Packages (16)
 
 | Package | Description |
 |---|---|
@@ -33,25 +33,29 @@ Modular OMPv1 extension for provider-native features: batch execution, server-si
 | [`@omp-provider-capabilities/kiro`](packages/kiro/) | Kiro: Agent SDK wrapper, Kiro models |
 | [`@omp-provider-capabilities/kilo`](packages/kilo/) | Kilo: Agent SDK wrapper, Kilo gateway |
 | [`@omp-provider-capabilities/junie`](packages/junie/) | Junie: Agent SDK wrapper, BYOK config |
-| [`@omp-provider-capabilities/copilot`](packages/copilot/) | GitHub Copilot: Copilot harness (Microsoft SDK) |
 
-### Harness Adapters (11)
+### Harness Adapters (12)
 
-Each harness adapter is independently installable. Install only what you need.
+Each harness adapter is independently installable and registers OMP tools automatically. Install only what you need.
 
-| Package | SDK/Protocol | Description |
+Every harness package registers three OMP tools:
+- **`*_spawn`** — Start a new session
+- **`*_status`** — Check session status
+- **`*_cancel`** — Cancel a running session
+
+| Package | SDK/Protocol | OMP Tools |
 |---|---|---|
-| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | Claude Code harness adapter |
-| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | OpenAI Codex harness adapter |
-| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | Google Antigravity harness adapter |
-| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | Meta Muse Code harness adapter |
-| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | OpenCode harness adapter |
-| [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | xAI Grok Build harness adapter |
-| [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | DeepSeek Harness adapter |
-| [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | Kimi Code harness adapter |
-| [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | Kiro harness adapter |
-| [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | Kilo Code harness adapter |
-| [`@omp-provider-capabilities/copilot`](packages/copilot/) | @microsoft/copilot-sdk | GitHub Copilot harness adapter |
+| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | `claude_code_spawn`, `claude_code_status`, `claude_code_cancel` |
+| [`@omp-provider-capabilities/codex`](packages/codex/) | @openai/agents | `codex_spawn`, `codex_status`, `codex_cancel` |
+| [`@omp-provider-capabilities/antigravity`](packages/antigravity/) | @google/adk | `antigravity_spawn`, `antigravity_status`, `antigravity_cancel` |
+| [`@omp-provider-capabilities/copilot`](packages/copilot/) | @microsoft/copilot-sdk | `copilot_spawn`, `copilot_status`, `copilot_cancel` |
+| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | `muse_code_spawn`, `muse_code_status`, `muse_code_cancel` |
+| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | `opencode_spawn`, `opencode_status`, `opencode_cancel` |
+| [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | `grok_build_spawn`, `grok_build_status`, `grok_build_cancel` |
+| [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | `dsh_spawn`, `dsh_status`, `dsh_cancel` |
+| [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | `kimi_code_spawn`, `kimi_code_status`, `kimi_code_cancel` |
+| [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | `kiro_spawn`, `kiro_status`, `kiro_cancel` |
+| [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | `kilo_code_spawn`, `kilo_code_status`, `kilo_code_cancel` |
 
 ## Installation in OMPv1
 
@@ -163,7 +167,7 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 | xAI | `xai` | ✓ | ✓ Agentic tools | ✓ | `grok-build` |
 | Google | `google` | — | — | ✓ | `antigravity` |
 | Meta | `meta` | — | — | ✓ | `muse-code-harness` |
-| Microsoft | `copilot` | — | — | ✓ | `copilot` |
+| Microsoft | — | — | — | — | `copilot` |
 | OpenRouter | `openrouter` | ✓ | ✓ Server tools | ✓ | — |
 | Qwen | `qwen` | ✓ | — | ✓ | — |
 | Together AI | `together` | ✓ | — | ✓ | — |

@@ -40,7 +40,10 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "cloudflare",
+    "workers-ai",
+    "batch-api"
   ],
   "license": "MIT"
 }

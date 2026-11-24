@@ -87,7 +87,11 @@
     "omp-package",
     "omp-plugin",
     "omp-extension",
-    "oh-my-pi"
+    "oh-my-pi",
+    "harness",
+    "agent-orchestration",
+    "acp",
+    "protocol"
   ],
   "license": "MIT"
 }
