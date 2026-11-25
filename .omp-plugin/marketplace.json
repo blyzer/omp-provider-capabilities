@@ -162,6 +162,14 @@
       "source": "./packages/kilo-code",
       "homepage": "https://github.com/blyzer/omp-provider-capabilities",
       "keywords": ["kilo", "harness", "acp"]
+    },
+    {
+      "name": "mistral-vibe",
+      "description": "Mistral Vibe harness via vibe-acp (maker ACP; not JetBrains Mistral Code plugin)",
+      "category": "development",
+      "source": "./packages/mistral-vibe",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["mistral", "vibe", "vibe-acp", "harness", "acp"]
     }
   ]
 }

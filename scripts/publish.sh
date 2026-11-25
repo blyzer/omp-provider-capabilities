@@ -60,6 +60,7 @@ PACKAGES=(
   "kimi-code"
   "kiro-harness"
   "kilo-code"
+  "mistral-vibe"
 )
 
 usage() {
