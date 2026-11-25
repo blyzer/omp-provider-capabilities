@@ -278,6 +278,13 @@
         "@oh-my-pi/pi-coding-agent": "*",
       },
     },
+    "packages/mistral-vibe": {
+      "name": "@omp-provider-capabilities/mistral-vibe",
+      "version": "0.1.0",
+      "dependencies": {
+        "@omp-provider-capabilities/harness": "^0.3.0",
+      },
+    },
     "packages/muse-code-harness": {
       "name": "@omp-provider-capabilities/muse-code-harness",
       "version": "0.1.1",
@@ -739,6 +746,8 @@
     "@omp-provider-capabilities/meta": ["@omp-provider-capabilities/meta@workspace:packages/meta"],
 
     "@omp-provider-capabilities/mistral": ["@omp-provider-capabilities/mistral@workspace:packages/mistral"],
+
+    "@omp-provider-capabilities/mistral-vibe": ["@omp-provider-capabilities/mistral-vibe@workspace:packages/mistral-vibe"],
 
     "@omp-provider-capabilities/muse-code-harness": ["@omp-provider-capabilities/muse-code-harness@workspace:packages/muse-code-harness"],
 

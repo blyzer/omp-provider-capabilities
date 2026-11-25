@@ -58,6 +58,7 @@ PACKAGES=(
   "kimi-code"
   "kiro-harness"
   "kilo-code"
+  "mistral-vibe"
 )
 
 # Package descriptions
@@ -81,6 +82,7 @@ PACKAGE_DESC[dsh]="DeepSeek DSH ACP harness adapter"
 PACKAGE_DESC[kimi-code]="Kimi Code ACP harness adapter"
 PACKAGE_DESC[kiro-harness]="Kiro ACP harness adapter"
 PACKAGE_DESC[kilo-code]="Kilo Code ACP harness adapter"
+PACKAGE_DESC[mistral-vibe]="Mistral Vibe ACP harness (vibe-acp)"
 
 usage() {
   echo -e "${BLUE}omp-provider-capabilities Installer${NC}"

@@ -2,7 +2,7 @@
 
 OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs + maker **server tools** (Anthropic Advisor Tool, OpenAI/xAI/Mistral hosted tools, …). Prefers OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — **case-by-case for every provider** in [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
 
-**30 packages in tree** · **19 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
+**31 packages in tree** · **20 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
 
 ## Packages
 
@@ -49,6 +49,7 @@ Every promoted harness package registers three OMP tools:
 | [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | `kimi_code_spawn`, `kimi_code_status`, `kimi_code_cancel` |
 | [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | `kiro_spawn`, `kiro_status`, `kiro_cancel` |
 | [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | `kilo_code_spawn`, `kilo_code_status`, `kilo_code_cancel` |
+| [`@omp-provider-capabilities/mistral-vibe`](packages/mistral-vibe/) | `vibe-acp` (Mistral Vibe) | `mistral_vibe_spawn`, `mistral_vibe_status`, `mistral_vibe_cancel` |
 | ~~`antigravity`~~ | **Deprecated shim** — Antigravity is OMPv1-native; ADK → `google-adk` | — |
 
 ## Installation in OMPv1
@@ -133,7 +134,7 @@ Harness adapters wrap **official maker SDKs or ACP CLIs**. They do not replace O
 | Microsoft | `@microsoft/copilot-sdk` | `@omp-provider-capabilities/copilot` |
 | Meta Muse | `@muse-code/sdk` | `@omp-provider-capabilities/muse-code-harness` |
 | OpenCode | `@opencode/sdk` | `@omp-provider-capabilities/opencode-harness` |
-| xAI / DeepSeek / Kimi / Kiro / Kilo | Maker ACP CLI | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code` |
+| xAI / DeepSeek / Kimi / Kiro / Kilo / Mistral Vibe | Maker ACP CLI | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code`, `mistral-vibe` |
 | Google Antigravity | **OMPv1 native** (not this repo) | deprecated `antigravity` shim only |
 
 SDK imports are optional peer dependencies where applicable.
@@ -149,6 +150,7 @@ The `harness` package provides a shared ACP (Agent Client Protocol) client. Each
 | `@omp-provider-capabilities/kimi-code` | `kimi acp` | ACP (stdio) |
 | `@omp-provider-capabilities/kiro-harness` | `kiro acp` | ACP (stdio) |
 | `@omp-provider-capabilities/kilo-code` | `kilo acp` | ACP (stdio) |
+| `@omp-provider-capabilities/mistral-vibe` | `vibe-acp` | ACP (stdio) |
 
 ACP requires an active stdio connection — it's for IDE/tool integration, not detached execution. See `packages/harness/README.md` for headless mode alternatives.
 
@@ -179,6 +181,7 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 | Kimi Code | — | — | — | ACP | `kimi-code` |
 | Kiro | — | — | — | ACP | `kiro-harness` |
 | Kilo Code | — | — | — | ACP | `kilo-code` |
+| Mistral Vibe | — | — | — | ACP (`vibe-acp`) | `mistral-vibe` |
 | Google ADK | — | — | — | harness | `google-adk` |
 | Google Antigravity | — | — | — | **OMP native** | deprecated `antigravity` shim |
 
