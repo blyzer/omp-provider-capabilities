@@ -68,6 +68,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | Batch | **Keep extension** | Async lifecycle |
 | `code_execution` / `image_gen` / `mcp` | **Keep extension** | Agents tools (`mistral_agent_call`) |
 | Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse |
+| Vibe harness (`vibe-acp`) | **Keep** `mistral-vibe` | Maker ACP agent ([docs](https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides)); not the deprecated JetBrains Mistral Code plugin |
 
 #### OpenRouter (`packages/openrouter`)
 
@@ -112,8 +113,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | `copilot` | `@microsoft/copilot-sdk` ✓ (`CopilotClient` / `createSession`) |
 | `muse-code-harness` | `@muse-code/sdk` ✓ (`MuseClient.spawn` / `session.run`) |
 | `opencode-harness` | `@opencode/sdk` ✓ (`OpenCode.create` / `sessions.prompt`) |
-| `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code` | Maker ACP CLIs ✓ |
-
+| `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code`, `mistral-vibe` | Maker ACP CLIs ✓ (`vibe-acp`) |
 ## Delete / stop promoting (OMP already owns or wrong surface)
 
 | Item | Reason |

@@ -11,7 +11,7 @@ cd /path/to/omp-provider-capabilities
 bash scripts/install.sh user
 ```
 
-This symlinks the **19 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+This symlinks the **20 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
 
 `core` and `harness` are **libraries**. Hollow catalog wrappers and Antigravity are **not** installed (OMPv1-native / deprecated — see `19-native-first-cutover.md`).
 
@@ -35,13 +35,13 @@ omp plugin install claude-code@omp-provider-capabilities
 
 ### Available Marketplace Plugins
 
-Promoted plugins only (batch providers + maker harnesses). Hollow wrappers and Antigravity are omitted.
+Promoted plugins only (batch providers + maker harnesses including `mistral-vibe`). Hollow wrappers and Antigravity are omitted.
 
 | Plugin | Description |
 |---|---|
 | `anthropic@…` … `cloudflare@…` | Batch / unique hosted-tool providers |
 | `claude-code@…` `codex@…` `copilot@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
-| `grok-build@…` `dsh@…` `kimi-code@…` `kiro-harness@…` `kilo-code@…` | ACP harness adapters |
+| `grok-build@…` `dsh@…` `kimi-code@…` `kiro-harness@…` `kilo-code@…` `mistral-vibe@…` | ACP harness adapters |
 
 ---
 
@@ -177,6 +177,7 @@ For each directory found, OMPv1:
 | `kimi-code` | `kimi` CLI (ACP stdio) |
 | `kiro-harness` | `kiro` CLI (ACP stdio) |
 | `kilo-code` | `kilo` CLI (ACP stdio) |
+| `mistral-vibe` | `vibe-acp` (Mistral Vibe ACP) |
 | ~~`antigravity`~~ | Deprecated — use OMPv1 Antigravity or `google-adk` |
 
 ---

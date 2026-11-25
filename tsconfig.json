@@ -28,7 +28,8 @@
       "@omp-provider-capabilities/dsh": ["./packages/dsh/src"],
       "@omp-provider-capabilities/kimi-code": ["./packages/kimi-code/src"],
       "@omp-provider-capabilities/kiro-harness": ["./packages/kiro-harness/src"],
-      "@omp-provider-capabilities/kilo-code": ["./packages/kilo-code/src"]
+      "@omp-provider-capabilities/kilo-code": ["./packages/kilo-code/src"],
+      "@omp-provider-capabilities/mistral-vibe": ["./packages/mistral-vibe/src"]
     }
   },
   "include": [

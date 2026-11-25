@@ -34,6 +34,7 @@ Each harness adapter is now a separate independently installable package. Instal
 | **Kimi Code** | `@omp-provider-capabilities/kimi-code` | ACP (shared client) |
 | **Kiro** | `@omp-provider-capabilities/kiro-harness` | ACP (shared client) |
 | **Kilo Code** | `@omp-provider-capabilities/kilo-code` | ACP (shared client) |
+| **Mistral Vibe** | `@omp-provider-capabilities/mistral-vibe` | ACP (`vibe-acp`) |
 
 Each harness package registers 3 OMP tools automatically: `*_spawn`, `*_status`, `*_cancel`.
 

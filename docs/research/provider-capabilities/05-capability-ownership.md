@@ -58,7 +58,7 @@ Each capability has a stable ID, owner, and interface.
 | `harness.adapter.kiro` | Kiro ACP | Extension (`harness`) | `KiroAdapter` |
 | `harness.adapter.kilo-code` | Kilo Code ACP | Extension (`harness`) | `KiloCodeAdapter` |
 | `harness.adapter.kimi-code` | Kimi Code CLI + ACP | Extension (`harness`) | `KimiCodeAdapter` |
-| `harness.adapter.mistral-vibe` | Mistral Vibe CLI | Extension (`harness`) | `MistralVibeAdapter` |
+| `harness.adapter.mistral-vibe` | Mistral Vibe via `vibe-acp` | Extension (`mistral-vibe`) | `MistralVibeAdapter` |
 | `harness.adapter.hermes-agent` | Hermes REST API | Extension (`harness`) | `HermesAgentAdapter` |
 | `harness.adapter.mimo-code` | Xiaomi MiMo CLI | Extension (`harness`) | `MiMoCodeAdapter` |
 | `harness.adapter.command-code` | Command Code CLI | Extension (`harness`) | `CommandCodeAdapter` |

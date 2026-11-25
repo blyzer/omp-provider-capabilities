@@ -1,6 +1,9 @@
 # @omp-provider-capabilities/mistral
 
-Mistral provider features for OMP: batch execution, Agents API, and Agent SDK wrapper.
+Mistral provider features for OMP: batch execution and Agents API tools.
+
+For the **Vibe coding agent** harness (`vibe-acp`), install separately:
+`@omp-provider-capabilities/mistral-vibe`.
 
 ## Features
 
