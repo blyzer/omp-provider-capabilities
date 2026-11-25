@@ -1,11 +1,7 @@
 # @omp-provider-capabilities/codex
 
-Harness Codex. Meta: @openai/codex-sdk (ahora @openai/agents, temporal).
+OpenAI Codex harness via `@openai/codex-sdk`.
 
-**Version:** 0.1.2
-
-```bash
-omp plugin install @omp-provider-capabilities/codex
-```
+Tools: `codex_spawn`, `codex_status`, `codex_cancel`.
 
 MIT

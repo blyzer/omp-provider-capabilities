@@ -11,7 +11,7 @@ cd /path/to/omp-provider-capabilities
 bash scripts/install.sh user
 ```
 
-This symlinks the **18 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
+This symlinks the **19 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
 
 `core` and `harness` are **libraries**. Hollow catalog wrappers and Antigravity are **not** installed (OMPv1-native / deprecated — see `19-native-first-cutover.md`).
 
@@ -167,16 +167,17 @@ For each directory found, OMPv1:
 | Harness package | Required |
 |---|---|
 | `claude-code` | `@anthropic-ai/claude-agent-sdk` / Claude Code |
-| `codex` | `@openai/codex-sdk` (transitional `@openai/agents`) |
-| `antigravity` | `@google/adk` |
+| `codex` | `@openai/codex-sdk` |
+| `google-adk` | `@google/adk` (+ `GOOGLE_GENAI_API_KEY`) |
 | `copilot` | `@microsoft/copilot-sdk` |
-| `muse-code-harness` | `@muse-code/sdk` |
+| `muse-code-harness` | `@muse-code/sdk` (+ `muse` CLI) |
 | `opencode-harness` | `@opencode/sdk` |
 | `grok-build` | `grok` CLI (ACP stdio) |
 | `dsh` | `dsh` CLI (ACP stdio) |
 | `kimi-code` | `kimi` CLI (ACP stdio) |
 | `kiro-harness` | `kiro` CLI (ACP stdio) |
 | `kilo-code` | `kilo` CLI (ACP stdio) |
+| ~~`antigravity`~~ | Deprecated — use OMPv1 Antigravity or `google-adk` |
 
 ---
 

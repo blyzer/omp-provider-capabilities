@@ -8,6 +8,7 @@
  */
 
 import { EventEmitter } from "node:events";
+import { resolve } from "node:path";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -199,9 +200,8 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
     const turnId = `turn_${Date.now()}`;
 
     try {
-      // @ts-ignore - optional peer dependency
       const sdk = await import("@muse-code/sdk").catch(() => null);
-      if (!sdk) {
+      if (!sdk?.MuseClient) {
         throw new Error("@muse-code/sdk not installed. Run: npm install @muse-code/sdk");
       }
 
@@ -215,40 +215,42 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       };
       this.emit("event", turnEvent);
 
-      // Spawn the Muse Code host and create a session
-      // @ts-ignore - SDK API
+      // Official MSP client: MuseClient.spawn → startSession → session.run
       const client = await sdk.MuseClient.spawn({
-        // @ts-ignore
-        cwd: request.workspacePath,
+        args: ["serve"],
+        clientInfo: { name: "omp_muse_code_harness", version: "0.1.1" },
       });
 
       try {
-        // @ts-ignore - SDK API
         const museSession = await client.startSession({
-          // @ts-ignore
-          config: {
-            // @ts-ignore
-            model: request.model,
-          },
+          workspaceRoot: resolve(request.workspacePath || process.cwd()),
         });
 
-        // Run the turn with the task prompt
-        // @ts-ignore - SDK API
-        const result = await sdk.runTurn(
-          museSession,
-          request.task,
-          { signal: abortController.signal }
-        );
+        museSession.onApproval(async (approvalRequest) => ({
+          choiceId: approvalRequest.availableChoices[0]?.choiceId,
+        }));
 
-        // Process the result items
-        // @ts-ignore
-        for (const item of result.items) {
-          // @ts-ignore
-          if (item.itemType === "toolCall" || item.itemType === "toolResult") {
+        if (request.model) {
+          await museSession.setModel({ modelId: request.model });
+        }
+
+        const result = await museSession.run(request.task, {
+          signal: abortController.signal,
+        });
+
+        for (const item of result.items || []) {
+          if (item.kind === "toolCall") {
             toolCallCount++;
-            const execId = `exec_${toolCallCount}`;
-            // @ts-ignore
-            const toolName = item.name || item.toolName || "unknown";
+            const execId = item.itemId || `exec_${toolCallCount}`;
+            const toolName = item.tool || "unknown";
+            let parameters: Record<string, unknown> = {};
+            if (item.args) {
+              try {
+                parameters = JSON.parse(item.args) as Record<string, unknown>;
+              } catch {
+                parameters = { args: item.args };
+              }
+            }
             this.emit("event", {
               type: "tool_requested",
               timestamp: new Date().toISOString(),
@@ -256,7 +258,7 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
               turnId,
               toolExecutionId: execId,
               toolName,
-              parameters: item.params || item.input || {},
+              parameters,
             } as ToolRequestedEvent);
             this.emit("event", {
               type: "tool_completed",
@@ -265,29 +267,21 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
               turnId,
               toolExecutionId: execId,
               toolName,
-              success: true,
-              durationMs: 0,
+              success: item.status !== "failed" && item.status !== "rejected",
+              durationMs: item.durationMs || 0,
             } as ToolCompletedEvent);
-          }
-          // @ts-ignore
-          else if (item.itemType === "agentMessage" || item.itemType === "text") {
-            // @ts-ignore
-            const text = item.text || item.content || "";
-            if (text) {
-              this.emit("event", {
-                type: "message",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
-                turnId,
-                text,
-                isFinal: false,
-              } as MessageEvent);
-            }
+          } else if (item.kind === "agentMessage" && item.text) {
+            this.emit("event", {
+              type: "message",
+              timestamp: new Date().toISOString(),
+              sessionId: session.id,
+              turnId,
+              text: item.text,
+              isFinal: false,
+            } as MessageEvent);
           }
         }
 
-        // Emit final text if available
-        // @ts-ignore
         if (result.finalText) {
           this.emit("event", {
             type: "message",
@@ -299,18 +293,14 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
           } as MessageEvent);
         }
 
-        // Track usage
         const usage: HarnessUsage = {
-          // @ts-ignore
           inputTokens: result.usage?.inputTokens || 0,
-          // @ts-ignore
           outputTokens: result.usage?.outputTokens || 0,
           requests: 1,
           durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
         };
         this._usageStore.set(session.id, usage);
 
-        // Completed
         const completedAt = new Date().toISOString();
         this._sessionState.set(session.id, "completed");
         session.state = "completed";
@@ -322,23 +312,23 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
           sessionId: session.id,
           turnId,
           turnNumber: this._turnCounters.get(session.id) || 1,
-          durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
-          usage: this._usageStore.get(session.id),
+          durationMs: usage.durationMs,
+          usage,
         };
         this.emit("event", turnDone);
 
-        // Close the client
         await client.close();
-
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
+        try {
           await client.close();
+        } catch {
+          /* ignore */
+        }
+        if (error instanceof Error && error.name === "AbortError") {
           return;
         }
-        await client.close();
         throw error;
       }
-
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
         return;

@@ -1,7 +1,7 @@
 {
   "name": "omp-provider-capabilities",
   "version": "0.1.0",
-  "description": "Modular OMPv1 extension workspace: 29 packages (core + harness libraries, 16 providers, 11 harness adapters) — batch execution, server-side tools, Agent SDK wrappers, and ACP/SDK harness adapters.",
+  "description": "OMP External Agents: 30 packages (core + harness libraries, batch providers, maker SDK/ACP harnesses including google-adk and codex-sdk).",
   "type": "module",
   "workspaces": [
     "packages/*"
@@ -32,6 +32,7 @@
     "typescript": "^5.6.0",
     "@anthropic-ai/claude-agent-sdk": "*",
     "@google/adk": "*",
+    "@openai/codex-sdk": "*",
     "@muse-code/sdk": "*",
     "@microsoft/copilot-sdk": "*"
   }

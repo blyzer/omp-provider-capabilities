@@ -1,8 +1,6 @@
 # @omp-provider-capabilities/antigravity
 
-**DEPRECADO: Antigravity es nativo de OMPv1. No instalar.**
-
-Prefer OMPv1 native Antigravity / `omp-antigravity-cli`. ADK ≠ Antigravity maker surface.
+**DEPRECATED.** Antigravity is OMPv1-native. For Google ADK use `@omp-provider-capabilities/google-adk`.
 
 See `docs/research/provider-capabilities/19-native-first-cutover.md`.
 

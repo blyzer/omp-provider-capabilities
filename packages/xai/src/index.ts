@@ -1,4 +1,13 @@
-/** xAI provider extension for OMPv1. */
+/**
+ * xAI provider extension for OMPv1.
+ *
+ * Maker surfaces (case-by-case):
+ * - Batch API (async lifecycle)
+ * - Responses built-in tools: code_execution, x_search, collections/file search,
+ *   optional web_search (prefer OMPv1 browse)
+ *
+ * Chat catalog streaming stays OMPv1-native.
+ */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
@@ -9,18 +18,30 @@ import {
 } from "@omp-provider-capabilities/core";
 
 export interface xAIAgenticToolConfig {
-  webBrowse: boolean;
+  webSearch: boolean;
   xSearch: boolean;
   codeExecution: boolean;
-  documentRetrieval: boolean;
+  collectionsSearch: boolean;
 }
 
 export const DEFAULT_XAI_CONFIG: xAIAgenticToolConfig = {
-  webBrowse: false,
+  webSearch: false,
   xSearch: false,
   codeExecution: false,
-  documentRetrieval: false,
+  collectionsSearch: false,
 };
+
+/** Build xAI Responses API built-in tool list (pure; unit-tested). */
+export function buildXaiServerTools(
+  config: xAIAgenticToolConfig,
+): Array<Record<string, unknown>> {
+  const tools: Array<Record<string, unknown>> = [];
+  if (config.webSearch) tools.push({ type: "web_search" });
+  if (config.xSearch) tools.push({ type: "x_search" });
+  if (config.codeExecution) tools.push({ type: "code_execution" });
+  if (config.collectionsSearch) tools.push({ type: "collections_search" });
+  return tools;
+}
 
 export class xAIDirectHttpClient {
   private apiKey: string;
@@ -31,18 +52,20 @@ export class xAIDirectHttpClient {
     this.config = config;
   }
 
-  async sendMessage(messages: Array<{ role: string; content: string }>, model: string): Promise<unknown> {
-    const body: Record<string, unknown> = { model, messages };
-    const tools: Array<Record<string, unknown>> = [];
-    if (this.config.webBrowse) tools.push({ type: "function", function: { name: "web_browse" } });
-    if (this.config.xSearch) tools.push({ type: "function", function: { name: "x_search" } });
-    if (this.config.codeExecution) tools.push({ type: "function", function: { name: "code_execution" } });
-    if (this.config.documentRetrieval) tools.push({ type: "function", function: { name: "document_retrieval" } });
+  async sendMessage(
+    input: string | Array<{ role: string; content: string }>,
+    model: string,
+  ): Promise<unknown> {
+    const body: Record<string, unknown> = { model, input };
+    const tools = buildXaiServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
 
-    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+    const response = await fetch("https://api.x.ai/v1/responses", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.apiKey}`,
+      },
       body: JSON.stringify(body),
     });
     if (!response.ok) {
@@ -60,21 +83,21 @@ export default function xaiExtension(pi: ExtensionAPI) {
   const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAICompatibleBatchClient | null = null;
-  let directClient: xAIDirectHttpClient | null = null;
-  let agenticConfig: xAIAgenticToolConfig = DEFAULT_XAI_CONFIG;
+  let apiKey = "";
+  void eligibility;
+  void registry;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("xAI provider extension loaded");
     const creds = await credentialResolver.resolveForProvider("xai", ctx);
     if (creds && credentialResolver.isBatchEligible(creds)) {
-      const apiKey = process.env.XAI_API_KEY || "";
+      apiKey = process.env.XAI_API_KEY || "";
       if (apiKey) {
         batchClient = new OpenAICompatibleBatchClient(
           { baseUrl: "https://api.x.ai", apiKey },
           store,
           "xai",
         );
-        directClient = new xAIDirectHttpClient(apiKey, agenticConfig);
       }
     }
     await store.restore();
@@ -83,7 +106,7 @@ export default function xaiExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "xai_batch_submit",
     label: "xAI Batch Submit",
-    description: "Submit a batch job to xAI.",
+    description: "Submit a batch job to xAI Batch API (async discounted lifecycle).",
     parameters: pi.zod.object({
       requests: pi.zod
         .array(
@@ -103,7 +126,9 @@ export default function xaiExtension(pi: ExtensionAPI) {
         .describe("Batch requests"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
+      const p = params as {
+        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
+      };
       if (!batchClient) {
         return { content: [{ type: "text", text: "xAI batch client not available." }], isError: true };
       }
@@ -121,9 +146,10 @@ export default function xaiExtension(pi: ExtensionAPI) {
     name: "xai_agentic_call",
     label: "xAI Agentic Call",
     description:
-      "Direct xAI call with hosted agentic tools (prefer code_execution). Prefer OMPv1 web_search for browse/search.",
+      "Direct xAI Responses call with maker built-in tools (code_execution, x_search, collections_search; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({
-      model: pi.zod.string().describe("Model (e.g., grok-4.1-fast)"),
+      model: pi.zod.string().describe("Model (e.g., grok-4)"),
+      input: pi.zod.string().optional().describe("Single input string (Responses API)"),
       messages: pi.zod
         .array(
           pi.zod.object({
@@ -131,15 +157,48 @@ export default function xaiExtension(pi: ExtensionAPI) {
             content: pi.zod.string().describe("Message content"),
           }),
         )
-        .describe("Messages"),
+        .optional()
+        .describe("Messages (used as Responses input when input omitted)"),
+      codeExecution: pi.zod.boolean().optional().describe("Enable code_execution (default: true)"),
+      xSearch: pi.zod.boolean().optional().describe("Enable x_search (default: false)"),
+      collectionsSearch: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable collections_search (default: false)"),
+      webSearch: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable xAI hosted web_search (default: false; prefer OMPv1 web_search)"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { model: string; messages: Array<{ role: string; content: string }> };
-      if (!directClient) {
+      const p = params as {
+        model: string;
+        input?: string;
+        messages?: Array<{ role: string; content: string }>;
+        codeExecution?: boolean;
+        xSearch?: boolean;
+        collectionsSearch?: boolean;
+        webSearch?: boolean;
+      };
+      if (!apiKey) {
         return { content: [{ type: "text", text: "xAI direct HTTP client not available." }], isError: true };
       }
+      const input = p.input ?? p.messages;
+      if (!input) {
+        return {
+          content: [{ type: "text", text: "Provide input or messages." }],
+          isError: true,
+        };
+      }
       try {
-        const result = await directClient.sendMessage(p.messages, p.model);
+        const config: xAIAgenticToolConfig = {
+          codeExecution: p.codeExecution !== false,
+          xSearch: p.xSearch === true,
+          collectionsSearch: p.collectionsSearch === true,
+          webSearch: p.webSearch === true,
+        };
+        const client = new xAIDirectHttpClient(apiKey, config);
+        const result = await client.sendMessage(input, p.model);
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: { result } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);

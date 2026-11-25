@@ -1,8 +1,8 @@
 # OMP Provider Capabilities
 
-OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs. Prefers OMPv1-native Advisor, web_search, auth, catalog, and Antigravity — see [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
+OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** APIs + maker **server tools** (Anthropic Advisor Tool, OpenAI/xAI/Mistral hosted tools, …). Prefers OMPv1-native Watchdog Advisor, web_search, auth, catalog, Antigravity, and chat prompt-cache — **case-by-case for every provider** in [`docs/research/provider-capabilities/19-native-first-cutover.md`](docs/research/provider-capabilities/19-native-first-cutover.md).
 
-**29 packages in tree** · **18 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
+**30 packages in tree** · **19 promoted installable extensions** · **core + harness libraries** · **tests via `bun test`**
 
 ## Packages
 
@@ -17,7 +17,7 @@ OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** 
 
 | Package | Description |
 |---|---|
-| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch API, server-side tools, Agent SDK wrapper |
+| [`@omp-provider-capabilities/anthropic`](packages/anthropic/) | Anthropic: batch, Advisor Tool / Tool Search / Programmatic Tools (direct HTTP), Agent SDK wrapper |
 | [`@omp-provider-capabilities/openai`](packages/openai/) | OpenAI: batch API, server-side tools, Agent SDK wrapper |
 | [`@omp-provider-capabilities/xai`](packages/xai/) | xAI: batch API, agentic tools, Agent SDK wrapper |
 | [`@omp-provider-capabilities/openrouter`](packages/openrouter/) | OpenRouter: batch API, server tools, Agent SDK wrapper |
@@ -27,28 +27,29 @@ OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** 
 | [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
 | [`google`](packages/google/) … [`junie`](packages/junie/) | **Not promoted** — OMPv1 already catalogs/streams these; see cutover doc |
 
-### Harness Adapters (12)
+### Harness Adapters (12 promoted + 1 deprecated shim)
 
 Each harness adapter is independently installable and registers OMP tools automatically. Install only what you need.
 
-Every harness package registers three OMP tools:
+Every promoted harness package registers three OMP tools:
 - **`*_spawn`** — Start a new session
 - **`*_status`** — Check session status
 - **`*_cancel`** — Cancel a running session
 
 | Package | SDK/Protocol | OMP Tools |
 |---|---|---|
-| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | @anthropic-ai/claude-agent-sdk | `claude_code_spawn`, `claude_code_status`, `claude_code_cancel` |
-| [`@omp-provider-capabilities/codex`](packages/codex/) | `@openai/codex-sdk` (transitional `@openai/agents`) | `codex_spawn`, `codex_status`, `codex_cancel` |
-| ~~`antigravity`~~ | **Deprecated** — use OMPv1 native Antigravity / `omp-antigravity-cli` | — |
-| [`@omp-provider-capabilities/copilot`](packages/copilot/) | @microsoft/copilot-sdk | `copilot_spawn`, `copilot_status`, `copilot_cancel` |
-| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | @muse-code/sdk (MSP) | `muse_code_spawn`, `muse_code_status`, `muse_code_cancel` |
-| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | @opencode/sdk | `opencode_spawn`, `opencode_status`, `opencode_cancel` |
+| [`@omp-provider-capabilities/claude-code`](packages/claude-code/) | `@anthropic-ai/claude-agent-sdk` | `claude_code_spawn`, `claude_code_status`, `claude_code_cancel` |
+| [`@omp-provider-capabilities/codex`](packages/codex/) | `@openai/codex-sdk` | `codex_spawn`, `codex_status`, `codex_cancel` |
+| [`@omp-provider-capabilities/google-adk`](packages/google-adk/) | `@google/adk` | `google_adk_spawn`, `google_adk_status`, `google_adk_cancel` |
+| [`@omp-provider-capabilities/copilot`](packages/copilot/) | `@microsoft/copilot-sdk` | `copilot_spawn`, `copilot_status`, `copilot_cancel` |
+| [`@omp-provider-capabilities/muse-code-harness`](packages/muse-code-harness/) | `@muse-code/sdk` (MSP) | `muse_code_spawn`, `muse_code_status`, `muse_code_cancel` |
+| [`@omp-provider-capabilities/opencode-harness`](packages/opencode-harness/) | `@opencode/sdk` | `opencode_spawn`, `opencode_status`, `opencode_cancel` |
 | [`@omp-provider-capabilities/grok-build`](packages/grok-build/) | Shared ACP client | `grok_build_spawn`, `grok_build_status`, `grok_build_cancel` |
 | [`@omp-provider-capabilities/dsh`](packages/dsh/) | Shared ACP client | `dsh_spawn`, `dsh_status`, `dsh_cancel` |
 | [`@omp-provider-capabilities/kimi-code`](packages/kimi-code/) | Shared ACP client | `kimi_code_spawn`, `kimi_code_status`, `kimi_code_cancel` |
 | [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | `kiro_spawn`, `kiro_status`, `kiro_cancel` |
 | [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | `kilo_code_spawn`, `kilo_code_status`, `kilo_code_cancel` |
+| ~~`antigravity`~~ | **Deprecated shim** — Antigravity is OMPv1-native; ADK → `google-adk` | — |
 
 ## Installation in OMPv1
 
@@ -127,12 +128,13 @@ Harness adapters wrap **official maker SDKs or ACP CLIs**. They do not replace O
 | Maker | Official surface | Harness package |
 |---|---|---|
 | Anthropic | `@anthropic-ai/claude-agent-sdk` | `@omp-provider-capabilities/claude-code` |
-| OpenAI Codex | `@openai/codex-sdk` (migration; transitional `@openai/agents`) | `@omp-provider-capabilities/codex` |
+| OpenAI Codex | `@openai/codex-sdk` | `@omp-provider-capabilities/codex` |
+| Google ADK | `@google/adk` | `@omp-provider-capabilities/google-adk` |
 | Microsoft | `@microsoft/copilot-sdk` | `@omp-provider-capabilities/copilot` |
 | Meta Muse | `@muse-code/sdk` | `@omp-provider-capabilities/muse-code-harness` |
 | OpenCode | `@opencode/sdk` | `@omp-provider-capabilities/opencode-harness` |
 | xAI / DeepSeek / Kimi / Kiro / Kilo | Maker ACP CLI | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code` |
-| Google Antigravity | **OMPv1 native** (not this repo) | deprecated package |
+| Google Antigravity | **OMPv1 native** (not this repo) | deprecated `antigravity` shim only |
 
 SDK imports are optional peer dependencies where applicable.
 
@@ -177,7 +179,8 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 | Kimi Code | — | — | — | ACP | `kimi-code` |
 | Kiro | — | — | — | ACP | `kiro-harness` |
 | Kilo Code | — | — | — | ACP | `kilo-code` |
-| Google Antigravity | — | — | — | **OMP native** | deprecated package |
+| Google ADK | — | — | — | harness | `google-adk` |
+| Google Antigravity | — | — | — | **OMP native** | deprecated `antigravity` shim |
 
 ## Tests
 
@@ -186,16 +189,17 @@ bun install
 bun test
 ```
 
-**Results:** 129 tests across 12 files, all passing. Tests run without real API credentials.
+Tests run without real API credentials (`bun test`).
 
 | Test file | Coverage |
 |---|---|
 | `packages/core/tests/*.test.ts` | Batch state machine, persistence, eligibility, capabilities |
 | `packages/harness/tests/harness.test.ts` | Driver contract, types, session manager |
-| `packages/harness/tests/protocol/acp.test.ts` | ACP protocol client, JSON-RPC transport (20 tests) |
+| `packages/harness/tests/protocol/acp.test.ts` | ACP protocol client, JSON-RPC transport |
 | `packages/claude-code/tests/*.test.ts` | Claude Code harness adapter |
-| `packages/codex/tests/*.test.ts` | Codex harness adapter |
-| `packages/antigravity/tests/*.test.ts` | Antigravity harness adapter |
+| `packages/codex/tests/*.test.ts` | Codex harness (`@openai/codex-sdk`) |
+| `packages/google-adk/tests/*.test.ts` | Google ADK harness |
+| `packages/antigravity/tests/*.test.ts` | Deprecated shim → google-adk |
 | `packages/muse-code-harness/tests/*.test.ts` | Muse Code harness adapter |
 | `packages/grok-build/tests/*.test.ts` | Grok Build ACP adapter |
 | `packages/copilot/tests/*.test.ts` | Copilot harness adapter |

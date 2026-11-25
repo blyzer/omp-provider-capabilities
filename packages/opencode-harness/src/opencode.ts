@@ -198,9 +198,8 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
     const turnId = `turn_${Date.now()}`;
 
     try {
-      // @ts-ignore - optional peer dependency
       const sdk = await import("@opencode/sdk").catch(() => null);
-      if (!sdk) {
+      if (!sdk?.OpenCode?.create) {
         throw new Error("@opencode/sdk not installed. Run: npm install @opencode/sdk");
       }
 
@@ -214,94 +213,62 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       };
       this.emit("event", turnEvent);
 
-      // Create an OpenCode client instance
-      // @ts-ignore - SDK API
-      const client = await sdk.create({
-        // @ts-ignore
-        cwd: request.workspacePath,
-      });
+      // Official embedded host: OpenCode.create → sessions.create / prompt / wait
+      const client = await sdk.OpenCode.create();
 
       try {
-        // Create a session
-        // @ts-ignore - SDK API
         const ocSession = await client.sessions.create({
-          // @ts-ignore
-          config: {
-            // @ts-ignore
-            model: request.model,
-          },
+          ...(request.workspacePath
+            ? { location: { directory: request.workspacePath } }
+            : {}),
+          ...(request.model
+            ? { title: `omp:${request.model}` }
+            : {}),
         });
 
-        // Store the OpenCode session ID for potential resumption
-        // @ts-ignore
         this._opencodeSessionIds.set(session.id, ocSession.id);
 
-        // Subscribe to events
-        // @ts-ignore - SDK API
-        const eventStream = client.event.subscribe();
-        if (eventStream) {
-          // @ts-ignore
-          for await (const event of eventStream) {
-            if (abortController.signal.aborted) break;
-
-            // @ts-ignore
-            if (event.type === "session.text" || event.type === "session.message") {
-              // @ts-ignore
-              const text = event.text || event.content || "";
-              if (text) {
-                this.emit("event", {
-                  type: "message",
-                  timestamp: new Date().toISOString(),
-                  sessionId: session.id,
-                  turnId,
-                  text,
-                  isFinal: false,
-                } as MessageEvent);
-              }
-            }
-            // @ts-ignore
-            else if (event.type === "session.tool_use" || event.type === "session.tool_call") {
-              toolCallCount++;
-              const execId = `exec_${toolCallCount}`;
-              // @ts-ignore
-              const toolName = event.name || event.toolName || "unknown";
-              this.emit("event", {
-                type: "tool_requested",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
-                turnId,
-                toolExecutionId: execId,
-                toolName,
-                parameters: event.params || event.input || {},
-              } as ToolRequestedEvent);
-              this.emit("event", {
-                type: "tool_completed",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
-                turnId,
-                toolExecutionId: execId,
-                toolName,
-                success: true,
-                durationMs: 0,
-              } as ToolCompletedEvent);
-            }
-            // @ts-ignore
-            else if (event.type === "session.completed" || event.type === "session.idle") {
-              break;
-            }
-          }
-        }
-
-        // Send the prompt
-        // @ts-ignore - SDK API
-        await client.session.prompt({
-          // @ts-ignore
-          session: ocSession.id,
-          // @ts-ignore
+        await client.sessions.prompt({
+          sessionID: ocSession.id,
           text: request.task,
         });
 
-        // Track usage
+        if (typeof client.sessions.wait === "function") {
+          await client.sessions.wait({ sessionID: ocSession.id });
+        }
+
+        // Best-effort final assistant text from session context
+        let finalText = "";
+        try {
+          const messages = await client.sessions.context({ sessionID: ocSession.id });
+          for (const message of messages || []) {
+            if (
+              message &&
+              typeof message === "object" &&
+              "role" in message &&
+              (message as { role?: string }).role === "assistant" &&
+              "text" in message
+            ) {
+              finalText = String((message as { text?: string }).text || "");
+            }
+          }
+        } catch {
+          /* context shape varies; ignore */
+        }
+
+        if (finalText) {
+          this.emit("event", {
+            type: "message",
+            timestamp: new Date().toISOString(),
+            sessionId: session.id,
+            turnId,
+            text: finalText,
+            isFinal: true,
+          } as MessageEvent);
+        }
+
+        void toolCallCount;
+
         const usage: HarnessUsage = {
           inputTokens: 0,
           outputTokens: 0,
@@ -310,7 +277,6 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
         };
         this._usageStore.set(session.id, usage);
 
-        // Completed
         const completedAt = new Date().toISOString();
         this._sessionState.set(session.id, "completed");
         session.state = "completed";
@@ -322,26 +288,23 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
           sessionId: session.id,
           turnId,
           turnNumber: this._turnCounters.get(session.id) || 1,
-          durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
-          usage: this._usageStore.get(session.id),
+          durationMs: usage.durationMs,
+          usage,
         };
         this.emit("event", turnDone);
 
-        // Close the client
-        // @ts-ignore
         await client.close();
-
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
-          // @ts-ignore
+        try {
           await client.close();
+        } catch {
+          /* ignore */
+        }
+        if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
           return;
         }
-        // @ts-ignore
-        await client.close();
         throw error;
       }
-
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
         return;

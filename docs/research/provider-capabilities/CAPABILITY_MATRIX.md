@@ -31,14 +31,15 @@
 | Authentication | `ctx.modelRegistry` | ✓ | N/A | Extension-implementable |
 | Costs | No cost API in extension | ✗ | N/A | Extension-implementable (custom) |
 
-### 2. Anthropic Advisor Tool
+### 2. Anthropic Advisor Tool (maker server tool — not Watchdog)
 
 | Requirement | Existing API | Can reuse? | Limitation | Decision |
 |---|---|---|---|---|
-| Enable/disable Advisor | No advisor tool API | ✗ | `AgentKind.ADVISOR` is session-level | **Requires native change** (RFC B) |
-| Beta headers | `BeforeProviderRequestEvent` | Partial | Cannot inject headers | **Requires native change** (RFC B) |
-| Server-side tool defs | No server-side tool API | ✗ | N/A | **Requires native change** (RFC B) |
-| Response block preservation | `AfterProviderResponseEvent` | Partial | Read-only | **Requires native change** (RFC B) |
+| Enable/disable Advisor Tool | Extension `anthropic_advisor_call` | ✓ (direct HTTP) | Outside OMP chat pipeline | **Extension-implementable** until RFC B |
+| Beta headers | Direct HTTP `anthropic-beta` | ✓ | Cannot inject into OMP chat yet | **Extension-implementable** (RFC B for native) |
+| Server-side tool defs | Direct HTTP `tools: [advisor_20260301]` | ✓ | Same | **Extension-implementable** |
+| Response block preservation | Direct HTTP response JSON | Partial | Chat pipeline still read-only | **Requires native change** (RFC B) for in-chat |
+| Watchdog Advisor | OMPv1 `packages/coding-agent/src/advisor/` | ✓ | Different product | **OMPv1 native** — keep both |
 
 ### 3. Batch APIs
 

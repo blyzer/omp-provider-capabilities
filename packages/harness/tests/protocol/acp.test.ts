@@ -42,6 +42,38 @@ function waitForMs(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** Wait until predicate is true, or fail after timeout (CI-safe vs fixed sleeps). */
+async function waitUntil(
+  predicate: () => boolean,
+  timeoutMs = 2000,
+  intervalMs = 10,
+): Promise<void> {
+  const start = Date.now();
+  while (!predicate()) {
+    if (Date.now() - start > timeoutMs) {
+      throw new Error(`waitUntil timed out after ${timeoutMs}ms`);
+    }
+    await waitForMs(intervalMs);
+  }
+}
+
+/** Resolve when `event` fires once, or reject on timeout. */
+function onceEvent(
+  emitter: { on: (event: string, listener: (...args: never[]) => void) => void },
+  event: string,
+  timeoutMs = 2000,
+): Promise<unknown[]> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Timed out waiting for "${event}" after ${timeoutMs}ms`));
+    }, timeoutMs);
+    emitter.on(event, ((...args: unknown[]) => {
+      clearTimeout(timer);
+      resolve(args);
+    }) as (...args: never[]) => void);
+  });
+}
+
 // ============================================================================
 // JSON-RPC Transport Tests
 // ============================================================================
@@ -266,9 +298,10 @@ describe("AcpClient", () => {
   });
 
   test("handles text notifications from server", async () => {
+    // Delay > spawn/listener attach so the event is not missed (pipe race).
     const handle = spawnMockServer({
       notifications: [
-        { method: "session/text", params: { text: "Hello, world!" }, delay: 20 },
+        { method: "session/text", params: { text: "Hello, world!" }, delay: 150 },
       ],
     });
     const client = new AcpClient({
@@ -277,12 +310,12 @@ describe("AcpClient", () => {
     });
 
     const texts: string[] = [];
+    const gotText = onceEvent(client, "text");
     client.on("text", (text: string) => {
       texts.push(text);
     });
 
-    await waitForMs(100);
-
+    await gotText;
     expect(texts).toContain("Hello, world!");
 
     client.close();
@@ -292,7 +325,7 @@ describe("AcpClient", () => {
   test("handles session state notifications", async () => {
     const handle = spawnMockServer({
       notifications: [
-        { method: "session/state", params: { state: "completed" }, delay: 20 },
+        { method: "session/state", params: { state: "completed" }, delay: 150 },
       ],
     });
     const client = new AcpClient({
@@ -300,8 +333,7 @@ describe("AcpClient", () => {
       writeStream: handle.child.stdin!,
     });
 
-    await waitForMs(100);
-
+    await waitUntil(() => client.state === AcpSessionState.Completed);
     expect(client.state).toBe(AcpSessionState.Completed);
 
     client.close();
@@ -311,7 +343,7 @@ describe("AcpClient", () => {
   test("handles session completed notification", async () => {
     const handle = spawnMockServer({
       notifications: [
-        { method: "session/completed", delay: 20 },
+        { method: "session/completed", delay: 150 },
       ],
     });
     const client = new AcpClient({
@@ -319,14 +351,10 @@ describe("AcpClient", () => {
       writeStream: handle.child.stdin!,
     });
 
-    let completed = false;
-    client.on("session_completed", () => {
-      completed = true;
-    });
+    // Register before the delayed notification fires (mock delay 150ms).
+    const completed = onceEvent(client, "session_completed");
+    await completed;
 
-    await waitForMs(100);
-
-    expect(completed).toBe(true);
     expect(client.state).toBe(AcpSessionState.Completed);
 
     client.close();
@@ -336,7 +364,7 @@ describe("AcpClient", () => {
   test("handles session failed notification", async () => {
     const handle = spawnMockServer({
       notifications: [
-        { method: "session/failed", params: { error: "Something went wrong" }, delay: 20 },
+        { method: "session/failed", params: { error: "Something went wrong" }, delay: 150 },
       ],
     });
     const client = new AcpClient({
@@ -344,16 +372,9 @@ describe("AcpClient", () => {
       writeStream: handle.child.stdin!,
     });
 
-    let failed = false;
-    let failedError = "";
-    client.on("session_failed", (error: string) => {
-      failed = true;
-      failedError = error;
-    });
+    const failedArgs = onceEvent(client, "session_failed");
+    const [failedError] = (await failedArgs) as [string];
 
-    await waitForMs(100);
-
-    expect(failed).toBe(true);
     expect(failedError).toBe("Something went wrong");
     expect(client.state).toBe(AcpSessionState.Failed);
 
@@ -371,7 +392,7 @@ describe("AcpClient", () => {
             name: "read_file",
             input: { path: "/tmp/test.txt" },
           },
-          delay: 20,
+          delay: 150,
         },
       ],
     });
@@ -380,16 +401,10 @@ describe("AcpClient", () => {
       writeStream: handle.child.stdin!,
     });
 
-    let toolCallReceived = false;
-    client.on("tool_use", (data: { toolCall: { toolCallId: string; name: string } }) => {
-      toolCallReceived = true;
-      expect(data.toolCall.toolCallId).toBe("tool-123");
-      expect(data.toolCall.name).toBe("read_file");
-    });
-
-    await waitForMs(100);
-
-    expect(toolCallReceived).toBe(true);
+    const toolArgs = onceEvent(client, "tool_use");
+    const [data] = (await toolArgs) as [{ toolCall: { toolCallId: string; name: string } }];
+    expect(data.toolCall.toolCallId).toBe("tool-123");
+    expect(data.toolCall.name).toBe("read_file");
 
     client.close();
     handle.child.kill();
@@ -405,7 +420,7 @@ describe("AcpClient", () => {
             type: "file_write",
             description: "Write to /tmp/test.txt",
           },
-          delay: 20,
+          delay: 150,
         },
       ],
     });
@@ -414,16 +429,12 @@ describe("AcpClient", () => {
       writeStream: handle.child.stdin!,
     });
 
-    let permissionReceived = false;
-    client.on("permission_requested", (data: { permission: { permissionId: string; type: string } }) => {
-      permissionReceived = true;
-      expect(data.permission.permissionId).toBe("perm-456");
-      expect(data.permission.type).toBe("file_write");
-    });
-
-    await waitForMs(100);
-
-    expect(permissionReceived).toBe(true);
+    const permArgs = onceEvent(client, "permission_requested");
+    const [data] = (await permArgs) as [
+      { permission: { permissionId: string; type: string } },
+    ];
+    expect(data.permission.permissionId).toBe("perm-456");
+    expect(data.permission.type).toBe("file_write");
 
     client.close();
     handle.child.kill();

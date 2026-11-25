@@ -1,4 +1,10 @@
-/** OpenRouter provider extension for OMPv1. */
+/**
+ * OpenRouter provider extension for OMPv1.
+ *
+ * Maker surfaces (case-by-case):
+ * - Batch API (upstream-dependent)
+ * - Optional server tools: shell, web_search (prefer OMPv1 bash / web_search)
+ */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
@@ -18,6 +24,15 @@ export const DEFAULT_OPENROUTER_CONFIG: OpenRouterServerToolConfig = {
   webSearch: false,
 };
 
+export function buildOpenRouterServerTools(
+  config: OpenRouterServerToolConfig,
+): Array<Record<string, unknown>> {
+  const tools: Array<Record<string, unknown>> = [];
+  if (config.shell) tools.push({ type: "shell" });
+  if (config.webSearch) tools.push({ type: "web_search" });
+  return tools;
+}
+
 export class OpenRouterDirectHttpClient {
   private apiKey: string;
   private config: OpenRouterServerToolConfig;
@@ -27,16 +42,20 @@ export class OpenRouterDirectHttpClient {
     this.config = config;
   }
 
-  async sendMessage(messages: Array<{ role: string; content: string }>, model: string): Promise<unknown> {
+  async sendMessage(
+    messages: Array<{ role: string; content: string }>,
+    model: string,
+  ): Promise<unknown> {
     const body: Record<string, unknown> = { model, messages };
-    const tools: Array<Record<string, unknown>> = [];
-    if (this.config.shell) tools.push({ type: "shell" });
-    if (this.config.webSearch) tools.push({ type: "web_search" });
+    const tools = buildOpenRouterServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.apiKey}`,
+      },
       body: JSON.stringify(body),
     });
     if (!response.ok) {
@@ -54,21 +73,21 @@ export default function openrouterExtension(pi: ExtensionAPI) {
   const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAICompatibleBatchClient | null = null;
-  let directClient: OpenRouterDirectHttpClient | null = null;
-  let serverToolConfig: OpenRouterServerToolConfig = DEFAULT_OPENROUTER_CONFIG;
+  let apiKey = "";
+  void eligibility;
+  void registry;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("OpenRouter provider extension loaded");
     const creds = await credentialResolver.resolveForProvider("openrouter", ctx);
     if (creds && credentialResolver.isBatchEligible(creds)) {
-      const apiKey = process.env.OPENROUTER_API_KEY || "";
+      apiKey = process.env.OPENROUTER_API_KEY || "";
       if (apiKey) {
         batchClient = new OpenAICompatibleBatchClient(
           { baseUrl: "https://openrouter.ai/api", apiKey },
           store,
           "openrouter",
         );
-        directClient = new OpenRouterDirectHttpClient(apiKey, serverToolConfig);
       }
     }
     await store.restore();
@@ -77,7 +96,7 @@ export default function openrouterExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "openrouter_batch_submit",
     label: "OpenRouter Batch Submit",
-    description: "Submit a batch job to OpenRouter.",
+    description: "Submit a batch job to OpenRouter (async; upstream-dependent).",
     parameters: pi.zod.object({
       requests: pi.zod
         .array(
@@ -97,7 +116,9 @@ export default function openrouterExtension(pi: ExtensionAPI) {
         .describe("Batch requests"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
+      const p = params as {
+        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
+      };
       if (!batchClient) {
         return { content: [{ type: "text", text: "OpenRouter batch client not available." }], isError: true };
       }
@@ -114,7 +135,8 @@ export default function openrouterExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "openrouter_server_side_call",
     label: "OpenRouter Server-Side Call",
-    description: "Make a direct API call to OpenRouter with server tools (shell, web search).",
+    description:
+      "Direct OpenRouter call with optional maker server tools (shell, web_search). Prefer OMPv1 bash + web_search; these remain available as maker paths.",
     parameters: pi.zod.object({
       model: pi.zod.string().describe("Model name"),
       messages: pi.zod
@@ -125,18 +147,42 @@ export default function openrouterExtension(pi: ExtensionAPI) {
           }),
         )
         .describe("Messages"),
+      shell: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable OpenRouter shell (default: false; prefer OMPv1 bash)"),
+      webSearch: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable OpenRouter web_search (default: false; prefer OMPv1 web_search)"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { model: string; messages: Array<{ role: string; content: string }> };
-      if (!directClient) {
-        return { content: [{ type: "text", text: "OpenRouter direct HTTP client not available." }], isError: true };
+      const p = params as {
+        model: string;
+        messages: Array<{ role: string; content: string }>;
+        shell?: boolean;
+        webSearch?: boolean;
+      };
+      if (!apiKey) {
+        return {
+          content: [{ type: "text", text: "OpenRouter direct HTTP client not available." }],
+          isError: true,
+        };
       }
       try {
-        const result = await directClient.sendMessage(p.messages, p.model);
+        const config: OpenRouterServerToolConfig = {
+          shell: p.shell === true,
+          webSearch: p.webSearch === true,
+        };
+        const client = new OpenRouterDirectHttpClient(apiKey, config);
+        const result = await client.sendMessage(p.messages, p.model);
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: { result } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `OpenRouter server-side call failed: ${msg}` }], isError: true };
+        return {
+          content: [{ type: "text", text: `OpenRouter server-side call failed: ${msg}` }],
+          isError: true,
+        };
       }
     },
   });
@@ -145,4 +191,5 @@ export default function openrouterExtension(pi: ExtensionAPI) {
     await store.save();
   });
 }
-export { OpenRouterAgentSDK } from './agent-sdk';
+
+export { OpenRouterAgentSDK } from "./agent-sdk";

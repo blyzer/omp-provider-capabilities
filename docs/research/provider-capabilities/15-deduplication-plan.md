@@ -73,7 +73,7 @@
 | **Semantic Kernel** | Duplicates OMPv1 agents |
 | **Portkey** | Duplicates OMPv1 routing |
 | **Local inference** | OMPv1 has Ollama support |
-| **Advisor Tool** | OMPv1 has native Advisor |
+| **Watchdog clone of Anthropic Advisor Tool** | Different products — keep maker Advisor Tool on extension |
 
 ## What to Leave Unchanged
 
@@ -96,5 +96,5 @@
 | **Consolidate** | 2 | Structured CLI adapters, OpenAI-compatible batch |
 | **Enhance** | 4 | AsyncJobManager integration, native isolation delegation, OAuth adapter, Antigravity adapter |
 | **Delegate** | 3 | OAuth → auth broker, durable execution → AsyncJobManager, production isolation → native |
-| **Reject** | 6 | Mastra, Strands, Semantic Kernel, Portkey, local inference, Advisor Tool |
+| **Reject** | 6 | Mastra, Strands, Semantic Kernel, Portkey, local inference, Watchdog↔Advisor Tool conflation |
 | **Unchanged** | 5 | 12-package structure, Agent SDK wrappers, event normalization, capability selection, A2A |

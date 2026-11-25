@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/google",
   "version": "0.3.0",
-  "description": "Google provider extension: Agent SDK wrapper for Gemini models via @google/adk. For Antigravity harness, install @omp-provider-capabilities/antigravity.",
+  "description": "NOT PROMOTED: OMPv1 catalogs Gemini natively. For Google ADK harness use @omp-provider-capabilities/google-adk. Antigravity is OMPv1-native.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

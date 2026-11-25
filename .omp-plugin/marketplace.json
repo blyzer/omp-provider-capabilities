@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "OMP External Agents — maker SDKs/ACP harnesses + provider batch APIs. Does not reimplement OMPv1-native providers, Advisor, or web_search.",
-    "version": "0.3.2",
+    "version": "0.3.3",
     "pluginRoot": "./packages"
   },
   "plugins": [
@@ -85,11 +85,19 @@
     },
     {
       "name": "codex",
-      "description": "OpenAI Codex harness (migrating to @openai/codex-sdk)",
+      "description": "OpenAI Codex harness via @openai/codex-sdk",
       "category": "development",
       "source": "./packages/codex",
       "homepage": "https://github.com/blyzer/omp-provider-capabilities",
-      "keywords": ["codex", "harness", "openai"]
+      "keywords": ["codex", "harness", "openai", "codex-sdk"]
+    },
+    {
+      "name": "google-adk",
+      "description": "Google ADK harness via @google/adk (not Antigravity — that is OMPv1-native)",
+      "category": "development",
+      "source": "./packages/google-adk",
+      "homepage": "https://github.com/blyzer/omp-provider-capabilities",
+      "keywords": ["google-adk", "adk", "harness", "gemini"]
     },
     {
       "name": "copilot",
