@@ -28,8 +28,9 @@
 | Package | SDK / 协议 |
 |---|---|
 | [`claude-code`](packages/claude-code.md) | `@anthropic-ai/claude-agent-sdk` |
-| [`codex`](packages/codex.md) | 目标：`@openai/codex-sdk`（当前过渡为 `@openai/agents`） |
-| ~~`antigravity`~~ | **已弃用** — 使用 OMPv1 原生 Antigravity / `omp-antigravity-cli` |
+| [`codex`](packages/codex.md) | `@openai/codex-sdk` |
+| [`google-adk`](packages/google-adk.md) | `@google/adk`（不是 Antigravity） |
+| ~~`antigravity`~~ | **已弃用** — Antigravity 为 OMPv1 原生；ADK → `google-adk` |
 | [`copilot`](packages/copilot.md) | `@microsoft/copilot-sdk` |
 | [`muse-code-harness`](packages/muse-code-harness.md) | `@muse-code/sdk` |
 | [`opencode-harness`](packages/opencode-harness.md) | `@opencode/sdk` |

@@ -15,8 +15,10 @@ describe("BetaFeatureRegistry", () => {
     const advisor = registry.get("anthropic", "advisor");
     expect(advisor).toBeDefined();
     expect(advisor!.betaHeader).toBe("anthropic-beta");
+    expect(advisor!.betaHeaderValue).toBe("advisor-tool-2026-03-01");
     expect(advisor!.directHttpSupported).toBe(true);
     expect(advisor!.requiresNativeChange).toBe(false);
+    expect(advisor!.description).toContain("Watchdog");
   });
 
   test("registers Tool Search feature", () => {

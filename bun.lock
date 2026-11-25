@@ -16,6 +16,7 @@
         "@google/adk": "*",
         "@microsoft/copilot-sdk": "*",
         "@muse-code/sdk": "*",
+        "@openai/codex-sdk": "*",
         "@opencode/client": "^2.4.1",
         "@opencode/schema": "^2.4.1",
         "@opencode/sdk": "^2.4.1",
@@ -26,7 +27,7 @@
     },
     "packages/anthropic": {
       "name": "@omp-provider-capabilities/anthropic",
-      "version": "0.3.0",
+      "version": "0.3.2",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.3.0",
       },
@@ -43,19 +44,10 @@
     },
     "packages/antigravity": {
       "name": "@omp-provider-capabilities/antigravity",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/google-adk": "^0.1.0",
       },
-      "devDependencies": {
-        "@google/adk": ">=2.5.0",
-      },
-      "peerDependencies": {
-        "@google/adk": ">=2.5.0",
-      },
-      "optionalPeers": [
-        "@google/adk",
-      ],
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
@@ -85,18 +77,18 @@
     },
     "packages/codex": {
       "name": "@omp-provider-capabilities/codex",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.3.0",
       },
       "devDependencies": {
-        "@openai/agents": ">=0.22.0",
+        "@openai/codex-sdk": ">=0.172.0",
       },
       "peerDependencies": {
-        "@openai/agents": ">=0.22.0",
+        "@openai/codex-sdk": ">=0.172.0",
       },
       "optionalPeers": [
-        "@openai/agents",
+        "@openai/codex-sdk",
       ],
     },
     "packages/copilot": {
@@ -161,6 +153,22 @@
       "peerDependencies": {
         "@google/adk": ">=2.5.0",
         "@oh-my-pi/pi-coding-agent": "*",
+      },
+      "optionalPeers": [
+        "@google/adk",
+      ],
+    },
+    "packages/google-adk": {
+      "name": "@omp-provider-capabilities/google-adk",
+      "version": "0.1.0",
+      "dependencies": {
+        "@omp-provider-capabilities/harness": "^0.3.0",
+      },
+      "devDependencies": {
+        "@google/adk": ">=2.5.0",
+      },
+      "peerDependencies": {
+        "@google/adk": ">=2.5.0",
       },
       "optionalPeers": [
         "@google/adk",
@@ -288,7 +296,7 @@
     },
     "packages/openai": {
       "name": "@omp-provider-capabilities/openai",
-      "version": "0.3.0",
+      "version": "0.3.2",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.3.0",
       },
@@ -708,6 +716,8 @@
 
     "@omp-provider-capabilities/google": ["@omp-provider-capabilities/google@workspace:packages/google"],
 
+    "@omp-provider-capabilities/google-adk": ["@omp-provider-capabilities/google-adk@workspace:packages/google-adk"],
+
     "@omp-provider-capabilities/grok-build": ["@omp-provider-capabilities/grok-build@workspace:packages/grok-build"],
 
     "@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@workspace:packages/harness"],
@@ -751,6 +761,22 @@
     "@openai/agents-openai": ["@openai/agents-openai@0.22.0", "", { "dependencies": { "@openai/agents-core": "0.22.0", "openai": "^7.45.1" }, "peerDependencies": { "zod": "^4.0.0" } }, "sha512-HJkhp6PkXfa9CIzZoMLuM16YQVV8H/zQOIc0dEcWeNe4VOoev+dJXjBzlFF8SZnlGEb+4u5XAbJ85YHYqFWr2g=="],
 
     "@openai/agents-realtime": ["@openai/agents-realtime@0.22.0", "", { "dependencies": { "@openai/agents-core": "0.22.0", "@types/ws": "^8.18.2", "openai": "^7.45.1", "ws": "^8.22.0" }, "peerDependencies": { "zod": "^4.0.0" } }, "sha512-orY61QWNz6QaNfcu6RqPfaJ2QtXLB4Yw3ErVfOzIcMo/UxPRlZejrSiv5MqTyCNqy/J9s2tKgqdrrRGdjdnucg=="],
+
+    "@openai/codex": ["@openai/codex@0.172.0", "", { "optionalDependencies": { "@openai/codex-darwin-arm64": "npm:@openai/codex@0.172.0-darwin-arm64", "@openai/codex-darwin-x64": "npm:@openai/codex@0.172.0-darwin-x64", "@openai/codex-linux-arm64": "npm:@openai/codex@0.172.0-linux-arm64", "@openai/codex-linux-x64": "npm:@openai/codex@0.172.0-linux-x64", "@openai/codex-win32-arm64": "npm:@openai/codex@0.172.0-win32-arm64", "@openai/codex-win32-x64": "npm:@openai/codex@0.172.0-win32-x64" }, "bin": { "codex": "bin/codex.js" } }, "sha512-yHf/6wbw4Zvha2M2ylDhDrU9FgfKLYgV6xSzSjlz3gxQNsiVLkXo+fPGwBqvP0A5geLtZs9wAbq+1v7+ZVWJ0g=="],
+
+    "@openai/codex-darwin-arm64": ["@openai/codex@0.172.0-darwin-arm64", "", { "os": "darwin", "cpu": "arm64" }, "sha512-B239wE7pGeOmjylfqLymDIwuL4QgQR7pQZc5phHpZ3t8UVkno9AS3dNPEprm7AzZHw3kf2I6Uf+uOFfjGegELQ=="],
+
+    "@openai/codex-darwin-x64": ["@openai/codex@0.172.0-darwin-x64", "", { "os": "darwin", "cpu": "x64" }, "sha512-hrL9NQwH9E0WqK8Yofqe6fipE1XDSXx/C2fwSOagXdTRcjYXOrfQ9fSCKaKZXr/xm43ATdsRSjGGAn8IJhGmhA=="],
+
+    "@openai/codex-linux-arm64": ["@openai/codex@0.172.0-linux-arm64", "", { "os": "linux", "cpu": "arm64" }, "sha512-qLH5VdeTkPlknWgKkU11IlGMyyxKXp9vcj65libT3Zp4P3Kt7gEbK4YDXlDBqWtA09+fGnIUpWERs6BaNo86DA=="],
+
+    "@openai/codex-linux-x64": ["@openai/codex@0.172.0-linux-x64", "", { "os": "linux", "cpu": "x64" }, "sha512-YJq6Wz3PFXV5LZ0OQc3/o+gpM3pLmQ/8n8uM2zF/m0O/8zED+uSPT8Ln1KGRrqR8Q6eon9YdWlhueAunVTZ+eg=="],
+
+    "@openai/codex-sdk": ["@openai/codex-sdk@0.172.0", "", { "dependencies": { "@openai/codex": "0.172.0" } }, "sha512-1kRbVEmN/WCBh5xr2gSK+UUiANhnOzaAPWtELHdxdycxf6Iv6fC14s/Z9rEgC5sBo9TzyC5Z6mfX3bU+Z1J4sQ=="],
+
+    "@openai/codex-win32-arm64": ["@openai/codex@0.172.0-win32-arm64", "", { "os": "win32", "cpu": "arm64" }, "sha512-lO+hS8rLV3xS5ZZZCBVfPTAqpI1VENId12qhzZ1jNPUBSzKQBOGKs+GHNplak1RHXXXpgK9UHkPQ3A2IvQ8lJg=="],
+
+    "@openai/codex-win32-x64": ["@openai/codex@0.172.0-win32-x64", "", { "os": "win32", "cpu": "x64" }, "sha512-48pULjlTwpBZ/TfbOnpnmloHaTQAYELbaiKHEX7qmrtLFIcnPigaNN3omyetPdAuvrRXrmNFRlKfvQme19ZmRA=="],
 
     "@opencode/ai": ["@opencode/ai@2.4.1", "", { "dependencies": { "@aws-sdk/credential-providers": "3.1057.0", "@opencode/schema": "2.4.1", "@smithy/eventstream-codec": "4.2.14", "@smithy/util-utf8": "4.2.2", "aws4fetch": "1.0.20", "effect": "4.1.0", "google-auth-library": "10.5.0" } }, "sha512-XcVddFFpTNsMDo3Z8WnStZ+a8kJD6IcB/kT+ZHd+UBsXOkf9r2zf+Qrh4kIZt0VdC3Df+l9hKtv57cRexIftSg=="],
 

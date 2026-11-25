@@ -72,6 +72,8 @@ const ENV_VAR_MAP: Record<string, string> = {
   openrouter: "OPENROUTER_API_KEY",
   mistral: "MISTRAL_API_KEY",
   together: "TOGETHER_API_KEY",
+  qwen: "DASHSCOPE_API_KEY",
+  cloudflare: "CLOUDFLARE_API_TOKEN",
   fireworks: "FIREWORKS_API_KEY",
   cerebras: "CEREBRAS_API_KEY",
   cohere: "COHERE_API_KEY",

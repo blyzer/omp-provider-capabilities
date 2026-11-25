@@ -36,14 +36,14 @@ export class BetaFeatureRegistry {
       name: "advisor",
       provider: "anthropic",
       betaHeader: "anthropic-beta",
-      betaHeaderValue: "advisor-tool-2025-06-18",
+      betaHeaderValue: "advisor-tool-2026-03-01",
       description:
-        "Anthropic Advisor Tool — server-side agent for research and analysis. Implemented via direct HTTP call outside OMP pipeline.",
+        "Anthropic Advisor Tool (advisor_20260301) — maker server tool: executor consults a stronger advisor mid-turn. Distinct from OMPv1 Watchdog Advisor. Direct HTTP until OMP can mutate beta headers.",
       enabled: false,
       compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
       directHttpSupported: true,
       requiresNativeChange: false,
-      docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/advisor",
+      docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/advisor-tool",
     });
 
     this.register({

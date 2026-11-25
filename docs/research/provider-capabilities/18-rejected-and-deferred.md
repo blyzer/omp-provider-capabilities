@@ -34,10 +34,10 @@
 - **Scope:** Explicitly excluded by task requirements
 - **Decision:** Reject — out of scope
 
-### Advisor Tool in Extension
-- **Reason:** OMPv1 has full Advisor implementation natively
-- **Evidence:** `packages/coding-agent/src/advisor/` with WATCHDOG.yml, multi-model, fallback chains
-- **Decision:** Reject — duplicate of native capability
+### Replacing OMPv1 Watchdog with Anthropic Advisor Tool (or vice versa)
+- **Reason:** Different products — Watchdog is session review; Anthropic Advisor Tool is a maker Messages server tool
+- **Evidence:** `advisor_20260301` + beta `advisor-tool-2026-03-01` vs `packages/coding-agent/src/advisor/`
+- **Decision:** Keep both — maker advisor tools remain on the extension surface (`anthropic_advisor_call`)
 
 ### Gemini CLI Adapter
 - **Reason:** Replaced by Antigravity CLI (`agy -p`)

@@ -1,0 +1,68 @@
+{
+  "name": "@omp-provider-capabilities/google-adk",
+  "version": "0.1.0",
+  "description": "Google Agent Development Kit (ADK) harness adapter using @google/adk. Not Antigravity — OMPv1 owns Antigravity CLI natively.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src/", "README.md", "LICENSE"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
+    "directory": "packages/google-adk"
+  },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/google-adk",
+  "bugs": {
+    "url": "https://github.com/blyzer/omp-provider-capabilities/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "google-adk",
+    "adk",
+    "google",
+    "gemini",
+    "harness",
+    "agent-sdk"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@omp-provider-capabilities/harness": "^0.3.0"
+  },
+  "peerDependencies": {
+    "@google/adk": ">=2.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@google/adk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@google/adk": ">=2.5.0"
+  },
+  "omp": {
+    "extensions": [{ "entry": "src/index.ts" }],
+    "settings": [
+      {
+        "key": "googleAdk.enabled",
+        "type": "boolean",
+        "default": true,
+        "description": "Enable Google ADK harness adapter"
+      },
+      {
+        "key": "googleAdk.model",
+        "type": "string",
+        "default": "gemini-flash-latest",
+        "description": "Default Gemini model for ADK sessions"
+      }
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

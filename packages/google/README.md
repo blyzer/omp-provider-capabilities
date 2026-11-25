@@ -1,40 +1,14 @@
-# @omp-provider-capabilities/google
+# @omp-provider-capabilities/google (not promoted)
 
-Google provider extension: Agent SDK wrapper and Gemini models.
+Hollow / migration package. OMPv1 already catalogs and streams Gemini models natively.
 
-## Features
+| Need | Use |
+|---|---|
+| Gemini as OMP chat provider | **OMPv1 native** catalog |
+| Google **ADK** external harness | [`@omp-provider-capabilities/google-adk`](../google-adk/) |
+| Google **Antigravity** CLI | **OMPv1 native** / `omp-antigravity-cli` |
 
-- Google Agent SDK wrapper
-- Gemini model metadata
-
-For the Antigravity harness adapter, install separately:
-  omp plugin install @omp-provider-capabilities/antigravity
-
-## Installation
-
-Install via OMP plugin manager:
-
-```sh
-omp plugin install @omp-provider-capabilities/google
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/google
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/google
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/google/src/index.ts
-```
+This package is **not** listed in the marketplace or `scripts/install.sh`.
 
 ## License
 

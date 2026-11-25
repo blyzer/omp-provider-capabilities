@@ -17,7 +17,7 @@ describe("CodexAdapter", () => {
     expect(caps.usageReporting).toBe(true);
     expect(caps.modelSelection).toBe(true);
     expect(caps.concurrentSessions).toBe(true);
-    expect(caps.protocol).toBe("acp");
+    expect(caps.protocol).toBe("sdk");
   });
 
   test("throws if start called without initialize", async () => {
@@ -27,7 +27,7 @@ describe("CodexAdapter", () => {
     );
   });
 
-  test("initialize sets API key", () => {
+  test("initialize marks adapter ready", () => {
     const adapter = new CodexAdapter();
     adapter.initialize("sk-test-key");
   });

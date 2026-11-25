@@ -1,23 +1,24 @@
 # @omp-provider-capabilities/codex
 
-OpenAI Codex harness adapter for OMPv1.
+OpenAI Codex harness adapter for OMPv1 using **`@openai/codex-sdk`**.
 
-**Maker SDK target:** `@openai/codex-sdk`. Peers still include transitional `@openai/agents` until the migration wave lands — see `docs/research/provider-capabilities/19-native-first-cutover.md`.
-
-This package controls Codex as an **external** coding agent (spawn/status/cancel). It is not a second OMP chat provider.
+This package controls Codex as an **external** coding agent (spawn/status/cancel). It is not a second OMP chat provider (`openai-codex-*` remains native for inference).
 
 ## Features
 
-- **HarnessDriver**: Session lifecycle for Codex as an external agent
-- **Event Normalization**: `HarnessEvent` types
-- **Cancellation**: AbortController-based cancellation
-- **Usage Tracking**: Token usage and session metrics
+- **HarnessDriver** over official `Codex` / `Thread` APIs
+- Streaming via `thread.runStreamed()`
+- Cancellation via `AbortSignal`
+- Usage from `turn.completed` events
 
 ## Installation
 
 ```sh
 omp plugin install @omp-provider-capabilities/codex
+npm install @openai/codex-sdk
 ```
+
+Authenticate via Codex CLI / ChatGPT login, or set `OPENAI_API_KEY`.
 
 ## OMP Tools
 
@@ -26,11 +27,6 @@ omp plugin install @omp-provider-capabilities/codex
 | `codex_spawn` | Start a new Codex session |
 | `codex_status` | Check session status |
 | `codex_cancel` | Cancel a running session |
-
-## Prerequisites
-
-- Planned: `@openai/codex-sdk` (optional peer); transitional: `@openai/agents`
-- OpenAI Codex authenticated where required
 
 ## License
 

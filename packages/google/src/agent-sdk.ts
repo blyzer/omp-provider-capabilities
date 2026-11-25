@@ -53,20 +53,21 @@ export class GoogleAgentSDK implements AgentSDK {
       const sdk = await import("@google/adk").catch(() => null);
       if (!sdk) throw new Error("SDK not installed");
 
-      const LlmAgent = sdk.LlmAgent;
-      if (!LlmAgent) {
+      const { LlmAgent, InMemoryRunner, stringifyContent, getFunctionCalls } = sdk;
+      if (!LlmAgent || !InMemoryRunner) {
         return {
           output: "",
           history,
           toolCallCount: 0,
-          error: "Google ADK LlmAgent not found",
+          error: "Google ADK LlmAgent / InMemoryRunner not found",
         };
       }
 
+      // Prefer @omp-provider-capabilities/google-adk for the HarnessDriver surface.
       // @ts-ignore - LlmAgentConfig tools type is complex in ADK
       const agent = new LlmAgent({
         name: "google",
-        model: config.model || "gemini-2.0-flash",
+        model: config.model || "gemini-flash-latest",
         ...(config.instruction && { instruction: config.instruction }),
         ...(config.tools && config.tools.length > 0 && {
           // @ts-ignore - tools type compatibility
@@ -78,26 +79,21 @@ export class GoogleAgentSDK implements AgentSDK {
         }),
       });
 
-      // @ts-ignore - run() signature varies by ADK version
-      const result = await agent.run(prompt, {});
-
-      // The ADK returns an AsyncGenerator<Event> — consume it to collect output
+      const runner = new InMemoryRunner({ agent, appName: "omp-google" });
       let output = "";
-      let toolCallCount = 0;
-      if (result && typeof result[Symbol.asyncIterator] === "function") {
-        for await (const event of result) {
-          // @ts-ignore - event structure depends on ADK version
-          if (event.text) {
-            // @ts-ignore
-            output += event.text;
-          }
-          // @ts-ignore
-          if (event.toolCalls) {
-            // @ts-ignore
-            toolCallCount += event.toolCalls.length;
-          }
+      toolCallCount = 0;
+      for await (const event of runner.runEphemeral({
+        userId: "omp",
+        newMessage: { role: "user", parts: [{ text: prompt }] },
+      })) {
+        if (typeof stringifyContent === "function") {
+          output += stringifyContent(event) || "";
+        }
+        if (typeof getFunctionCalls === "function") {
+          toolCallCount += getFunctionCalls(event).length;
         }
       }
+      await runner.close?.();
 
       return {
         output: output || "",

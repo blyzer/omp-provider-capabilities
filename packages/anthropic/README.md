@@ -1,18 +1,24 @@
 # @omp-provider-capabilities/anthropic
 
-Anthropic **batch** and **beta direct-HTTP** tools for OMPv1. Does not reimplement OMPv1 Advisor/Watchdog or catalog streaming.
+Anthropic **batch** and **maker server-tool** surfaces for OMPv1 (direct HTTP until RFC B). Does not replace OMPv1 Watchdog Advisor, catalog streaming, or chat prompt-cache markers.
 
 ## Features
 
-- **Batch API**: `/v1/message_batches` (cost-discounted async)
-- **Tool Search**: direct Messages call with beta headers (`anthropic_tool_search_call`)
-- **Programmatic Tool Calling**: supported via the direct-HTTP client config
-- **Agent SDK module**: optional `@anthropic-ai/claude-agent-sdk` wrapper (library export)
+| Tool / surface | Kind | Notes |
+|---|---|---|
+| `anthropic_batch_submit` | Async server lifecycle | Message Batches API |
+| `anthropic_advisor_call` | Maker server tool | `advisor_20260301` — **not** Watchdog Advisor |
+| `anthropic_tool_search_call` | Maker server tool | Tool Search beta |
+| `anthropic_programmatic_call` | Maker server tool | Programmatic Tool Calling beta |
+| Agent SDK module | Library export | optional `@anthropic-ai/claude-agent-sdk` |
 
 ## Not in this package
 
-- **Advisor / Watchdog** — use OMPv1 native Advisor
-- **Claude Code sessions** — install `@omp-provider-capabilities/claude-code`
+| Surface | Owner |
+|---|---|
+| OMPv1 Watchdog Advisor | `packages/coding-agent/src/advisor/` |
+| Chat prompt caching | OMPv1 `PromptCacheCaps` / ContextSpec |
+| Claude Code sessions | `@omp-provider-capabilities/claude-code` |
 
 ## Installation
 
