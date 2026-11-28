@@ -1,0 +1,128 @@
+# run 2026-11-28T04:35:14Z; curl 8.7.1
+# no header gpt-oss-20b
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"gpt-oss-20b\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 64, \"temperature\": 0}"
+-> 429 0.563468
+HTTP/2 429 
+content-type: application/json; charset=utf-8
+content-length: 92
+date: Sat, 28 Nov 2026 04:35:40 GMT
+inference-id: f2446305a771e47621068877ced45b25
+ratelimit-limit: 1
+ratelimit-remaining: 0
+ratelimit-reset: 2921060
+x-ratelimit-remaining-year: 0
+x-ratelimit-limit-year: 1
+retry-after: 2921060
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 8
+server: kong/3.9.5
+x-kong-request-id: f3acf24ac5d1e7210f425e1c6bed0b5d
+x-kong-upstream-latency: 25
+x-kong-proxy-latency: 1
+via: 1.1 kong/3.9.5
+
+{
+  "message":"API rate limit exceeded",
+  "request_id":"f2446305a771e47621068877ced45b25"
+}
+
+# no header gemma-4-26b-a4b
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"gemma-4-26b-a4b\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 64, \"temperature\": 0}"
+-> 429 0.447702
+HTTP/2 429 
+content-type: application/json; charset=utf-8
+content-length: 92
+date: Sat, 28 Nov 2026 04:35:42 GMT
+inference-id: aadfe1704fbd9d19fa01bc3015785e02
+ratelimit-reset: 2921058
+x-ratelimit-limit-year: 1
+retry-after: 2921058
+ratelimit-limit: 1
+x-ratelimit-remaining-year: 0
+ratelimit-remaining: 0
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 4
+server: kong/3.9.5
+x-kong-request-id: a05c3d310a1b86068c49cb0ec81b6264
+x-kong-upstream-latency: 13
+x-kong-proxy-latency: 1
+via: 1.1 kong/3.9.5
+
+{
+  "message":"API rate limit exceeded",
+  "request_id":"aadfe1704fbd9d19fa01bc3015785e02"
+}
+
+# no header Qwen3.8-27B
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"Qwen3.8-27B\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 64, \"temperature\": 0}"
+-> 429 0.520677
+HTTP/2 429 
+content-type: application/json; charset=utf-8
+content-length: 92
+date: Sat, 28 Nov 2026 04:35:45 GMT
+inference-id: 0d7d4103e7dd0237239a20263a1f9343
+ratelimit-limit: 1
+ratelimit-remaining: 0
+x-ratelimit-remaining-year: 0
+x-ratelimit-limit-year: 1
+retry-after: 2921055
+ratelimit-reset: 2921055
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 4
+server: kong/3.9.5
+x-kong-request-id: ed815125a618f13614c76803c7b24237
+x-kong-upstream-latency: 17
+x-kong-proxy-latency: 4
+via: 1.1 kong/3.9.5
+
+{
+  "message":"API rate limit exceeded",
+  "request_id":"0d7d4103e7dd0237239a20263a1f9343"
+}
+
+# stream no header Olala-v1.0-mini-7A1B
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"Olala-v1.0-mini-7A1B\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0, \"stream\": true}"
+-> 429 0.573973
+HTTP/2 429 
+content-type: application/json; charset=utf-8
+content-length: 92
+date: Sat, 28 Nov 2026 04:35:48 GMT
+inference-id: 3afa6c4dd544fe595b8ddb227e2ed758
+ratelimit-limit: 1
+ratelimit-remaining: 0
+x-ratelimit-remaining-year: 0
+x-ratelimit-limit-year: 1
+retry-after: 2921052
+ratelimit-reset: 2921052
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 6
+server: kong/3.9.5
+x-kong-request-id: 1ae7be1b4cd2292c228d343c8c421074
+x-kong-upstream-latency: 19
+x-kong-proxy-latency: 2
+via: 1.1 kong/3.9.5
+
+{
+  "message":"API rate limit exceeded",
+  "request_id":"3afa6c4dd544fe595b8ddb227e2ed758"
+}
+
+# bogus bearer gpt-oss-20b
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer bogus-key" -d "{\"model\": \"gpt-oss-20b\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 403 0.579578
+HTTP/2 403 
+date: Sat, 28 Nov 2026 04:35:50 GMT
+content-type: application/json; charset=utf-8
+content-length: 180
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 10
+server: kong/3.9.5
+x-kong-request-id: 2972270a14562e6d1653864d8b774b0d
+
+
+{"message":"Forbidden: authentication failed.  Please generate a new one at https://kepler.ai.cloud.ovh.net/v1/oauth/ovh/authorize?iam_action=publicCloudProject:ai:endpoints/call"}

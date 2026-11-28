@@ -1,0 +1,453 @@
+[
+ {
+  "id": "kilo-auto/free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 256000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "input_cache_read": "0",
+   "input_cache_write": "0",
+   "request": "0",
+   "image": "0",
+   "web_search": "0",
+   "internal_reasoning": "0"
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "tools",
+   "reasoning",
+   "include_reasoning"
+  ],
+  "max_out": 32768,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "baidu/ernie-5.5-flash-preview:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1024000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "max_tokens",
+   "reasoning",
+   "reasoning_effort",
+   "response_format",
+   "structured_outputs",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_p"
+  ],
+  "max_out": 921600,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "liquid/lfm-3-1.7b:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 262144,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "frequency_penalty",
+   "include_reasoning",
+   "logprobs",
+   "max_completion_tokens",
+   "max_tokens",
+   "min_p",
+   "presence_penalty",
+   "reasoning",
+   "repetition_penalty",
+   "response_format",
+   "seed",
+   "stop",
+   "structured_outputs",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_k",
+   "top_logprobs",
+   "top_p"
+  ],
+  "max_out": 8192,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "particle-ai/particle-1:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1048576,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "frequency_penalty",
+   "include_reasoning",
+   "logprobs",
+   "max_tokens",
+   "min_p",
+   "presence_penalty",
+   "reasoning",
+   "reasoning_effort",
+   "repetition_penalty",
+   "response_format",
+   "seed",
+   "stop",
+   "structured_outputs",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_k",
+   "top_logprobs",
+   "top_p"
+  ],
+  "max_out": 943718,
+  "in": [
+   "text",
+   "image"
+  ]
+ },
+ {
+  "id": "recursive/flint-v1.0:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 262144,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "logprobs",
+   "max_tokens",
+   "reasoning",
+   "response_format",
+   "seed",
+   "stop",
+   "temperature",
+   "tools",
+   "top_logprobs",
+   "top_p"
+  ],
+  "max_out": 235929,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "nvidia/nemotron-3.5-super-vl:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1000000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "max_tokens",
+   "reasoning",
+   "response_format",
+   "seed",
+   "structured_outputs",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_p"
+  ],
+  "max_out": 131072,
+  "in": [
+   "text",
+   "image",
+   "video"
+  ]
+ },
+ {
+  "id": "nvidia/nemotron-3.5-lightning:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1000000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "max_tokens",
+   "reasoning",
+   "seed",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_p"
+  ],
+  "max_out": 65536,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1000000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "max_tokens",
+   "reasoning",
+   "reasoning_effort",
+   "seed",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_p"
+  ],
+  "max_out": 65536,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 256000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "include_reasoning",
+   "max_tokens",
+   "reasoning",
+   "seed",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_p"
+  ],
+  "max_out": 65536,
+  "in": [
+   "text",
+   "audio",
+   "image",
+   "video"
+  ]
+ },
+ {
+  "id": "google/lyria-3-pro-preview",
+  "isFree": false,
+  "mayTrainOnYourPrompts": false,
+  "context_length": 1048576,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "response_format",
+   "seed",
+   "temperature",
+   "top_p"
+  ],
+  "max_out": 65536,
+  "in": [
+   "text",
+   "image"
+  ]
+ },
+ {
+  "id": "google/lyria-3-clip-preview",
+  "isFree": false,
+  "mayTrainOnYourPrompts": false,
+  "context_length": 1048576,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "response_format",
+   "seed",
+   "temperature",
+   "top_p"
+  ],
+  "max_out": 65536,
+  "in": [
+   "text",
+   "image"
+  ]
+ },
+ {
+  "id": "openrouter/free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 200000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0"
+  },
+  "supported_parameters": [
+   "frequency_penalty",
+   "include_reasoning",
+   "logprobs",
+   "max_completion_tokens",
+   "max_tokens",
+   "min_p",
+   "presence_penalty",
+   "reasoning",
+   "reasoning_effort",
+   "repetition_penalty",
+   "response_format",
+   "seed",
+   "stop",
+   "structured_outputs",
+   "temperature",
+   "tool_choice",
+   "tools",
+   "top_k",
+   "top_logprobs",
+   "top_p"
+  ],
+  "max_out": null,
+  "in": [
+   "text",
+   "image"
+  ]
+ },
+ {
+  "id": "recursive/flint-v1.0",
+  "isFree": false,
+  "mayTrainOnYourPrompts": false,
+  "context_length": 262144,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "image": "0",
+   "web_search": "0",
+   "internal_reasoning": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "stop",
+   "tools",
+   "tool_choice",
+   "reasoning",
+   "include_reasoning",
+   "response_format",
+   "structured_outputs"
+  ],
+  "max_out": 262144,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "humansand/ampersand-v0.1",
+  "isFree": false,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1000000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0",
+   "image": "0",
+   "input_cache_read": "0",
+   "web_search": "0",
+   "internal_reasoning": "0",
+   "discount": 0
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "stop",
+   "tools",
+   "tool_choice",
+   "reasoning",
+   "include_reasoning"
+  ],
+  "max_out": 32768,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "reflection/beam-free",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 1048576,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0"
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "stop",
+   "tools",
+   "tool_choice",
+   "reasoning",
+   "include_reasoning",
+   "response_format",
+   "structured_outputs"
+  ],
+  "max_out": 131072,
+  "in": [
+   "text"
+  ]
+ },
+ {
+  "id": "stealth/glyph-cluster",
+  "isFree": true,
+  "mayTrainOnYourPrompts": true,
+  "context_length": 256000,
+  "pricing": {
+   "prompt": "0",
+   "completion": "0"
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "stop",
+   "tools",
+   "tool_choice",
+   "reasoning",
+   "include_reasoning"
+  ],
+  "max_out": 256000,
+  "in": [
+   "text"
+  ]
+ }
+]

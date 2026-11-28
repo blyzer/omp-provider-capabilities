@@ -1,0 +1,12 @@
+HTTP/2 200 
+content-type: application/json
+content-length: 291
+date: Sat, 28 Nov 2026 04:28:33 GMT
+server: kong/3.9.5
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-upstream-latency: 4
+x-kong-proxy-latency: 1
+via: 1.1 kong/3.9.5
+x-kong-request-id: c286ab12b3f909697f9c6d26731a3947
+

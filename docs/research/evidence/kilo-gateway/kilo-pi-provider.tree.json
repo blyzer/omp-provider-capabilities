@@ -1,0 +1,354 @@
+{
+  "sha": "4c361a604349ebbaf29576ada481df27e853b2b4",
+  "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/4c361a604349ebbaf29576ada481df27e853b2b4",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1cb6456163a0c37bf459bef118a40c044523fd1a",
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/1cb6456163a0c37bf459bef118a40c044523fd1a"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9c86172f6bbca54238e29c08c98bf3b833d28c0e",
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/9c86172f6bbca54238e29c08c98bf3b833d28c0e"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5e699fd12c6564749c270d64fa0a360355ac026",
+      "size": 361,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/a5e699fd12c6564749c270d64fa0a360355ac026"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e66ff63fd001bcfd60f6cbe0280ef88540b46ad",
+      "size": 94,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/9e66ff63fd001bcfd60f6cbe0280ef88540b46ad"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f5f174d8fcf46b081d084530c000d89255ada75",
+      "size": 5985,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/8f5f174d8fcf46b081d084530c000d89255ada75"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+      "size": 1338,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4aa4348c1b90419464f91e550c1bbc8f5f583394",
+      "size": 5241,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/4aa4348c1b90419464f91e550c1bbc8f5f583394"
+    },
+    {
+      "path": "biome.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7d434763f6a6855022323d83f48a3b2d5d60bf2",
+      "size": 618,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/d7d434763f6a6855022323d83f48a3b2d5d60bf2"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5748f5313ae8de4bc9c879b768e26584135b3d23",
+      "size": 135886,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/5748f5313ae8de4bc9c879b768e26584135b3d23"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdf606f009219d889fde940f209834af4f6fed27",
+      "size": 1012,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/fdf606f009219d889fde940f209834af4f6fed27"
+    },
+    {
+      "path": "prek.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d458710f0e06808f6d71c8b5f3597dfeba7ddb72",
+      "size": 262,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/d458710f0e06808f6d71c8b5f3597dfeba7ddb72"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "639850e9fab557a93af63a8a14f3459b5d20d79a",
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/639850e9fab557a93af63a8a14f3459b5d20d79a"
+    },
+    {
+      "path": "src/ambient-ui.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f5472f6036b8e018ec36063c67464b12aa32249",
+      "size": 4363,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/0f5472f6036b8e018ec36063c67464b12aa32249"
+    },
+    {
+      "path": "src/api.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f63f4a73fe1b424f6b34119e9c48ba953ca48a9",
+      "size": 6229,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/6f63f4a73fe1b424f6b34119e9c48ba953ca48a9"
+    },
+    {
+      "path": "src/auth.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63c14a7b3f4b8c975c3acdf39eab088be9396599",
+      "size": 6519,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/63c14a7b3f4b8c975c3acdf39eab088be9396599"
+    },
+    {
+      "path": "src/config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c63be0be50889a6d65714a2ee87c63f58f74438d",
+      "size": 5795,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/c63be0be50889a6d65714a2ee87c63f58f74438d"
+    },
+    {
+      "path": "src/footer.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e7799db096df719bba325d693d1bcba0a7521a9",
+      "size": 6114,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/4e7799db096df719bba325d693d1bcba0a7521a9"
+    },
+    {
+      "path": "src/format.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5e69d64001045885bfc65684f8b0184bc9fb90d",
+      "size": 489,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/f5e69d64001045885bfc65684f8b0184bc9fb90d"
+    },
+    {
+      "path": "src/index.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a93fc481becd4dad69d143c00b1f118177a62ad",
+      "size": 10899,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/2a93fc481becd4dad69d143c00b1f118177a62ad"
+    },
+    {
+      "path": "src/models.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93c3c7719334debcbf8e652b0ca246bc1545f62d",
+      "size": 7947,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/93c3c7719334debcbf8e652b0ca246bc1545f62d"
+    },
+    {
+      "path": "src/responses.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a022f151cf90c33416545d2bbac01b2a77f7873f",
+      "size": 4085,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/a022f151cf90c33416545d2bbac01b2a77f7873f"
+    },
+    {
+      "path": "src/theme-status.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fdc29b75e70198e8cbfb4fa23617c72aedce465",
+      "size": 1838,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/5fdc29b75e70198e8cbfb4fa23617c72aedce465"
+    },
+    {
+      "path": "src/usage.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c8fe9b497f3d19f1f1ad7778e74ff6879a911ad",
+      "size": 15401,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/8c8fe9b497f3d19f1f1ad7778e74ff6879a911ad"
+    },
+    {
+      "path": "test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d5d08c09faaca9e284e0b3d087e114533eae1480",
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/d5d08c09faaca9e284e0b3d087e114533eae1480"
+    },
+    {
+      "path": "test/ambient-ui.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a08d3d9990d3cc51e3a8c66e2e841fe060b84061",
+      "size": 9902,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/a08d3d9990d3cc51e3a8c66e2e841fe060b84061"
+    },
+    {
+      "path": "test/api.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b65787103f4664823a76193d5e2077f26e607fa",
+      "size": 10810,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/4b65787103f4664823a76193d5e2077f26e607fa"
+    },
+    {
+      "path": "test/auth.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c106e2951c643a3779a4346fee11dc6389d8794e",
+      "size": 20793,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/c106e2951c643a3779a4346fee11dc6389d8794e"
+    },
+    {
+      "path": "test/config.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1945a044bce415b7d9739e549dbc772ecc9e932e",
+      "size": 6828,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/1945a044bce415b7d9739e549dbc772ecc9e932e"
+    },
+    {
+      "path": "test/fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "de9e42a78070d2d03f57b784c2163a0c5d7898a3",
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/trees/de9e42a78070d2d03f57b784c2163a0c5d7898a3"
+    },
+    {
+      "path": "test/fixtures/malformed-response-failed.sse",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6352a3a177295abe1a3d2307969160f52c2a114b",
+      "size": 1062,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/6352a3a177295abe1a3d2307969160f52c2a114b"
+    },
+    {
+      "path": "test/footer.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c128007fceb8e174362e526c68e43a54a069b9b2",
+      "size": 7692,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/c128007fceb8e174362e526c68e43a54a069b9b2"
+    },
+    {
+      "path": "test/format.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c4d712489dbafecc55c33acd379b6b7ae25c7f9",
+      "size": 356,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/1c4d712489dbafecc55c33acd379b6b7ae25c7f9"
+    },
+    {
+      "path": "test/index.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d8d1a91ea77f7fa1604e56586f5b45d3f432333",
+      "size": 24060,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/8d8d1a91ea77f7fa1604e56586f5b45d3f432333"
+    },
+    {
+      "path": "test/models.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "458b7ebe4171cbebe2d5ec5eafec0020ea969f01",
+      "size": 6558,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/458b7ebe4171cbebe2d5ec5eafec0020ea969f01"
+    },
+    {
+      "path": "test/package.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3454a2b835ab7ad1f4f5c62caf1fe3c60ad79343",
+      "size": 3743,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/3454a2b835ab7ad1f4f5c62caf1fe3c60ad79343"
+    },
+    {
+      "path": "test/responses.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f78bf341b2dbddf8c9440bf3d04e4a4121967fc",
+      "size": 8639,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/1f78bf341b2dbddf8c9440bf3d04e4a4121967fc"
+    },
+    {
+      "path": "test/theme-status.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83db50ed207ff2bb813ac5bfb9dd778ea3c96055",
+      "size": 4280,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/83db50ed207ff2bb813ac5bfb9dd778ea3c96055"
+    },
+    {
+      "path": "test/usage-command.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9515f03788cac8fd749da7a6f3aacc760ac30e78",
+      "size": 6817,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/9515f03788cac8fd749da7a6f3aacc760ac30e78"
+    },
+    {
+      "path": "test/usage-popup-api.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5dd4d73d083d5faa1240118f5ef1e8324c4ef314",
+      "size": 2274,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/5dd4d73d083d5faa1240118f5ef1e8324c4ef314"
+    },
+    {
+      "path": "test/usage-popup-layout.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9970eb3365f857c84057273300d2577304ebf974",
+      "size": 17828,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/9970eb3365f857c84057273300d2577304ebf974"
+    },
+    {
+      "path": "test/usage-popup.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4b4dd150f108ea6367754b4555a90b31cf7fff3",
+      "size": 9276,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/e4b4dd150f108ea6367754b4555a90b31cf7fff3"
+    },
+    {
+      "path": "test/usage.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f5d1ab1917ddd7818268c6bd64686587c638a13",
+      "size": 5392,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/3f5d1ab1917ddd7818268c6bd64686587c638a13"
+    },
+    {
+      "path": "tsconfig.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8de6a95a49f9cb5f8f8b6db2064369cf07f8a78a",
+      "size": 272,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/8de6a95a49f9cb5f8f8b6db2064369cf07f8a78a"
+    },
+    {
+      "path": "vitest.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e34f2d6e6cbedbe590846525ff785075a968137",
+      "size": 326,
+      "url": "https://api.github.com/repos/Kilo-Org/kilo-pi-provider/git/blobs/3e34f2d6e6cbedbe590846525ff785075a968137"
+    }
+  ],
+  "truncated": false
+}

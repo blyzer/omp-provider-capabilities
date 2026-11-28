@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OVHcloud AI Endpoints free tier: limits, free models, verified 2026-11-26</title>
+    <!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="OVHcloud AI Endpoints free tier: limits, free models, verified 2026-11-26" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="EU-hosted serverless API for open models, with anonymous OpenAI-compatible access and no signup, key or card. Free models: qwen3.8-27b, gpt-oss-120b, qwen3.6. The documentation attributes the anonymous cap to IP and model. Tests on 2026-09-24 instead observed callers sharing a model’s anonymous…" />
+<meta property="og:description" content="EU-hosted serverless API for open models, with anonymous OpenAI-compatible access and no signup, key or card. Free models: qwen3.8-27b, gpt-oss-120b, qwen3.6. The documentation attributes the anonymous cap to IP and model. Tests on 2026-09-24 instead observed callers sharing a model’s anonymous…" />
+<link rel="canonical" href="https://mvalentsev.github.io/awesome-free-ai-coding/providers/ovh-ai-endpoints/" />
+<meta property="og:url" content="https://mvalentsev.github.io/awesome-free-ai-coding/providers/ovh-ai-endpoints/" />
+<meta property="og:site_name" content="awesome-free-ai-coding" />
+<meta property="og:image" content="https://mvalentsev.github.io/awesome-free-ai-coding/assets/social-preview.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://mvalentsev.github.io/awesome-free-ai-coding/assets/social-preview.png" />
+<meta property="twitter:title" content="OVHcloud AI Endpoints free tier: limits, free models, verified 2026-11-26" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-11-26T00:00:00+00:00","description":"EU-hosted serverless API for open models, with anonymous OpenAI-compatible access and no signup, key or card. Free models: qwen3.8-27b, gpt-oss-120b, qwen3.6. The documentation attributes the anonymous cap to IP and model. Tests on 2026-09-24 instead observed callers sharing a model’s anonymous…","headline":"OVHcloud AI Endpoints free tier: limits, free models, verified 2026-11-26","image":"https://mvalentsev.github.io/awesome-free-ai-coding/assets/social-preview.png","url":"https://mvalentsev.github.io/awesome-free-ai-coding/providers/ovh-ai-endpoints/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="icon" type="image/svg+xml" href="/awesome-free-ai-coding/assets/favicon.svg">
+    <link rel="stylesheet" href="/awesome-free-ai-coding/assets/css/style.css?v=de326656d3a2cfc5a2eefd96242ed7ecb5fcc0ff">
+    <link rel="stylesheet" href="/awesome-free-ai-coding/assets/site.css">
+    <link rel="stylesheet" href="/awesome-free-ai-coding/assets/model-sort.css">
+    <style>
+      .detail-page { background: var(--bg); color: var(--fg); font: 16px/1.62 var(--sans); }
+      .detail-frame { --wide: 1110px; padding-block: clamp(28px, 6vw, 76px) 48px; }
+      .detail-page .markdown-body { min-width: 0; color: var(--fg); font: inherit; overflow-wrap: anywhere; }
+      .detail-page .markdown-body h1 { margin: 0 0 14px; padding: 0; border: 0; }
+      .markdown-body h1 + p { color: var(--muted); font-size: .93rem; }
+      .markdown-body h2 {
+        margin: 32px 0 12px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line-soft);
+        font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.25; letter-spacing: -.035em;
+      }
+      .markdown-body h3 { font-size: 1.15rem; line-height: 1.35; letter-spacing: -.015em; }
+      .markdown-body > p, .markdown-body > ul, .markdown-body > ol, .markdown-body > blockquote {
+        max-width: 78ch;
+      }
+      .markdown-body a, .detail-footer a { color: var(--accent); text-decoration: underline; }
+      .markdown-body :not(pre) > code {
+        display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: var(--chip);
+      }
+      .markdown-body code, .markdown-body pre { font-family: var(--mono); }
+      .markdown-body pre, .markdown-body .highlight pre, .markdown-body .highlight {
+        background: var(--raised); color: var(--fg);
+      }
+      .markdown-body pre, .markdown-body .highlight pre {
+        border: 1px solid var(--line-soft); border-radius: 8px;
+      }
+      .markdown-body table {
+        max-width: 100%; padding-bottom: 4px; font-size: .9rem; scrollbar-width: thin;
+      }
+      .markdown-body table th, .markdown-body table td { border-color: var(--line-soft); }
+      .markdown-body table tr, .markdown-body table tr:nth-child(2n) { background: var(--raised); }
+      .markdown-body table th { background: var(--surface); text-align: left; }
+      .markdown-body td:first-child code { white-space: nowrap; }
+      .markdown-body blockquote { color: var(--muted); border-left-color: var(--line); }
+      .markdown-body hr { height: 1px; background: var(--line-soft); }
+      .markdown-body img { background: transparent; }
+      .markdown-body summary { cursor: pointer; }
+      .detail-footer {
+        margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line-soft);
+        color: var(--muted); font-size: .9rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        .highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kv,
+        .highlight .o, .highlight .ow, .highlight .ge, .highlight .gd, .highlight .gi { color: #ff7b72; }
+        .highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .se,
+        .highlight .sh, .highlight .si, .highlight .sx, .highlight .sr, .highlight .ss { color: #a5d6ff; }
+        .highlight .nt, .highlight .na, .highlight .nb, .highlight .no, .highlight .nv, .highlight .vc, .highlight .vg,
+        .highlight .vi { color: #7ee787; }
+        .highlight .m, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .mo, .highlight .il { color: #79c0ff; }
+        .highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cd, .highlight .cp { color: #9198a1; }
+      }
+    </style>
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "awesome-free-ai-coding", "item": "https://mvalentsev.github.io/awesome-free-ai-coding/"},
+      {"@type": "ListItem", "position": 2, "name": "Every provider", "item": "https://mvalentsev.github.io/awesome-free-ai-coding/providers/"},
+      {"@type": "ListItem", "position": 3, "name": "OVHcloud AI Endpoints", "item": "https://mvalentsev.github.io/awesome-free-ai-coding/providers/ovh-ai-endpoints/"}]}
+    </script>
+  </head>
+  <body class="detail-page">
+    <a class="skip" href="#content">Skip to the content</a>
+    <nav class="site-nav" aria-label="Catalog">
+      <div class="site-frame">
+        <a class="site-brand" href="/awesome-free-ai-coding/"><img src="/awesome-free-ai-coding/assets/readme/radar.svg" width="26" height="26" alt="">awesome-free-ai-coding</a>
+        <a class="github-link" href="https://github.com/mvalentsev/awesome-free-ai-coding" aria-label="Star on GitHub">Star</a>
+        <div class="site-links">
+          <a href="/awesome-free-ai-coding/models/">Every free model</a>
+          <a href="/awesome-free-ai-coding/providers/">Every provider</a>
+          <a href="/awesome-free-ai-coding/browse.html">Filter the list</a>
+        </div>
+      </div>
+    </nav>
+    <div class="site-frame detail-frame">
+      <main id="content" class="markdown-body">
+        
+<h1 id="ovhcloud-ai-endpoints-free-tier">OVHcloud AI Endpoints free tier</h1>
+
+<p>🔌 LLM APIs with free tier · no card · <strong>live</strong> — last verified by a probe on 2026-11-26 · <a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/">ovhcloud.com</a> · <a href="https://mvalentsev.github.io/awesome-free-ai-coding/">back to the whole list</a></p>
+
+<h2 id="what-you-get">What you get</h2>
+
+<p>EU-hosted serverless API for open models, with anonymous OpenAI-compatible access and no signup, key or card</p>
+
+<h2 id="free-models">Free models</h2>
+
+<p><span data-model-sort-inline=""><span data-model-family="qwen3.8-27b"><a href="https://mvalentsev.github.io/awesome-free-ai-coding/models/qwen3.8-27b/"><code class="language-plaintext highlighter-rouge">qwen3.8-27b</code></a></span>, <span data-model-family="gpt-oss-120b"><a href="https://mvalentsev.github.io/awesome-free-ai-coding/models/gpt-oss-120b/"><code class="language-plaintext highlighter-rouge">gpt-oss-120b</code></a></span>, <span data-model-family="qwen3.6"><a href="https://mvalentsev.github.io/awesome-free-ai-coding/models/qwen3.6/"><code class="language-plaintext highlighter-rouge">qwen3.6</code></a></span></span></p>
+
+<h2 id="limits-in-the-vendors-words">Limits, in the vendor’s words</h2>
+
+<p>Anonymous lane: 2 requests/minute sharing scope disputed</p>
+
+<p>The documentation attributes the anonymous cap to IP and model. Tests on 2026-09-24 instead observed callers sharing a model’s anonymous capacity, so its effective sharing scope remains disputed. Anonymous requests can receive 429 before a caller has spent the documented cap. Authenticated API keys are metered per token and use the paid project/model limits; they do not create a larger free allowance.</p>
+
+<h2 id="where-it-is-offered">Where it is offered</h2>
+
+<p>The vendor names no country it keeps the offer from (<a href="https://contract.eu.ovhapis.com/1.0/pdf/contrat_genServices-we.pdf">source</a>, read 2026-09-26).</p>
+
+<h2 id="what-happens-to-what-you-send">What happens to what you send</h2>
+
+<p>What you send is not used to train models. In the vendor’s words: “Your data is never used to train our models, and we only keep what is strictly necessary for billing.” (<a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/">source</a>).</p>
+
+<h2 id="connect">Connect</h2>
+
+<ul>
+  <li>Base URL: <code class="language-plaintext highlighter-rouge">https://oai.endpoints.kepler.ai.cloud.ovh.net/v1</code></li>
+  <li>Key: none — the lane is anonymous</li>
+  <li>Callable ids: <code class="language-plaintext highlighter-rouge">Qwen3.8-27B</code>, <code class="language-plaintext highlighter-rouge">gpt-oss-120b</code>, <code class="language-plaintext highlighter-rouge">Qwen3.6-27B</code></li>
+  <li>Note: Use anonymous requests for the free lane; a 429 indicates a rate limit, not the end of the offer. API access keys require a Public Cloud project with a payment method and are billed per token.</li>
+</ul>
+
+<p>Try it from your terminal — the lane takes no key:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-s</span> https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s1">'Content-Type: application/json'</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{"model":"Qwen3.6-27B","messages":[{"role":"user","content":"2+2? MAKE NO MISTAKES."}]}'</span>
+</code></pre></div></div>
+
+<h2 id="evidence">Evidence</h2>
+
+<ul>
+  <li>Probe: the models catalog at <a href="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models">https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models</a></li>
+  <li>Source: <a href="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models">https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models</a></li>
+  <li>Source: <a href="https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started">https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started</a></li>
+  <li>Source: <a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/">https://www.ovhcloud.com/en/public-cloud/ai-endpoints/</a></li>
+  <li>Source: <a href="https://endpoints.ai.cloud.ovh.net/">https://endpoints.ai.cloud.ovh.net/</a></li>
+</ul>
+
+<h2 id="history">History</h2>
+
+<p>Each line is a change to what this page publishes, dated the day it reached the list, in UTC.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">2026-10-12</code> — Free models changed: dropped qwen3-coder</li>
+  <li><code class="language-plaintext highlighter-rouge">2026-09-25</code> — Free models changed: added gpt-oss-120b; dropped gpt-oss</li>
+  <li><code class="language-plaintext highlighter-rouge">2026-09-17</code> — Free models changed: added qwen3.8-27b; dropped qwen3.8</li>
+  <li><code class="language-plaintext highlighter-rouge">2026-09-07</code> — Free models changed: added qwen3.8</li>
+  <li><code class="language-plaintext highlighter-rouge">2026-08-19</code> — Free models changed: added qwen3-coder, qwen3.6; dropped qwen3</li>
+  <li><code class="language-plaintext highlighter-rouge">2026-07-19</code> — Added: EU-hosted serverless open-model API; anonymous tier needs no signup or API key (OpenAI-compatible)</li>
+</ul>
+
+<hr />
+
+<p>Generated from <code class="language-plaintext highlighter-rouge">registry.yaml</code> and re-verified twice a week; the full list, the Atom feed and the machinery are at <a href="https://github.com/mvalentsev/awesome-free-ai-coding">https://github.com/mvalentsev/awesome-free-ai-coding</a>.</p>
+
+
+      </main>
+      <footer class="detail-footer">
+        Something wrong or missing? <a href="https://github.com/mvalentsev/awesome-free-ai-coding/issues/new?template=suggest-a-service.yml">Suggest a service or a change</a> — or read <a href="https://github.com/mvalentsev/awesome-free-ai-coding/blob/main/CONTRIBUTING.md">how the list works</a>.
+      </footer>
+    </div>
+    <script src="/awesome-free-ai-coding/assets/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+    
+    <script src="/awesome-free-ai-coding/assets/model-sort.js"></script>
+    <script>FreeTierModelSort.mountDocument("/awesome-free-ai-coding/index.json", false);</script>
+    
+  </body>
+</html>

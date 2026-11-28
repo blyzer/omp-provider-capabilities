@@ -1,0 +1,137 @@
+[
+ {
+  "performance": 45.0,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/L3-8B-Stheno-v3.2",
+  "count": 13
+ },
+ {
+  "performance": 57.4,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/gemma-4-31B-it-heretic",
+  "count": 12
+ },
+ {
+  "performance": 21.3,
+  "queued": 220.0,
+  "jobs": 1.0,
+  "eta": 10,
+  "type": "text",
+  "name": "Qwen/Qwen3.8-Flash-Next",
+  "count": 6
+ },
+ {
+  "performance": 16.9,
+  "queued": 2279.0,
+  "jobs": 5.0,
+  "eta": 26,
+  "type": "text",
+  "name": "aphrodite/TheDrummer/Skyfall-31B-v4.2",
+  "count": 6
+ },
+ {
+  "performance": 64.9,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": " koboldcpp/gemma-4-31B-it-heretic",
+  "count": 4
+ },
+ {
+  "performance": 55.6,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
+  "count": 2
+ },
+ {
+  "performance": 64.1,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/gemma-3-270m-it-F16",
+  "count": 2
+ },
+ {
+  "performance": 35.7,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic",
+  "count": 2
+ },
+ {
+  "performance": 18.3,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/Llama-3.2-3B",
+  "count": 2
+ },
+ {
+  "performance": 10.6,
+  "queued": 2792.0,
+  "jobs": 6.0,
+  "eta": 131,
+  "type": "text",
+  "name": "sonar/TheDrummer/Behemoth-128B-v3-4.25bpw-h6-exl3",
+  "count": 2
+ },
+ {
+  "performance": 34.0,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M",
+  "count": 1
+ },
+ {
+  "performance": 13.1,
+  "queued": 2048.0,
+  "jobs": 1.0,
+  "eta": 156,
+  "type": "text",
+  "name": "koboldcpp/Qwen_Qwen3-0.6B-IQ4_XS",
+  "count": 1
+ },
+ {
+  "performance": 8.2,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/NemoMix-Unleashed-12B-Q6_K",
+  "count": 1
+ },
+ {
+  "performance": 5.6,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/Ling-3.0-tiny-Q4_K_M",
+  "count": 1
+ },
+ {
+  "performance": 23.8,
+  "queued": 0.0,
+  "jobs": 0.0,
+  "eta": 0,
+  "type": "text",
+  "name": "koboldcpp/debug-gemma-4-E2B-Queen-it-qat-q4_0-unquantized.i1-Q4_K_M",
+  "count": 1
+ }
+]

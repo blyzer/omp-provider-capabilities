@@ -1,0 +1,73 @@
+# run 2026-11-28T04:31:25Z (re-run; each probe appended as it completes)
+# A bearer 0000000000 L3-8B-Stheno
+curl -sS -m 75 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.aihorde.net/v1/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer 0000000000" -d "{\"model\": \"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 17.401588
+HTTP/1.1 200 OK
+date: Sat, 28 Nov 2026 04:32:07 GMT
+server: uvicorn
+content-length: 631
+content-type: application/json
+vary: Origin
+x-cache-status: MISS
+
+
+{"id":"chatcmpl-2f495d00-e8ea-4616-8466-e344c7156eb6","object":"chat.completion","created":1795840328,"model":"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M","choices":[{"index":0,"message":{"role":"assistant","content":"pong"},"finish_reason":"stop","native_finish_reason":null,"logprobs":null}],"usage":{"prompt_tokens":15,"completion_tokens":2,"total_tokens":17},"system_fingerprint":"fp_791784a863","x_horde":{"request_id":"2f495d00-e8ea-4616-8466-e344c7156eb6","worker_id":"7197ef2e-5869-40ea-b09f-04c46c867af9","worker_name":"Amadeus","kudos":3.0,"charge_basis":"output_estimate","estimated_usage":false,"queue_wait_seconds":15.939459}}
+
+# B no header
+curl -sS -m 75 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.aihorde.net/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 2.351725
+HTTP/1.1 200 OK
+date: Sat, 28 Nov 2026 04:32:27 GMT
+server: uvicorn
+content-length: 630
+content-type: application/json
+vary: Origin
+x-cache-status: MISS
+
+
+{"id":"chatcmpl-73ec90c4-b0e2-4634-8832-7d8426c2d9d9","object":"chat.completion","created":1795840347,"model":"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M","choices":[{"index":0,"message":{"role":"assistant","content":"pong"},"finish_reason":"stop","native_finish_reason":null,"logprobs":null}],"usage":{"prompt_tokens":15,"completion_tokens":2,"total_tokens":17},"system_fingerprint":"fp_791784a863","x_horde":{"request_id":"73ec90c4-b0e2-4634-8832-7d8426c2d9d9","worker_id":"7197ef2e-5869-40ea-b09f-04c46c867af9","worker_name":"Amadeus","kudos":3.0,"charge_basis":"output_estimate","estimated_usage":false,"queue_wait_seconds":0.944814}}
+
+# C wrong header
+curl -sS -m 75 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.aihorde.net/v1/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer notakey123" -d "{\"model\": \"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 401 0.619396
+HTTP/1.1 401 Unauthorized
+date: Sat, 28 Nov 2026 04:32:31 GMT
+server: uvicorn
+retry-after: 1
+x-ratelimit-limit: 2
+x-ratelimit-remaining: 1
+x-ratelimit-reset: 1795840353
+content-length: 240
+content-type: application/json
+vary: Origin
+x-cache-status: MISS
+
+
+{"error":{"message":"No user matching sent API Key. Have you remembered to register at https://stablehorde.net/register ?","type":"authentication_error","param":null,"code":"InvalidAPIKey","metadata":{"rc":"InvalidAPIKey","retry_after":1}}}
+
+# D sentinel stream
+curl -sS -m 75 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://oai.aihorde.net/v1/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer 0000000000" -d "{\"model\": \"koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0, \"stream\": true}"
+-> 200 8.195642
+HTTP/1.1 200 OK
+date: Sat, 28 Nov 2026 04:32:34 GMT
+server: uvicorn
+cache-control: no-cache
+x-accel-buffering: no
+x-should-retry: false
+content-type: text/event-stream; charset=utf-8
+vary: Origin
+transfer-encoding: chunked
+x-cache-status: MISS
+
+
+: horde queue_position=0 wait_time=0
+
+data: {"id": "chatcmpl-f83737e5-b26d-42e5-818f-80a9318e79b8", "object": "chat.completion.chunk", "created": 1795840354, "model": "koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M", "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": null, "native_finish_reason": null, "logprobs": null}], "system_fingerprint": "fp_791784a863"}
+
+data: {"id": "chatcmpl-f83737e5-b26d-42e5-818f-80a9318e79b8", "object": "chat.completion.chunk", "created": 1795840354, "model": "koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M", "choices": [{"index": 0, "delta": {"content": "pong"}, "finish_reason": null, "native_finish_reason": null, "logprobs": null}], "system_fingerprint": "fp_791784a863"}
+
+data: {"id": "chatcmpl-f83737e5-b26d-42e5-818f-80a9318e79b8", "object": "chat.completion.chunk", "created": 1795840354, "model": "koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop", "native_finish_reason": null, "logprobs": null}], "system_fingerprint": "fp_791784a863", "x_horde": {"request_id": "f83737e5-b26d-42e5-818f-80a9318e79b8", "worker_id": "7197ef2e-5869-40ea-b09f-04c46c867af9", "worker_name": "Amadeus", "kudos": 3.0, "charge_basis": "output_estimate", "estimated_usage": false, "queue_wait_seconds": 5.901435}}
+
+data: [DONE]
+
+

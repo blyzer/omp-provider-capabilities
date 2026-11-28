@@ -1,0 +1,1 @@
+{"id":"chatcmpl-req_01M8G6JT10SSX3BA64TRM2BW5B","choices":[{"index":0,"message":{"role":"assistant","content":"Hello, world!"},"finish_reason":"stop"}],"created":1795840108,"model":"qwen3-vl-30b-a3b","object":"chat.completion","usage":{"prompt_tokens":15,"completion_tokens":5,"total_tokens":20,"prompt_tokens_details":{"cached_tokens":0}}}

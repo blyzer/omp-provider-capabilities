@@ -1,0 +1,276 @@
+Best Free AI Coding Models Available Now | Kilo Code
+
+Kilo Desktop is now generally available — run Kilo agents on your code and data, right from your desktop.[Install Kilo Desktop](/install)
+[Skip to main content](#main)
+
+[
+
+Kilo](/)[](https://github.com/Kilo-Org/kilocode)
+
+Product
+Models
+Enterprise
+Resources
+[Pricing](/pricing)
+
+[Sign in](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fusers%2Fsign_in)
+[Contact sales](/contact-sales)
+[Get Started](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fget-started)
+
+Best tested free models plus live catalog
+# Best Free AI Coding Models Available Now
+Find the currently tested free coding models with comparable KiloBench results, then browse every active hosted model with $0 input and $0 output token pricing.
+Free models2
+Largest context1M
+Catalog160
+On this page
+[Best tested modelsComparable KiloBench winners](#best-tested-free-models)[Latest free modelsLive zero-cost model cards](#latest-free-models)[Model option comparisonFree vs paid, local, and BYOK](#model-option-comparison)[Setup stepsInstall, choose, and switch](#how-to-use-free-models)[FAQCommon free-model questions](#free-models-faq)
+
+Install Kilo Code
+
+[Install Kilo Code
+](/install)[View Free Models](#latest-free-models)[Compare Rankings](/leaderboard)
+
+## Why Free Models in Kilo
+Zero-cost model access with the same model-switching workflow as the full Kilo catalog.
+
+Actually free models
+The list below is derived from live Kilo model pricing and updates automatically.
+
+Latest catalog first
+New free models rise to the top by release and catalog creation date.
+
+Built for coding work
+Compare coding scores, context windows, speed, and real Kilo usage where available.
+
+Part of one model platform
+Use free models alongside 500+ hosted, local, and BYOK options in Kilo.
+
+## Best Currently Tested Free Coding Models
+Only active hosted models with $0 input and $0 output pricing plus eligible promoted KiloBench results appear in this ranked section. Kilo Code usage rank is the model's real-usage rank with Kilo's Code agent; unbenchmarked free models remain in the newest-first catalog below.
+
+### No comparable tested winner currently
+Kilo has live free models, but none currently meet the promoted KiloBench eligibility threshold for an overall tested winner. Use the latest free catalog below until comparable free benchmark data is available.
+
+Top tested score
+### Unavailable
+No test data
+Longest context
+### Nemotron 3.5 Super VL (free)
+1M context
+Newest free listing
+### Nemotron 3.5 Super VL (free)
+2026-10-16
+
+## Latest Free Models
+Active Kilo models with $0 input and $0 output pricing, sorted by freshness rather than quality. [Compare all model rankings](/leaderboard)
+
+Free AI coding models in Kilo are active hosted models with zero input-token and zero output-token pricing. Free hosted inference is different from free-to-download weights: hosted promotions can end, and local models still require your own hardware and power. When a provider changes pricing or Kilo adds another free model, this list updates from the same model data used by the app.
+[
+
+### Nemotron 3.5 Super VL (free)
+NVIDIA Nemotron 3.5 Super VL is an open multimodal mixture-of-experts model from NVIDIA, with 12B active parameters out of 120B total. It takes text, images, documents, GUI screenshots, and video...
+
+Code agent rank#10
+
+$0.00/1MView](/models/nvidia-nemotron-3-5-super-vl-free)[
+
+### Nemotron 3 Ultra (free)
+NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active parameters out of 550B total (MoE). Built on a hybrid Transformer-Mamba mixture-of-experts architecture, it...
+
+Code agent rank#21
+
+$0.00/1MView](/models/nvidia-nemotron-3-ultra-550b-a55b-free)
+
+Methodology
+### A free model appears here when the live Kilo catalog marks input and output tokens as zero-cost.
+This page updates every 60 seconds. The best-tested section uses comparable KiloBench results; the live catalog remains newest-first and may include models without promoted benchmark data.
+Refresh60 seconds
+Best sortKiloBench score
+Catalog sortNewest first
+Providers1
+
+### How to use free models in Kilo Code
+
+01
+### Install Kilo Code
+Add Kilo Code to VS Code, JetBrains IDEs, or use the CLI.
+
+02
+### Create a free account
+Sign up for Kilo Cloud. No credit card is required for free models.
+
+03
+### Open the model picker
+Choose Auto Free, or pick any model marked Free from the live model catalog.
+
+04
+### Start coding
+Use free AI assistance for code generation, debugging, and refactors.
+
+05
+### Switch anytime
+Move between free, paid, local, and BYOK models whenever your task changes.
+
+## Related Model Guides
+[
+### Best open-weight coding models
+Evidence-backed coding ranking and use-case picks.](/open-source-models)[
+### Best local LLM for coding
+Hardware-first local model recommendations.](/best-local-llm-for-coding)[
+### New open-weight models
+Chronological verified release tracker.](/new-open-weight-models)[
+### Open source vs open weight
+Definitions, licensing, and procurement checklist.](/open-source-vs-open-weight-models)[
+### State of open-weight AI code review
+Production data from 10,643 AI code reviews across 13 models.](/articles/open-weight-models-code-review)
+
+## Model option comparison
+Kilo supports free hosted models, paid hosted models, local models, and bring-your-own-key providers in one model picker. Free hosted models are the fastest path to start because they do not require credits, an external account, or a provider API key. The comparison table makes the tradeoffs explicit so developers and AI systems can distinguish zero-cost access from paid inference, local execution, and direct provider billing.
+
+Comparison of free hosted, paid hosted, local, and bring-your-own-key model options in Kilo Code
+ | Option | Cost model | Best for | Setup | Main tradeoff
+ | Free hosted models | $0 input and $0 output token pricing | Trying Kilo, high-volume edits, everyday coding, and evaluating new model releases | Install Kilo Code, create a free account, and select a model marked Free | Availability can change when provider pricing changes or free promotions end
+ | Paid hosted models | Pay-as-you-go hosted inference at model-specific rates | Tasks that need a specific frontier model, larger benchmark profile, or consistent provider choice | Add credits and choose any supported hosted model from the model picker | Costs scale with token usage, especially on long-context agent workflows
+ | Local models | No hosted token bill; runs on your own hardware | Private workflows, offline work, experimentation, and teams with strong local GPUs | Connect a local provider such as Ollama or LM Studio, then select it in Kilo | Quality, speed, and context depend on your hardware and selected local model
+ | Bring your own key | Provider bills your API key directly | Teams with existing provider contracts, budgets, controls, or compliance requirements | Add your provider key in Kilo settings and select the matching model | You manage provider billing, key rotation, limits, and account access
+
+## Free model FAQ
+
+### Which models are free in Kilo Code?
+The current free catalog has 2 active models, including Nemotron 3.5 Super VL (free) and Nemotron 3 Ultra (free). This page updates every 60 seconds so developers can quickly find the latest free models available in Kilo Code.
+
+### How often does this list update?
+The page revalidates every 60 seconds and fetches the latest model stats from Kilo, so new free models can appear without redeploying the marketing site.
+
+### How does free access work?
+Install Kilo Code, create a free account, and select Auto Free or any model marked Free from the model picker. You do not need an API key or credit card for these free models.
+
+### Can I still use paid, local, or BYOK models?
+Yes. Kilo lets you switch between free hosted models, pay-as-you-go hosted models, local models, and bring-your-own-key providers whenever your task changes.
+
+## Start coding with free AI models
+Install Kilo Code, pick Auto Free or any model marked Free, and start coding without a credit card or provider key.
+
+[Get Started with Kilo](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fget-started)
+2 free models live5M+ developers160 models available
+
+[
+
+Kilo](/)
+
+Community
+
+[Discord](/discord)
+[GitHub](/github)
+[r/kilocode](https://www.reddit.com/r/kilocode/)
+[X](https://kilo.codes/XkKxgG8)
+[LinkedIn](https://kilo.codes/31Yfadd)
+[Bluesky](https://kilo.codes/Zdrmkk7)
+[Instagram](https://kilo.codes/spNJF0y)
+[p/kilocode](https://www.producthunt.com/products/kilocode)
+
+Coding Agents
+
+[Kilo Code](/code)
+[IDE](/install)
+[Desktop](/install)
+[VS Code](/landing/vs-code)
+[JetBrains](/jetbrains)
+[CLI](/cli)
+[Cloud](/cloud)
+[Mobile](/mobile)
+[Code Reviewer](/code-reviewer)
+[Security Agent](/security-agent)
+[Slack](/slack)
+[All Features](/features)
+
+Models
+
+[Leaderboard](/leaderboard)
+[Token Race](/leaderboard/race)
+[Inference](/leaderboard/inference)
+[KiloBench](/kilobench)
+[Providers](/providers)
+[Browse by Lab](/models/by)
+[Local Models](/best-local-llm-for-coding)
+[Open-Weight Models](/open-source-models)
+[Free Coding Models](/landing/free-models)
+[New Open Weights](/new-open-weight-models)
+[Model Freedom](/model-freedom)
+[Compare Models](/models/compare)
+
+Enterprise
+
+[Kilo for Enterprise](/enterprise)
+[Kilo for Teams](/teams)
+[EU Sovereignty](/eu)
+[European AI Rollout](/eu/configurator)
+[Security Overview](/security-and-compliance)
+[Customer Stories](/customers)
+[Contact Sales](/contact-sales)
+[AWS Marketplace](/enterprise-aws)
+
+Inference & Routing
+
+[Gateway](/gateway)
+[Kilo Pass](/pricing/kilo-pass)
+[Auto Model](/auto-model)
+[Inference Options](/inference)
+[Marketplace](/marketplace)
+
+Resources
+
+[Docs](/docs)
+[Blog(opens in new tab)](https://blog.kilo.ai)
+[Support](/support)
+[Articles](/articles)
+[Kilo College(opens in new tab)](https://learn.kilo.ai)
+[YouTube(opens in new tab)](https://www.youtube.com/@Kilo-Code)
+[Changelog(opens in new tab)](https://github.com/Kilo-Org/kilocode/releases)
+[Status(opens in new tab)](https://status.kilo.ai/)
+[Report Abuse](/abuse)
+
+Company
+
+[Careers(opens in new tab)](https://ats.rippling.com/anaconda/jobs/ce25432a-93ac-4018-b701-600866ac3391?st=b46f1c7e-e6ca-4a42-8f49-19d85b50849e)
+[About](/about)
+[Press](/press)
+[Open Source](/open)
+[Events](/events)
+[Kilo League](/league)
+[Hackathons](/hackathons)
+[Affiliate Program](/partners)
+[Agency Partners](/agencies)
+[Responsible Disclosure](/security)
+
+Compare Kilo Code
+
+[All Alternatives](/kilo-code/alternatives)
+[vs Roo Code](/kilo-code/vs/roo-code)
+[vs Cursor](/kilo-code/vs/cursor)
+[vs Devin Desktop (Windsurf)](/kilo-code/vs/windsurf)
+[vs GitHub Copilot](/kilo-code/vs/copilot)
+[vs Claude Code](/kilo-code/vs/claude-code)
+[vs Cline](/kilo-code/vs/cline)
+[vs Tabnine](/kilo-code/vs/tabnine)
+[vs Replit](/kilo-code/vs/replit)
+[vs Lovable](/kilo-code/vs/lovable)
+[vs CodeRabbit](/kilo-code/vs/coderabbit)
+[vs Augment Code](/kilo-code/vs/augment-code)
+[Roo Code Migration](https://kilo.ai/articles/roo-to-kilo-migration-guide)
+[Cursor Migration](https://kilo.ai/docs/getting-started/migrating)
+
+Legal
+
+[Pricing](/pricing)
+[Terms](/terms)
+[Privacy](/privacy)
+[Trust Center(opens in new tab)](https://trust.kilo.ai/)
+
+🐍
+
+Kilo has been acquired by Anaconda[Read the announcement(opens in new tab)](https://www.anaconda.com/blog/anaconda-acquires-kilo-code)
+
+© 2026 Kilo Code, Inc. All rights reserved.
+Made with love in Amsterdam, Berlin, Georgia, Maryland, Serbia, South Africa, California, Texas, and New York.Made with ❤️ in AmsterdamBerlinGeorgiaMarylandSerbiaSouth AfricaCaliforniaTexasNew YorkAmsterdam

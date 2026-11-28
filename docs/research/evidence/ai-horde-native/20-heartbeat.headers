@@ -1,0 +1,17 @@
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:25:24 GMT
+content-type: application/json; charset=utf-8
+content-length: 135
+access-control-allow-headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, apikey, Client-Agent, X-Fields, X-Forwarded-For, Proxied-For, Proxy-Authorization
+access-control-allow-methods: POST, GET, OPTIONS, PUT, DELETE, PATCH
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+horde-node: medusa:7006:6.0.0
+server: cloudflare
+x-cache-status: MISS
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=4BntTTTYKbTRFT2VB0yfUuenVNFxtMFwhJ1XENS0G4%2FMvRtvVl3VYYzMmygGG%2F2hVqyC94UoDdvhcZ2s4znmRr7ODfOBkCp1sEgUQgWjxEQWHQcNhNCFYMbrwwk6VA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-ray: a6169bc98c5503ea-MIA
+alt-svc: h3=":443"; ma=86400
+

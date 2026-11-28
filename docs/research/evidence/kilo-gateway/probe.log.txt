@@ -1,0 +1,64 @@
+# run 2026-11-28T04:30:20Z; curl curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# B1 nohdr kilo-auto/free
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"kilo-auto/free\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 1.669663
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-security-policy-report-only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://utt.impactcdn.com https://login.kilo.ai https://login-test.kilo.ai https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://widget.usepylon.com https://assets.churnkey.co; connect-src 'self' https://auth.kilo.ai https://us.i.posthog.com https://us-assets.i.pos
+{"id":"gen-1795840220-m6zedQj5DvV6phxrtarb","object":"chat.completion","created":1795840220,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","system_fingerprint":null,"service_tier":null,"choices":[{"index":0,"logprobs":null,"finish_reason":"stop","native_finish_reason":"stop","message":{"role":"assistant","content":"pong","refusal":null,"reasoning":"We need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","reasoning_details":[{"type":"reasoning.text","text":"We need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","format":"unknown","index":0}]}}],"usage":{"prompt_tokens":30,"completion_tokens":27,"total_tokens":57,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":24,"image_tokens":0,"audio_tokens":0}}}
+
+# B1 anonymous kilo-auto/free
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer anonymous" -d "{\"model\": \"kilo-auto/free\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 1.326676
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-security-policy-report-only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://utt.impactcdn.com https://login.kilo.ai https://login-test.kilo.ai https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://widget.usepylon.com https://assets.churnkey.co; connect-src 'self' https://auth.kilo.ai https://us.i.posthog.com https://us-assets.i.pos
+{"id":"gen-1795840224-GsdHUJYKfsLEg3cE3oXK","object":"chat.completion","created":1795840224,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","system_fingerprint":null,"service_tier":null,"choices":[{"index":0,"logprobs":null,"finish_reason":"stop","native_finish_reason":"stop","message":{"role":"assistant","content":"pong","refusal":null,"reasoning":"We need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","reasoning_details":[{"type":"reasoning.text","text":"We need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","format":"unknown","index":0}]}}],"usage":{"prompt_tokens":30,"completion_tokens":27,"total_tokens":57,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":24,"image_tokens":0,"audio_tokens":0}}}
+
+# B2 nohdr liquid/lfm-3-1.7b:free
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://ai-gateway.kilo.ai/api/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"liquid/lfm-3-1.7b:free\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 0.728672
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-type: application/json
+date: Sat, 28 Nov 2026 04:30:27 GMT
+referrer-policy: no-referrer
+server: Vercel
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-matched-path: /api/v1/[...path]
+x-vercel-cache: MISS
+x-vercel-id: iad1::sfo1::plbq9-1795840226843-0654e11dde48
+
+
+{"id":"gen-1795840226-etZzNMhHEeDNqTDXUyCA","object":"chat.completion","created":1795840226,"model":"liquid/lfm-3-1.7b:free","provider":"Liquid","system_fingerprint":null,"service_tier":null,"choices":[{"index":0,"logprobs":null,"finish_reason":"length","native_finish_reason":"length","message":{"role":"assistant","content":null,"refusal":null,"reasoning":"The user asks: \"Reply with exactly: pong\". So we need to output exactly \"pong\". No extra spaces or punctuation? The instruction says \"","reasoning_details":[{"type":"reasoning.text","text":"The user asks: \"Reply with exactly: pong\". So we need to output exactly \"pong\". No extra spaces or punctuation? The instruction says \"","format":"unknown","index":0}]}}],"usage":{"prompt_tokens":16,"completion_tokens":32,"total_tokens":48,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":32,"image_tokens":0,"audio_tokens":0}}}
+
+# B1 nohdr nemotron-lightning
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"nvidia/nemotron-3.5-lightning:free\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 200 0.928833
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-security-policy-report-only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://utt.impactcdn.com https://login.kilo.ai https://login-test.kilo.ai https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://widget.usepylon.com https://assets.churnkey.co; connect-src 'self' https://auth.kilo.ai https://us.i.posthog.com https://us-assets.i.pos
+{"id":"gen_01M8G6PFZT1ZVW1SG86QBAS98H","object":"chat.completion","created":1795840229,"model":"nvidia/nemotron-3.5-lightning:free","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"Here's a thinking process:\n\n1.  **Analyze User Input:** The user says \"Reply with exactly: pong\".\n2.  **Identify","reasoning_details":[{"type":"reasoning.text","text":"Here's a thinking process:\n\n1.  **Analyze User Input:** The user says \"Reply with exactly: pong\".\n2.  **Identify","format":"unknown","index":0}]},"logprobs":null,"finish_reason":"length"}],"usage":{"prompt_tokens":22,"completion_tokens":32,"total_tokens":54,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":32,"image_tokens":0},"cache_creation_input_tokens":0},"system_fingerprint":"fp_wxeu1p7bgj","generationId":"gen_01M8G6PFZT1ZVW1SG86QBAS98H"}
+
+# B1 nohdr stream kilo-auto/free
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"kilo-auto/free\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0, \"stream\": true}"
+-> 200 1.034556
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-security-policy-report-only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://utt.impactcdn.com https://login.kilo.ai https://login-test.kilo.ai https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://widget.usepylon.com https://assets.churnkey.co; connect-src 'self' https://auth.kilo.ai https://us.i.posthog.com https://us-assets.i.pos
+data: {"id":"gen-1795840231-2C66jdN3jIv3LNQ0UKlQ","object":"chat.completion.chunk","created":1795840231,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"We","reasoning_details":[{"type":"reasoning.text","text":"We","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+data: {"id":"gen-1795840231-2C66jdN3jIv3LNQ0UKlQ","object":"chat.completion.chunk","created":1795840231,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","reasoning_details":[{"type":"reasoning.text","text":" need to respond to user: \"Reply with exactly: pong\". Need final exactly pong. Ensure no extra.","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+data: {"id":"gen-1795840231-2C66jdN3jIv3LNQ0UKlQ","object":"chat.completion.chunk","created":1795840231,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","choices":[{"index":0,"delta":{"content":"pong","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+data: {"id":"gen-1795840231-2C66jdN3jIv3LNQ0UKlQ","object":"chat.completion.chunk","created":1795840231,"model":"baidu/ernie-5.5-flash-preview:free","provider":"Baidu","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoni
+
+# B1 nohdr paid anthropic/claude-opus-5 (expect reject)
+curl -sS -m 70 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"anthropic/claude-opus-5\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 32, \"temperature\": 0}"
+-> 401 0.327790
+HTTP/2 401 
+cache-control: public, max-age=0, must-revalidate
+content-security-policy-report-only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://utt.impactcdn.com https://login.kilo.ai https://login-test.kilo.ai https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://widget.usepylon.com https://assets.churnkey.co; connect-src 'self' https://auth.kilo.ai https://us.i.posthog.com https://us-
+{"error":{"code":"PAID_MODEL_AUTH_REQUIRED","message":"You need to sign in to use this model."},"error_type":"paid_model_auth_required"}

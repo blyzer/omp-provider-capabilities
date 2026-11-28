@@ -1,0 +1,19 @@
+HTTP/2 200 
+content-type: application/json
+content-length: 341
+inference-id: 43d0d3096ba5e9114cc285114737e058
+ratelimit-reset: 2921480
+x-ratelimit-limit-year: 1
+ratelimit-limit: 1
+x-ratelimit-remaining-year: 0
+ratelimit-remaining: 0
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+x-kong-request-id: 6b0378551889686990f33e17a2d1526b
+date: Sat, 28 Nov 2026 04:28:41 GMT
+server: kong/3.9.5
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-upstream-latency: 425
+x-kong-proxy-latency: 2
+via: 1.1 kong/3.9.5, 1.1 kong/3.9.5
+

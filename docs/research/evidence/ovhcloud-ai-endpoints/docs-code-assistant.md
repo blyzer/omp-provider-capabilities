@@ -1,0 +1,99 @@
+---
+title: "AI Endpoints - Create a code assistant with Continue"
+description: "Build your own code assistant directly in VSCode or JetBrains IDEs using the Continue plugin"
+url: https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-code-assistant
+lang: en
+lastUpdated: 2026-10-08
+---
+> For AI agents: the complete documentation index is available at https://docs.ovhcloud.com/en/llms.txt, the full documentation bundle is available at https://docs.ovhcloud.com/en/llms-full.txt.
+
+# AI Endpoints - Create a code assistant with Continue
+
+**Note:** AI Endpoints is covered by the **[OVHcloud Public Cloud Special Conditions](https://contract.eu.ovhapis.com/1.0/pdf/Conditions_particulieres_OVH_Stack-gb.pdf)** (see Appendix 10 – "Specific Conditions – AI Endpoints").
+
+## Introduction
+
+### What is Continue?
+
+**[Continue](https://www.continue.dev/)** is an IDE‑agnostic AI assistant that brings chat, code generation, and autocomplete capabilities directly into your editor. Compatible with VS Code and JetBrains IDEs (e.g., IntelliJ, PyCharm), Continue empowers you to plug in any compatible LLM hosted on **[AI Endpoints](https://www.ovhcloud.com/en-gb/public-cloud/ai-endpoints/)**.
+
+Continue enables you to configure and use your own LLMs, giving you full control over the models you use and how they interact with your code.
+
+This tutorial describes how to configure Continue to connect to AI Endpoints LLMs, allowing these models to integrate with your editor to enhance coding efficiency, accuracy, and productivity.
+
+## Requirements
+
+- A [Public Cloud project](https://www.ovhcloud.com/en-gb/public-cloud/) in your OVHcloud account
+- An access token for **OVHcloud AI Endpoints**. To create an API token, follow the instructions in the [AI Endpoints - Getting Started](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started.md) guide.
+
+## Instructions
+
+### Install Continue
+
+Follow the [official Continue installation instructions](https://docs.continue.dev/docs/getting-started/install) for your IDE.
+
+Once installed, Continue will share the same configuration across your IDEs.
+
+### Configure Continue with AI Endpoints
+
+Continue uses a YAML-based configuration file to manage:
+
+- Chatbot tool models
+- Tab autocomplete models
+
+You can customize this configuration file to connect the plugin to AI Endpoints:
+
+## Continue configuration for OVHcloud AI Endpoints
+
+```yaml
+name: ide-configuration
+version: 0.0.1
+schema: v1
+models:
+  - name: Meta-Llama-3_3-70B-Instruct
+    provider: openai
+    model: Meta-Llama-3_3-70B-Instruct
+    apiBase: https://oai.endpoints.kepler.ai.cloud.ovh.net/v1
+    apiKey: <you AI Endpoint API key> # replace with your API key
+    roles: [chat, edit, apply, summarize]
+  - name: Qwen3.8-27B
+    provider: openai
+    model: Qwen3.8-27B
+    apiBase: https://oai.endpoints.kepler.ai.cloud.ovh.net/v1
+    apiKey: <you AI Endpoint API key> # replace with your API key
+    roles: [chat, edit, apply, summarize, autocomplete]
+```
+
+**Note:** When you have modified your config file, make sure to reload it before trying to interact with your configured models!
+
+Try out different LLMs from [our catalog](https://www.ovhcloud.com/en-gb/public-cloud/ai-endpoints/catalog/) and choose the one that best fits your use case. You can switch between them easily in the IDE UI.
+
+### Try It Out
+
+Once Continue is configured with your AI Endpoints, you're ready to test both features:
+
+**Chatbot Tool**
+
+Use the chatbot sidebar to ask for help, generate code, or refactor logic with any of your configured models.
+
+**Tab Completion Tool**
+
+Just start typing in your editor. The autocomplete model will complete code as you go — powered by your custom-configured model from AI Endpoints.
+
+### Troubleshooting
+
+- **Model not loading**: Verify the `apiBase` URL and ensure the `apiKey` variable is correctly set.
+- **Autocomplete not working**: Make sure the model role includes `autocomplete` and that the selected model supports this capability.
+- **Connection errors**: Check network connectivity and confirm your `apiKey` is valid.
+
+## Conclusion
+
+By using Continue and AI Endpoints, you now have access to a fully customizable code assistant, support for cutting-edge open-source large language models such as Qwen, gpt-oss-120b, and LLaMA 3, and the ability to manage your own configuration and resources on AI Endpoints.
+
+For training or technical assistance implementing our solutions, contact your sales representative or visit our [Professional Services](https://www.ovhcloud.com/en-gb/professional-services/) page to request a quote and have your project analysed by our experts.
+
+## Feedback
+
+Please feel free to send us your questions, feedback, and suggestions regarding AI Endpoints and its features:
+
+- In the #ai-endpoints channel of the OVHcloud [Discord server](https://discord.gg/ovhcloud), where you can engage with the community and OVHcloud team members.

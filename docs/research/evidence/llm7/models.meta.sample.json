@@ -1,0 +1,110 @@
+[
+ {
+  "id": "Inkling-Small",
+  "object": "model",
+  "created": 1795836659,
+  "owned_by": "",
+  "model_type": "chat",
+  "schema_endpoints": [
+   "openai"
+  ],
+  "tier": "pro",
+  "pricing_mode": "token",
+  "pricing": {
+   "input": 0.5,
+   "output": 1.2,
+   "cached_input": 0.1,
+   "currency": "USD",
+   "unit": "1M tokens"
+  },
+  "modalities": {
+   "input": [
+    "text"
+   ],
+   "output": [
+    "text"
+   ]
+  },
+  "context_window": {
+   "tokens": 512000,
+   "chars": null
+  },
+  "usage_based_only": true,
+  "stream": true,
+  "json_mode": true,
+  "reasoning": true,
+  "tools_calling": true,
+  "capabilities": {
+   "vision": false,
+   "tools": true,
+   "reasoning": true,
+   "json_mode": true,
+   "stream": true,
+   "supported_seconds": [],
+   "supported_sizes": [],
+   "supported_image_mime_types": [],
+   "requires_reference_image": false,
+   "atlascloud_routes": []
+  },
+  "availability_last_hour_percent": 100.0,
+  "availability": {
+   "old": 100.0,
+   "mid": 100.0,
+   "recent": 100.0
+  }
+ },
+ {
+  "id": "Qwen3.8-Flash",
+  "object": "model",
+  "created": 1795836659,
+  "owned_by": "",
+  "model_type": "chat",
+  "schema_endpoints": [
+   "openai"
+  ],
+  "tier": "pro",
+  "pricing_mode": "token",
+  "pricing": {
+   "input": 0.12,
+   "output": 0.42,
+   "cached_input": 0.02,
+   "currency": "USD",
+   "unit": "1M tokens"
+  },
+  "modalities": {
+   "input": [
+    "text"
+   ],
+   "output": [
+    "text"
+   ]
+  },
+  "context_window": {
+   "tokens": 976000,
+   "chars": null
+  },
+  "usage_based_only": true,
+  "stream": true,
+  "json_mode": true,
+  "reasoning": false,
+  "tools_calling": true,
+  "capabilities": {
+   "vision": false,
+   "tools": true,
+   "reasoning": false,
+   "json_mode": true,
+   "stream": true,
+   "supported_seconds": [],
+   "supported_sizes": [],
+   "supported_image_mime_types": [],
+   "requires_reference_image": false,
+   "atlascloud_routes": []
+  },
+  "availability_last_hour_percent": 100.0,
+  "availability": {
+   "old": 100.0,
+   "mid": 100.0,
+   "recent": 100.0
+  }
+ }
+]

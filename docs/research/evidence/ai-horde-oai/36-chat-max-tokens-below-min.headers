@@ -1,0 +1,8 @@
+HTTP/1.1 400 Bad Request
+date: Sat, 28 Nov 2026 04:28:58 GMT
+server: uvicorn
+content-length: 287
+content-type: application/json
+vary: Origin
+x-cache-status: MISS
+

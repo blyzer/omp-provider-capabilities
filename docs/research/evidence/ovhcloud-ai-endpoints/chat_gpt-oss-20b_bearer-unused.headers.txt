@@ -1,0 +1,10 @@
+HTTP/2 403 
+date: Sat, 28 Nov 2026 04:28:15 GMT
+content-type: application/json; charset=utf-8
+content-length: 180
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-response-latency: 2
+server: kong/3.9.5
+x-kong-request-id: e0591a165bf6c309446760059b7c1826
+

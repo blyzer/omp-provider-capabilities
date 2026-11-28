@@ -1,0 +1,722 @@
+[
+  {
+    "name": ".dockerignore",
+    "path": ".dockerignore",
+    "sha": "7a657cf57b2b980a6c1bc7754571b4cd2b556e1a",
+    "size": 124,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.dockerignore?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.dockerignore",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/7a657cf57b2b980a6c1bc7754571b4cd2b556e1a",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.dockerignore",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.dockerignore?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/7a657cf57b2b980a6c1bc7754571b4cd2b556e1a",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.dockerignore"
+    }
+  },
+  {
+    "name": ".env_template",
+    "path": ".env_template",
+    "sha": "5a8a45c1123a03716e9f1eaf4d31674a5cdb1510",
+    "size": 9162,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.env_template?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.env_template",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/5a8a45c1123a03716e9f1eaf4d31674a5cdb1510",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.env_template",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.env_template?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/5a8a45c1123a03716e9f1eaf4d31674a5cdb1510",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.env_template"
+    }
+  },
+  {
+    "name": ".git-blame-ignore-revs",
+    "path": ".git-blame-ignore-revs",
+    "sha": "8bc1f1810ccf419b4659fa2b97527b7e64da0a6b",
+    "size": 191,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.git-blame-ignore-revs?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.git-blame-ignore-revs",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/8bc1f1810ccf419b4659fa2b97527b7e64da0a6b",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.git-blame-ignore-revs",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.git-blame-ignore-revs?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/8bc1f1810ccf419b4659fa2b97527b7e64da0a6b",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.git-blame-ignore-revs"
+    }
+  },
+  {
+    "name": ".github",
+    "path": ".github",
+    "sha": "bcd7119f2dec3487b4f5c64bd8b259867ee973a4",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.github?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/.github",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/bcd7119f2dec3487b4f5c64bd8b259867ee973a4",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.github?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/bcd7119f2dec3487b4f5c64bd8b259867ee973a4",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/.github"
+    }
+  },
+  {
+    "name": ".gitignore",
+    "path": ".gitignore",
+    "sha": "06f0b38d0365a1e0a95d5a44a728d811436c2a19",
+    "size": 2295,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.gitignore?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.gitignore",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/06f0b38d0365a1e0a95d5a44a728d811436c2a19",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.gitignore",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.gitignore?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/06f0b38d0365a1e0a95d5a44a728d811436c2a19",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.gitignore"
+    }
+  },
+  {
+    "name": ".gitmodules",
+    "path": ".gitmodules",
+    "sha": "07ad6a692475c36f6a5288c43e00bb70915672b7",
+    "size": 201,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.gitmodules?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.gitmodules",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/07ad6a692475c36f6a5288c43e00bb70915672b7",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.gitmodules",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.gitmodules?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/07ad6a692475c36f6a5288c43e00bb70915672b7",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.gitmodules"
+    }
+  },
+  {
+    "name": ".markdownlint.json",
+    "path": ".markdownlint.json",
+    "sha": "d60f62a98aad882843de65e3d93145b73a76768a",
+    "size": 111,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.markdownlint.json?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.markdownlint.json",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d60f62a98aad882843de65e3d93145b73a76768a",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.markdownlint.json",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.markdownlint.json?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d60f62a98aad882843de65e3d93145b73a76768a",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.markdownlint.json"
+    }
+  },
+  {
+    "name": ".markdownlint.json.license",
+    "path": ".markdownlint.json.license",
+    "sha": "1f744b9d684351f019fea3e2569dfa7204e4a202",
+    "size": 100,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.markdownlint.json.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.markdownlint.json.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/1f744b9d684351f019fea3e2569dfa7204e4a202",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.markdownlint.json.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.markdownlint.json.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/1f744b9d684351f019fea3e2569dfa7204e4a202",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.markdownlint.json.license"
+    }
+  },
+  {
+    "name": ".pre-commit-config.yaml",
+    "path": ".pre-commit-config.yaml",
+    "sha": "0810dd419eb6d8f274adbad3c8be76cd303840b7",
+    "size": 667,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.pre-commit-config.yaml?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.pre-commit-config.yaml",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0810dd419eb6d8f274adbad3c8be76cd303840b7",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.pre-commit-config.yaml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.pre-commit-config.yaml?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0810dd419eb6d8f274adbad3c8be76cd303840b7",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.pre-commit-config.yaml"
+    }
+  },
+  {
+    "name": ".prettierrc",
+    "path": ".prettierrc",
+    "sha": "d2382653ae5fa0a35ebf7dbd57d6eb670f56e2c4",
+    "size": 328,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.prettierrc?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.prettierrc",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d2382653ae5fa0a35ebf7dbd57d6eb670f56e2c4",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.prettierrc",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.prettierrc?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d2382653ae5fa0a35ebf7dbd57d6eb670f56e2c4",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.prettierrc"
+    }
+  },
+  {
+    "name": ".prettierrc.license",
+    "path": ".prettierrc.license",
+    "sha": "1f744b9d684351f019fea3e2569dfa7204e4a202",
+    "size": 100,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.prettierrc.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/.prettierrc.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/1f744b9d684351f019fea3e2569dfa7204e4a202",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/.prettierrc.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/.prettierrc.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/1f744b9d684351f019fea3e2569dfa7204e4a202",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/.prettierrc.license"
+    }
+  },
+  {
+    "name": "CHANGELOG.md",
+    "path": "CHANGELOG.md",
+    "sha": "ee3c8b2925a2f411953c62a915d4095216cb3985",
+    "size": 30689,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/CHANGELOG.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/CHANGELOG.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ee3c8b2925a2f411953c62a915d4095216cb3985",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/CHANGELOG.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/CHANGELOG.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ee3c8b2925a2f411953c62a915d4095216cb3985",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/CHANGELOG.md"
+    }
+  },
+  {
+    "name": "CONTRIBUTING.md",
+    "path": "CONTRIBUTING.md",
+    "sha": "d36b205da196249e4620f8b9ea58b1375839ba9a",
+    "size": 5833,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/CONTRIBUTING.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/CONTRIBUTING.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d36b205da196249e4620f8b9ea58b1375839ba9a",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/CONTRIBUTING.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/CONTRIBUTING.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/d36b205da196249e4620f8b9ea58b1375839ba9a",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/CONTRIBUTING.md"
+    }
+  },
+  {
+    "name": "Dockerfile",
+    "path": "Dockerfile",
+    "sha": "4d36076ce31af6453f1c9b5601f84db876418113",
+    "size": 2254,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/Dockerfile?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/Dockerfile",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/4d36076ce31af6453f1c9b5601f84db876418113",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/Dockerfile",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/Dockerfile?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/4d36076ce31af6453f1c9b5601f84db876418113",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/Dockerfile"
+    }
+  },
+  {
+    "name": "FAQ.md",
+    "path": "FAQ.md",
+    "sha": "f6831cce92df83ffbfcd8b57ef45cb79c1a671aa",
+    "size": 308,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/FAQ.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/FAQ.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/f6831cce92df83ffbfcd8b57ef45cb79c1a671aa",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/FAQ.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/FAQ.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/f6831cce92df83ffbfcd8b57ef45cb79c1a671aa",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/FAQ.md"
+    }
+  },
+  {
+    "name": "LICENSE",
+    "path": "LICENSE",
+    "sha": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "size": 34523,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/LICENSE?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/LICENSE",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/LICENSE",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/LICENSE?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/LICENSE"
+    }
+  },
+  {
+    "name": "LICENSES",
+    "path": "LICENSES",
+    "sha": "3df7a823d1ec84056b9fde5b49d94cc50b2e838f",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/LICENSES?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/LICENSES",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/3df7a823d1ec84056b9fde5b49d94cc50b2e838f",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/LICENSES?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/3df7a823d1ec84056b9fde5b49d94cc50b2e838f",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/LICENSES"
+    }
+  },
+  {
+    "name": "README.md",
+    "path": "README.md",
+    "sha": "0a3c5601e210c1bac3b68ca5a37d053e087ae83b",
+    "size": 15532,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0a3c5601e210c1bac3b68ca5a37d053e087ae83b",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0a3c5601e210c1bac3b68ca5a37d053e087ae83b",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README.md"
+    }
+  },
+  {
+    "name": "README_KoboldAIHorde.md",
+    "path": "README_KoboldAIHorde.md",
+    "sha": "fe30488513b9ba0ec5abae55717808d91d9c6ba8",
+    "size": 625,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_KoboldAIHorde.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_KoboldAIHorde.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/fe30488513b9ba0ec5abae55717808d91d9c6ba8",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README_KoboldAIHorde.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_KoboldAIHorde.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/fe30488513b9ba0ec5abae55717808d91d9c6ba8",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_KoboldAIHorde.md"
+    }
+  },
+  {
+    "name": "README_StableHorde.md",
+    "path": "README_StableHorde.md",
+    "sha": "a5a255718718637f334bf7f958fef77051ce7569",
+    "size": 518,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_StableHorde.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_StableHorde.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/a5a255718718637f334bf7f958fef77051ce7569",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README_StableHorde.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_StableHorde.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/a5a255718718637f334bf7f958fef77051ce7569",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_StableHorde.md"
+    }
+  },
+  {
+    "name": "README_docker.md",
+    "path": "README_docker.md",
+    "sha": "4d0074c160c60946192f754db245201752028324",
+    "size": 4336,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_docker.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_docker.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/4d0074c160c60946192f754db245201752028324",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README_docker.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_docker.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/4d0074c160c60946192f754db245201752028324",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_docker.md"
+    }
+  },
+  {
+    "name": "README_integration.md",
+    "path": "README_integration.md",
+    "sha": "c08d6aafdd01b714824322f9e1cce8f9eb03db15",
+    "size": 8339,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_integration.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_integration.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/c08d6aafdd01b714824322f9e1cce8f9eb03db15",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README_integration.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_integration.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/c08d6aafdd01b714824322f9e1cce8f9eb03db15",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_integration.md"
+    }
+  },
+  {
+    "name": "README_return_codes.md",
+    "path": "README_return_codes.md",
+    "sha": "734134c8434bebabb3e3dad867a7f98056ac2a10",
+    "size": 20671,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_return_codes.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_return_codes.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/734134c8434bebabb3e3dad867a7f98056ac2a10",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/README_return_codes.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/README_return_codes.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/734134c8434bebabb3e3dad867a7f98056ac2a10",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/README_return_codes.md"
+    }
+  },
+  {
+    "name": "api_screenshot.png",
+    "path": "api_screenshot.png",
+    "sha": "bdb6dd2879331cda5a29787e188df695bb5861cb",
+    "size": 68239,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/api_screenshot.png?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/api_screenshot.png",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/bdb6dd2879331cda5a29787e188df695bb5861cb",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/api_screenshot.png",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/api_screenshot.png?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/bdb6dd2879331cda5a29787e188df695bb5861cb",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/api_screenshot.png"
+    }
+  },
+  {
+    "name": "api_screenshot.png.license",
+    "path": "api_screenshot.png.license",
+    "sha": "567b4765a9df6d38939bf800a1df071ae8143535",
+    "size": 111,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/api_screenshot.png.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/api_screenshot.png.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/567b4765a9df6d38939bf800a1df071ae8143535",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/api_screenshot.png.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/api_screenshot.png.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/567b4765a9df6d38939bf800a1df071ae8143535",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/api_screenshot.png.license"
+    }
+  },
+  {
+    "name": "assets",
+    "path": "assets",
+    "sha": "f04c2e1e3374b9508094cae46b29b04596ca7fa1",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/assets?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/assets",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/f04c2e1e3374b9508094cae46b29b04596ca7fa1",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/assets?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/f04c2e1e3374b9508094cae46b29b04596ca7fa1",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/assets"
+    }
+  },
+  {
+    "name": "docker-compose.yaml",
+    "path": "docker-compose.yaml",
+    "sha": "ce5ecb93b1919012e8536eb3595959353f3e3e91",
+    "size": 2694,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/docker-compose.yaml?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/docker-compose.yaml",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ce5ecb93b1919012e8536eb3595959353f3e3e91",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/docker-compose.yaml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/docker-compose.yaml?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ce5ecb93b1919012e8536eb3595959353f3e3e91",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/docker-compose.yaml"
+    }
+  },
+  {
+    "name": "docs",
+    "path": "docs",
+    "sha": "4e24d56cd0596e4ad282c85bb3665d06c7d69fc3",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/docs?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/docs",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/4e24d56cd0596e4ad282c85bb3665d06c7d69fc3",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/docs?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/4e24d56cd0596e4ad282c85bb3665d06c7d69fc3",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/docs"
+    }
+  },
+  {
+    "name": "gui_select.png.license",
+    "path": "gui_select.png.license",
+    "sha": "567b4765a9df6d38939bf800a1df071ae8143535",
+    "size": 111,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/gui_select.png.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/gui_select.png.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/567b4765a9df6d38939bf800a1df071ae8143535",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/gui_select.png.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/gui_select.png.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/567b4765a9df6d38939bf800a1df071ae8143535",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/gui_select.png.license"
+    }
+  },
+  {
+    "name": "horde",
+    "path": "horde",
+    "sha": "6e6ae432c44eb7e8e37974893409c133724a9e99",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/horde?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/horde",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/6e6ae432c44eb7e8e37974893409c133724a9e99",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/horde?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/6e6ae432c44eb7e8e37974893409c133724a9e99",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/horde"
+    }
+  },
+  {
+    "name": "icon.png",
+    "path": "icon.png",
+    "sha": "ea6e62c60a7de1fe9e1e93f559999ab63f340518",
+    "size": 2489677,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/icon.png?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/icon.png",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ea6e62c60a7de1fe9e1e93f559999ab63f340518",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/icon.png",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/icon.png?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/ea6e62c60a7de1fe9e1e93f559999ab63f340518",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/icon.png"
+    }
+  },
+  {
+    "name": "icon.png.license",
+    "path": "icon.png.license",
+    "sha": "5f7f95642e418d9695673bf5b6157693371562b4",
+    "size": 106,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/icon.png.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/icon.png.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/5f7f95642e418d9695673bf5b6157693371562b4",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/icon.png.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/icon.png.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/5f7f95642e418d9695673bf5b6157693371562b4",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/icon.png.license"
+    }
+  },
+  {
+    "name": "img_stable",
+    "path": "img_stable",
+    "sha": "f49e5dcdc748b9820e60a372d11fba700141f944",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/img_stable?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/img_stable",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/f49e5dcdc748b9820e60a372d11fba700141f944",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/img_stable?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/f49e5dcdc748b9820e60a372d11fba700141f944",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/img_stable"
+    }
+  },
+  {
+    "name": "index_stable.md",
+    "path": "index_stable.md",
+    "sha": "a4304a8d15b8dc871e2a117107faae4331d4e233",
+    "size": 5248,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/index_stable.md?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/index_stable.md",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/a4304a8d15b8dc871e2a117107faae4331d4e233",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/index_stable.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/index_stable.md?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/a4304a8d15b8dc871e2a117107faae4331d4e233",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/index_stable.md"
+    }
+  },
+  {
+    "name": "prune_stale_images.py",
+    "path": "prune_stale_images.py",
+    "sha": "16a7d7b1c4d3e46b0ed8e2bb16d1a4bcc824109a",
+    "size": 2369,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/prune_stale_images.py?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/prune_stale_images.py",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/16a7d7b1c4d3e46b0ed8e2bb16d1a4bcc824109a",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/prune_stale_images.py",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/prune_stale_images.py?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/16a7d7b1c4d3e46b0ed8e2bb16d1a4bcc824109a",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/prune_stale_images.py"
+    }
+  },
+  {
+    "name": "pyproject.toml",
+    "path": "pyproject.toml",
+    "sha": "b8d598d9a4a488d2ad11d01c929f9580d0eb5af5",
+    "size": 7239,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/pyproject.toml?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/pyproject.toml",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/b8d598d9a4a488d2ad11d01c929f9580d0eb5af5",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/pyproject.toml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/pyproject.toml?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/b8d598d9a4a488d2ad11d01c929f9580d0eb5af5",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/pyproject.toml"
+    }
+  },
+  {
+    "name": "requirements.dev.txt",
+    "path": "requirements.dev.txt",
+    "sha": "8fdfd29e33eed0ed2f175735694afb73da68fa79",
+    "size": 270,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/requirements.dev.txt?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/requirements.dev.txt",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/8fdfd29e33eed0ed2f175735694afb73da68fa79",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/requirements.dev.txt",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/requirements.dev.txt?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/8fdfd29e33eed0ed2f175735694afb73da68fa79",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/requirements.dev.txt"
+    }
+  },
+  {
+    "name": "requirements.txt",
+    "path": "requirements.txt",
+    "sha": "94c77c2b0613c63b50042abc017a7791edaf3eea",
+    "size": 778,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/requirements.txt?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/requirements.txt",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/94c77c2b0613c63b50042abc017a7791edaf3eea",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/requirements.txt",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/requirements.txt?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/94c77c2b0613c63b50042abc017a7791edaf3eea",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/requirements.txt"
+    }
+  },
+  {
+    "name": "server.py",
+    "path": "server.py",
+    "sha": "0d3d1cac68b755fadb513b4d9a4c7d081db2133e",
+    "size": 3187,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/server.py?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/server.py",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0d3d1cac68b755fadb513b4d9a4c7d081db2133e",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/server.py",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/server.py?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/0d3d1cac68b755fadb513b4d9a4c7d081db2133e",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/server.py"
+    }
+  },
+  {
+    "name": "sql_statements",
+    "path": "sql_statements",
+    "sha": "3ab90edb67581b3035173e540f4ee9fdf2766000",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/sql_statements?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/sql_statements",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/3ab90edb67581b3035173e540f4ee9fdf2766000",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/sql_statements?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/3ab90edb67581b3035173e540f4ee9fdf2766000",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/sql_statements"
+    }
+  },
+  {
+    "name": "tests",
+    "path": "tests",
+    "sha": "5dfd8b4d9329705e2ae1ee4807abf4de537f34eb",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/tests?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/tests",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/5dfd8b4d9329705e2ae1ee4807abf4de537f34eb",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/tests?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/5dfd8b4d9329705e2ae1ee4807abf4de537f34eb",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/tests"
+    }
+  },
+  {
+    "name": "tools",
+    "path": "tools",
+    "sha": "0f4ed8e178e530cdf07be42d4eccf4649f27a17a",
+    "size": 0,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/tools?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/tree/main/tools",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/0f4ed8e178e530cdf07be42d4eccf4649f27a17a",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/tools?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/trees/0f4ed8e178e530cdf07be42d4eccf4649f27a17a",
+      "html": "https://github.com/Haidra-Org/AI-Horde/tree/main/tools"
+    }
+  },
+  {
+    "name": "uv.lock",
+    "path": "uv.lock",
+    "sha": "19124f34bf995c7ad138f1632e73460615fb6380",
+    "size": 539270,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/uv.lock?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/uv.lock",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/19124f34bf995c7ad138f1632e73460615fb6380",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/uv.lock",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/uv.lock?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/19124f34bf995c7ad138f1632e73460615fb6380",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/uv.lock"
+    }
+  },
+  {
+    "name": "uv.lock.license",
+    "path": "uv.lock.license",
+    "sha": "713e1e814a6bcf16013f63ca1f7c465cd52c55e6",
+    "size": 109,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/uv.lock.license?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/uv.lock.license",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/713e1e814a6bcf16013f63ca1f7c465cd52c55e6",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/uv.lock.license",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/uv.lock.license?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/713e1e814a6bcf16013f63ca1f7c465cd52c55e6",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/uv.lock.license"
+    }
+  },
+  {
+    "name": "zensical.toml",
+    "path": "zensical.toml",
+    "sha": "e5aca6ca7d79d292d567dc0b59a0b40288156153",
+    "size": 6529,
+    "url": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/zensical.toml?ref=main",
+    "html_url": "https://github.com/Haidra-Org/AI-Horde/blob/main/zensical.toml",
+    "git_url": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/e5aca6ca7d79d292d567dc0b59a0b40288156153",
+    "download_url": "https://raw.githubusercontent.com/Haidra-Org/AI-Horde/main/zensical.toml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Haidra-Org/AI-Horde/contents/zensical.toml?ref=main",
+      "git": "https://api.github.com/repos/Haidra-Org/AI-Horde/git/blobs/e5aca6ca7d79d292d567dc0b59a0b40288156153",
+      "html": "https://github.com/Haidra-Org/AI-Horde/blob/main/zensical.toml"
+    }
+  }
+]
