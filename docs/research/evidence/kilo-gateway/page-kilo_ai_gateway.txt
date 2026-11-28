@@ -1,0 +1,269 @@
+Kilo Gateway - Universal AI Inference API
+
+Kilo Desktop is now generally available — run Kilo agents on your code and data, right from your desktop.[Install Kilo Desktop](/install)
+[Skip to main content](#main)
+
+[
+
+Kilo](/)[](https://github.com/Kilo-Org/kilocode)
+
+Product
+Models
+Enterprise
+Resources
+[Pricing](/pricing)
+
+[Sign in](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fusers%2Fsign_in)
+[Contact sales](/contact-sales)
+[Get Started](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fget-started)
+
+Kilo Gateway
+# The Universal Gateway for AI Inference
+Route LLM requests to any provider, anywhere. Use Kilo Gateway to power your own apps, or bring your own keys to access models without a subscription.
+
+[Try Kilo Code](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fusers%2Fsign_in)[Get API Key](#direct-api)
+
+AI SDKPythoncurl
+
+1import { streamText } from 'ai'
+2import { createOpenAI } from '@ai-sdk/openai'
+3
+4const kilo = createOpenAI({
+5  baseURL: 'https://api.kilo.ai/api/gateway',
+6  apiKey: process.env.KILO_API_KEY
+7})
+8
+9const result = streamText({
+10  model: kilo.chat('anthropic/claude-opus-4.8'),
+11  prompt: 'Why is the sky blue?'
+12})
+Kilo Auto EfficientClaude Opus 4.8Claude Sonnet 5Claude Fable 5GPT-5.5Gemini 3.1 ProGrok Code 1 FastMiniMax M3Z.ai GLM-5.2[and 500+ more](/leaderboard)
+
+[Browse Models](/leaderboard#all-models)[Kilo Leaderboard](/leaderboard)[Documentation](/docs/gateway)[Compare Models](/models/compare)[KiloBench](/kilobench)
+
+Why Kilo Gateway
+## The intelligent routing layer for all your AI inference needs
+One endpoint, every provider, and full control over how requests get routed and paid for.
+
+### One API, Every Model
+Unified access to top-tier models from Anthropic, OpenAI, Mistral, and more. Whether you are using Claude Opus 4.8 or a specialized open-source model, Kilo Gateway routes your request intelligently.
+
+### Flexible "Bring Your Own Key" (BYOK)
+Don't want another subscription? No problem. Plug in your existing API keys (from providers like Z.ai or MiniMax) and use Kilo Gateway as your centralized infrastructure. Pay only for the routing, not the tokens.
+
+### Instant Access, No Friction
+Start using the Gateway immediately with no barriers to entry. Use Kilo Gateway automatically inside IDE, CLI, and Cloud, or call it directly from your own apps via API.
+
+## Features for developers
+Everything a production app needs from a model gateway: resilience, a standard integration surface, and visibility into routing decisions.
+
+### Robust Risk Management
+Built-in abuse detection and heuristic checks protect your implementation from anomalous traffic patterns.
+
+### Standardized Integration
+Drop-in compatible with standard AI SDKs (like Vercel AI SDK). Switch providers without rewriting your codebase.
+
+### High Availability
+Our infrastructure handles the routing complexity, load balancing requests between direct providers and gateways like OpenRouter/Vercel to ensure maximum uptime.
+
+### Auto Model Routing
+Route each request to the best model available while keeping routing decisions, spend, and model behavior visible and controllable.
+
+Auto Model
+## Gateway is the model network. Auto Model is the router.
+Kilo Gateway gives Auto Model access to the hosted catalog and routing surface. Kilo routes each task to the best model available while keeping the routing decision, spend, and model behavior visible and controllable.[Learn about Auto Model](/auto-model)
+Best available modelFull routing visibilityManual control
+
+Team & governance
+## Granular controls for teams, not just individuals
+Enterprise provider configuration gives teams a concrete way to turn policy into day-to-day developer defaults. Admins can approve providers, restrict model access, and keep unsupported routes out of the engineering workflow.
+
+[Talk to Enterprise Sales](/contact-sales)[Explore Enterprise](/enterprise)
+
+### Routing Intelligence
+Use Kilo Gateway to route requests across approved models and providers, with fallback paths and orchestration handled centrally.
+
+### Usage Insights
+Track model usage, latency, spend, BYOK activity, and adoption across teams from one place.
+
+### Enterprise Controls
+Approve providers, restrict model access, manage keys, and enforce identity controls so teams stay compliant without losing flexibility.
+
+## Pricing & Access Tiers
+Flexible options to fit your needs, from a free tier to pay-as-you-go and Kilo Pass.
+
+Free
+### Free
+Perfect for getting started
+$0/forever
+
+Access to default free models
+BYOK support
+Basic analytics
+[Get Started Free](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai)
+Pay-As-You-Go
+### Pay-As-You-Go
+For serious developers
+Market rates
+
+All models at market rates
+No markup on BYOK
+Advanced analytics
+Priority support
+Load balancing
+[Start Building](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai)
+Kilo Pass
+### Kilo Pass
+Maximize your AI output per dollar.
+From $19/month
+
+A monthly AI token subscription
+With up to 50% bonus credits included
+Use anywhere: IDE, CLI, Cloud, and direct API access
+Access to 500+ AI models
+[Get Kilo Pass](/pricing/kilo-pass)
+
+## Get started in minutes
+Three steps stand between you and routing production traffic through Kilo Gateway.
+
+Step 1
+### Connect
+Generate your Kilo Gateway key or input your own provider keys.
+Step 2
+### Configure
+Point your Kilo apps or external applications to our Gateway endpoint.
+Step 3
+### Monitor
+Gain insights into your model usage, latency, and costs through our unified dashboard.
+
+## Ready to start building with Kilo Gateway?
+Get your API key in seconds and start routing requests today.
+
+[Try Kilo Code](/api/impact/redirect?target=https%3A%2F%2Fapp.kilo.ai%2Fusers%2Fsign_in)[Get API Key](#direct-api)
+
+Built by Kilo Code
+### "Built by the engineering team at Kilo Code"
+We use this Gateway to power our own high-performance coding tools. The same infrastructure that handles millions of requests for Kilo Code is now available to you.
+
+[API Docs](/docs/gateway)[Status Page](https://status.kilo.ai)[Abuse Policy](/abuse)[Terms of Service](/terms)
+[Join our Discord](https://kilo.codes/discord)[GitHub](https://github.com/kilocode)[Twitter](https://twitter.com/kilocode)
+
+[
+
+Kilo](/)
+
+Community
+
+[Discord](/discord)
+[GitHub](/github)
+[r/kilocode](https://www.reddit.com/r/kilocode/)
+[X](https://kilo.codes/XkKxgG8)
+[LinkedIn](https://kilo.codes/31Yfadd)
+[Bluesky](https://kilo.codes/Zdrmkk7)
+[Instagram](https://kilo.codes/spNJF0y)
+[p/kilocode](https://www.producthunt.com/products/kilocode)
+
+Coding Agents
+
+[Kilo Code](/code)
+[IDE](/install)
+[Desktop](/install)
+[VS Code](/landing/vs-code)
+[JetBrains](/jetbrains)
+[CLI](/cli)
+[Cloud](/cloud)
+[Mobile](/mobile)
+[Code Reviewer](/code-reviewer)
+[Security Agent](/security-agent)
+[Slack](/slack)
+[All Features](/features)
+
+Models
+
+[Leaderboard](/leaderboard)
+[Token Race](/leaderboard/race)
+[Inference](/leaderboard/inference)
+[KiloBench](/kilobench)
+[Providers](/providers)
+[Browse by Lab](/models/by)
+[Local Models](/best-local-llm-for-coding)
+[Open-Weight Models](/open-source-models)
+[Free Coding Models](/landing/free-models)
+[New Open Weights](/new-open-weight-models)
+[Model Freedom](/model-freedom)
+[Compare Models](/models/compare)
+
+Enterprise
+
+[Kilo for Enterprise](/enterprise)
+[Kilo for Teams](/teams)
+[EU Sovereignty](/eu)
+[European AI Rollout](/eu/configurator)
+[Security Overview](/security-and-compliance)
+[Customer Stories](/customers)
+[Contact Sales](/contact-sales)
+[AWS Marketplace](/enterprise-aws)
+
+Inference & Routing
+
+[Gateway](/gateway)
+[Kilo Pass](/pricing/kilo-pass)
+[Auto Model](/auto-model)
+[Inference Options](/inference)
+[Marketplace](/marketplace)
+
+Resources
+
+[Docs](/docs)
+[Blog(opens in new tab)](https://blog.kilo.ai)
+[Support](/support)
+[Articles](/articles)
+[Kilo College(opens in new tab)](https://learn.kilo.ai)
+[YouTube(opens in new tab)](https://www.youtube.com/@Kilo-Code)
+[Changelog(opens in new tab)](https://github.com/Kilo-Org/kilocode/releases)
+[Status(opens in new tab)](https://status.kilo.ai/)
+[Report Abuse](/abuse)
+
+Company
+
+[Careers(opens in new tab)](https://ats.rippling.com/anaconda/jobs/ce25432a-93ac-4018-b701-600866ac3391?st=b46f1c7e-e6ca-4a42-8f49-19d85b50849e)
+[About](/about)
+[Press](/press)
+[Open Source](/open)
+[Events](/events)
+[Kilo League](/league)
+[Hackathons](/hackathons)
+[Affiliate Program](/partners)
+[Agency Partners](/agencies)
+[Responsible Disclosure](/security)
+
+Compare Kilo Code
+
+[All Alternatives](/kilo-code/alternatives)
+[vs Roo Code](/kilo-code/vs/roo-code)
+[vs Cursor](/kilo-code/vs/cursor)
+[vs Devin Desktop (Windsurf)](/kilo-code/vs/windsurf)
+[vs GitHub Copilot](/kilo-code/vs/copilot)
+[vs Claude Code](/kilo-code/vs/claude-code)
+[vs Cline](/kilo-code/vs/cline)
+[vs Tabnine](/kilo-code/vs/tabnine)
+[vs Replit](/kilo-code/vs/replit)
+[vs Lovable](/kilo-code/vs/lovable)
+[vs CodeRabbit](/kilo-code/vs/coderabbit)
+[vs Augment Code](/kilo-code/vs/augment-code)
+[Roo Code Migration](https://kilo.ai/articles/roo-to-kilo-migration-guide)
+[Cursor Migration](https://kilo.ai/docs/getting-started/migrating)
+
+Legal
+
+[Pricing](/pricing)
+[Terms](/terms)
+[Privacy](/privacy)
+[Trust Center(opens in new tab)](https://trust.kilo.ai/)
+
+🐍
+
+Kilo has been acquired by Anaconda[Read the announcement(opens in new tab)](https://www.anaconda.com/blog/anaconda-acquires-kilo-code)
+
+© 2026 Kilo Code, Inc. All rights reserved.
+Made with love in Amsterdam, Berlin, Georgia, Maryland, Serbia, South Africa, California, Texas, and New York.Made with ❤️ in AmsterdamBerlinGeorgiaMarylandSerbiaSouth AfricaCaliforniaTexasNew YorkAmsterdam

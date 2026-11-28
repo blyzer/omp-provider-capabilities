@@ -1,0 +1,12 @@
+HTTP/2 200 
+cache-control: no-cache, no-transform
+content-type: text/event-stream
+date: Sat, 28 Nov 2026 04:29:22 GMT
+referrer-policy: no-referrer
+server: Vercel
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-matched-path: /api/v1/[...path]
+x-vercel-cache: MISS
+x-vercel-id: iad1::sfo1::tsxlx-1795840161966-34ab51e3e348
+

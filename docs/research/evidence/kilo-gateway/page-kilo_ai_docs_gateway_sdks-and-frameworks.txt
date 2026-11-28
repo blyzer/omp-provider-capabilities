@@ -1,0 +1,362 @@
+SDKs & Frameworks
+
+[
+Kilo CodeDOCS](/docs/)
+
+[GitHub](https://kilo.ai/github)[Sign in](https://app.kilo.ai)
+[Get Started](/docs/getting-started)[Code with AI](/docs/code-with-ai)[Customize](/docs/customize)[Collaborate](/docs/collaborate)[Automate](/docs/automate)[Deploy & Secure](/docs/deploy-secure)[Kilo Gateway](/docs/gateway)[Kilo Desktop](/docs/desktop)[Contributing](/docs/contributing)
+
+Contributing
+Help
+
+[Home](/docs/)Get StartedCode with AICustomizeCollaborateAutomateDeploy & SecureAI GatewayKilo DesktopContributing
+AI Gateway
+
+Introduction
+
+[Overview](/docs/gateway)
+[Quickstart](/docs/gateway/quickstart)
+Configuration
+
+[Authentication](/docs/gateway/authentication)
+[Models & Providers](/docs/gateway/models-and-providers)
+Features
+
+[Streaming](/docs/gateway/streaming)
+[Usage & Billing](/docs/gateway/usage-and-billing)
+Reference
+
+[API Reference](/docs/gateway/api-reference)
+[SDKs & Frameworks](/docs/gateway/sdks-and-frameworks)
+
+[Home](/docs/)Get StartedCode with AICustomizeCollaborateAutomateDeploy & SecureAI GatewayKilo DesktopContributing
+AI Gateway
+
+Introduction
+
+[Overview](/docs/gateway)
+[Quickstart](/docs/gateway/quickstart)
+Configuration
+
+[Authentication](/docs/gateway/authentication)
+[Models & Providers](/docs/gateway/models-and-providers)
+Features
+
+[Streaming](/docs/gateway/streaming)
+[Usage & Billing](/docs/gateway/usage-and-billing)
+Reference
+
+[API Reference](/docs/gateway/api-reference)
+[SDKs & Frameworks](/docs/gateway/sdks-and-frameworks)
+
+# SDKs & Frameworks
+The Kilo AI Gateway is OpenAI-compatible, meaning any SDK or framework that works with the OpenAI API can work with the Kilo Gateway by changing the base URL.
+## Vercel AI SDK (Recommended)
+The [Vercel AI SDK](https://ai-sdk.dev) provides a high-level TypeScript interface for building AI applications with streaming, tool calling, and structured output support.
+### Installation
+
+npm install ai @ai-sdk/openai
+
+### Basic usage
+
+import { streamText } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
+
+const kilo = createOpenAI({
+  baseURL: "https://ai-gateway.kilo.ai/api/v1",
+  apiKey: process.env.KILO_API_KEY,
+})
+
+const result = streamText({
+  model: kilo.chat("anthropic/claude-sonnet-4.5"),
+  prompt: "Write a haiku about programming.",
+})
+
+for await (const textPart of result.textStream) {
+  process.stdout.write(textPart)
+}
+
+### With tool calling
+
+import { streamText, tool } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
+import { z } from "zod"
+
+const kilo = createOpenAI({
+  baseURL: "https://ai-gateway.kilo.ai/api/v1",
+  apiKey: process.env.KILO_API_KEY,
+})
+
+const result = streamText({
+  model: kilo.chat("anthropic/claude-sonnet-4.5"),
+  prompt: "What is the weather in San Francisco?",
+  tools: {
+    getWeather: tool({
+      description: "Get the current weather for a location",
+      parameters: z.object({
+        location: z.string().describe("City name"),
+      }),
+      execute: async ({ location }) => {
+        return { temperature: 72, condition: "sunny" }
+      },
+    }),
+  },
+})
+
+for await (const textPart of result.textStream) {
+  process.stdout.write(textPart)
+}
+
+### In a Next.js API route
+
+import { streamText } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
+
+const kilo = createOpenAI({
+  baseURL: "https://ai-gateway.kilo.ai/api/v1",
+  apiKey: process.env.KILO_API_KEY,
+})
+
+export async function POST(request: Request) {
+  const { messages } = await request.json()
+
+  const result = streamText({
+    model: kilo.chat("anthropic/claude-sonnet-4.5"),
+    messages,
+  })
+
+  return result.toDataStreamResponse()
+}
+
+## OpenAI SDK
+The official OpenAI SDKs work with the Kilo Gateway by setting the base URL.
+### TypeScript / JavaScript
+
+npm install openai
+
+import OpenAI from "openai"
+
+const client = new OpenAI({
+  apiKey: process.env.KILO_API_KEY,
+  baseURL: "https://ai-gateway.kilo.ai/api/v1",
+})
+
+// Non-streaming
+const response = await client.chat.completions.create({
+  model: "anthropic/claude-sonnet-4.5",
+  messages: [
+    { role: "system", content: "You are a helpful assistant." },
+    { role: "user", content: "Explain quantum entanglement simply." },
+  ],
+})
+
+console.log(response.choices[0].message.content)
+
+// Streaming
+const stream = await client.chat.completions.create({
+  model: "anthropic/claude-sonnet-4.5",
+  messages: [{ role: "user", content: "Write a poem about the ocean." }],
+  stream: true,
+})
+
+for await (const chunk of stream) {
+  const content = chunk.choices[0]?.delta?.content
+  if (content) process.stdout.write(content)
+}
+
+### Python
+
+pip install openai
+
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("KILO_API_KEY"),
+    base_url="https://ai-gateway.kilo.ai/api/v1",
+)
+
+# Non-streaming
+response = client.chat.completions.create(
+    model="anthropic/claude-sonnet-4.5",
+    messages=[
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "Explain quantum entanglement simply."},
+    ],
+)
+
+print(response.choices[0].message.content)
+
+# Streaming
+stream = client.chat.completions.create(
+    model="anthropic/claude-sonnet-4.5",
+    messages=[
+        {"role": "user", "content": "Write a poem about the ocean."},
+    ],
+    stream=True,
+)
+
+for chunk in stream:
+    content = chunk.choices[0].delta.content
+    if content:
+        print(content, end="", flush=True)
+
+## cURL
+### Non-streaming request
+
+curl -X POST "https://ai-gateway.kilo.ai/api/v1/chat/completions" \
+  -H "Authorization: Bearer $KILO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "anthropic/claude-sonnet-4.5",
+    "messages": [
+      {"role": "user", "content": "What is the capital of France?"}
+    ]
+  }'
+
+### Streaming request
+
+curl -N -X POST "https://ai-gateway.kilo.ai/api/v1/chat/completions" \
+  -H "Authorization: Bearer $KILO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "anthropic/claude-sonnet-4.5",
+    "messages": [
+      {"role": "user", "content": "Write a short story about AI."}
+    ],
+    "stream": true
+  }'
+
+The `-N` flag disables buffering so you see tokens as they arrive.
+## Other languages
+Any HTTP client that can send JSON POST requests and set headers can use the gateway. Here are examples in other languages:
+### Go
+
+package main
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "io"
+    "net/http"
+    "os"
+)
+
+func main() {
+    body := map[string]interface{}{
+        "model": "anthropic/claude-sonnet-4.5",
+        "messages": []map[string]string{
+            {"role": "user", "content": "Why is the sky blue?"},
+        },
+    }
+
+    jsonBody, _ := json.Marshal(body)
+
+    req, _ := http.NewRequest("POST",
+        "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+        bytes.NewBuffer(jsonBody))
+
+    req.Header.Set("Authorization", "Bearer "+os.Getenv("KILO_API_KEY"))
+    req.Header.Set("Content-Type", "application/json")
+
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+
+    respBody, _ := io.ReadAll(resp.Body)
+    fmt.Println(string(respBody))
+}
+
+### Ruby
+
+require 'net/http'
+require 'json'
+
+uri = URI('https://ai-gateway.kilo.ai/api/v1/chat/completions')
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true
+
+request = Net::HTTP::Post.new(uri)
+request['Authorization'] = "Bearer #{ENV['KILO_API_KEY']}"
+request['Content-Type'] = 'application/json'
+request.body = {
+  model: 'anthropic/claude-sonnet-4.5',
+  messages: [
+    { role: 'user', content: 'Why is the sky blue?' }
+  ]
+}.to_json
+
+response = http.request(request)
+result = JSON.parse(response.body)
+puts result['choices'][0]['message']['content']
+
+## Framework integrations
+The Kilo AI Gateway works with any framework that supports OpenAI-compatible APIs:
+
+ | Framework | Integration
+ | [Vercel AI SDK](https://ai-sdk.dev) | Use `createOpenAI` with Kilo base URL
+ | [LangChain](https://langchain.com) | Use `ChatOpenAI` with custom base URL
+ | [LlamaIndex](https://www.llamaindex.ai) | Use OpenAI-compatible configuration
+ | [Haystack](https://haystack.deepset.ai) | Use OpenAI generator with custom URL
+ | [Semantic Kernel](https://learn.microsoft.com/en-us/semantic-kernel/) | Use OpenAI connector with custom endpoint
+ | [Pi](https://pi.dev) | Install the [Kilo provider extension](https://github.com/Kilo-Org/kilo-pi-provider)
+### Pi coding agent
+Use the Kilo-maintained [Pi provider extension](https://github.com/Kilo-Org/kilo-pi-provider) to access Kilo Gateway models from the [Pi coding agent](https://pi.dev).
+
+pi install git:github.com/Kilo-Org/kilo-pi-provider
+
+Run `/login kilo` in Pi to connect your account, or use supported free models without signing in. See the provider repository for organization configuration and model-specific behavior.
+### LangChain example
+
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(
+    model="anthropic/claude-sonnet-4.5",
+    api_key=os.getenv("KILO_API_KEY"),
+    base_url="https://ai-gateway.kilo.ai/api/v1",
+)
+
+response = llm.invoke("Explain photosynthesis in simple terms.")
+print(response.content)
+
+### LangChain.js example
+
+import { ChatOpenAI } from "@langchain/openai"
+
+const model = new ChatOpenAI({
+  modelName: "anthropic/claude-sonnet-4.5",
+  openAIApiKey: process.env.KILO_API_KEY,
+  configuration: {
+    baseURL: "https://ai-gateway.kilo.ai/api/v1",
+  },
+})
+
+const response = await model.invoke("Explain photosynthesis in simple terms.")
+console.log(response.content)
+
+Copy pageOpen markdownEdit page
+Kilo has been acquired by Anaconda. [Read the announcement](https://www.anaconda.com/blog/anaconda-acquires-kilo-code)
+
+Copy page
+
+[Vercel AI SDK (Recommended)](/docs/gateway/sdks-and-frameworks#vercel-ai-sdk-(recommended))
+[Installation](/docs/gateway/sdks-and-frameworks#installation)
+[Basic usage](/docs/gateway/sdks-and-frameworks#basic-usage)
+[With tool calling](/docs/gateway/sdks-and-frameworks#with-tool-calling)
+[In a Next.js API route](/docs/gateway/sdks-and-frameworks#in-a-next.js-api-route)
+[OpenAI SDK](/docs/gateway/sdks-and-frameworks#openai-sdk)
+[TypeScript / JavaScript](/docs/gateway/sdks-and-frameworks#typescript-javascript)
+[Python](/docs/gateway/sdks-and-frameworks#python)
+[cURL](/docs/gateway/sdks-and-frameworks#curl)
+[Non-streaming request](/docs/gateway/sdks-and-frameworks#non-streaming-request)
+[Streaming request](/docs/gateway/sdks-and-frameworks#streaming-request)
+[Other languages](/docs/gateway/sdks-and-frameworks#other-languages)
+[Go](/docs/gateway/sdks-and-frameworks#go)
+[Ruby](/docs/gateway/sdks-and-frameworks#ruby)
+[Framework integrations](/docs/gateway/sdks-and-frameworks#framework-integrations)
+[Pi coding agent](/docs/gateway/sdks-and-frameworks#pi-coding-agent)
+[LangChain example](/docs/gateway/sdks-and-frameworks#langchain-example)
+[LangChain.js example](/docs/gateway/sdks-and-frameworks#langchain.js-example)
