@@ -1,0 +1,19 @@
+HTTP/2 200 
+content-type: text/event-stream
+inference-id: d26f0a30c6670f4a1b25d450acb49a32
+ratelimit-limit: 1
+ratelimit-remaining: 0
+x-ratelimit-remaining-year: 0
+x-ratelimit-limit-year: 1
+ratelimit-reset: 2921500
+cache-control: no-cache
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+x-kong-request-id: db4a7435a906de3c732f0855caf2026b
+date: Sat, 28 Nov 2026 04:28:20 GMT
+server: kong/3.9.5
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-upstream-latency: 32
+x-kong-proxy-latency: 1
+via: 1.1 kong/3.9.5, 1.1 kong/3.9.5
+

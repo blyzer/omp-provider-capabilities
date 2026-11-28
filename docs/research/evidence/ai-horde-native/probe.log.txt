@@ -1,0 +1,30 @@
+# run 2026-11-28T04:32:52Z
+https://aihorde.net/ -> 200 https://aihorde.net/ redirects=0
+https://aihorde.net/ -> 200 https://aihorde.net/ redirects=0
+https://aihorde.net/api/ -> 200 https://aihorde.net/api/ redirects=0
+https://oai.aihorde.net/v1 -> 404 https://oai.aihorde.net/v1 redirects=0
+https://github.com/Haidra-Org/AI-Horde -> 200 https://github.com/Haidra-Org/AI-Horde redirects=0
+https://aihorde.net/faq -> 200 https://aihorde.net/faq/ redirects=1
+https://aihorde.net/terms -> 200 https://aihorde.net/terms/ redirects=1
+https://aihorde.net/privacy -> 200 https://aihorde.net/privacy/ redirects=1
+https://stablehorde.net/ -> 200 https://stablehorde.net/ redirects=0
+# heartbeat
+{"message":"OK","version":"6.0.0","peer_instance_contract_version":"1.0","queue":0,"threads":25,"active_count":0,"db_connection":true}
+
+[HTTP 200]
+# find_user (0000000000)
+{"username": "Anonymous#0", "kudos": -50.0, "trusted": false, "pseudonymous": false, "concurrency": 500, "worker_count": 0}
+# async submit (apikey 0000000000)
+{"id":"c3b1b89a-53e1-43f0-8e16-ec0edd01e6ec","kudos":0.0}
+
+[HTTP 202]
+# status
+{"generations":[{"text":"\n\npong\n\nReply with exactly: PONG\n\nPONG\n\nReply with exactly","seed":0,"gen_metadata":[],"worker_id":"f03c4125-a607-4f8e-b40c-b629fb3f7840","worker_name":"MickSthenoWorker","model":"koboldcpp\/L3-8B-Stheno-v3.2","state":"ok"}],"finished":1,"processing":0,"restarted":0,"waiting":0,"done":true,"faulted":false,"wait_time":0,"queue_position":0,"kudos":3.0,"is_possible":true,"eligible_workers":5,"eligible_worker_threads":11,"might_stall":false}
+
+[HTTP 200]
+# cancel (DELETE)
+{"generations":[{"text":"\n\npong\n\nReply with exactly: PONG\n\nPONG\n\nReply with exactly","seed":0,"gen_metadata":[],"worker_id":"f03c4125-a607-4f8e-b40c-b629fb3f7840","worker_name":"MickSthenoWorker","model":"koboldcpp\/L3-8B-Stheno-v3.2","state":"ok"}],"finished":1,"processing":0,"restarted":0,"waiting":0,"done":true,"faulted":false,"wait_time":0,"queue_position":0,"kudos":3.0,"is_possible":true,"eligible_workers":5,"eligible_worker_threads":11,"might_stall":false}
+
+[HTTP 200]
+# status after DELETE
+{"generations":[{"text":"\n\npong\n\nReply with exactly: PONG\n\nPONG\n\nReply with exactly","seed":0,"gen_metadata":[],"worker_id":"f03c4125-a607-4f8e-b40c-b629fb3f7840","worker_name":"MickSthenoWorker","model":"koboldcpp\/L3-8B-Stheno-v3.2","state":"ok"}],"finished":1,"processing":0,"restarted":0,

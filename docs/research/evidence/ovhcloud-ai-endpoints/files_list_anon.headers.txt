@@ -1,0 +1,12 @@
+HTTP/2 401 
+content-type: text/plain; charset=utf-8
+content-length: 34
+date: Sat, 28 Nov 2026 04:28:35 GMT
+server: kong/3.9.5
+access-control-allow-origin: *
+access-control-expose-headers: ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after
+x-kong-upstream-latency: 11
+x-kong-proxy-latency: 1
+via: 1.1 kong/3.9.5
+x-kong-request-id: 8d9f8030d7ae775fa78e4c12321c401c
+

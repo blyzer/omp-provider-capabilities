@@ -1,0 +1,45 @@
+HTTP/2 301 
+server: GitHub.com
+content-type: text/html
+location: https://mvalentsev.github.io/awesome-free-ai-coding/providers/ovh-ai-endpoints/
+access-control-allow-origin: *
+expires: Sat, 28 Nov 2026 04:39:15 GMT
+cache-control: max-age=600
+x-proxy-cache: MISS
+x-github-request-id: 462C:367F0B:1B2CE57:1B621F7:6B0A589B
+x-github-edge-region: fra
+accept-ranges: bytes
+age: 0
+date: Sat, 28 Nov 2026 04:29:15 GMT
+via: 1.1 varnish
+x-served-by: cache-ams-eham8680061-AMS
+x-cache: MISS
+x-cache-hits: 0
+x-timer: S1795840155.054116,VS0,VE118
+vary: Accept-Encoding
+x-fastly-request-id: 88129948183be03e43e210ca8235af601a0e3f78
+content-length: 162
+
+HTTP/2 200 
+server: GitHub.com
+content-type: text/html; charset=utf-8
+last-modified: Fri, 27 Nov 2026 16:29:35 GMT
+access-control-allow-origin: *
+etag: "6b09afef-37f4"
+expires: Sat, 28 Nov 2026 04:39:15 GMT
+cache-control: max-age=600
+x-proxy-cache: MISS
+x-github-request-id: DBA8:5151D:1C0ACBA:1C403D9:6B0A589B
+x-github-edge-region: fra
+accept-ranges: bytes
+age: 0
+date: Sat, 28 Nov 2026 04:29:15 GMT
+via: 1.1 varnish
+x-served-by: cache-ams-eham8680061-AMS
+x-cache: MISS
+x-cache-hits: 0
+x-timer: S1795840155.329685,VS0,VE120
+vary: Accept-Encoding
+x-fastly-request-id: 586ac53e767d13af7a5690953eb21f5aa1310494
+content-length: 14324
+

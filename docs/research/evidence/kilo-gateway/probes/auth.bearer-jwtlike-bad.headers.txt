@@ -1,0 +1,13 @@
+HTTP/2 401 
+cache-control: public, max-age=0, must-revalidate
+content-type: application/json
+date: Sat, 28 Nov 2026 04:28:55 GMT
+referrer-policy: no-referrer
+server: Vercel
+strict-transport-security: max-age=31536000; includeSubDomains
+www-authenticate: Bearer error="invalid_token"
+x-content-type-options: nosniff
+x-matched-path: /api/v1/[...path]
+x-vercel-cache: MISS
+x-vercel-id: iad1::sfo1::jqp8w-1795840135616-182158e4ed85
+

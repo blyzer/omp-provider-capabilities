@@ -1,0 +1,134 @@
+# run 2026-11-28T04:36:25Z; curl 8.7.1
+# no header codestral-latest
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"codestral-latest\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0}"
+-> 200 0.677538
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:36:44 GMT
+content-type: application/json
+content-length: 427
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+x-content-type-options: nosniff
+mistral-correlation-id: 01a22070-f960-7e95-a286-86515009776c
+x-kong-request-id: 01a22070-f960-7e95-a286-86515009776c
+x-max-retry-attempts-reached: false
+x-envoy-upstream-service-time: 132
+access-control-allow-origin: *
+x-kong-upstream-latency: 133
+x-kong-proxy-latency: 24
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+cf-cache-status: DYNAMIC
+x-request-id
+{"id":"chatcmpl_a9efb0d918f940fd86620b4a6fd33e2a","created":1795840604,"model":"codestral-latest","usage":{"prompt_tokens":9,"total_tokens":12,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0},"service_tier":"standard"},"object":"chat.completion","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","tool_calls":null,"content":"pong"}}]}
+
+# Bearer unused codestral-latest
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -H "Authorization: Bearer unused" -d "{\"model\": \"codestral-latest\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0}"
+-> 200 0.364670
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:36:47 GMT
+content-type: application/json
+content-length: 427
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+x-content-type-options: nosniff
+mistral-correlation-id: 01a22070-f960-7e95-a286-86515009776c
+x-kong-request-id: 01a22070-f960-7e95-a286-86515009776c
+x-max-retry-attempts-reached: false
+x-envoy-upstream-service-time: 132
+access-control-allow-origin: *
+x-kong-upstream-latency: 133
+x-kong-proxy-latency: 24
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+cf-cache-status: DYNAMIC
+x-request-id
+{"id":"chatcmpl_a9efb0d918f940fd86620b4a6fd33e2a","created":1795840604,"model":"codestral-latest","usage":{"prompt_tokens":9,"total_tokens":12,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0},"service_tier":"standard"},"object":"chat.completion","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","tool_calls":null,"content":"pong"}}]}
+
+# no header gpt-oss:20b
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"gpt-oss:20b\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0}"
+-> 200 1.201254
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:36:50 GMT
+content-type: application/json
+content-length: 498
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+x-build-commit: 08a0ceba927695a645f1eba6ecef9eded803debb
+x-build-time: 2026-11-25T15:43:37-04:00
+x-frame-options: DENY
+x-request-id: dc4ea8f28b147223283a473c81d253b1
+x-cloud-trace-context: efbcf5ec8edb77cc20eb7bd977b29814/14825493348441936945
+traceparent: 00-efbcf5ec8edb77cc20eb7bd977b29814-cdbebba6cdcc5431-00
+via: 1.1 google
+alt-svc: h3=":443"; ma=86400
+x-llm-gateway-cache: MISS
+vary: Origin
+cf-cache-status: D
+{"id":"chatcmpl_cfb001ded94c4e2d910890155ec9edf4","object":"chat.completion","created":1795840610,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"pong","reasoning":"The user says: \"Reply with exactly: pong\". So we must output exactly \"pong\". No extra spaces, no quotes. Just pong."},"finish_reason":"stop"}],"usage":{"prompt_tokens":72,"completion_tokens":40,"total_tokens":112,"prompt_tokens_details":{"cached_tokens":66}}}
+
+# stream no header gpt-oss:20b
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"gpt-oss:20b\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0, \"stream\": true}"
+-> 200 1.289538
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:36:53 GMT
+content-type: text/event-stream
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+x-build-commit: 08a0ceba927695a645f1eba6ecef9eded803debb
+x-build-time: 2026-11-25T15:43:37-04:00
+x-frame-options: DENY
+x-request-id: 6dab6a026a52ace98e5c29ef7d0eb756
+x-cloud-trace-context: cf767ac7b0fcea3d20eb7bd977b29a4d/12471668538633075184
+traceparent: 00-cf767ac7b0fcea3d20eb7bd977b29a4d-ad14447549a3b9f0-00
+via: 1.1 google
+alt-svc: h3=":443"; ma=86400
+x-llm-gateway-cache: MISS
+vary: Origin
+cf-cache-status: DYNAMIC
+report-to: {
+data: {"id":"chatcmpl_6284ed32095e4f8398669f739115bd64","object":"chat.completion.chunk","created":1795840613,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"role":"assistant","content":"","reasoning":"The"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl_6284ed32095e4f8398669f739115bd64","object":"chat.completion.chunk","created":1795840613,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"content":"","reasoning":" user"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl_6284ed32095e4f8398669f739115bd64","object":"chat.completion.chunk","created":1795840613,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"content":"","reasoning":" says"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl_6284ed32095e4f8398669f739115bd64","object":"chat.completion.chunk","created":1795840613,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"content":"","reasoning":":"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl_6284ed32095e4f8398669f739115bd64","object":"chat.completion.chunk","created":1795840613,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","c
+
+# no header pro model Qwen3.8-Flash
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"Qwen3.8-Flash\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0}"
+-> 401 0.505174
+HTTP/2 401 
+date: Sat, 28 Nov 2026 04:36:56 GMT
+content-type: application/json
+content-length: 108
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+vary: Origin
+x-request-id: 69e253378a30421e42753b9ec71c1924
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=HwpPcgyERbXniHDG2Md9nBo0NpElelRnhgAtUP8i%2BeqYBegKPd3aQw3PKSn3x65N8wZwwfhjYghR1hArFnJu%2BIAhsefolspe6HVGDQcOPRNMvJP7JBIDZ5edoW%2FFOQ%3D%3D"}]}
+cf-ray: a616acac3bac86d7-MIA
+alt-svc: h3=":443"; ma=86400
+
+
+{"error":{"message":"Missing API key.","type":"authentication_error","param":null,"code":"missing_api_key"}}
+
+# no header XiaomiMiMo/MiMo-V2.6-Pro (tier none)
+curl -sS -m 60 -D /tmp/h.txt -o /tmp/b.txt -w '%{http_code} %{time_total}' -X POST https://api.llm7.io/v1/chat/completions -H 'Content-Type: application/json' -d "{\"model\": \"XiaomiMiMo/MiMo-V2.6-Pro\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly: pong\"}], \"max_tokens\": 48, \"temperature\": 0}"
+-> 401 0.441816
+HTTP/2 401 
+date: Sat, 28 Nov 2026 04:36:59 GMT
+content-type: application/json
+content-length: 108
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+vary: Origin
+x-request-id: 4eaafe57c777c17402f8cde4e945b11e
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=wmKduUv9rXKS2Dy5KWyTsZ2L21%2BsFyJsDhluE28rtDJKzQVLbN5uu86Fgx%2FvHcVCQCQo1IFkZwkeT1gxmD2ShVxNxiKqoyAUd5%2BqzHfTOr4yP6Xq594cZf6fIuX9qg%3D%3D"}]}
+cf-ray: a616acbbb899fc81-MIA
+alt-svc: h3=":443"; ma=86400
+
+
+{"error":{"message":"Missing API key.","type":"authentication_error","param":null,"code":"missing_api_key"}}
