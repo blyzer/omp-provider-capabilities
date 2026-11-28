@@ -1,0 +1,1 @@
+{"error":{"message":"The Authorization header must be 'Bearer <AI Horde API key>'; omit it to use the anonymous key.","type":"authentication_error","param":null,"code":"InvalidAuthorizationHeader","metadata":{}}}

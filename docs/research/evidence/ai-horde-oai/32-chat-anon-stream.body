@@ -1,0 +1,4 @@
+data: {"id": "chatcmpl-9dfb3fd3-2706-407b-89ac-925007d05ffb", "object": "chat.completion.chunk", "created": 1795840167, "model": "koboldcpp/Llama-3.2-3B-Instruct", "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": null, "native_finish_reason": null, "logprobs": null}], "system_fingerprint": "fp_e45697a734"}
+
+data: {"id": "chatcmpl-9dfb3fd3-2706-407b-89ac-925007d05ffb", "object": "chat.completion.chunk", "created": 1795840167, "model": "koboldcpp/Llama-3.2-3B-Instruct", "choices": [{"index": 0, "delta": {"content": "ok"}, "finish_reason": null, "native_finish_reason": null, "logprobs": null}], "system_fingerprint": "fp_e45697a734"}
+

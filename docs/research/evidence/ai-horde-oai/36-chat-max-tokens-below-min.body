@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid 'max_tokens': the AI Horde refuses a token limit below 16, the minimum generation length of its native text API, rather than raising it, but got 8 instead.","type":"invalid_request_error","param":"max_tokens","code":"UnsupportedChatParameter","metadata":{}}}

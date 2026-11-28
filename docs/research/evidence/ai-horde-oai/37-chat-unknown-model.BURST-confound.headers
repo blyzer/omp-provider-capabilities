@@ -1,0 +1,12 @@
+HTTP/1.1 429 Too Many Requests
+date: Sat, 28 Nov 2026 04:28:58 GMT
+server: uvicorn
+retry-after: 1
+x-ratelimit-limit: 2
+x-ratelimit-remaining: 0
+x-ratelimit-reset: 1795840141
+content-length: 135
+content-type: application/json
+vary: Origin
+x-cache-status: MISS
+
