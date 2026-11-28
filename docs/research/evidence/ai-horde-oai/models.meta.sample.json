@@ -1,0 +1,113 @@
+[
+ {
+  "id": "koboldcpp/L3-8B-Stheno-v3.2-Q5_K_M",
+  "object": "model",
+  "created": 1782454248,
+  "owned_by": "aihorde",
+  "context_length": 16384,
+  "architecture": {
+   "modality": "text->text",
+   "input_modalities": [
+    "text"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  },
+  "top_provider": {
+   "context_length": 16384,
+   "max_completion_tokens": 1024
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "top_p",
+   "stop",
+   "seed",
+   "presence_penalty",
+   "reasoning_effort",
+   "tools",
+   "parallel_tool_calls",
+   "response_format"
+  ],
+  "x_horde": {
+   "workers": 1,
+   "queued": 0.0
+  }
+ },
+ {
+  "id": "koboldcpp/Ling-3.0-tiny-Q4_K_M",
+  "object": "model",
+  "created": 1795833662,
+  "owned_by": "aihorde",
+  "context_length": 16384,
+  "architecture": {
+   "modality": "text->text",
+   "input_modalities": [
+    "text"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  },
+  "top_provider": {
+   "context_length": 16384,
+   "max_completion_tokens": 512
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "top_p",
+   "stop",
+   "seed",
+   "presence_penalty",
+   "reasoning_effort",
+   "tools",
+   "parallel_tool_calls",
+   "response_format"
+  ],
+  "x_horde": {
+   "workers": 1,
+   "queued": 0.0
+  }
+ },
+ {
+  "id": "Qwen/Qwen3.8-Flash-Next",
+  "object": "model",
+  "created": 1795004300,
+  "owned_by": "aihorde",
+  "context_length": 65536,
+  "architecture": {
+   "modality": "text+image->text",
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  },
+  "top_provider": {
+   "context_length": 65536,
+   "max_completion_tokens": 2048
+  },
+  "supported_parameters": [
+   "max_tokens",
+   "temperature",
+   "top_p",
+   "stop",
+   "seed",
+   "frequency_penalty",
+   "presence_penalty",
+   "reasoning_effort",
+   "tools",
+   "parallel_tool_calls",
+   "tool_choice",
+   "response_format"
+  ],
+  "x_horde": {
+   "workers": 1,
+   "queued": 220.0
+  }
+ }
+]
