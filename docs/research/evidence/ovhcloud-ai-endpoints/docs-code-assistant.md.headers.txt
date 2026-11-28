@@ -1,0 +1,20 @@
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:24:56 GMT
+content-type: text/markdown; charset=utf-8
+content-length: 4974
+vary: Accept-Encoding
+etag: "6b09a4a7-136e"
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+access-control-allow-origin: *
+x-toujours-debout-location: BHS
+x-toujours-debout-branch: B
+cache-control: public,stale-while-revalidate=90,max-age=90
+x-iplb-request-id: 33515B91:9E08_C063418B:01BB_6B0A5796_1BB137:24573
+accept-ranges: bytes
+x-cdn-pop: vin
+x-cdn-pop-ip: 51.81.91.128/27
+x-cdn-request-id: 84697025
+x-cacheable: Cacheable: miss
+

@@ -1,0 +1,30 @@
+HTTP/1.1 302 Found
+Access-Control-Allow-Headers: Content-Type, X-Challenge-Payload, X-Challenge-Response, Authorization, x-csrf-token
+Access-Control-Allow-Methods: GET
+Access-Control-Allow-Origin: *
+Access-Control-Max-Age: 60
+Cache-Control: no-cache, no-store
+Connection: keep-alive
+Content-Length: 163
+Content-Type: text/html; charset=utf-8
+Date: Sat, 28 Nov 2026 04:25:53 GMT
+Location: https://storage.gra.cloud.ovh.net/v1/AUTH_325716a587c64897acbef9a4a4726e38/contracts/85e9214-Conditions_particulieres_OVH_Stack-ALL-27.0.pdf
+Vary: Accept-Encoding
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+X-Ovh-Queryid: EU.ovhapis.6b0a57d1.7611222085908c257d6446ecff681684
+X-Xss-Protection: 1; mode=block
+
+HTTP/2 200 
+content-type: application/pdf
+etag: af8dcaef24c18af5fb5126bf51bbbbe0
+last-modified: Wed, 18 Nov 2026 17:36:30 GMT
+x-timestamp: 1795023389.68411
+accept-ranges: bytes
+content-length: 672479
+x-trans-id: txb0e9957ade6740cf9bea8-006b0a57d2
+x-openstack-request-id: txb0e9957ade6740cf9bea8-006b0a57d2
+date: Sat, 28 Nov 2026 04:25:54 GMT
+x-iplb-request-id: BA963763:F523_3626E64B:01BB_6B0A57D2_3626E850:8F5A1
+x-iplb-instance: 55973
+

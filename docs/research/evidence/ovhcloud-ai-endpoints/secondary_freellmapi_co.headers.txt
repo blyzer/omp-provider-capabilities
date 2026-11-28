@@ -1,0 +1,21 @@
+HTTP/2 103 
+link: <https://fonts.googleapis.com>; rel=preconnect
+
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:29:17 GMT
+content-type: text/html; charset=utf-8
+x-frame-options: DENY
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=GFw3jZf5TzvnpJKSR6Kxrw2bZB4oxBnvNa%2BeTnYcl8zveiZ3p0eyJ3RYI31aTtROPQGqIQMQ3rc2xs7EGAL2L1m4lEG8qBYfuUITRXAFmlz7A82f8bSOwul9dsoKBSeM"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.planintel.ie https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://analytics.neu.so https://errors.neu.so 'self' https://api.freellmapi.co https://analytics.planintel.ie https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+server: cloudflare
+cf-cache-status: DYNAMIC
+cf-ray: a616a175e80350d1-MIA
+alt-svc: h3=":443"; ma=86400
+

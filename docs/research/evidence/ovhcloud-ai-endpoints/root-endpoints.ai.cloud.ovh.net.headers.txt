@@ -1,0 +1,26 @@
+HTTP/2 301 
+date: Sat, 28 Nov 2026 04:25:40 GMT
+location: https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/
+content-length: 11
+x-kong-response-latency: 0
+server: kong/3.9.5
+x-kong-request-id: 77cf597edc53c65de0d8057364bfa92e
+
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:25:41 GMT
+content-type: text/html; charset=utf-8
+vary: Accept-Encoding
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+access-control-allow-origin: *
+x-toujours-debout-location: BHS
+x-toujours-debout-branch: B
+cache-control: public,stale-while-revalidate=90,max-age=90
+x-iplb-request-id: 33515B90:8D36_C063418B:01BB_6B0A57C2_1B9292:704A5
+accept-ranges: bytes
+x-cdn-pop: vin
+x-cdn-pop-ip: 51.81.91.128/27
+x-cdn-request-id: 273756467
+x-cacheable: Cacheable: miss
+
