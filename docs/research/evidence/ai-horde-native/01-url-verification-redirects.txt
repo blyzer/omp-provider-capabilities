@@ -1,0 +1,172 @@
+### https://aihorde.net/
+hops=0 final_code=200 final_url=https://aihorde.net/ ctype=text/html size=686921 time=0.799207s
+--- headers per hop (GET, no body)
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:35 GMT
+content-type: text/html
+server: cloudflare
+x-cache-status: HIT
+cf-ray: a616991bb8bb1afb-MIA
+
+### https://aihorde.net/api/
+hops=0 final_code=200 final_url=https://aihorde.net/api/ ctype=text/html; charset=utf-8 size=3814 time=0.257477s
+--- headers per hop (GET, no body)
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:36 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, apikey, Client-Agent, X-Fields, X-Forwarded-For, Proxied-For, Proxy-Authorization
+access-control-allow-methods: POST, GET, OPTIONS, PUT, DELETE, PATCH
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+retry-after: 60
+server: cloudflare
+x-ratelimit-limit: 90
+x-ratelimit-remaining: 88
+x-ratelimit-reset: 1795839877
+x-cache-status: MISS
+cf-ray: a6169921bad4ade9-MIA
+
+### https://aihorde.net/api
+hops=1 final_code=200 final_url=https://aihorde.net/api/ ctype=text/html; charset=utf-8 size=3814 time=0.554651s
+--- headers per hop (GET, no body)
+HTTP/2 301 
+date: Sat, 28 Nov 2026 04:23:37 GMT
+location: /api/
+server: cloudflare
+cf-ray: a6169927c9279fe7-MIA
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:37 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, apikey, Client-Agent, X-Fields, X-Forwarded-For, Proxied-For, Proxy-Authorization
+access-control-allow-methods: POST, GET, OPTIONS, PUT, DELETE, PATCH
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+retry-after: 59
+server: cloudflare
+x-ratelimit-limit: 90
+x-ratelimit-remaining: 86
+x-ratelimit-reset: 1795839877
+x-cache-status: MISS
+cf-ray: a6169928ed669fe7-MIA
+
+### https://oai.aihorde.net/v1
+hops=0 final_code=404 final_url=https://oai.aihorde.net/v1 ctype=application/json size=22 time=0.620895s
+--- headers per hop (GET, no body)
+HTTP/1.1 404 Not Found
+date: Sat, 28 Nov 2026 04:23:37 GMT
+server: uvicorn
+content-type: application/json
+x-cache-status: MISS
+
+### https://oai.aihorde.net/
+hops=1 final_code=200 final_url=https://oai.aihorde.net/docs ctype=text/html; charset=utf-8 size=1031 time=0.814059s
+--- headers per hop (GET, no body)
+HTTP/1.1 302 Found
+location: /docs
+HTTP/1.1 200 OK
+date: Sat, 28 Nov 2026 04:23:39 GMT
+server: uvicorn
+content-type: text/html; charset=utf-8
+x-cache-status: MISS
+
+### https://oai.aihorde.net/v1/models
+hops=0 final_code=200 final_url=https://oai.aihorde.net/v1/models ctype=application/json size=6467 time=0.558253s
+--- headers per hop (GET, no body)
+HTTP/1.1 200 OK
+date: Sat, 28 Nov 2026 04:23:40 GMT
+server: uvicorn
+content-type: application/json
+x-cache-status: MISS
+
+### https://github.com/Haidra-Org/AI-Horde
+hops=0 final_code=200 final_url=https://github.com/Haidra-Org/AI-Horde ctype=text/html; charset=utf-8 size=393582 time=1.014160s
+--- headers per hop (GET, no body)
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:42 GMT
+content-type: text/html; charset=utf-8
+strict-transport-security: max-age=31536000; includeSubdomains; preload
+x-frame-options: deny
+x-content-type-options: nosniff
+x-xss-protection: 0
+server: github.com
+x-github-request-id: F457:66727:6C1AE:88295:6B0A574E
+x-github-edge-region: iad
+
+### https://ai horde.net/
+curl: (3) URL rejected: Malformed input to a URL function
+hops=0 final_code=000 final_url=https://ai horde.net/ ctype= size=0 time=0.000000s
+--- headers per hop (GET, no body)
+
+### https://aihorde.net/faq
+hops=1 final_code=200 final_url=https://aihorde.net/faq/ ctype=text/html size=686366 time=0.785604s
+--- headers per hop (GET, no body)
+HTTP/2 301 
+date: Sat, 28 Nov 2026 04:23:44 GMT
+location: /faq/
+server: cloudflare
+cf-ray: a6169955ac445c82-MIA
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:44 GMT
+content-type: text/html
+server: cloudflare
+x-cache-status: HIT
+cf-ray: a6169956bc8b5c82-MIA
+
+### https://aihorde.net/tos
+hops=0 final_code=404 final_url=https://aihorde.net/tos ctype=text/html; charset=utf-8 size=207 time=0.321783s
+--- headers per hop (GET, no body)
+HTTP/2 404 
+date: Sat, 28 Nov 2026 04:23:45 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, apikey, Client-Agent, X-Fields, X-Forwarded-For, Proxied-For, Proxy-Authorization
+access-control-allow-methods: POST, GET, OPTIONS, PUT, DELETE, PATCH
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+server: cloudflare
+x-cache-status: MISS
+cf-ray: a616995d9d8164ac-MIA
+
+### https://aihorde.net/terms
+hops=1 final_code=200 final_url=https://aihorde.net/terms/ ctype=text/html size=575409 time=0.785990s
+--- headers per hop (GET, no body)
+HTTP/2 301 
+date: Sat, 28 Nov 2026 04:23:46 GMT
+location: /terms/
+server: cloudflare
+cf-ray: a616996589407432-MIA
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:47 GMT
+content-type: text/html
+server: cloudflare
+x-cache-status: HIT
+cf-ray: a6169966aa597432-MIA
+
+### https://aihorde.net/privacy
+hops=1 final_code=200 final_url=https://aihorde.net/privacy/ ctype=text/html size=574680 time=0.860825s
+--- headers per hop (GET, no body)
+HTTP/2 301 
+date: Sat, 28 Nov 2026 04:23:48 GMT
+location: /privacy/
+server: cloudflare
+cf-ray: a61699708a66c53a-MIA
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:48 GMT
+content-type: text/html
+server: cloudflare
+x-cache-status: HIT
+cf-ray: a61699718dc2c53a-MIA
+
+### https://aihorde.net/api/v2/status/heartbeat
+hops=0 final_code=200 final_url=https://aihorde.net/api/v2/status/heartbeat ctype=application/json; charset=utf-8 size=135 time=0.359375s
+--- headers per hop (GET, no body)
+HTTP/2 200 
+date: Sat, 28 Nov 2026 04:23:49 GMT
+content-type: application/json; charset=utf-8
+access-control-allow-headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, apikey, Client-Agent, X-Fields, X-Forwarded-For, Proxied-For, Proxy-Authorization
+access-control-allow-methods: POST, GET, OPTIONS, PUT, DELETE, PATCH
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+server: cloudflare
+x-cache-status: MISS
+cf-ray: a61699781b1533e0-MIA
+
