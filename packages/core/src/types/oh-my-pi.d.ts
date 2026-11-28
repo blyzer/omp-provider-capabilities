@@ -200,10 +200,57 @@ declare module "@oh-my-pi/pi-coding-agent" {
       },
     ): void;
 
+    /** Register or take over a provider (OMPv1 `ExtensionAPI.registerProvider`, types.ts:2407). */
+    registerProvider(name: string, config: ProviderConfig): void;
+    /** Remove an extension-registered provider and restore overridden built-ins (types.ts:2415). */
+    unregisterProvider(name: string): void;
+
     appendEntry<T>(type: string, data: T): void;
     setActiveTools(tools: string[]): Promise<void>;
     getAllTools(): Array<{ name: string }>;
     getActiveTools(): string[];
+  }
+
+  // --- Provider registration (typed subset; mirrors OMPv1 packages/coding-agent/src/extensibility/extensions/types.ts
+  //     `ProviderConfig` (:2433) and `ProviderModelConfig` (:2483) at can1357/oh-my-pi@c9730fdb62) ---
+
+  export interface ProviderModelConfig {
+    id: string;
+    name: string;
+    api?: string;
+    kind?: string;
+    reasoning?: boolean;
+    thinking?: unknown;
+    input: ("text" | "image")[];
+    cost: { input: number; output: number; cacheRead: number; cacheWrite: number };
+    premiumMultiplier?: number;
+    contextWindow: number;
+    maxContextWindow?: number;
+    maxTokens: number;
+    preferWebsockets?: boolean;
+    headers?: Record<string, string>;
+    compat?: Record<string, unknown>;
+  }
+
+  export interface ProviderConfig {
+    baseUrl?: string;
+    /** API key or environment variable name (never a stored secret). */
+    apiKey?: string;
+    api?: string;
+    headers?: Record<string, string>;
+    authHeader?: boolean;
+    models?: ProviderModelConfig[];
+    streamSimple?: (model: unknown, context: unknown, options?: unknown) => unknown;
+    usage?: unknown;
+    oauth?: {
+      name: string;
+      login(callbacks: unknown): Promise<OAuthCredentials | string>;
+      refreshToken?(credentials: OAuthCredentials): Promise<OAuthCredentials>;
+      getApiKey?(credentials: OAuthCredentials): string;
+      modifyModels?(models: unknown[], credentials: OAuthCredentials): unknown[];
+    };
+    fetchDynamicModels?: (apiKey: string | undefined) => Promise<readonly ProviderModelConfig[]>;
+    rules?: Record<string, unknown>;
   }
 
   // Re-export commonly used types
