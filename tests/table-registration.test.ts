@@ -86,6 +86,19 @@ describe("createTableRegistrar: registration contract", () => {
     expect(h.messages).toEqual(["Prompts go to volunteers."]);
   });
 
+  test("re-enabling in the same session does not repeat the notice", () => {
+    let enabled = true;
+    const h = harness({ isEnabled: () => enabled });
+    const reg = createTableRegistrar(h.pi, [row({ weakerPrivacy: true, optIn: { notice: "Careful." } })], h.host);
+    reg.sync();
+    enabled = false;
+    reg.sync();
+    enabled = true;
+    reg.sync();
+    expect(h.calls).toEqual(["register:demo-free", "unregister:demo-free", "register:demo-free"]);
+    expect(h.messages).toEqual(["Careful."]);
+  });
+
   test("a weaker-privacy row without an opt-in is invalid and never registered", () => {
     const h = harness();
     const out = createTableRegistrar(h.pi, [row({ weakerPrivacy: true })], h.host).sync();

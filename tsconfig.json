@@ -26,6 +26,7 @@
       "@omp-provider-capabilities/opencode-harness": ["./packages/opencode-harness/src"],
       "@omp-provider-capabilities/grok-build": ["./packages/grok-build/src"],
       "@omp-provider-capabilities/dsh": ["./packages/dsh/src"],
+      "@omp-provider-capabilities/anonymous-providers": ["./packages/anonymous-providers/src"],
       "@omp-provider-capabilities/kimi-code": ["./packages/kimi-code/src"],
       "@omp-provider-capabilities/kiro-harness": ["./packages/kiro-harness/src"],
       "@omp-provider-capabilities/kilo-code": ["./packages/kilo-code/src"],

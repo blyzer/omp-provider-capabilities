@@ -90,10 +90,6 @@ export function connectionKey(baseUrl: string | undefined, api: string | undefin
 	return `${api ?? ""}|${url.protocol}//${url.host.toLowerCase()}${path}`;
 }
 
-function isLoopback(host: string): boolean {
-	return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
-}
-
 function validate(row: ProviderRow): string | undefined {
 	if (!ID_PATTERN.test(row.id)) return `id "${row.id}" must be lower-case letters, digits and hyphens`;
 	let url: URL;
@@ -102,7 +98,8 @@ function validate(row: ProviderRow): string | undefined {
 	} catch {
 		return `baseUrl "${row.baseUrl}" is not a URL`;
 	}
-	if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback(url.hostname))) {
+	const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+	if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) {
 		return `baseUrl must use https (got ${url.protocol})`;
 	}
 	if (row.weakerPrivacy && !row.optIn) {
