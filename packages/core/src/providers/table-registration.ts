@@ -70,10 +70,136 @@ export interface TableRegistrar {
 	dispose(): void;
 }
 
+const DEFAULT_DISCOVERY_TIMEOUT_MS = 10_000;
+const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+/**
+ * Normalized connection key: scheme and host in lower case, no default port,
+ * no query or fragment, no trailing slash. Two providers with the same key and
+ * the same `api` reach the same upstream.
+ */
+export function connectionKey(baseUrl: string | undefined, api: string | undefined): string | undefined {
+	if (!baseUrl) return undefined;
+	let url: URL;
+	try {
+		url = new URL(baseUrl);
+	} catch {
+		return undefined;
+	}
+	const path = url.pathname.replace(/\/+$/, "");
+	return `${api ?? ""}|${url.protocol}//${url.host.toLowerCase()}${path}`;
+}
+
+function isLoopback(host: string): boolean {
+	return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+function validate(row: ProviderRow): string | undefined {
+	if (!ID_PATTERN.test(row.id)) return `id "${row.id}" must be lower-case letters, digits and hyphens`;
+	let url: URL;
+	try {
+		url = new URL(row.baseUrl);
+	} catch {
+		return `baseUrl "${row.baseUrl}" is not a URL`;
+	}
+	if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback(url.hostname))) {
+		return `baseUrl must use https (got ${url.protocol})`;
+	}
+	if (row.weakerPrivacy && !row.optIn) {
+		return "a weaker-privacy row needs an explicit opt-in";
+	}
+	if (!row.apiKey) return "apiKey must name a documented public sentinel or an environment variable";
+	if (!row.models?.length && !row.discovery) return "a row needs static models or a discovery endpoint";
+	return undefined;
+}
+
+async function discover(row: ProviderRow, apiKey: string | undefined, fetchImpl: typeof fetch) {
+	const discovery = row.discovery!;
+	const url = row.baseUrl.replace(/\/+$/, "") + discovery.path;
+	const headers = new Headers({ accept: "application/json" });
+	if (discovery.sendAuthorization && apiKey) headers.set("authorization", `Bearer ${apiKey}`);
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), discovery.timeoutMs ?? DEFAULT_DISCOVERY_TIMEOUT_MS);
+	try {
+		const response = await fetchImpl(url, { headers, signal: controller.signal });
+		if (!response.ok) throw new Error(`${row.id}: model listing answered HTTP ${response.status}`);
+		let body: unknown;
+		try {
+			body = await response.json();
+		} catch {
+			throw new Error(`${row.id}: model listing is not JSON`);
+		}
+		const entries = (body as { data?: unknown })?.data;
+		if (!Array.isArray(entries)) throw new Error(`${row.id}: model listing has no "data" array`);
+		return entries.map((entry) => discovery.select(entry)).filter((m): m is ProviderModelConfig => m !== undefined);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+function toConfig(row: ProviderRow, fetchImpl: typeof fetch): ProviderConfig {
+	const config: ProviderConfig = { baseUrl: row.baseUrl, api: row.api, apiKey: row.apiKey };
+	if (row.models?.length) config.models = row.models;
+	if (row.discovery) {
+		// No static models unless the row asks for them: a live list is authoritative,
+		// and a stale static fallback would bring back ids the provider has dropped.
+		config.fetchDynamicModels = (apiKey) => discover(row, apiKey, fetchImpl);
+	}
+	return config;
+}
+
 export function createTableRegistrar(
-	_pi: { registerProvider(name: string, config: ProviderConfig): void; unregisterProvider(name: string): void },
-	_rows: readonly ProviderRow[],
-	_host: RegistrarHost,
+	pi: { registerProvider(name: string, config: ProviderConfig): void; unregisterProvider(name: string): void },
+	rows: readonly ProviderRow[],
+	host: RegistrarHost,
 ): TableRegistrar {
-	throw new Error("not implemented");
+	/** Providers this registrar registered, so it never touches any other. */
+	const owned = new Map<string, string>();
+	const noticed = new Set<string>();
+
+	const unregister = (id: string): boolean => {
+		if (!owned.has(id)) return false;
+		pi.unregisterProvider(id);
+		owned.delete(id);
+		return true;
+	};
+
+	return {
+		sync() {
+			const existing = host.existing();
+			return rows.map((row): RowOutcome => {
+				const id = row.id;
+				const problem = validate(row);
+				if (problem) {
+					unregister(id);
+					return { id, status: "invalid", reason: problem };
+				}
+				if (row.blocked) {
+					unregister(id);
+					return { id, status: "blocked", reason: row.blocked };
+				}
+				if (!host.isEnabled(row)) {
+					return { id, status: unregister(id) ? "unregistered" : "disabled" };
+				}
+				const key = connectionKey(row.baseUrl, row.api);
+				if (!owned.has(id)) {
+					const clash = existing.find((p) => p.name === id);
+					if (clash) return { id, status: "collision", with: clash.name };
+					const same = existing.find((p) => key !== undefined && connectionKey(p.baseUrl, p.api) === key);
+					if (same) return { id, status: "duplicate", of: same.name };
+				}
+				if (owned.get(id) === key) return { id, status: "unchanged" };
+				pi.registerProvider(id, toConfig(row, host.fetch));
+				owned.set(id, key ?? "");
+				if (row.optIn && !noticed.has(id)) {
+					noticed.add(id);
+					host.notify(row.optIn.notice);
+				}
+				return { id, status: "registered" };
+			});
+		},
+		dispose() {
+			for (const id of [...owned.keys()]) unregister(id);
+		},
+	};
 }
