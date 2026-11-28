@@ -1,0 +1,25 @@
+# Unauthenticated probes, 2026-11-28
+
+Plain `GET`, no credential, `User-Agent: omp-provider-research/0 (docs; curl)`. Request ids removed.
+
+## volcengine
+    GET https://ark.cn-beijing.volces.com/api/v3/models
+    HTTP/2 401 | content-type: application/json; charset=utf-8
+    {"error":{"code":"AuthenticationError","message":"the API key or AK/SK in the request is missing or invalid. request id: [redacted]","param":"","type":"Unauthorized"}}
+
+## volcengine-coding
+    GET https://ark.cn-beijing.volces.com/api/coding/v3/models
+    HTTP/2 401 | content-type: application/json; charset=utf-8
+    {"error":{"code":"AuthenticationError","message":"the API key or AK/SK in the request is missing or invalid. request id: [redacted]","param":"","type":"Unauthorized"}}
+
+## byteplus
+    GET https://ark.ap-southeast.bytepluses.com/api/v3/models
+    HTTP/2 401 | content-type: application/json; charset=utf-8
+    {"error":{"code":"AuthenticationError","message":"the API key or AK/SK in the request is missing or invalid. request id: [redacted]","param":"","type":"Unauthorized"}}
+
+## Control: a route that cannot exist
+    GET https://ark.cn-beijing.volces.com/api/v3/zzz-not-a-route -> HTTP 401, same AuthenticationError body
+    GET https://ark.ap-southeast.bytepluses.com/api/v3/zzz-not-a-route -> HTTP 401, same AuthenticationError body
+
+Reading: the gateway authenticates before it routes, so a 401 on `/models` does not show that the route exists.
+Whether `GET <base>/models` is served, and what it returns, needs a real key. None was available.
