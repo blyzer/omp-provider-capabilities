@@ -125,3 +125,14 @@ export type {
   SettingValue,
   DiscoveredPackage,
 } from "./settings-registry.js";
+
+// Table-driven provider registration (B-10)
+export { createTableRegistrar } from "./providers/table-registration.js";
+export type {
+  ProviderRow,
+  RowDiscovery,
+  RegistrarHost,
+  ExistingProvider,
+  RowOutcome,
+  TableRegistrar,
+} from "./providers/table-registration.js";
