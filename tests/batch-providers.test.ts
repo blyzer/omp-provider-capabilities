@@ -483,6 +483,26 @@ describe("batch edge cases", () => {
     expect(again).not.toContain("warning");
   });
 
+  test("a retry that fails still shows the saved results", async () => {
+    const files: Record<string, Reply> = { out: okFile, err: { status: 503, text: "no" } };
+    const { run } = await openaiJob({ status: "completed", output_file_id: "out", error_file_id: "err" }, files);
+    await run("results");
+    files.out = files.err = { status: 404, text: "expired" };
+    const again = await run("results");
+    expect(again.isError).toBe(false);
+    expect(again.text).toContain('{"id":"a","text":"ONE"}');
+    expect(again.text).toContain("warning: Could not read the error file");
+  });
+
+  test("results are listed in request order", async () => {
+    const row = (id: string) => ({ custom_id: id, response: { status_code: 200, body: chat(id) } });
+    const { run } = await openaiJob(
+      { status: "completed", output_file_id: "out" },
+      { out: { text: lines([row("b"), row("a")]) } },
+    );
+    expect((await run("results")).text).toMatch(/"id":"a"[^]*"id":"b"/);
+  });
+
   test("a provider outage is an error, and the job can be polled again", async () => {
     const batch: any = {};
     const { run } = await openaiJob(batch);
@@ -603,6 +623,15 @@ describe("what the reader is told", () => {
   test("cut-off and filtered answers are marked", async () => {
     expect((await (await read(stopped("length")))()).text).toContain('{"id":"a","truncated":true,"text":"part"}');
     expect((await (await read(stopped("model_length")))()).text).toContain('"truncated":true');
+    const incomplete = {
+      status: "incomplete",
+      incomplete_details: { reason: "max_output_tokens" },
+      output: [
+        { type: "reasoning", content: [{ type: "reasoning_text", text: "thoughts" }] },
+        { type: "message", content: [{ type: "output_text", text: "part" }] },
+      ],
+    };
+    expect((await (await read(incomplete))()).text).toContain('{"id":"a","truncated":true,"text":"part"}');
     expect((await (await read(stopped("content_filter")))()).text).toContain('"stopReason":"content_filter"');
   });
 
@@ -699,6 +728,24 @@ describe("batch store shared by several extensions", () => {
     expect(await Promise.all(children.map((child) => child.exited))).toEqual([0, 0, 0, 0]);
     expect(JSON.parse(readFileSync(".batch-store.json", "utf-8")).jobs).toHaveLength(20);
     expect(existsSync(".batch-store.json.lock")).toBe(false);
+  });
+
+  test("a failed retry does not undo results another session completed", async () => {
+    const [a, b] = [new BatchStore(), new BatchStore()];
+    const { id } = a.createJob({
+      provider: "openai", status: BatchJobStatus.PARTIALLY_COMPLETED, requests: [], maxRetries: 3, inputHash: "h",
+      results: [{ requestId: "a", success: false, error: "placeholder" }], resultsIncomplete: true,
+    });
+    await a.save();
+    await b.restore();
+    a.addResults(id, [{ requestId: "a", success: false, error: "real reason" }]);
+    a.updateJob(id, { resultsIncomplete: false });
+    await a.save();
+    b.updateJob(id, { warning: "still unreadable" });
+    await b.save();
+    const fresh = new BatchStore();
+    await fresh.restore();
+    expect(fresh.getJob(id)!.results[0].error).toBe("real reason");
   });
 
   test("a slow poll does not undo results another session collected", async () => {

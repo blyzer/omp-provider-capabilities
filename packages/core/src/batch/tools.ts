@@ -35,13 +35,15 @@ export function resultText(response: any): string | undefined {
   if (typeof content === "string") return content || undefined;
   if (Array.isArray(content)) return joinText(content) || undefined;
   if (Array.isArray(response?.output)) {
-    return joinText(response.output.flatMap((item: any) => item?.content ?? [])) || undefined;
+    // Reasoning items also carry text, which is not part of the answer.
+    const answer = response.output.filter((item: any) => item?.type !== "reasoning");
+    return joinText(answer.flatMap((item: any) => item?.content ?? [])) || undefined;
   }
   return typeof response?.response === "string" ? response.response || undefined : undefined;
 }
 
 const NORMAL_STOPS = new Set(["stop", "eos", "end_turn", "stop_sequence", "tool_calls", "function_call", "tool_use"]);
-const TRUNCATED_STOPS = new Set(["length", "max_tokens", "model_length", "model_context_window_exceeded"]);
+const TRUNCATED_STOPS = new Set(["length", "max_tokens", "max_output_tokens", "model_length", "model_context_window_exceeded"]);
 
 interface DescribedResult {
   /** Fields that say how to read the body. */
@@ -53,7 +55,7 @@ interface DescribedResult {
 function describeResult(result: BatchResult): DescribedResult {
   if (!result.success) return { flags: {}, key: "error", body: result.error ?? "Request failed" };
   const response = result.response as any;
-  const stop = response?.choices?.[0]?.finish_reason ?? response?.stop_reason;
+  const stop = response?.choices?.[0]?.finish_reason ?? response?.stop_reason ?? response?.incomplete_details?.reason;
   if (stop === "refusal") {
     // Any text is a fragment that must not be used as an answer.
     const reason = response.stop_details?.explanation ?? response.stop_details?.category;

@@ -134,7 +134,15 @@ export abstract class BatchClient {
     if (!job.resultsReady) return job.results;
 
     if (job.results.length === 0 || job.resultsIncomplete) {
-      const { results, incomplete } = await this.fetchResults(job, this.batchId(job));
+      let fetched: FetchedResults;
+      try {
+        fetched = await this.fetchResults(job, this.batchId(job));
+      } catch (error) {
+        // A failed retry must not hide the results that were already saved.
+        if (job.results.length === 0) throw error;
+        return job.results;
+      }
+      const { results, incomplete } = fetched;
       this.saveResults(jobId, results, job.status === BatchJobStatus.FAILED ? "failed" : "completed", incomplete);
       if (incomplete || job.resultsIncomplete) {
         this.store.updateJob(jobId, { resultsIncomplete: Boolean(incomplete), warning: incomplete });
@@ -223,14 +231,18 @@ export abstract class BatchClient {
     state: BatchSnapshot["state"],
     missingReason = "The provider returned no result for this request",
   ): void {
+    const requests = this.getOwnJob(jobId).requests;
     const seen = new Set(results.map((r) => r.requestId));
     const missing: BatchResult[] =
       state === "failed" && results.length === 0
         ? [] // Nothing ran; the job error says why.
-        : this.getOwnJob(jobId)
-            .requests.filter((r) => !seen.has(r.id))
+        : requests
+            .filter((r) => !seen.has(r.id))
             .map((r) => ({ requestId: r.id, success: false, error: missingReason }));
-    this.store.addResults(jobId, [...results, ...missing]);
+    // Request order, so page offsets stay valid when a retry downloads again.
+    const order = new Map(requests.map((r, i) => [r.id, i]));
+    const position = (r: BatchResult) => order.get(r.requestId) ?? requests.length;
+    this.store.addResults(jobId, [...results, ...missing].sort((a, b) => position(a) - position(b)));
   }
 }
 

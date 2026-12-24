@@ -25,7 +25,8 @@ function progress(job: BatchJob): number {
     case BatchJobStatus.CANCELLING:
       return 2;
     default:
-      return job.results.length > 0 ? 4 : 3;
+      if (job.results.length === 0) return 3;
+      return job.resultsIncomplete ? 4 : 5;
   }
 }
 
