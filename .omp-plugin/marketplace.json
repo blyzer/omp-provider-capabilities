@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "OMP External Agents — maker SDKs/ACP harnesses + provider batch APIs. Does not reimplement OMPv1-native providers, Advisor, or web_search.",
-    "version": "0.3.3",
+    "version": "0.4.0",
     "pluginRoot": "./packages"
   },
   "plugins": [

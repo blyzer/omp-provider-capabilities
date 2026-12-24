@@ -5,8 +5,9 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
-  OpenAICompatibleBatchClient,
+  registerBatchTools,
 } from "@omp-provider-capabilities/core";
+import { TogetherBatchClient } from "./batch-client.js";
 
 export default function togetherExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
@@ -14,7 +15,7 @@ export default function togetherExtension(pi: ExtensionAPI) {
   const registry = new CapabilityRegistry();
   const eligibility = new BatchEligibility(registry);
 
-  let batchClient: OpenAICompatibleBatchClient | null = null;
+  let batchClient: TogetherBatchClient | null = null;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("Together AI provider extension loaded");
@@ -22,51 +23,19 @@ export default function togetherExtension(pi: ExtensionAPI) {
     if (creds && credentialResolver.isBatchEligible(creds)) {
       const apiKey = process.env.TOGETHER_API_KEY || "";
       if (apiKey) {
-        batchClient = new OpenAICompatibleBatchClient(
-          { baseUrl: "https://api.together.xyz", apiKey },
-          store,
-          "together",
-        );
+        batchClient = new TogetherBatchClient(apiKey, store);
       }
     }
     await store.restore();
   });
 
-  pi.registerTool({
-    name: "together_batch_submit",
-    label: "Together AI Batch Submit",
-    description: "Submit a batch job to Together AI.",
-    parameters: pi.zod.object({
-      requests: pi.zod
-        .array(
-          pi.zod.object({
-            id: pi.zod.string().describe("Unique request ID"),
-            model: pi.zod.string().describe("Model name"),
-            messages: pi.zod
-              .array(
-                pi.zod.object({
-                  role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-                  content: pi.zod.string().describe("Message content"),
-                }),
-              )
-              .describe("Messages"),
-          }),
-        )
-        .describe("Batch requests"),
-    }),
-    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as { requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }> };
-      if (!batchClient) {
-        return { content: [{ type: "text", text: "Together AI batch client not available." }], isError: true };
-      }
-      try {
-        const job = await batchClient.submit(p.requests);
-        return { content: [{ type: "text", text: `Batch submitted: ${job.id}` }], details: { job } };
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
-      }
-    },
+  registerBatchTools(pi, {
+    provider: "together",
+    label: "Together AI",
+    description: "Submit a batch job to Together AI (async). One model per batch.",
+    unavailable: "Together AI batch client not available. Set TOGETHER_API_KEY.",
+    store,
+    getClient: () => batchClient,
   });
 
   pi.on("session_shutdown", async () => {

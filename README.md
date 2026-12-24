@@ -113,12 +113,19 @@ Submit, poll, and collect results from provider batch APIs (up to 50% cost reduc
 |---|---|---|---|
 | Anthropic | `anthropic` | 50% | Message Batches API |
 | OpenAI | `openai` | 50% | Batch API |
-| xAI | `xai` | 20% | OpenAI-compatible batch |
-| OpenRouter | `openrouter` | 50% | OpenAI-compatible batch |
+| xAI | `xai` | 20% | JSONL file, xAI batch API |
+| OpenRouter | `openrouter` | Typically 50% | Inline requests, OpenRouter batch API |
 | Qwen | `qwen` | 50% | OpenAI-compatible batch |
-| Together AI | `together` | 50% | OpenAI-compatible batch |
-| Mistral | `mistral` | 50% | OpenAI-compatible batch |
+| Together AI | `together` | None for chat models | JSONL file, Together batch API |
+| Mistral | `mistral` | 50% | JSONL file, batch jobs API |
 | Cloudflare | `cloudflare` | N/A | Queue-based async |
+
+Each package registers two tools:
+
+- `<provider>_batch_submit` sends the requests and returns a job id. Every provider except Anthropic and xAI runs one model per batch.
+- `<provider>_batch_job` takes an `action`: `list`, `status`, `results` or `cancel`. Cancelled and expired batches keep partial results where the provider returns them; OpenRouter returns none for a cancelled batch unless OpenAI ran it.
+
+Jobs, including prompts and results, are saved to `.batch-store.json` in the working directory. Keep that file out of version control.
 
 All batch clients share the same state machine, durable JSON persistence, and eligibility evaluator from `core`.
 

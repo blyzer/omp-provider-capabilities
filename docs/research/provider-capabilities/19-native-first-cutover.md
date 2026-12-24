@@ -155,7 +155,8 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 Default models follow the OMPv1 catalog (`@oh-my-pi/pi-catalog`), and retired ids are blocked by
 `tests/model-defaults.test.ts`. Tool payloads follow the makers' current docs.
 
-Known gap: only the Anthropic and Cloudflare clients build a real batch submission. The OpenAI client
-and the shared OpenAI-compatible client (xAI, OpenRouter, Qwen, Together, Mistral) still send a
-placeholder `input_file_id`, so those submissions are rejected. xAI, OpenRouter and Mistral also use
-their own batch protocols rather than OpenAI's. Cloudflare status and result polling is not implemented.
+Batch: every package submits real batches in the maker's own format. Only Qwen shares OpenAI's protocol;
+Together and Mistral reuse its file-based steps with other paths and fields, and xAI, OpenRouter, Anthropic
+and Cloudflare have their own clients. All of them extend `BatchClient` in `core`, and
+`tests/batch-providers.test.ts` runs each one through the extension tools against its documented wire
+format. No live provider calls were made.

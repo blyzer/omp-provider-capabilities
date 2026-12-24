@@ -12,8 +12,9 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
-  OpenAICompatibleBatchClient,
+  registerBatchTools,
 } from "@omp-provider-capabilities/core";
+import { OpenRouterBatchClient } from "./batch-client.js";
 
 export interface OpenRouterServerToolConfig {
   shell: boolean;
@@ -117,7 +118,7 @@ export default function openrouterExtension(pi: ExtensionAPI) {
   const registry = new CapabilityRegistry();
   const eligibility = new BatchEligibility(registry);
 
-  let batchClient: OpenAICompatibleBatchClient | null = null;
+  let batchClient: OpenRouterBatchClient | null = null;
   let apiKey = "";
   void eligibility;
   void registry;
@@ -128,53 +129,19 @@ export default function openrouterExtension(pi: ExtensionAPI) {
     if (creds && credentialResolver.isBatchEligible(creds)) {
       apiKey = process.env.OPENROUTER_API_KEY || "";
       if (apiKey) {
-        batchClient = new OpenAICompatibleBatchClient(
-          { baseUrl: "https://openrouter.ai/api", apiKey },
-          store,
-          "openrouter",
-        );
+        batchClient = new OpenRouterBatchClient(apiKey, store);
       }
     }
     await store.restore();
   });
 
-  pi.registerTool({
-    name: "openrouter_batch_submit",
-    label: "OpenRouter Batch Submit",
-    description: "Submit a batch job to OpenRouter (async; upstream-dependent).",
-    parameters: pi.zod.object({
-      requests: pi.zod
-        .array(
-          pi.zod.object({
-            id: pi.zod.string().describe("Unique request ID"),
-            model: pi.zod.string().describe("Model name"),
-            messages: pi.zod
-              .array(
-                pi.zod.object({
-                  role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-                  content: pi.zod.string().describe("Message content"),
-                }),
-              )
-              .describe("Messages"),
-          }),
-        )
-        .describe("Batch requests"),
-    }),
-    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as {
-        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
-      };
-      if (!batchClient) {
-        return { content: [{ type: "text", text: "OpenRouter batch client not available." }], isError: true };
-      }
-      try {
-        const job = await batchClient.submit(p.requests);
-        return { content: [{ type: "text", text: `Batch submitted: ${job.id}` }], details: { job } };
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
-      }
-    },
+  registerBatchTools(pi, {
+    provider: "openrouter",
+    label: "OpenRouter",
+    description: "Submit a batch job to OpenRouter (async; the model needs a batch variant). One model per batch.",
+    unavailable: "OpenRouter batch client not available. Set OPENROUTER_API_KEY.",
+    store,
+    getClient: () => batchClient,
   });
 
   pi.registerTool({

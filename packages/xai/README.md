@@ -4,7 +4,7 @@ xAI provider features for OMP: batch execution, agentic tools, and Agent SDK wra
 
 ## Features
 
-- **Batch API**: `/v1/batches` with 20% cost discount (OpenAI-compatible)
+- **Batch API** (20% discount on listed models): `xai_batch_submit` sends a batch; `xai_batch_job` lists jobs, checks one, reads results or cancels
 - **Agentic Tools** (`xai_agentic_call`): X Search, Code Execution, Collections Search (needs `collectionIds`), Image Generation, remote MCP; optional Web Search. Remote MCP tools run without approval, so list only servers you trust
 - **Agent SDK**: Wraps `@xai-official/sdk` with direct HTTP fallback (default model `grok-4.6`)
 

@@ -20,6 +20,7 @@ import {
 	CapabilityRegistry,
 	BatchEligibility,
 	BetaFeatureRegistry,
+	registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { AnthropicBatchClient } from "./batch-client.js";
 import {
@@ -75,55 +76,13 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		await store.restore();
 	});
 
-	pi.registerTool({
-		name: "anthropic_batch_submit",
-		label: "Anthropic Batch Submit",
-		description:
-			"Submit a batch job to Anthropic Message Batches API (async, discounted). Server lifecycle — not a chat turn.",
-		parameters: pi.zod.object({
-			requests: pi.zod
-				.array(
-					pi.zod.object({
-						id: pi.zod.string().describe("Unique request ID"),
-						model: pi.zod.string().describe("Model name"),
-						messages: pi.zod
-							.array(
-								pi.zod.object({
-									role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-									content: pi.zod.string().describe("Message content"),
-								}),
-							)
-							.describe("Messages"),
-					}),
-				)
-				.describe("Batch requests"),
-		}),
-		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-			const p = params as {
-				requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
-			};
-			if (!batchClient) {
-				return {
-					content: [
-						{
-							type: "text",
-							text: "Anthropic batch client not available. Ensure ANTHROPIC_API_KEY is set.",
-						},
-					],
-					isError: true,
-				};
-			}
-			try {
-				const job = await batchClient.submit(p.requests);
-				return {
-					content: [{ type: "text", text: `Batch submitted: ${job.id}` }],
-					details: { job },
-				};
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
-			}
-		},
+	registerBatchTools(pi, {
+		provider: "anthropic",
+		label: "Anthropic",
+		description: "Submit a batch job to Anthropic Message Batches API (async, discounted). Server lifecycle — not a chat turn.",
+		unavailable: "Anthropic batch client not available. Set ANTHROPIC_API_KEY.",
+		store,
+		getClient: () => batchClient,
 	});
 
 	// Maker Advisor Tool (server-side) — not OMPv1 Watchdog Advisor.

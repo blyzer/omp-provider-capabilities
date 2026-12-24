@@ -18,7 +18,7 @@ Each capability has a stable ID, owner, and interface.
 | `batch.together` | Together batch (OpenAI-compatible) | Extension (`together`) | `TogetherBatchClient` |
 | `batch.mistral` | Mistral batch (OpenAI-compatible) | Extension (`mistral`) | `MistralBatchClient` |
 | `batch.cloudflare` | Cloudflare async batch | Extension (`cloudflare`) | `CloudflareBatchClient` |
-| `batch.openai-compatible` | Generic OpenAI-compatible batch | Extension (`core`) | `OpenAIBatchClient` |
+| `batch.openai-compatible` | File-based batch (OpenAI, Qwen; extended by Together, Mistral) | Extension (`core`) | `OpenAICompatibleBatchClient` |
 
 ### Server-Side Tools
 
