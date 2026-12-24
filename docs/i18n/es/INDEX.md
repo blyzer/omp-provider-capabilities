@@ -1,17 +1,17 @@
-# OMP Provider Capabilities — ES
+# OMP Provider Capabilities: índice en español
 
-## Navegación
+## Guías
 
-- [README](README.md)
-- [Instalación](INSTALLATION.md)
-- [Corte native-first (EN)](../../research/provider-capabilities/19-native-first-cutover.md)
+- [README](README.md): qué es el proyecto, qué paquetes incluye y qué cubre cada proveedor
+- [Guía de instalación](INSTALLATION.md)
+- [Cutover native-first (en inglés)](../../research/provider-capabilities/19-native-first-cutover.md): qué queda en manos de OMPv1 y por qué
 
 ## Bibliotecas
 
-- [core](packages/core.md)
-- [harness](packages/harness.md)
+- [core](packages/core.md): lotes, ajustes, registro de capacidades y MCP
+- [harness](packages/harness.md): contrato del driver, sesiones y cliente ACP
 
-## Proveedores promocionados
+## Proveedores
 
 - [anthropic](packages/anthropic.md)
 - [openai](packages/openai.md)
@@ -21,8 +21,9 @@
 - [together](packages/together.md)
 - [mistral](packages/mistral.md)
 - [cloudflare](packages/cloudflare.md)
+- [anonymous-providers](packages/anonymous-providers.md): modelos gratuitos sin cuenta, desactivados por defecto
 
-## Harnesses promocionados
+## Harnesses
 
 - [claude-code](packages/claude-code.md)
 - [codex](packages/codex.md)
@@ -35,12 +36,25 @@
 - [kimi-code](packages/kimi-code.md)
 - [kiro-harness](packages/kiro-harness.md)
 - [kilo-code](packages/kilo-code.md)
+- [mistral-vibe](packages/mistral-vibe.md)
 
-## No promocionados / deprecados
+## Paquetes que solo se importan desde código
 
-- [antigravity](packages/antigravity.md) — deprecado (nativo OMPv1)
-- [google](packages/google.md), [deepseek](packages/deepseek.md), [devin](packages/devin.md), [meta](packages/meta.md), [kimi](packages/kimi.md), [kiro](packages/kiro.md), [kilo](packages/kilo.md), [junie](packages/junie.md) — wrappers huecos
+OMPv1 ya ofrece estos proveedores en el chat. Los paquetes exportan clases y metadatos para usarlos en tu propio código.
+
+- [google](packages/google.md)
+- [deepseek](packages/deepseek.md)
+- [devin](packages/devin.md)
+- [meta](packages/meta.md)
+- [kimi](packages/kimi.md)
+- [kiro](packages/kiro.md)
+- [kilo](packages/kilo.md)
+- [junie](packages/junie.md)
 
 ## Otros idiomas
 
-- [ES-DO](../es-do/INDEX.md) · [PT](../pt/INDEX.md) · [PT-BR](../pt-br/INDEX.md) · [ZH](../zh/INDEX.md)
+- [English](../../../README.md)
+- [Español dominicano](../es-do/INDEX.md)
+- [Português](../pt/INDEX.md)
+- [Português brasileiro](../pt-br/INDEX.md)
+- [中文](../zh/INDEX.md)

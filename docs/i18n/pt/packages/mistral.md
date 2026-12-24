@@ -1,22 +1,39 @@
 # @omp-provider-capabilities/mistral
 
-Mistral provider extension: batch execution, Agents API (code execution, web search).
+API de batch e ferramentas alojadas da Mistral. Para usar o agente de programação Vibe, instale o [mistral-vibe](mistral-vibe.md).
 
-**Version:** 0.3.0
+## Ferramentas OMP
 
-## Dependencies
-
-| Dependency | Type |
+| Ferramenta | Para que serve |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
+| `mistral_batch_submit` | Envia um batch (desconto de 50%), com um único modelo por batch |
+| `mistral_batch_job` | Lista os trabalhos; para um trabalho concreto, consulta o estado, lê os resultados ou cancela-o |
+| `mistral_agent_call` | Chamada à Conversations API com as ferramentas da Mistral |
 
-## Installation
+Em `mistral_agent_call`, o Code Interpreter está ativo por omissão. A geração de imagens, as bibliotecas de documentos (`libraryIds`), os conectores (`connectorIds`) e a pesquisa na Web só são ativados a pedido. Para pesquisar na Web, prefira o `web_search` do OMPv1. As conversas não são guardadas na Mistral.
 
-```bash
+A biblioteca exporta `MistralAgentSDK`, um ciclo com chamadas a ferramentas sobre Chat Completions.
+
+## Instalação
+
+```sh
 omp plugin install @omp-provider-capabilities/mistral
 ```
 
-## License
+Defina `MISTRAL_API_KEY`.
 
-MIT
+## Definições
+
+| Definição | Tipo | Valor por omissão |
+|---|---|---|
+| `batch.enabled` | booleano | `true` |
+| `tools.enabled` | booleano | `true` |
+
+O pacote declara estas definições, mas o seu código não as consulta: alterá-las não desativa as ferramentas. Para as desativar, desinstale o pacote.
+
+## A ter em conta
+
+- Para usar servidores MCP, indique conectores em `connectorIds`; a antiga opção `mcp` já não existe.
+- Os trabalhos, com prompts e resultados, ficam em `.batch-store.json`, no diretório de trabalho. Não inclua esse ficheiro no controlo de versões.
+
+[README do pacote (em inglês)](../../../../packages/mistral/README.md) · [Índice](../INDEX.md)

@@ -1,7 +1,7 @@
 /**
  * Kimi provider extension for OMPv1.
  *
- * Covers: Kimi models (K2, K2.7-Code) with Agent SDK wrapper.
+ * Covers: Kimi models (K3.1 Pro by default) with Agent SDK wrapper.
  *
  * OMPv1 native: `moonshot.kdl`, `kimi-code.kdl` catalog entries.
  * The Kimi Code CLI wrapper was removed — it was a CLI abstraction.

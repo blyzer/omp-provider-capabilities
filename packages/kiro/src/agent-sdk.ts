@@ -1,94 +1,25 @@
 /**
- * Kiro Agent SDK wrapper.
+ * Kiro agent placeholder.
  *
- * Wraps Kiro's API for multi-turn agent loops via direct HTTP.
+ * Kiro documents no HTTP API that runs a tool-calling loop. Earlier versions
+ * sent the key to an address that Kiro never documented; this one sends nothing.
  */
 
-import type {
-  AgentSDK,
-  AgentConfig,
-  AgentResult,
-  AgentMessage,
-  AgentTool,
-} from "@omp-provider-capabilities/core";
+import type { AgentConfig, AgentResult, AgentSDK } from "@omp-provider-capabilities/core";
+
+const UNSUPPORTED =
+  "Kiro has no public chat API. Use @omp-provider-capabilities/kiro-harness, which runs the Kiro CLI.";
 
 export class KiroAgentSDK implements AgentSDK {
   public provider = "kiro";
-  private apiKey: string;
 
-  constructor(apiKey: string) {
-    this.apiKey = apiKey;
-  }
+  constructor(_apiKey?: string) {}
 
   isAvailable(): boolean {
-    return !!this.apiKey;
+    return false;
   }
 
-  async run(prompt: string, config: AgentConfig): Promise<AgentResult> {
-    const history: AgentMessage[] = [...(config.history || [])];
-    const maxTurns = config.maxTurns || 10;
-    let toolCallCount = 0;
-
-    const messages: Array<{ role: string; content: string }> = [
-      ...(config.history || []).map((m) => ({ role: m.role, content: m.content })),
-      { role: "user", content: prompt },
-    ];
-
-    if (config.instruction) {
-      messages.unshift({ role: "system", content: config.instruction });
-    }
-
-    for (let turn = 0; turn < maxTurns; turn++) {
-      const response = await fetch("https://api.kiro.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${this.apiKey}`,
-        },
-        body: JSON.stringify({
-          model: config.model || "kiro-2.0",
-          messages,
-          max_tokens: 4096,
-          tools: config.tools?.map((t) => ({
-            type: "function",
-            function: { name: t.name, description: t.description, parameters: t.parameters },
-          })),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        return { output: "", history, toolCallCount, error: `Kiro API error: ${response.status} ${errorText}` };
-      }
-
-      const data = await response.json();
-      const choices = data.choices || [];
-      if (choices.length === 0) break;
-
-      const message = choices[0].message;
-      if (message.tool_calls) {
-        toolCallCount += message.tool_calls.length;
-        for (const tc of message.tool_calls) {
-          messages.push({ role: "assistant", content: JSON.stringify(tc) });
-          const tool = config.tools?.find((t) => t.name === tc.function?.name);
-          let result = "Tool not found";
-          if (tool) {
-            try {
-              result = await tool.execute(tc.function?.arguments ? JSON.parse(tc.function.arguments) : {});
-            } catch (e) {
-              result = `Tool error: ${e instanceof Error ? e.message : String(e)}`;
-            }
-          }
-          messages.push({ role: "tool", content: result });
-          history.push({ role: "tool", content: result, toolCallId: tc.id, toolName: tc.function?.name });
-        }
-      } else if (message.content) {
-        messages.push({ role: "assistant", content: message.content });
-        history.push({ role: "assistant", content: message.content });
-        return { output: message.content, history, toolCallCount };
-      }
-    }
-
-    return { output: "", history, toolCallCount };
+  async run(_prompt: string, config: AgentConfig): Promise<AgentResult> {
+    return { output: "", history: [...(config.history ?? [])], toolCallCount: 0, error: UNSUPPORTED };
   }
 }

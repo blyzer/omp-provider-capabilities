@@ -18,6 +18,8 @@ import {
 } from "@omp-provider-capabilities/core";
 import { MistralBatchClient } from "./batch-client.js";
 
+export { MistralAgentSDK } from "./agent-sdk";
+
 export interface MistralAgentToolConfig {
   codeExecution: boolean;
   webSearch: boolean;

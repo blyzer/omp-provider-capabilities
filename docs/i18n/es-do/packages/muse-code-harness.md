@@ -1,22 +1,44 @@
 # @omp-provider-capabilities/muse-code-harness
 
-Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol)
+Pone a Muse Code, el agente de programación de Meta, a trabajar desde OMPv1 con el `@muse-code/sdk` oficial, que usa el protocolo MSP (Muse Session Protocol).
 
-**Version:** 0.1.0
+## Instalación
 
-## Dependencies
-
-| Dependency | Type |
-|---|---|
-| `@muse-code/sdk` | peer |
-| `@omp-provider-capabilities/harness` | runtime |
-
-## Installation
-
-```bash
+```sh
 omp plugin install @omp-provider-capabilities/muse-code-harness
+cd ~/.omp/plugins
+npm install @muse-code/sdk
 ```
 
-## License
+El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro directorio, el plugin no lo encuentra.
 
-MIT
+## Herramientas de OMP
+
+| Herramienta | Qué hace |
+|---|---|
+| `muse_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
+| `muse_code_status` | Devuelve el estado y el consumo de la sesión |
+| `muse_code_cancel` | Cancela una sesión en curso |
+
+## Requisitos
+
+- El SDK `@muse-code/sdk`, que es una dependencia peer opcional. Se instala aparte, con los comandos de arriba.
+- La CLI de Muse Code (`muse`) instalada y con la sesión iniciada.
+
+## Ajustes
+
+| Ajuste | Valor por defecto | Para qué es |
+|---|---|---|
+| `museCodeHarness.enabled` | `true` | Activar el adaptador de Muse Code |
+
+El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+
+## Límites y advertencias
+
+- Cuando Muse Code pide una aprobación, el adaptador **elige automáticamente la primera opción**, sin consultarte. Úsalo solo en proyectos donde eso no sea un problema.
+- `muse_code_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
+- Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
+
+Para usar los modelos Muse desde tu propio código, mira [meta](meta.md).
+
+[Índice](../INDEX.md) · [Guía de instalación](../INSTALLATION.md) · [Código del paquete](../../../../packages/muse-code-harness/)

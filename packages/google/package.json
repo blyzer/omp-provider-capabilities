@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/google",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "NOT PROMOTED: OMPv1 catalogs Gemini natively. For Google ADK harness use @omp-provider-capabilities/google-adk. Antigravity is OMPv1-native.",
   "type": "module",
   "main": "src/index.ts",
@@ -32,23 +32,13 @@
     "oh-my-pi",
     "google",
     "gemini",
-    "antigravity",
     "agent-sdk"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.4.0"
-  },
-  "devDependencies": {
-    "@google/adk": ">=2.5.0"
+    "@omp-provider-capabilities/core": "^0.5.0"
   },
   "peerDependencies": {
-    "@oh-my-pi/pi-coding-agent": "*",
-    "@google/adk": ">=2.5.0"
-  },
-  "peerDependenciesMeta": {
-    "@google/adk": {
-      "optional": true
-    }
+    "@oh-my-pi/pi-coding-agent": "*"
   },
   "license": "MIT"
 }

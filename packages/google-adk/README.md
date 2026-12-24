@@ -11,26 +11,24 @@ This package spawns ADK agents as an **external** control plane (spawn / status 
 
 ## Features
 
-- `HarnessDriver` over official `@google/adk`
-- `LlmAgent` + `InMemoryRunner.runEphemeral` (maker-documented API)
-- Normalized `HarnessEvent` stream
-- Cancellation via `AbortSignal`
+- Ask a Gemini model through the official `@google/adk`, in the background, and read its answer
+- Several sessions at once, each in its own process, so cancelling one really stops it
+- **Text only:** the agent has no tools. It sees the task text and nothing else, so it cannot read files, change code or run commands
 
 ## Installation
 
 ```sh
 omp plugin install @omp-provider-capabilities/google-adk
-npm install @google/adk
 ```
 
-Set `GOOGLE_GENAI_API_KEY` (or call `adapter.initialize(apiKey)`).
+This also installs `@google/adk`. Set `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` or `GEMINI_API_KEY`.
 
 ## OMP Tools
 
 | Tool | Description |
 |---|---|
-| `google_adk_spawn` | Start an ADK agent session |
-| `google_adk_status` | Check session status |
+| `google_adk_spawn` | Start a session with a task, and optionally a Gemini model id |
+| `google_adk_status` | Get the state, and the answer or the error once the session has ended |
 | `google_adk_cancel` | Cancel a running session |
 
 ## License

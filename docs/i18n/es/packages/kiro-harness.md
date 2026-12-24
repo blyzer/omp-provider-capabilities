@@ -1,21 +1,45 @@
 # @omp-provider-capabilities/kiro-harness
 
-kiro harness harness adapter
+Usa Kiro como agente de programación externo desde OMPv1. El adaptador ejecuta `kiro-cli acp` y se comunica con el agente mediante el cliente ACP de [harness](harness.md).
 
-**Version:** 0.1.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@omp-provider-capabilities/harness` | runtime |
+| `kiro_spawn` | Inicia una sesión de Kiro con la tarea indicada en `task`; `workspacePath` es opcional |
+| `kiro_status` | Consulta el estado de la sesión |
+| `kiro_cancel` | Cancela una sesión en curso |
 
-## Installation
+## Requisitos
 
-```bash
+- La CLI de Kiro instalada y autenticada, con `kiro-cli acp` disponible.
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/kiro-harness
 ```
 
-## License
+## Configuración
 
-MIT
+| Variable | Uso |
+|---|---|
+| `KIRO_PATH` | Ruta del ejecutable, si `kiro-cli` no está en el PATH |
+
+El manifiesto declara el ajuste `kiro-harness.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- La sesión depende de una conexión stdio activa: si OMP termina, el agente también.
+- `kiro_status` devuelve el estado y la duración de la sesión, no el texto de la respuesta. El adaptador no mide los tokens: siempre aparecen como 0.
+- Las herramientas no permiten responder a las solicitudes de permiso del agente. Configura los permisos en la propia CLI antes de iniciar una sesión.
+- Una sesión solo puede reanudarse desde código, con el método `resume()` del adaptador.
+
+## Otros modos
+
+Para CI/CD, Kiro ofrece un modo headless: `kiro-cli chat --no-interactive`.
+
+## Más información
+
+- [README del paquete (en inglés)](../../../../packages/kiro-harness/README.md)
+- [Índice en español](../INDEX.md)

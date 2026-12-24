@@ -7,39 +7,47 @@
  * credential and no fall back from a free model to a paid one.
  */
 import * as fs from "node:fs";
-import * as os from "node:os";
-import * as path from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { createTableRegistrar, getSettings, type TableRegistrar } from "@omp-provider-capabilities/core";
+import { agentFile, createTableRegistrar, getSettings } from "@omp-provider-capabilities/core";
 import { ANONYMOUS_ROWS, type AnonymousRow, isRowEnabled, parseExistingProviders } from "./rows";
 
 export { ANONYMOUS_ROWS, AIHORDE_ROW, KILO_ROW, LLM7_ROW } from "./rows";
 
 function readExistingProviders() {
 	try {
-		return parseExistingProviders(fs.readFileSync(path.join(os.homedir(), ".omp", "agent", "models.yml"), "utf-8"));
+		return parseExistingProviders(fs.readFileSync(agentFile("models"), "utf-8"));
 	} catch {
 		return [];
 	}
 }
 
+/** Notices already shown. Subagents load the extension again in the same process. */
+const shown = new Set<string>();
+
 export default function anonymousProvidersExtension(pi: ExtensionAPI) {
-	let registrar: TableRegistrar | undefined;
+	const notices: string[] = [];
+	const settings = getSettings();
+
+	// Register while the extension loads: OMP needs the models for `omp models` and `--model`
+	// before any session starts. OMP also removes the providers itself. Doing that here on shutdown would
+	// take them from the parent session whenever a subagent ends.
+	const outcomes = createTableRegistrar(pi, ANONYMOUS_ROWS, {
+		isEnabled: (row) => isRowEnabled(settings, (row as AnonymousRow).settingKey),
+		existing: readExistingProviders,
+		fetch,
+		notify: (message) => notices.push(message),
+	}).sync();
 
 	pi.on("session_start", async (_event, ctx) => {
-		registrar = createTableRegistrar(pi, ANONYMOUS_ROWS, {
-			isEnabled: (row) => isRowEnabled(getSettings(), (row as AnonymousRow).settingKey),
-			existing: readExistingProviders,
-			fetch,
-			notify: (message) => (ctx.ui?.notify ? ctx.ui.notify(message, { type: "warning" }) : pi.logger.warn(message)),
-		});
-		for (const outcome of registrar.sync()) {
+		for (const outcome of outcomes) {
 			if (outcome.status !== "disabled") pi.logger.debug(`anonymous provider ${outcome.id}: ${outcome.status}`);
 		}
-	});
-
-	pi.on("session_shutdown", async () => {
-		registrar?.dispose();
-		registrar = undefined;
+		const unseen = notices.filter((notice) => !shown.has(notice));
+		if (unseen.length === 0) return;
+		for (const notice of unseen) shown.add(notice);
+		// One message, because a second one can replace the first on screen.
+		const message = unseen.join("\n\n");
+		if (ctx.hasUI) ctx.ui?.notify?.(message, "warning");
+		else process.stderr.write(`${message}\n`);
 	});
 }

@@ -17,6 +17,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { readConfigNamespace, updateConfigNamespace } from "./config-file.js";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types matching OMPv1's PluginSettingSchema
@@ -243,23 +244,10 @@ function loadPackageValues(namespace: string, settings: Record<string, PluginSet
 	}
 
 	// Override from global config
-	const configPath = path.join(process.env.HOME || "", ".omp", "agent", "config.yml");
-	if (fs.existsSync(configPath)) {
-		try {
-			const content = fs.readFileSync(configPath, "utf-8");
-			const parsed = parseYamlSubset(content);
-			const ompProviderCapabilities = parsed.ompProviderCapabilities as Record<string, unknown> | undefined;
-			const providerSettings = ompProviderCapabilities?.[namespace] as Record<string, unknown> | undefined;
-
-			if (providerSettings) {
-				for (const [key, value] of Object.entries(providerSettings)) {
-					if (settings[key]) {
-						values[key] = value;
-					}
-				}
-			}
-		} catch {
-			// Ignore parse errors
+	const saved = readConfigNamespace()[namespace];
+	if (typeof saved === "object" && saved !== null) {
+		for (const [key, value] of Object.entries(saved)) {
+			if (settings[key]) values[key] = value;
 		}
 	}
 
@@ -274,84 +262,6 @@ function loadPackageValues(namespace: string, settings: Record<string, PluginSet
 	}
 
 	return values;
-}
-
-/** Simple YAML parser for config.yml */
-function parseYamlSubset(content: string): Record<string, unknown> {
-	const result: Record<string, unknown> = {};
-	const lines = content.split("\n");
-	let currentSection = "";
-	let currentSubsection = "";
-	let currentSubsubsection = "";
-
-	for (const line of lines) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith("#")) continue;
-
-		const indent = line.search(/\S/);
-		const colonIndex = trimmed.indexOf(":");
-		if (colonIndex === -1) continue;
-
-		const key = trimmed.slice(0, colonIndex).trim();
-		const rawValue = trimmed.slice(colonIndex + 1).trim();
-
-		if (indent === 0) {
-			currentSection = key;
-			currentSubsection = "";
-			currentSubsubsection = "";
-			if (!rawValue) {
-				result[key] = {};
-			} else {
-				result[key] = parseYamlValue(rawValue);
-			}
-		} else if (indent <= 4 && currentSection) {
-			currentSubsection = key;
-			currentSubsubsection = "";
-			const section = result[currentSection] as Record<string, unknown>;
-			if (section && typeof section === "object") {
-				if (!rawValue) {
-					section[key] = {};
-				} else {
-					section[key] = parseYamlValue(rawValue);
-				}
-			}
-		} else if (indent > 4 && indent <= 8 && currentSection && currentSubsection) {
-			currentSubsubsection = key;
-			const section = result[currentSection] as Record<string, unknown>;
-			const sub = section?.[currentSubsection] as Record<string, unknown> | undefined;
-			if (sub && typeof sub === "object") {
-				if (!rawValue) {
-					sub[key] = {};
-				} else {
-					sub[key] = parseYamlValue(rawValue);
-				}
-			}
-		} else if (indent > 8 && currentSection && currentSubsection && currentSubsubsection) {
-			const section = result[currentSection] as Record<string, unknown>;
-			const sub = section?.[currentSubsection] as Record<string, unknown> | undefined;
-			const subsub = sub?.[currentSubsubsection] as Record<string, unknown> | undefined;
-			if (subsub && typeof subsub === "object") {
-				subsub[key] = parseYamlValue(rawValue);
-			}
-		}
-	}
-
-	return result;
-}
-
-function parseYamlValue(rawValue: string): unknown {
-	if (!rawValue) return {};
-	if (rawValue === "true") return true;
-	if (rawValue === "false") return false;
-	if (rawValue === "null" || rawValue === "~") return null;
-	if (/^-?\d+$/.test(rawValue)) return parseInt(rawValue, 10);
-	if (/^-?\d+\.\d+$/.test(rawValue)) return parseFloat(rawValue);
-	if (rawValue.startsWith("[") && rawValue.endsWith("]")) {
-		const inner = rawValue.slice(1, -1).trim();
-		if (!inner) return [];
-		return inner.split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""));
-	}
-	return rawValue.replace(/^["']|["']$/g, "");
 }
 
 function parseEnvValueByType(value: string, type: string): unknown {
@@ -477,96 +387,19 @@ export function getUnifiedSettingsSummary(): string {
  * Get the current UI language setting.
  */
 export function getUiLanguage(): string {
-	const configPath = path.join(process.env.HOME || "", ".omp", "agent", "config.yml");
-	if (fs.existsSync(configPath)) {
-		try {
-			const content = fs.readFileSync(configPath, "utf-8");
-			const parsed = parseYamlSubset(content);
-			const ompProviderCapabilities = parsed.ompProviderCapabilities as Record<string, unknown> | undefined;
-			const ui = ompProviderCapabilities?.["ui"] as Record<string, unknown> | undefined;
-			return (ui?.["language"] as string) || "en";
-		} catch {
-			return "en";
-		}
-	}
-	return "en";
+	const ui = readConfigNamespace().ui as { language?: string } | undefined;
+	return ui?.language || "en";
 }
 
 /**
- * Set a setting value and write to config.
+ * Set a setting value and write to config. Throws if config.yml is not valid YAML.
  */
 export function setSettingValue(namespace: string, key: string, value: unknown): boolean {
-	const configPath = path.join(process.env.HOME || "", ".omp", "agent", "config.yml");
-
-	// Read existing config
-	let existing: Record<string, unknown> = {};
-	if (fs.existsSync(configPath)) {
-		try {
-			const content = fs.readFileSync(configPath, "utf-8");
-			existing = parseYamlSubset(content);
-		} catch {
-			existing = {};
-		}
-	}
-
-	// Navigate to the right namespace
-	const ompProviderCapabilities = (existing.ompProviderCapabilities || {}) as Record<string, unknown>;
-	if (!ompProviderCapabilities[namespace]) {
-		ompProviderCapabilities[namespace] = {};
-	}
-	(ompProviderCapabilities[namespace] as Record<string, unknown>)[key] = value;
-	existing.ompProviderCapabilities = ompProviderCapabilities;
-
-	// Write back
-	const dir = path.dirname(configPath);
-	if (!fs.existsSync(dir)) {
-		fs.mkdirSync(dir, { recursive: true });
-	}
-
-	const yamlContent = objectToYaml(existing);
-	fs.writeFileSync(configPath, yamlContent, "utf-8");
+	updateConfigNamespace((current) => ({
+		...current,
+		[namespace]: { ...(current[namespace] as object | undefined), [key]: value },
+	}));
 	return true;
-}
-
-/** Convert object to YAML string */
-function objectToYaml(obj: Record<string, unknown>, indent = 0): string {
-	const lines: string[] = [];
-	const prefix = "  ".repeat(indent);
-
-	for (const [key, value] of Object.entries(obj)) {
-		if (value === undefined || value === null) continue;
-
-		if (typeof value === "object" && !Array.isArray(value)) {
-			const nested = objectToYaml(value as Record<string, unknown>, indent + 1);
-			lines.push(`${prefix}${key}:`);
-			lines.push(nested);
-		} else if (Array.isArray(value)) {
-			if (value.length === 0) {
-				lines.push(`${prefix}${key}: []`);
-			} else {
-				lines.push(`${prefix}${key}:`);
-				for (const item of value) {
-					lines.push(`${prefix}  - ${yamlValue(item)}`);
-				}
-			}
-		} else {
-			lines.push(`${prefix}${key}: ${yamlValue(value)}`);
-		}
-	}
-
-	return lines.join("\n");
-}
-
-function yamlValue(value: unknown): string {
-	if (typeof value === "string") {
-		if (/^[\[\]{}]/.test(value) || value.includes(":") || value.includes("#")) {
-			return `"${value.replace(/"/g, '\\"')}"`;
-		}
-		return value;
-	}
-	if (typeof value === "boolean") return value ? "true" : "false";
-	if (typeof value === "number") return String(value);
-	return String(value);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

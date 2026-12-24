@@ -1,6 +1,6 @@
-# @omp-provider-capabilities/google (not promoted)
+# @omp-provider-capabilities/google
 
-Hollow / migration package. OMPv1 already catalogs and streams Gemini models natively.
+Exports `GoogleAgentSDK`, a tool-calling loop over the Gemini API for your own code. It registers no OMP tools, because OMPv1 already catalogs and streams Gemini models natively.
 
 | Need | Use |
 |---|---|

@@ -36,7 +36,7 @@ OMP_PROJECT_DIR="./.omp/extensions"
 # Installable OMPv1 extension packages (have export default factories).
 # core and harness are libraries only — excluded on purpose.
 # Promoted extensions only (see docs/research/provider-capabilities/19-native-first-cutover.md).
-# Hollow catalog wrappers and Antigravity (OMP-native) are intentionally omitted.
+# Import-only packages are omitted; Antigravity is OMP-native and has no package.
 # google-adk is the rescued ADK harness (not Antigravity).
 PACKAGES=(
   "anthropic"
@@ -88,7 +88,7 @@ usage() {
   echo -e "${BLUE}omp-provider-capabilities Installer${NC}"
   echo ""
   echo "Install OMPv1 extensions via symlinks to source packages."
-  echo "Libraries core/harness and deprecated/hollow packages are not installed."
+  echo "Libraries core/harness and the import-only packages are not installed."
   echo ""
   echo "Usage: $0 [package] [mode]"
   echo ""

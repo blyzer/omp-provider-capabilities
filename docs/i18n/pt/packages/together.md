@@ -1,22 +1,35 @@
 # @omp-provider-capabilities/together
 
-Together AI provider extension: batch execution (OpenAI-compatible).
+API de batch da Together AI, com acesso a um vasto leque de modelos de código aberto.
 
-**Version:** 0.3.0
+## Ferramentas OMP
 
-## Dependencies
-
-| Dependency | Type |
+| Ferramenta | Para que serve |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
+| `together_batch_submit` | Envia um batch, com um único modelo por batch |
+| `together_batch_job` | Lista os trabalhos; para um trabalho concreto, consulta o estado, lê os resultados ou cancela-o |
 
-## Installation
+A biblioteca exporta `TogetherAgentSDK`, um ciclo de agente com chamadas a ferramentas.
 
-```bash
+## Instalação
+
+```sh
 omp plugin install @omp-provider-capabilities/together
 ```
 
-## License
+Defina `TOGETHER_API_KEY`.
 
-MIT
+## Definições
+
+| Definição | Tipo | Valor por omissão |
+|---|---|---|
+| `batch.enabled` | booleano | `true` |
+
+O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+
+## A ter em conta
+
+- Os modelos de chat não têm desconto em batch. A vantagem está nos limites de utilização, separados dos da API normal.
+- Os trabalhos, com prompts e resultados, ficam em `.batch-store.json`, no diretório de trabalho. Não inclua esse ficheiro no controlo de versões.
+
+[README do pacote (em inglês)](../../../../packages/together/README.md) · [Índice](../INDEX.md)

@@ -1,26 +1,61 @@
-# OMP Provider Capabilities — ES-DO
+# OMP Provider Capabilities — Español dominicano
 
-## Navegación
+## Para empezar
 
-- [README](README.md)
-- [Instalación](INSTALLATION.md)
-- [Corte native-first (EN)](../../research/provider-capabilities/19-native-first-cutover.md)
+- [README](README.md) — qué trae el proyecto y qué cubre cada proveedor
+- [Guía de instalación](INSTALLATION.md)
+- [Decisiones native-first (en inglés)](../../research/provider-capabilities/19-native-first-cutover.md)
 
 ## Librerías
 
-- [core](packages/core.md) · [harness](packages/harness.md)
+- [core](packages/core.md) — batch, ajustes, MCP y bucles de agente
+- [harness](packages/harness.md) — contrato de los harnesses, sesiones y cliente ACP
 
-## Promocionados
+## Proveedores
 
-**Batch:** [anthropic](packages/anthropic.md), [openai](packages/openai.md), [xai](packages/xai.md), [openrouter](packages/openrouter.md), [qwen](packages/qwen.md), [together](packages/together.md), [mistral](packages/mistral.md), [cloudflare](packages/cloudflare.md)
+- [anthropic](packages/anthropic.md) — batch, Advisor Tool, Tool Search y Programmatic Tool Calling
+- [openai](packages/openai.md) — batch y herramientas alojadas
+- [xai](packages/xai.md) — batch y herramientas agénticas
+- [openrouter](packages/openrouter.md) — batch y herramientas de servidor
+- [qwen](packages/qwen.md) — batch
+- [together](packages/together.md) — batch
+- [mistral](packages/mistral.md) — batch y Conversations API
+- [cloudflare](packages/cloudflare.md) — batch por cola
+- [anonymous-providers](packages/anonymous-providers.md) — modelos gratis que no piden cuenta
 
-**Harness:** [claude-code](packages/claude-code.md), [codex](packages/codex.md), [google-adk](packages/google-adk.md), [copilot](packages/copilot.md), [muse-code-harness](packages/muse-code-harness.md), [opencode-harness](packages/opencode-harness.md), [grok-build](packages/grok-build.md), [dsh](packages/dsh.md), [kimi-code](packages/kimi-code.md), [kiro-harness](packages/kiro-harness.md), [kilo-code](packages/kilo-code.md)
+## Harnesses
 
-## No promocionados / deprecados
+Con el SDK del fabricante:
 
-- [antigravity](packages/antigravity.md) — deprecado
-- [google](packages/google.md) … [junie](packages/junie.md) — wrappers huecos
+- [claude-code](packages/claude-code.md)
+- [codex](packages/codex.md)
+- [google-adk](packages/google-adk.md)
+- [copilot](packages/copilot.md)
+- [muse-code-harness](packages/muse-code-harness.md)
+- [opencode-harness](packages/opencode-harness.md)
+
+Por ACP:
+
+- [grok-build](packages/grok-build.md)
+- [dsh](packages/dsh.md)
+- [kimi-code](packages/kimi-code.md)
+- [kiro-harness](packages/kiro-harness.md)
+- [kilo-code](packages/kilo-code.md)
+- [mistral-vibe](packages/mistral-vibe.md)
+
+## Paquetes que solo se importan
+
+OMPv1 ya trae estos proveedores. Los paquetes sirven para usarlos desde tu propio código:
+
+- [google](packages/google.md)
+- [deepseek](packages/deepseek.md)
+- [devin](packages/devin.md)
+- [meta](packages/meta.md)
+- [kimi](packages/kimi.md)
+- [kiro](packages/kiro.md)
+- [kilo](packages/kilo.md)
+- [junie](packages/junie.md)
 
 ## Otros idiomas
 
-- [ES](../es/INDEX.md) · [PT](../pt/INDEX.md) · [PT-BR](../pt-br/INDEX.md) · [ZH](../zh/INDEX.md)
+- [English](../../../README.md) · [Español](../es/INDEX.md) · [Português](../pt/INDEX.md) · [Português brasileiro](../pt-br/INDEX.md) · [中文](../zh/INDEX.md)

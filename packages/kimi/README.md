@@ -1,6 +1,6 @@
 # @omp-provider-capabilities/kimi
 
-Kimi provider extension: Agent SDK wrapper and Kimi models (K2, K2.7-Code).
+Kimi provider extension: Agent SDK wrapper and Kimi models (K3.1 Pro by default).
 
 ## Features
 
