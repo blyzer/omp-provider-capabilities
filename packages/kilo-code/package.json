@@ -37,18 +37,15 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "kilo-code.enabled",
+    "settings": {
+      "kilo-code.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable kilo-code harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

@@ -49,24 +49,20 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "claudeCode.enabled",
+    "settings": {
+      "claudeCode.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable Claude Code harness adapter"
       },
-      {
-        "key": "claudeCode.model",
+      "claudeCode.model": {
         "type": "string",
         "default": "",
         "description": "Default Claude model for Claude Code sessions"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

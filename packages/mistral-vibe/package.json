@@ -39,18 +39,15 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "mistral-vibe.enabled",
+    "settings": {
+      "mistral-vibe.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable Mistral Vibe ACP harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

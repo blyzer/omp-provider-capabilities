@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/harness",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Harness infrastructure for OMPv1 — HarnessDriver contract, normalized event types, session management, ACP protocol client, and JSON-RPC transport. Library dependency — install individual adapter packages (claude-code, codex, …) as extensions.",
   "type": "module",
   "main": "src/index.ts",

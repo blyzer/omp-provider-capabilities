@@ -37,18 +37,15 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "grok-build.enabled",
+    "settings": {
+      "grok-build.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable grok-build harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

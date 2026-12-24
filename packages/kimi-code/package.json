@@ -37,18 +37,15 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "kimi-code.enabled",
+    "settings": {
+      "kimi-code.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable kimi-code harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

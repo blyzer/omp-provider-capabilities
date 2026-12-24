@@ -37,18 +37,15 @@
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "kiro-harness.enabled",
+    "settings": {
+      "kiro-harness.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable kiro-harness harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"
