@@ -16,28 +16,10 @@ Shared infrastructure for OMP provider capabilities.
 
 ## Installation
 
-Install via OMP plugin manager:
+This is a library: it holds settings, batch jobs and agent loops for the other packages, and it is not an OMP extension. The packages that need it install it themselves. To use it in your own code:
 
 ```sh
-omp plugin install @omp-provider-capabilities/core
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/core
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/core
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/core/src/index.ts
+npm install @omp-provider-capabilities/core
 ```
 
 ## License

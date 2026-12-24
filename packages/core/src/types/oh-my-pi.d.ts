@@ -91,6 +91,8 @@ declare module "@oh-my-pi/pi-coding-agent" {
     models?: { list(): Array<{ provider: string; name: string; authType?: "api-key" | "oauth" }> };
     modelRegistry?: unknown;
     cwd?: string;
+    /** False in print mode and other modes where `ui` calls do nothing. */
+    hasUI?: boolean;
     ui?: {
       custom<T>(
         fn: (
@@ -106,7 +108,7 @@ declare module "@oh-my-pi/pi-coding-agent" {
       ): Promise<T | undefined>;
       log(...args: unknown[]): void;
       error(...args: unknown[]): void;
-      notify?(message: string, options?: unknown): void;
+      notify?(message: string, type?: "info" | "warning" | "error"): void;
     };
   }
 

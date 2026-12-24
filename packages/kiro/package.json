@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/kiro",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Kiro provider extension: Agent SDK wrapper for Kiro models. For Kiro harness, install @omp-provider-capabilities/kiro-harness.",
   "type": "module",
   "main": "src/index.ts",
@@ -33,7 +33,7 @@
     "kiro"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.4.0"
+    "@omp-provider-capabilities/core": "^0.5.0"
   },
   "license": "MIT"
 }

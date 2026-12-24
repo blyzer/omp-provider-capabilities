@@ -13,7 +13,7 @@ bash scripts/install.sh user
 
 This symlinks the **20 promoted extension packages** (batch providers + maker harnesses) into `~/.omp/agent/extensions/` where OMPv1 auto-discovers them.
 
-`core` and `harness` are **libraries**. Hollow catalog wrappers and Antigravity are **not** installed (OMPv1-native / deprecated — see `19-native-first-cutover.md`).
+`core` and `harness` are **libraries**. The script skips the import-only packages (`google`, `deepseek`, `kimi`, …), because OMPv1 already covers those providers, and `anonymous-providers`, which you install by name. Antigravity has no package here: OMPv1 supports it natively.
 
 ---
 
@@ -35,12 +35,12 @@ omp plugin install claude-code@omp-provider-capabilities
 
 ### Available Marketplace Plugins
 
-Promoted plugins only (batch providers + maker harnesses including `mistral-vibe`). Hollow wrappers and Antigravity are omitted.
+Promoted plugins only (batch providers + maker harnesses including `mistral-vibe`). Import-only packages and `anonymous-providers` are on npm but not in this catalog.
 
 | Plugin | Description |
 |---|---|
 | `anthropic@…` … `cloudflare@…` | Batch / unique hosted-tool providers |
-| `claude-code@…` `codex@…` `copilot@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
+| `claude-code@…` `codex@…` `copilot@…` `google-adk@…` `muse-code-harness@…` `opencode-harness@…` | Official SDK harness adapters |
 | `grok-build@…` `dsh@…` `kimi-code@…` `kiro-harness@…` `kilo-code@…` `mistral-vibe@…` | ACP harness adapters |
 
 ---
@@ -168,17 +168,18 @@ For each directory found, OMPv1:
 |---|---|
 | `claude-code` | `@anthropic-ai/claude-agent-sdk` / Claude Code |
 | `codex` | `@openai/codex-sdk` |
-| `google-adk` | `@google/adk` (+ `GOOGLE_GENAI_API_KEY`) |
+| `google-adk` | `GOOGLE_GENAI_API_KEY` (`@google/adk` is installed with it) |
 | `copilot` | `@microsoft/copilot-sdk` |
 | `muse-code-harness` | `@muse-code/sdk` (+ `muse` CLI) |
 | `opencode-harness` | `@opencode/sdk` |
 | `grok-build` | `grok` CLI (ACP stdio) |
 | `dsh` | `dsh` CLI (ACP stdio) |
 | `kimi-code` | `kimi` CLI (ACP stdio) |
-| `kiro-harness` | `kiro` CLI (ACP stdio) |
+| `kiro-harness` | `kiro-cli` (ACP stdio) |
 | `kilo-code` | `kilo` CLI (ACP stdio) |
 | `mistral-vibe` | `vibe-acp` (Mistral Vibe ACP) |
-| ~~`antigravity`~~ | Deprecated — use OMPv1 Antigravity or `google-adk` |
+
+Install a vendor SDK next to the plugins: run `cd ~/.omp/plugins` first, then `npm install`. `claude-code` also needs `ANTHROPIC_API_KEY`; being signed in to the CLI is not enough.
 
 ---
 

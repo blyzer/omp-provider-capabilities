@@ -2,9 +2,10 @@
 
 Kiro provider extension: Agent SDK wrapper and Kiro models.
 
+Kiro has no public chat API, so `KiroAgentSDK` is unavailable and returns an error that says so.
+
 ## Features
 
-- Kiro Agent SDK wrapper
 - Kiro model metadata
 
 For the Kiro harness adapter, install separately:

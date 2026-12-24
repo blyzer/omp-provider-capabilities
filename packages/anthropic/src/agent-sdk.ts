@@ -15,6 +15,8 @@ import type {
   AgentMessage,
   AgentTool,
 } from "@omp-provider-capabilities/core";
+import { type AnthropicMessage, DEFAULT_MAX_TOKENS, splitSystemMessages } from "./direct-http";
+import { nativeMessage, readAgentResponse, runAgentLoop, safeToolArguments } from "@omp-provider-capabilities/core";
 
 /**
  * Check if the Claude Agent SDK is installed.
@@ -65,7 +67,14 @@ export class AnthropicAgentSDK implements AgentSDK {
    * and automatic compaction.
    */
   async run(prompt: string, config: AgentConfig): Promise<AgentResult> {
-    const history: AgentMessage[] = [...(config.history || [])];
+    // The Claude Agent SDK runs its own built-in tools and takes no earlier messages, so
+    // everything else goes through the Messages API.
+    const allowedTools = mapTools(config.tools);
+    if (config.history?.length || (allowedTools?.length ?? 0) !== (config.tools?.length ?? 0)) {
+      return this.runViaDirectHTTP(prompt, config);
+    }
+
+    const history: AgentMessage[] = [{ role: "user", content: prompt }];
     let toolCallCount = 0;
     let output = "";
     let totalCost = 0;
@@ -87,18 +96,15 @@ export class AnthropicAgentSDK implements AgentSDK {
         };
       }
 
-      const allowedTools = mapTools(config.tools);
-
       // Stream messages from the agent
       const stream = query({
-        prompt: config.history
-          ? this.buildPromptFromHistory(config.history, prompt)
-          : prompt,
+        prompt,
         options: {
           model: config.model || "claude-opus-5-6",
           ...(allowedTools && allowedTools.length > 0 && { allowedTools }),
           maxTurns: config.maxTurns || 50,
-          ...(config.maxCost && { maxCost: config.maxCost }),
+          ...(config.maxCost && { maxBudgetUsd: config.maxCost }),
+          ...(config.instruction && { systemPrompt: config.instruction }),
         },
       });
 
@@ -107,7 +113,15 @@ export class AnthropicAgentSDK implements AgentSDK {
         // and evolve frequently. We only read the fields we need.
         const message = raw as Record<string, unknown>;
 
+        if (message.total_cost_usd !== undefined) {
+          totalCost = message.total_cost_usd as number;
+        }
+
         if (message.type === "result") {
+          if (message.is_error && message.subtype === "success") {
+            // An API error ended the turn, and `result` is its text.
+            return { output: "", history, toolCallCount, cost: totalCost, error: String(message.result || "Agent failed") };
+          }
           if (message.subtype === "success") {
             output = (message.result as string) || "";
           } else if (typeof message.subtype === "string" && message.subtype.startsWith("error")) {
@@ -116,7 +130,7 @@ export class AnthropicAgentSDK implements AgentSDK {
               history,
               toolCallCount,
               cost: totalCost,
-              error: (message.error as string) || "Agent failed",
+              error: (message.errors as string[] | undefined)?.join("; ") || "Agent failed",
             };
           }
         }
@@ -124,25 +138,13 @@ export class AnthropicAgentSDK implements AgentSDK {
         if (message.type === "tool_progress" || message.type === "tool_use_summary") {
           toolCallCount++;
         }
-
-        if (message.total_cost_usd !== undefined) {
-          totalCost = message.total_cost_usd as number;
-        }
-
-        // Track messages in history
-        if (message.type === "assistant") {
-          const content = (message as any).message?.content || "";
-          history.push({ role: "assistant", content: String(content) });
-        } else if (message.type === "user") {
-          const content = (message as any).message?.content || "";
-          history.push({ role: "user", content: String(content) });
-        }
       }
     } catch (importError) {
       // Fall back to direct HTTP if SDK is not available
-      return await this.runViaDirectHTTP(prompt, config, history);
+      return this.runViaDirectHTTP(prompt, config);
     }
 
+    history.push({ role: "assistant", content: output });
     return {
       output,
       history,
@@ -155,127 +157,100 @@ export class AnthropicAgentSDK implements AgentSDK {
    * Fallback: run agent loop via direct HTTP Messages API.
    * This provides basic tool calling without the full Claude Agent SDK features.
    */
-  private async runViaDirectHTTP(
-    prompt: string,
-    config: AgentConfig,
-    history: AgentMessage[],
-  ): Promise<AgentResult> {
-    const maxTurns = config.maxTurns || 10;
-    let toolCallCount = 0;
-    let totalInputTokens = 0;
-    let totalOutputTokens = 0;
-
-    const messages: Array<{ role: string; content: string }> = [
-      ...(config.history || []).map((m) => ({ role: m.role, content: m.content })),
-      { role: "user", content: prompt },
-    ];
-
-    // Text of the latest turn; the last one is the answer.
-    let output = "";
-
-    for (let turn = 0; turn < maxTurns; turn++) {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": this.apiKey,
-          "Anthropic-Version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: config.model || "claude-opus-5-6",
-          ...(config.instruction && { system: config.instruction }),
-          messages,
-          max_tokens: 16000,
-          tools: config.tools?.map((t) => ({
-            name: t.name,
-            description: t.description,
-            input_schema: t.parameters,
-          })),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        return {
-          output: "",
-          history,
-          toolCallCount,
-          error: `Anthropic API error: ${response.status} ${errorText}`,
-        };
-      }
-
-      const data = await response.json();
-
-      // Track usage
-      if (data.usage) {
-        totalInputTokens += data.usage.input_tokens || 0;
-        totalOutputTokens += data.usage.output_tokens || 0;
-      }
-
-      // Process response content
-      const content = data.content || [];
-      let hasToolCalls = false;
-      output = "";
-
-      for (const block of content) {
-        if (block.type === "text") {
-          messages.push({ role: "assistant", content: block.text });
-          history.push({ role: "assistant", content: block.text });
-          output += block.text;
-        } else if (block.type === "tool_use") {
-          hasToolCalls = true;
-          toolCallCount++;
-          messages.push({
-            role: "assistant",
-            content: JSON.stringify(block),
-          });
-
-          // Execute the tool
-          const tool = config.tools?.find((t) => t.name === block.name);
-          let result = "Tool not found";
-          if (tool) {
-            try {
-              result = await tool.execute(block.input || {});
-            } catch (e) {
-              result = `Tool error: ${e instanceof Error ? e.message : String(e)}`;
-            }
-          }
-
-          messages.push({
-            role: "user",
-            content: JSON.stringify({
-              type: "tool_result",
-              tool_use_id: block.id,
-              content: result,
+  private runViaDirectHTTP(prompt: string, config: AgentConfig): Promise<AgentResult> {
+    return runAgentLoop(prompt, config, {
+      provider: this.provider,
+      label: "Anthropic",
+      callIds: { valid: /^[a-zA-Z0-9_-]+$/, create: (index) => `omp_${index}` },
+      send: async (history) => {
+        const { system, messages } = splitSystemMessages(this.toMessages(history));
+        const instructions = [config.instruction, system].filter(Boolean).join("\n\n");
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": this.apiKey,
+            "Anthropic-Version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model: config.model || "claude-opus-5-6",
+            ...(instructions && { system: instructions }),
+            messages,
+            max_tokens: DEFAULT_MAX_TOKENS,
+            ...(config.tools?.length && {
+              tools: config.tools.map((t) => ({
+                name: t.name,
+                description: t.description,
+                input_schema: t.parameters,
+              })),
             }),
-          });
-          history.push({
-            role: "tool",
-            content: result,
-            toolCallId: block.id,
-            toolName: block.name,
-          });
-        }
-      }
-
-      // If no tool calls, we're done
-      if (!hasToolCalls) break;
-    }
-
-    return {
-      output,
-      history,
-      toolCallCount,
-      usage: {
-        inputTokens: totalInputTokens,
-        outputTokens: totalOutputTokens,
-        totalTokens: totalInputTokens + totalOutputTokens,
+          }),
+        });
+        const data = await readAgentResponse(response, "Anthropic");
+        const content: any[] = data.content ?? [];
+        return {
+          text: content.map((block) => (block.type === "text" ? block.text : "")).join(""),
+          toolCalls: content
+            .filter((block) => block.type === "tool_use")
+            .map((block) => ({ id: block.id, name: block.name, arguments: JSON.stringify(block.input ?? {}) })),
+          // Thinking blocks are signed and have to come back unchanged with the tool results.
+          native: { role: "assistant", content },
+          stopReason: data.stop_reason,
+          truncated: data.stop_reason === "max_tokens" || data.stop_reason === "model_context_window_exceeded",
+          refusal: data.stop_reason === "refusal" ? (data.stop_details?.explanation ?? "") : undefined,
+          invalid: data.stop_reason === "schema_enforcement_failed",
+          usage: { inputTokens: data.usage?.input_tokens ?? 0, outputTokens: data.usage?.output_tokens ?? 0 },
+        };
       },
-    };
+    });
   }
 
-  private buildPromptFromHistory(history: AgentMessage[], prompt: string): string {
-    if (history.length === 0) return prompt;
-    return history.map((m) => `[${m.role}]: ${m.content}`).join("\n\n") + `\n\n[user]: ${prompt}`;
+  /** The history as Messages API messages. The results of one turn go back together in one user message. */
+  private toMessages(history: AgentMessage[]): AnthropicMessage[] {
+    const messages: AnthropicMessage[] = [];
+    let results: Array<Record<string, unknown>> | undefined;
+    // Thinking blocks are only valid while the instructions, tools and earlier messages stay
+    // the same. A caller can change those between runs, so only this run's blocks go back.
+    const runStart = history.map((message) => message.role).lastIndexOf("user");
+    for (const [index, message] of history.entries()) {
+      if (message.role === "tool") {
+        if (!results) {
+          results = [];
+          messages.push({ role: "user", content: results });
+        }
+        results.push({
+          type: "tool_result",
+          tool_use_id: message.toolCallId,
+          content: message.content,
+          ...(message.isError && { is_error: true }),
+        });
+        continue;
+      }
+      results = undefined;
+      const native = nativeMessage(message, this.provider);
+      if (native) {
+        messages.push(
+          index > runStart
+            ? native
+            : { ...native, content: native.content.filter((block: any) => !/thinking$/.test(block.type)) },
+        );
+      } else if (message.toolCalls?.length) {
+        messages.push({
+          role: "assistant",
+          content: [
+            ...(message.content.trim() ? [{ type: "text", text: message.content }] : []),
+            ...message.toolCalls.map((call) => ({
+              type: "tool_use",
+              id: call.id,
+              name: call.name,
+              input: safeToolArguments(call),
+            })),
+          ],
+        });
+      } else {
+        messages.push({ role: message.role, content: message.content });
+      }
+    }
+    return messages;
   }
 }

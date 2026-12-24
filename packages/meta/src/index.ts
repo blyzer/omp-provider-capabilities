@@ -2,7 +2,7 @@
  * Meta provider extension for OMPv1.
  *
  * Covers: Muse models (Spark 1.1-1.3, Wonder, Ember), Agent SDK wrapper,
- * and Muse Code harness adapter using @muse-code/sdk.
+ * and Muse Code harness adapter.
  *
  * OMPv1 native: `meta.kdl`, `muse-code.kdl` catalog entries.
  */

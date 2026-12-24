@@ -2,7 +2,7 @@
 #
 # Publish omp-provider-capabilities packages to npm.
 #
-# This script publishes all 24 packages to the npm registry.
+# This script publishes every package below to the npm registry.
 # OMPv1 extensions load as .ts files directly, so npm publish is
 # optional — it's only needed for distribution via npm install.
 #
@@ -29,7 +29,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-# 29 packages: core, harness, 17 provider packages, and 11 harness packages
+# Every package under packages/, dependencies first.
 PACKAGES=(
   "core"
   "anthropic"
@@ -52,7 +52,7 @@ PACKAGES=(
   "copilot"
   "claude-code"
   "codex"
-  "antigravity"
+  "google-adk"
   "muse-code-harness"
   "opencode-harness"
   "grok-build"
@@ -61,6 +61,7 @@ PACKAGES=(
   "kiro-harness"
   "kilo-code"
   "mistral-vibe"
+  "anonymous-providers"
 )
 
 usage() {

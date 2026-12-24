@@ -2,79 +2,69 @@
  * @omp-provider-capabilities/google-adk
  *
  * Google Agent Development Kit harness using @google/adk.
- * Registers OMP tools for spawning and managing ADK sessions.
+ * Registers OMP tools to ask a Gemini model through ADK and read its answer.
  * Antigravity CLI remains OMPv1-native — do not use this package for Antigravity.
  */
-import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { GoogleAdkAdapter, createGoogleAdkAdapter } from "./google-adk";
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { createGoogleAdkAdapter, GoogleAdkAdapter } from "./google-adk";
 
-export { GoogleAdkAdapter, createGoogleAdkAdapter };
-
-let adapter: GoogleAdkAdapter | null = null;
+export { createGoogleAdkAdapter, GoogleAdkAdapter };
+export type { GoogleAdkStatus } from "./google-adk";
 
 export default function googleAdkExtension(pi: ExtensionAPI) {
-	pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
-		pi.logger.debug("Google ADK harness extension loaded");
+	let adapter: GoogleAdkAdapter | undefined;
+
+	pi.on("session_start", async () => {
+		await adapter?.dispose();
 		adapter = createGoogleAdkAdapter();
-		const key = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY;
-		adapter.initialize(key);
+		adapter.initialize();
 	});
+
+	pi.on("session_shutdown", async () => {
+		await adapter?.dispose();
+		adapter = undefined;
+	});
+
+	/** Run a tool body, and turn a failure into a tool error. */
+	const withAdapter = async (action: string, body: (adapter: GoogleAdkAdapter) => Promise<{ text: string; details?: object }>) => {
+		try {
+			if (!adapter) throw new Error("no OMP session is active");
+			const { text, details } = await body(adapter);
+			return { content: [{ type: "text" as const, text }], details };
+		} catch (error) {
+			const reason = error instanceof Error ? error.message : String(error);
+			return { content: [{ type: "text" as const, text: `Google ADK ${action} failed: ${reason}` }], isError: true };
+		}
+	};
 
 	pi.registerTool({
 		name: "google_adk_spawn",
 		label: "Google ADK Spawn",
 		description:
-			"Start a Google ADK (Agent Development Kit) session to execute a coding task. Not Antigravity — use OMPv1 native Antigravity for that.",
+			"Ask a Gemini model through the Google Agent Development Kit, in the background. The agent only sees the task text: " +
+			"it cannot read files, change code or run commands. Read the answer with google_adk_status.",
 		parameters: pi.zod.object({
-			task: pi.zod.string().describe("The coding task or prompt"),
-			workspacePath: pi.zod.string().optional().describe("Workspace directory"),
+			task: pi.zod.string().describe("The question or task, with everything the model needs to know"),
 			model: pi.zod.string().optional().describe("Gemini model id"),
 		}),
-		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-			if (!adapter) {
-				return { content: [{ type: "text", text: "Google ADK adapter not initialized." }], isError: true };
-			}
-			const p = params as { task: string; workspacePath?: string; model?: string };
-			try {
-				const session = await adapter.start({
-					task: p.task,
-					workspacePath: p.workspacePath,
-					model: p.model,
-				});
-				return {
-					content: [{ type: "text", text: `Google ADK session started: ${session.id}` }],
-					details: { sessionId: session.id },
-				};
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Failed to start Google ADK: ${msg}` }], isError: true };
-			}
+		async execute(_toolCallId, params) {
+			return withAdapter("start", async (active) => {
+				const session = await active.start(params as { task: string; model?: string });
+				return { text: `Google ADK session started: ${session.id}`, details: { sessionId: session.id } };
+			});
 		},
 	});
 
 	pi.registerTool({
 		name: "google_adk_status",
 		label: "Google ADK Status",
-		description: "Get the status of a Google ADK session.",
+		description: "Get the state of a Google ADK session, and its answer or error once it has ended.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
-		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-			if (!adapter) {
-				return { content: [{ type: "text", text: "Google ADK adapter not initialized." }], isError: true };
-			}
-			const p = params as { sessionId: string };
-			try {
-				const status = await adapter.status({
-					id: p.sessionId,
-					harnessId: "google-adk",
-					state: "created",
-					createdAt: "",
-					updatedAt: "",
-				});
-				return { content: [{ type: "text", text: JSON.stringify(status, null, 2) }], details: { status } };
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Status failed: ${msg}` }], isError: true };
-			}
+		async execute(_toolCallId, params) {
+			return withAdapter("status", async (active) => {
+				const status = await active.status({ id: (params as { sessionId: string }).sessionId });
+				return { text: JSON.stringify(status, null, 2), details: { status } };
+			});
 		},
 	});
 
@@ -83,31 +73,12 @@ export default function googleAdkExtension(pi: ExtensionAPI) {
 		label: "Google ADK Cancel",
 		description: "Cancel a running Google ADK session.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
-		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-			if (!adapter) {
-				return { content: [{ type: "text", text: "Google ADK adapter not initialized." }], isError: true };
-			}
-			const p = params as { sessionId: string };
-			try {
-				await adapter.cancel({
-					id: p.sessionId,
-					harnessId: "google-adk",
-					state: "running",
-					createdAt: "",
-					updatedAt: "",
-				});
-				return { content: [{ type: "text", text: `Session ${p.sessionId} cancelled` }] };
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Cancel failed: ${msg}` }], isError: true };
-			}
+		async execute(_toolCallId, params) {
+			return withAdapter("cancel", async (active) => {
+				const { sessionId } = params as { sessionId: string };
+				await active.cancel({ id: sessionId });
+				return { text: `Session ${sessionId} cancelled` };
+			});
 		},
-	});
-
-	pi.on("session_shutdown", async () => {
-		if (adapter) {
-			await adapter.dispose();
-			adapter = null;
-		}
 	});
 }

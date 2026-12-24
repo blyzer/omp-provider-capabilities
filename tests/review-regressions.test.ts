@@ -103,7 +103,7 @@ test("Anthropic HTTP fallback returns the final turn's text", async () => {
       : { content: [{ type: "text", text: "the answer" }] },
   );
   const sdk = new AnthropicAgentSDK("key") as any;
-  const result = await sdk.runViaDirectHTTP("hi", { maxTurns: 5 }, []);
+  const result = await sdk.runViaDirectHTTP("hi", { maxTurns: 5 });
   expect(result.output).toBe("the answer");
 });
 

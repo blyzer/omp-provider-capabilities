@@ -18,9 +18,9 @@ Aligned with the native-first rule: official maker SDKs/ACP + batch APIs + maker
 ## What each locale covers
 
 - `README.md` — product positioning, promoted packages, naming
-- `INSTALLATION.md` — marketplace / npm / symlink (19 promoted packages)
-- `INDEX.md` — navigation (promoted vs deprecated/hollow)
-- `packages/*.md` — per-package blurbs (some hollow packages marked not promoted)
+- `INSTALLATION.md` — marketplace / npm / symlink
+- `INDEX.md` — navigation
+- `packages/*.md` — one page per package. They give no version numbers, because those go out of date; npm has the current ones
 
 ## Naming note
 

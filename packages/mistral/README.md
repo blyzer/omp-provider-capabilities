@@ -9,7 +9,7 @@ For the **Vibe coding agent** harness (`vibe-acp`), install separately:
 
 - **Batch API** (50% discount): `mistral_batch_submit` sends a batch (one model each); `mistral_batch_job` lists jobs, checks one, reads results or cancels
 - **Conversations API** (`mistral_agent_call`): Code Interpreter, Image Generation, Document Library (`libraryIds`), Connectors (`connectorIds`); optional Web Search. Calls are not stored. Connectors replace the old `mcp` flag
-- **Agent SDK**: Wraps `@mistralai/mistralai` with direct HTTP fallback
+- **Agent SDK**: `MistralAgentSDK` runs a tool-calling loop over Chat Completions
 
 ## Installation
 

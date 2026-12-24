@@ -1,21 +1,41 @@
 # @omp-provider-capabilities/kiro-harness
 
-kiro harness harness adapter
+Pone a Kiro a trabajar como agente externo desde OMPv1. Lo ejecuta con `kiro-cli acp` y se comunica con él por ACP, mediante el cliente que trae [harness](harness.md).
 
-**Version:** 0.1.0
+## Instalación
 
-## Dependencies
-
-| Dependency | Type |
-|---|---|
-| `@omp-provider-capabilities/harness` | runtime |
-
-## Installation
-
-```bash
+```sh
 omp plugin install @omp-provider-capabilities/kiro-harness
 ```
 
-## License
+## Herramientas de OMP
 
-MIT
+| Herramienta | Qué hace |
+|---|---|
+| `kiro_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
+| `kiro_status` | Devuelve el estado y la duración de la sesión |
+| `kiro_cancel` | Cancela una sesión en curso |
+
+## Requisitos
+
+- La CLI de Kiro instalada y lista para usar: el comando `kiro-cli acp` tiene que funcionar.
+- Si `kiro-cli` no está en el PATH, pon su ruta en `KIRO_PATH`.
+
+## Ajustes
+
+| Ajuste | Valor por defecto | Para qué es |
+|---|---|---|
+| `kiro-harness.enabled` | `true` | Activar el adaptador de Kiro |
+
+El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+
+## Límites y advertencias
+
+- El agente depende de una conexión stdio activa: si cierras OMP, también se detiene. Para tareas de fondo o CI/CD, mira las [alternativas a ACP](harness.md#acp-necesita-una-conexión-activa).
+- Ninguna herramienta de OMP responde las solicitudes de permiso del agente. Configura los permisos en la propia CLI.
+- `kiro_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
+- El adaptador no cuenta los tokens: en `kiro_status` siempre salen en 0.
+
+Para CI/CD, Kiro tiene un modo headless: `kiro-cli chat --no-interactive`.
+
+[Índice](../INDEX.md) · [Guía de instalación](../INSTALLATION.md) · [Código del paquete](../../../../packages/kiro-harness/)

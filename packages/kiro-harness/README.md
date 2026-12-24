@@ -2,7 +2,7 @@
 
 Kiro harness adapter for OMPv1 using the shared ACP protocol client.
 
-This package controls Kiro as a coding agent via `kiro acp` — creating sessions, sending prompts, streaming events, and handling cancellation.
+This package controls Kiro as a coding agent via `kiro-cli acp` — creating sessions, sending prompts, streaming events, and handling cancellation.
 
 ## Features
 
@@ -31,7 +31,7 @@ This package registers 3 OMP tools automatically:
 
 ## Prerequisites
 
-- Kiro CLI installed (`kiro acp` must be available)
+- Kiro CLI installed (`kiro-cli acp` must be available)
 - Path configurable via `KIRO_PATH` environment variable
 
 ## Additional Modes

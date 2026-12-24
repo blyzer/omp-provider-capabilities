@@ -3,7 +3,7 @@
 Devin AI provider extension: Agent SDK wrapper and SWE models (SWE-2, SWE-1.7, Kevin-32B).
 
 OMPv1 already handles Devin API streaming natively via `devin.ts`.
-This package provides only the Agent SDK wrapper for programmatic agent loops.
+Devin has no public chat API, so `DevinAgentSDK` is unavailable and returns an error that says so.
 
 
 ## Installation

@@ -13,7 +13,7 @@ OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** 
 | [`@omp-provider-capabilities/core`](packages/core/) | Shared infrastructure: batch state machine, persistence, eligibility, capability registry, official MCP SDK, settings auto-discovery |
 | [`@omp-provider-capabilities/harness`](packages/harness/) | Shared harness infrastructure: driver contract, types, session management, ACP protocol client, JSON-RPC transport |
 
-### Provider Packages (16)
+### Provider Packages (17)
 
 | Package | Description |
 |---|---|
@@ -25,9 +25,10 @@ OMP **External Agents** for OMPv1: maker SDK/ACP harnesses + provider **batch** 
 | [`@omp-provider-capabilities/together`](packages/together/) | Together AI: batch API (OpenAI-compatible), Agent SDK wrapper |
 | [`@omp-provider-capabilities/mistral`](packages/mistral/) | Mistral: batch API, Agents API, Agent SDK wrapper |
 | [`@omp-provider-capabilities/cloudflare`](packages/cloudflare/) | Cloudflare Workers AI: async batch (queue-based), Agent SDK wrapper |
+| [`@omp-provider-capabilities/anonymous-providers`](packages/anonymous-providers/) | Free models that need no account (Kilo free models, AI Horde). Each one is off until you turn it on |
 | [`google`](packages/google/) … [`junie`](packages/junie/) | **Not promoted** — OMPv1 already catalogs/streams these; see cutover doc |
 
-### Harness Adapters (12 promoted + 1 deprecated shim)
+### Harness Adapters (12)
 
 Each harness adapter is independently installable and registers OMP tools automatically. Install only what you need.
 
@@ -50,7 +51,8 @@ Every promoted harness package registers three OMP tools:
 | [`@omp-provider-capabilities/kiro-harness`](packages/kiro-harness/) | Shared ACP client | `kiro_spawn`, `kiro_status`, `kiro_cancel` |
 | [`@omp-provider-capabilities/kilo-code`](packages/kilo-code/) | Shared ACP client | `kilo_code_spawn`, `kilo_code_status`, `kilo_code_cancel` |
 | [`@omp-provider-capabilities/mistral-vibe`](packages/mistral-vibe/) | `vibe-acp` (Mistral Vibe) | `mistral_vibe_spawn`, `mistral_vibe_status`, `mistral_vibe_cancel` |
-| ~~`antigravity`~~ | **Deprecated shim** — Antigravity is OMPv1-native; ADK → `google-adk` | — |
+
+Antigravity has no package here: OMPv1 supports it natively.
 
 ## Installation in OMPv1
 
@@ -142,7 +144,7 @@ Harness adapters wrap **official maker SDKs or ACP CLIs**. They do not replace O
 | Meta Muse | `@muse-code/sdk` | `@omp-provider-capabilities/muse-code-harness` |
 | OpenCode | `@opencode/sdk` | `@omp-provider-capabilities/opencode-harness` |
 | xAI / DeepSeek / Kimi / Kiro / Kilo / Mistral Vibe | Maker ACP CLI | `grok-build`, `dsh`, `kimi-code`, `kiro-harness`, `kilo-code`, `mistral-vibe` |
-| Google Antigravity | **OMPv1 native** (not this repo) | deprecated `antigravity` shim only |
+| Google Antigravity | **OMPv1 native** (not this repo) | — |
 
 SDK imports are optional peer dependencies where applicable.
 
@@ -153,9 +155,9 @@ The `harness` package provides a shared ACP (Agent Client Protocol) client. Each
 | Harness Package | Command | Protocol |
 |---|---|---|
 | `@omp-provider-capabilities/grok-build` | `grok agent stdio` | ACP (stdio) |
-| `@omp-provider-capabilities/dsh` | `dsh --profile acp` | ACP (stdio) |
+| `@omp-provider-capabilities/dsh` | `dsh acp` | ACP (stdio) |
 | `@omp-provider-capabilities/kimi-code` | `kimi acp` | ACP (stdio) |
-| `@omp-provider-capabilities/kiro-harness` | `kiro acp` | ACP (stdio) |
+| `@omp-provider-capabilities/kiro-harness` | `kiro-cli acp` | ACP (stdio) |
 | `@omp-provider-capabilities/kilo-code` | `kilo acp` | ACP (stdio) |
 | `@omp-provider-capabilities/mistral-vibe` | `vibe-acp` | ACP (stdio) |
 
@@ -167,7 +169,11 @@ The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2) with 
 
 ### Settings Auto-Discovery
 
-Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings UI (⌘,) renders settings automatically. The core `settings-registry.ts` provides programmatic access for slash commands and cross-package configuration.
+Most packages declare `omp.settings` in `package.json`. OMPv1's plugin settings UI (⌘,) renders settings automatically. The core `settings-registry.ts` provides programmatic access for slash commands and cross-package configuration. Most of these settings are only declared so far: turning off `*.enabled` does not disable anything. `anonymous.<name>.enabled` is in use; it is not in that UI, so set it in `config.yml` or with an environment variable.
+
+### Agent loops for your own code
+
+The provider packages export classes such as `DeepSeekAgentSDK` that run a multi-turn tool-calling loop. Tool calls, results and reasoning go back to the provider in its own format, and `result.history` can be passed to the next run, also with another provider. Kiro, Junie and Devin have no public chat API, so their classes report that they are unavailable.
 
 ## Provider Coverage
 
@@ -190,7 +196,7 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 | Kilo Code | — | — | — | ACP | `kilo-code` |
 | Mistral Vibe | — | — | — | ACP (`vibe-acp`) | `mistral-vibe` |
 | Google ADK | — | — | — | harness | `google-adk` |
-| Google Antigravity | — | — | — | **OMP native** | deprecated `antigravity` shim |
+| Google Antigravity | — | — | — | **OMP native** | — |
 
 ## Tests
 
@@ -209,7 +215,8 @@ Tests run without real API credentials (`bun test`).
 | `packages/claude-code/tests/*.test.ts` | Claude Code harness adapter |
 | `packages/codex/tests/*.test.ts` | Codex harness (`@openai/codex-sdk`) |
 | `packages/google-adk/tests/*.test.ts` | Google ADK harness |
-| `packages/antigravity/tests/*.test.ts` | Deprecated shim → google-adk |
+| `tests/agent-loops.test.ts` | Tool calls and results sent back by the direct HTTP agents |
+| `tests/anonymous-providers*.test.ts` | Opt-in providers that need no account |
 | `packages/muse-code-harness/tests/*.test.ts` | Muse Code harness adapter |
 | `packages/grok-build/tests/*.test.ts` | Grok Build ACP adapter |
 | `packages/copilot/tests/*.test.ts` | Copilot harness adapter |

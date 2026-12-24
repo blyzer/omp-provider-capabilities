@@ -1,7 +1,7 @@
 {
   "name": "omp-provider-capabilities",
   "version": "0.1.0",
-  "description": "OMP External Agents: 30 packages (core + harness libraries, batch providers, maker SDK/ACP harnesses including google-adk and codex-sdk).",
+  "description": "OMP External Agents: 31 packages (core + harness libraries, batch providers, maker SDK/ACP harnesses including google-adk and codex-sdk).",
   "type": "module",
   "workspaces": [
     "packages/*"

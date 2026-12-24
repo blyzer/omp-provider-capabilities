@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "OMP External Agents — maker SDKs/ACP harnesses + provider batch APIs. Does not reimplement OMPv1-native providers, Advisor, or web_search.",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "pluginRoot": "./packages"
   },
   "plugins": [
@@ -93,7 +93,7 @@
     },
     {
       "name": "google-adk",
-      "description": "Google ADK harness via @google/adk (not Antigravity — that is OMPv1-native)",
+      "description": "Ask a Gemini model through @google/adk, text only (not Antigravity, which is OMPv1-native)",
       "category": "development",
       "source": "./packages/google-adk",
       "homepage": "https://github.com/blyzer/omp-provider-capabilities",

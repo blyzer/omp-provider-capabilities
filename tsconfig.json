@@ -21,7 +21,6 @@
       "@omp-provider-capabilities/harness": ["./packages/harness/src"],
       "@omp-provider-capabilities/claude-code": ["./packages/claude-code/src"],
       "@omp-provider-capabilities/codex": ["./packages/codex/src"],
-      "@omp-provider-capabilities/antigravity": ["./packages/antigravity/src"],
       "@omp-provider-capabilities/muse-code-harness": ["./packages/muse-code-harness/src"],
       "@omp-provider-capabilities/opencode-harness": ["./packages/opencode-harness/src"],
       "@omp-provider-capabilities/grok-build": ["./packages/grok-build/src"],

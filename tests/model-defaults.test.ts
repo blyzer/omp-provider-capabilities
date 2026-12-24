@@ -13,7 +13,8 @@ const RETIRED = [
   /"gpt-4o/,
   /"grok-4"/,
   /"gemini-2\.0-/,
-  /"kimi-k2"/,
+  /"kimi-k2/,
+  /Llama-3\.3-70B-Instruct-Turbo/,
   /llama-3-8b-instruct/,
 ];
 
