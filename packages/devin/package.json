@@ -1,7 +1,7 @@
 {
   "name": "@omp-provider-capabilities/devin",
-  "version": "0.3.0",
-  "description": "Devin provider extension: Agent SDK wrapper for SWE models (SWE-2, SWE-1.7, Kevin-32B). For Devin harness, install @omp-provider-capabilities/devin-harness.",
+  "version": "0.4.0",
+  "description": "Devin provider extension: Agent SDK wrapper for SWE models (SWE-2, SWE-1.7, Kevin-32B).",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/mistral-vibe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mistral Vibe harness adapter via vibe-acp (Agent Client Protocol).",
   "type": "module",
   "main": "src/index.ts",
@@ -35,22 +35,19 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.3.0"
+    "@omp-provider-capabilities/harness": "^0.3.2"
   },
   "omp": {
     "extensions": [
-      {
-        "entry": "src/index.ts"
-      }
+      "./src/index.ts"
     ],
-    "settings": [
-      {
-        "key": "mistral-vibe.enabled",
+    "settings": {
+      "mistral-vibe.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable Mistral Vibe ACP harness adapter"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"

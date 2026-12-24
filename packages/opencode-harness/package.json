@@ -1,24 +1,64 @@
 {
   "name": "@omp-provider-capabilities/opencode-harness",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OpenCode harness adapter using @opencode/sdk",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src/", "README.md", "LICENSE"],
-  "repository": { "type": "git", "url": "git+https://github.com/blyzer/omp-provider-capabilities.git", "directory": "packages/opencode-harness" },
-  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/opencode-harness",
-  "bugs": { "url": "https://github.com/blyzer/omp-provider-capabilities/issues" },
-  "engines": { "node": ">=20" },
-  "keywords": ["omp-package", "omp-plugin", "omp-extension", "oh-my-pi", "opencode", "harness", "agent-sdk"],
-  "license": "MIT",
-  "dependencies": { "@omp-provider-capabilities/harness": "^0.3.0" },
-  "peerDependencies": { "@opencode/sdk": ">=2.4.0" },
-  "peerDependenciesMeta": { "@opencode/sdk": { "optional": true } },
-  "devDependencies": { "@opencode/sdk": ">=2.4.0" },
-  "omp": {
-    "extensions": [{ "entry": "src/index.ts" }],
-    "settings": [{ "key": "opencodeHarness.enabled", "type": "boolean", "default": true, "description": "Enable OpenCode harness adapter" }]
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
+    "directory": "packages/opencode-harness"
   },
-  "publishConfig": { "access": "public" }
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/opencode-harness",
+  "bugs": {
+    "url": "https://github.com/blyzer/omp-provider-capabilities/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "opencode",
+    "harness",
+    "agent-sdk"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@omp-provider-capabilities/harness": "^0.3.2"
+  },
+  "peerDependencies": {
+    "@opencode/sdk": ">=2.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode/sdk": ">=2.4.0"
+  },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "opencodeHarness.enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable OpenCode harness adapter"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

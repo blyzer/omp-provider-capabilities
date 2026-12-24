@@ -55,9 +55,9 @@
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
@@ -81,9 +81,9 @@
     },
     "packages/codex": {
       "name": "@omp-provider-capabilities/codex",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@openai/codex-sdk": ">=0.172.0",
@@ -97,10 +97,10 @@
     },
     "packages/copilot": {
       "name": "@omp-provider-capabilities/copilot",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
-        "@omp-provider-capabilities/harness": "^0.1.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@microsoft/copilot-sdk": ">=2.0.0",
@@ -126,28 +126,28 @@
     },
     "packages/deepseek": {
       "name": "@omp-provider-capabilities/deepseek",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
     },
     "packages/devin": {
       "name": "@omp-provider-capabilities/devin",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
     },
     "packages/dsh": {
       "name": "@omp-provider-capabilities/dsh",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/google": {
       "name": "@omp-provider-capabilities/google",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
@@ -180,14 +180,14 @@
     },
     "packages/grok-build": {
       "name": "@omp-provider-capabilities/grok-build",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/harness": {
       "name": "@omp-provider-capabilities/harness",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
@@ -215,49 +215,49 @@
     },
     "packages/kilo": {
       "name": "@omp-provider-capabilities/kilo",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
     },
     "packages/kilo-code": {
       "name": "@omp-provider-capabilities/kilo-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/kimi": {
       "name": "@omp-provider-capabilities/kimi",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
     },
     "packages/kimi-code": {
       "name": "@omp-provider-capabilities/kimi-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/kiro": {
       "name": "@omp-provider-capabilities/kiro",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
     },
     "packages/kiro-harness": {
       "name": "@omp-provider-capabilities/kiro-harness",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/meta": {
       "name": "@omp-provider-capabilities/meta",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.4.0",
       },
@@ -284,16 +284,16 @@
     },
     "packages/mistral-vibe": {
       "name": "@omp-provider-capabilities/mistral-vibe",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/muse-code-harness": {
       "name": "@omp-provider-capabilities/muse-code-harness",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@muse-code/sdk": ">=1.4.0",
@@ -324,9 +324,9 @@
     },
     "packages/opencode-harness": {
       "name": "@omp-provider-capabilities/opencode-harness",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@opencode/sdk": ">=2.4.0",
@@ -1745,8 +1745,6 @@
     "@oh-my-pi/pi-coding-agent/@opentelemetry/sdk-trace-base": ["@opentelemetry/sdk-trace-base@2.9.0", "", { "dependencies": { "@opentelemetry/core": "2.9.0", "@opentelemetry/resources": "2.9.0", "@opentelemetry/sdk-trace": "2.9.0", "@opentelemetry/semantic-conventions": "^1.29.0" }, "peerDependencies": { "@opentelemetry/api": ">=1.3.0 <1.10.0" } }, "sha512-cp9zmTl62R8PJrpvFcmc8N2JQU/xfa0S+61q511Nji+QxCfZ8Ifvg7H27G8cANe4crg4RTrWsVvanHiXjSp6ag=="],
 
     "@oh-my-pi/pi-coding-agent/@opentelemetry/sdk-trace-node": ["@opentelemetry/sdk-trace-node@2.9.0", "", { "dependencies": { "@opentelemetry/context-async-hooks": "2.9.0", "@opentelemetry/core": "2.9.0", "@opentelemetry/sdk-trace-base": "2.9.0" }, "peerDependencies": { "@opentelemetry/api": ">=1.0.0 <1.10.0" } }, "sha512-ec9a7ps37huy5itYk0MalaZdSLlM6AXWp/FhtEjgMpp5leEGojBDvAl/UWttQnkMZOvFHKzRESn8TD3yKTF5nQ=="],
-
-    "@omp-provider-capabilities/copilot/@omp-provider-capabilities/harness": ["@omp-provider-capabilities/harness@0.1.2", "", { "dependencies": { "@omp-provider-capabilities/core": "workspace:*" } }, "sha512-ohmD1nzJ62CKZCHQdUHtXU5C6apCAkEjGSXw+JwaBmCzKDLd9xDUo35XTJmeB63/MzEpfYPVcmzlCUQGvDw0yw=="],
 
     "@opencode/ai/google-auth-library": ["google-auth-library@10.5.0", "", { "dependencies": { "base64-js": "^1.3.0", "ecdsa-sig-formatter": "^1.0.11", "gaxios": "^7.0.0", "gcp-metadata": "^8.0.0", "google-logging-utils": "^1.0.0", "gtoken": "^8.0.0", "jws": "^4.0.0" } }, "sha512-7ABviyMOlX5hIVD60YOfHw4/CxOfBhyduaYB+wbFWCWoni4N7SLcV46hrVRktuBbZjFC9ONyqamZITN7q3n32w=="],
 
