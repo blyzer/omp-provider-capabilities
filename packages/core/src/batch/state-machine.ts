@@ -22,6 +22,8 @@ export interface BatchRequest {
   id: string;
   model: string;
   messages: Array<{ role: string; content: string }>;
+  /** Output token cap for this request. Includes reasoning tokens on most providers. */
+  maxTokens?: number;
   metadata?: Record<string, unknown>;
 }
 
@@ -41,6 +43,10 @@ export interface BatchJob {
   requests: BatchRequest[];
   results: BatchResult[];
   providerBatchId?: string;
+  /** The provider has finished with the batch, so results (if any) can be collected. */
+  resultsReady?: boolean;
+  /** Provider message that does not change the status, such as an unreadable error file. */
+  warning?: string;
   createdAt: number;
   submittedAt?: number;
   completedAt?: number;
@@ -61,12 +67,20 @@ export const VALID_TRANSITIONS: Record<BatchJobStatus, BatchJobStatus[]> = {
     BatchJobStatus.PARTIALLY_COMPLETED,
     BatchJobStatus.FAILED,
     BatchJobStatus.CANCELLING,
+    BatchJobStatus.CANCELLED, // cancelled outside this extension
     BatchJobStatus.EXPIRED,
   ],
   [BatchJobStatus.COMPLETED]: [],
   [BatchJobStatus.PARTIALLY_COMPLETED]: [],
   [BatchJobStatus.FAILED]: [BatchJobStatus.PENDING], // retry
-  [BatchJobStatus.CANCELLING]: [BatchJobStatus.CANCELLED, BatchJobStatus.FAILED],
+  // A cancel is only a request: the batch can still finish or expire first.
+  [BatchJobStatus.CANCELLING]: [
+    BatchJobStatus.CANCELLED,
+    BatchJobStatus.COMPLETED,
+    BatchJobStatus.PARTIALLY_COMPLETED,
+    BatchJobStatus.FAILED,
+    BatchJobStatus.EXPIRED,
+  ],
   [BatchJobStatus.CANCELLED]: [],
   [BatchJobStatus.EXPIRED]: [],
 };

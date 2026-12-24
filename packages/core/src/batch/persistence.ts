@@ -7,9 +7,17 @@
 
 import { BatchJob, BatchJobStatus, canTransition } from "./state-machine.js";
 
+function parseStore(raw: string): Array<{ id: string; job: BatchJob }> {
+  const jobs = JSON.parse(raw)?.jobs;
+  return Array.isArray(jobs) ? jobs : [];
+}
+
 export class BatchStore {
   private jobs: Map<string, BatchJob> = new Map();
   private storePath: string;
+  /** Jobs this instance changed since the last save. Only these overwrite the file. */
+  private dirty: Set<string> = new Set();
+  private deleted: Set<string> = new Set();
 
   constructor(storePath?: string) {
     this.storePath = storePath || ".batch-store.json";
@@ -26,6 +34,7 @@ export class BatchStore {
       retryCount: 0,
     };
     this.jobs.set(id, jobWithId);
+    this.dirty.add(id);
     return jobWithId;
   }
 
@@ -52,6 +61,16 @@ export class BatchStore {
     if (newStatus === BatchJobStatus.COMPLETED || newStatus === BatchJobStatus.PARTIALLY_COMPLETED) {
       job.completedAt = Date.now();
     }
+    this.dirty.add(id);
+    return true;
+  }
+
+  /** Change job fields other than the status (see `updateStatus`). */
+  updateJob(id: string, patch: Partial<Omit<BatchJob, "id" | "status">>): boolean {
+    const job = this.jobs.get(id);
+    if (!job) return false;
+    Object.assign(job, patch);
+    this.dirty.add(id);
     return true;
   }
 
@@ -60,40 +79,68 @@ export class BatchStore {
     const job = this.jobs.get(id);
     if (!job) return false;
     job.results = results;
+    this.dirty.add(id);
     return true;
   }
 
   /** Delete a job. */
   deleteJob(id: string): boolean {
+    this.dirty.delete(id);
+    this.deleted.add(id);
     return this.jobs.delete(id);
   }
 
-  /** Save all jobs to disk. */
+  /** Where jobs are stored on disk. */
+  get path(): string {
+    return this.storePath;
+  }
+
+  /**
+   * Save changed jobs to disk.
+   *
+   * Every provider extension has its own store on the same file, so this merges
+   * into what is there instead of replacing it.
+   */
   async save(): Promise<void> {
-    const data = {
-      version: 1,
-      savedAt: Date.now(),
-      jobs: Array.from(this.jobs.entries()).map(([id, job]) => ({ id, job })),
-    };
+    if (this.dirty.size === 0 && this.deleted.size === 0) return;
     try {
       const fs = await import("fs");
-      fs.writeFileSync(this.storePath, JSON.stringify(data, null, 2), "utf-8");
+      // Synchronous from here on, so stores in this process cannot interleave.
+      const merged = new Map<string, BatchJob>();
+      if (fs.existsSync(this.storePath)) {
+        try {
+          for (const { id, job } of parseStore(fs.readFileSync(this.storePath, "utf-8"))) merged.set(id, job);
+        } catch (e) {
+          const backup = `${this.storePath}.corrupt-${Date.now()}`;
+          fs.renameSync(this.storePath, backup);
+          console.error(`Batch store was unreadable and was moved to ${backup}: ${e}`);
+        }
+      }
+      for (const id of this.dirty) merged.set(id, this.jobs.get(id)!);
+      for (const id of this.deleted) merged.delete(id);
+
+      const data = {
+        version: 1,
+        savedAt: Date.now(),
+        jobs: Array.from(merged.entries()).map(([id, job]) => ({ id, job })),
+      };
+      const temp = `${this.storePath}.${process.pid}.tmp`;
+      fs.writeFileSync(temp, JSON.stringify(data, null, 2), { encoding: "utf-8", mode: 0o600 });
+      fs.renameSync(temp, this.storePath);
+      this.dirty.clear();
+      this.deleted.clear();
     } catch (e) {
       console.error(`Failed to save batch store: ${e}`);
     }
   }
 
-  /** Restore jobs from disk. */
+  /** Load jobs from disk. Unsaved changes in this instance win. */
   async restore(): Promise<void> {
     try {
       const fs = await import("fs");
       if (!fs.existsSync(this.storePath)) return;
-      const raw = fs.readFileSync(this.storePath, "utf-8");
-      const data = JSON.parse(raw);
-      if (data?.jobs?.length) {
-        for (const { id, job } of data.jobs) {
-          this.jobs.set(id, job);
-        }
+      for (const { id, job } of parseStore(fs.readFileSync(this.storePath, "utf-8"))) {
+        if (!this.dirty.has(id) && !this.deleted.has(id)) this.jobs.set(id, job);
       }
     } catch (e) {
       console.error(`Failed to restore batch store: ${e}`);

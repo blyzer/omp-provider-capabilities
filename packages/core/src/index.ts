@@ -28,6 +28,10 @@ export { BatchStore } from "./batch/persistence.js";
 export { BatchEligibility } from "./batch/eligibility.js";
 export type { EligibilityResult, EligibilityOptions } from "./batch/eligibility.js";
 
+export { BatchClient, parseJsonl, parseResultLine, parseUsage } from "./batch/client.js";
+export type { BatchLimits, BatchSnapshot, FetchedResults } from "./batch/client.js";
+export { registerBatchTools, resultText } from "./batch/tools.js";
+export type { BatchToolOptions } from "./batch/tools.js";
 export { OpenAICompatibleBatchClient } from "./batch/openai-compatible.js";
 export type { OpenAICompatibleBatchConfig } from "./batch/openai-compatible.js";
 

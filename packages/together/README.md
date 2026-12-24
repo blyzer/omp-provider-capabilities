@@ -1,10 +1,10 @@
 # @omp-provider-capabilities/together
 
-Together AI provider features for OMP: batch execution via OpenAI-compatible API.
+Together AI provider features for OMP: batch execution.
 
 ## Features
 
-- **Batch API**: `/v1/batches` with 50% cost discount (OpenAI-compatible)
+- **Batch API** (separate rate limits; chat models have no batch discount): `together_batch_submit` sends a batch (one model each); `together_batch_job` lists jobs, checks one, reads results or cancels
 - **Model Aggregation**: Access to a wide range of open-source models
 
 ## Installation

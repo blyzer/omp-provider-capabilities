@@ -1,0 +1,280 @@
+/**
+ * Provider-independent batch lifecycle.
+ *
+ * Every maker has its own batch protocol. Subclasses translate the wire format;
+ * this class owns validation, state transitions and result bookkeeping.
+ */
+
+import type { BatchStore } from "./persistence.js";
+import { BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "./state-machine.js";
+
+/** Limits checked before anything is sent. */
+export interface BatchLimits {
+  maxRequests?: number;
+  /** Size of the serialized input. */
+  maxBytes?: number;
+  /** Longest request id the provider accepts. */
+  maxIdLength?: number;
+  /** The provider runs one model per batch. */
+  singleModel?: boolean;
+}
+
+/** Provider state of a batch, reduced to what the lifecycle needs. */
+export interface BatchSnapshot {
+  state: "running" | "cancelling" | "completed" | "failed" | "expired" | "cancelled";
+  /** Why the batch failed, was cancelled or expired. */
+  error?: string;
+  /** Set when the status call already carries the results. */
+  results?: BatchResult[];
+}
+
+export interface FetchedResults {
+  results: BatchResult[];
+  warning?: string;
+}
+
+const TERMINAL = new Set([
+  BatchJobStatus.COMPLETED,
+  BatchJobStatus.PARTIALLY_COMPLETED,
+  BatchJobStatus.FAILED,
+  BatchJobStatus.CANCELLED,
+  BatchJobStatus.EXPIRED,
+]);
+
+export abstract class BatchClient {
+  constructor(
+    protected readonly store: BatchStore,
+    readonly provider: string,
+    protected readonly limits: BatchLimits = {},
+  ) {}
+
+  /** Send the batch and return the provider's batch id. */
+  protected abstract create(requests: BatchRequest[]): Promise<string>;
+  /** Read the current provider state. */
+  protected abstract retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot>;
+  /** Download results of a batch that has ended. */
+  protected abstract fetchResults(job: BatchJob, batchId: string): Promise<FetchedResults>;
+  /** Ask the provider to stop the batch. */
+  protected abstract requestCancel(job: BatchJob, batchId: string): Promise<void>;
+
+  /** Submit a batch. Throws when the input is invalid or the provider rejects it. */
+  async submit(requests: BatchRequest[]): Promise<BatchJob> {
+    const { id } = this.store.createJob({
+      provider: this.provider,
+      status: BatchJobStatus.PENDING,
+      requests,
+      results: [],
+      maxRetries: 3,
+      inputHash: hashRequests(requests),
+    });
+
+    try {
+      this.store.updateStatus(id, BatchJobStatus.VALIDATING);
+      this.validate(requests);
+      this.store.updateStatus(id, BatchJobStatus.SUBMITTING);
+      const providerBatchId = await this.create(requests);
+      if (!providerBatchId) {
+        throw new Error(`${this.provider} accepted the batch but returned no batch id`);
+      }
+      this.store.updateJob(id, { providerBatchId, submittedAt: Date.now() });
+      this.store.updateStatus(id, BatchJobStatus.SUBMITTED);
+      return this.store.getJob(id)!;
+    } catch (error) {
+      this.store.updateStatus(id, BatchJobStatus.FAILED, error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+  }
+
+  /**
+   * Refresh and return the job status. Throws when the provider cannot be read.
+   *
+   * A finished batch stays PROCESSING, with `resultsReady` set, until `collect()`
+   * has read the results and knows whether every request succeeded.
+   */
+  async status(jobId: string): Promise<BatchJobStatus> {
+    const job = this.getOwnJob(jobId);
+    if (job.resultsReady || TERMINAL.has(job.status)) return job.status;
+
+    const snapshot = await this.retrieve(job, this.batchId(job));
+    if (snapshot.state === "cancelling") {
+      this.store.updateStatus(jobId, BatchJobStatus.CANCELLING);
+      return this.store.getJob(jobId)!.status;
+    }
+    // Refused while a cancel is pending, which keeps the job CANCELLING.
+    this.store.updateStatus(jobId, BatchJobStatus.PROCESSING);
+    if (snapshot.state === "running") return this.store.getJob(jobId)!.status;
+
+    if (snapshot.results) this.saveResults(jobId, snapshot.results, snapshot.state);
+    this.store.updateJob(jobId, { resultsReady: true });
+    if (snapshot.state === "failed") {
+      this.store.updateStatus(jobId, BatchJobStatus.FAILED, snapshot.error ?? "The provider reported a failed batch");
+    } else if (snapshot.state === "expired") {
+      this.store.updateStatus(jobId, BatchJobStatus.EXPIRED, snapshot.error);
+    } else if (snapshot.state === "cancelled") {
+      this.store.updateStatus(jobId, BatchJobStatus.CANCELLED, snapshot.error);
+    }
+    return this.store.getJob(jobId)!.status;
+  }
+
+  /**
+   * Return the results, downloading them once the batch has ended. Empty while
+   * it is still running. Cancelled and expired batches can have partial results.
+   */
+  async collect(jobId: string): Promise<BatchResult[]> {
+    await this.status(jobId);
+    let job = this.getOwnJob(jobId);
+    if (!job.resultsReady) return job.results;
+
+    if (job.results.length === 0) {
+      const { results, warning } = await this.fetchResults(job, this.batchId(job));
+      if (warning) this.store.updateJob(jobId, { warning });
+      this.saveResults(jobId, results, job.status === BatchJobStatus.FAILED ? "failed" : "completed");
+      job = this.getOwnJob(jobId);
+    }
+    this.store.updateStatus(
+      jobId,
+      job.results.every((r) => r.success) ? BatchJobStatus.COMPLETED : BatchJobStatus.PARTIALLY_COMPLETED,
+    );
+    return job.results;
+  }
+
+  /** Ask the provider to cancel. The batch keeps running until it confirms. */
+  async cancel(jobId: string): Promise<void> {
+    const job = this.getOwnJob(jobId);
+    if (job.resultsReady || TERMINAL.has(job.status)) {
+      throw new Error(`Batch ${jobId} has already ended (${job.status})`);
+    }
+    await this.requestCancel(job, this.batchId(job));
+    this.store.updateStatus(jobId, BatchJobStatus.CANCELLING);
+  }
+
+  /** Reject input over the provider's size limit before uploading it. */
+  protected checkSize(input: string): void {
+    const { maxBytes } = this.limits;
+    if (maxBytes && Buffer.byteLength(input) > maxBytes) {
+      throw new Error(`${this.provider} batches are limited to ${maxBytes / 1024 / 1024} MB of input; split the batch`);
+    }
+  }
+
+  /** Authenticated request that throws with the provider's message on failure. */
+  protected async http(action: string, url: string, init: RequestInit): Promise<Response> {
+    const response = await fetch(url, init);
+    if (!response.ok) {
+      const body = (await response.text()).slice(0, 1000);
+      throw new Error(`${this.provider} batch ${action} failed: ${response.status} ${body}`);
+    }
+    return response;
+  }
+
+  private validate(requests: BatchRequest[]): void {
+    const { maxRequests, maxIdLength, singleModel } = this.limits;
+    if (requests.length === 0) throw new Error("A batch needs at least one request");
+    if (maxRequests && requests.length > maxRequests) {
+      throw new Error(`${this.provider} batches are limited to ${maxRequests} requests, got ${requests.length}`);
+    }
+    const ids = new Set<string>();
+    for (const { id } of requests) {
+      if (!id) throw new Error("Every batch request needs an id");
+      if (ids.has(id)) throw new Error(`Duplicate batch request id: ${id}`);
+      if (maxIdLength && id.length > maxIdLength) {
+        throw new Error(`${this.provider} request ids are limited to ${maxIdLength} characters: ${id}`);
+      }
+      ids.add(id);
+    }
+    const models = [...new Set(requests.map((r) => r.model))];
+    if (singleModel && models.length !== 1) {
+      throw new Error(`${this.provider} batches need exactly one model, got: ${models.join(", ")}`);
+    }
+  }
+
+  private getOwnJob(jobId: string): BatchJob {
+    const job = this.store.getJob(jobId);
+    if (!job) throw new Error(`Unknown batch job: ${jobId}`);
+    if (job.provider !== this.provider) {
+      throw new Error(`Batch job ${jobId} belongs to ${job.provider}, not ${this.provider}`);
+    }
+    return job;
+  }
+
+  private batchId(job: BatchJob): string {
+    if (!job.providerBatchId) throw new Error(`Batch job ${job.id} was never accepted by ${this.provider}`);
+    return job.providerBatchId;
+  }
+
+  /** Store results, adding a failure for each request the provider left out. */
+  private saveResults(jobId: string, results: BatchResult[], state: BatchSnapshot["state"]): void {
+    const seen = new Set(results.map((r) => r.requestId));
+    const missing: BatchResult[] =
+      state === "failed" && results.length === 0
+        ? [] // Nothing ran; the job error says why.
+        : this.getOwnJob(jobId)
+            .requests.filter((r) => !seen.has(r.id))
+            .map((r) => ({ requestId: r.id, success: false, error: "The provider returned no result for this request" }));
+    this.store.addResults(jobId, [...results, ...missing]);
+  }
+}
+
+/** Token usage from either the Chat Completions or the Responses/Messages naming. */
+export function parseUsage(usage: any): BatchResult["usage"] {
+  if (!usage) return undefined;
+  return {
+    inputTokens: usage.prompt_tokens ?? usage.input_tokens ?? 0,
+    outputTokens: usage.completion_tokens ?? usage.output_tokens ?? 0,
+  };
+}
+
+function errorText(error: any): string | undefined {
+  if (!error) return undefined;
+  if (typeof error === "string") return error;
+  return error.message ?? error.error_message ?? error.code ?? JSON.stringify(error);
+}
+
+/**
+ * Parse one OpenAI-style result: `{custom_id, response: {status_code, body}, error}`.
+ * Failed requests report through `error`, or through an error body that some
+ * providers send as a JSON string.
+ */
+export function parseResultLine(line: any): BatchResult {
+  const status = line.response?.status_code;
+  const body = line.response?.body;
+  const success = !line.error && body != null && (status === undefined || (status >= 200 && status < 300));
+  if (success) {
+    return { requestId: line.custom_id, success, response: body, usage: parseUsage(body.usage) };
+  }
+  let detail = body;
+  if (typeof body === "string") {
+    try {
+      detail = JSON.parse(body);
+    } catch {
+      // Plain text error.
+    }
+  }
+  return {
+    requestId: line.custom_id,
+    success,
+    response: body ?? undefined,
+    error:
+      errorText(line.error) ??
+      errorText(detail?.error ?? detail) ??
+      (status === undefined ? "Request failed" : `Request failed with status ${status}`),
+  };
+}
+
+/** Parse a JSONL document, ignoring blank lines. */
+export function parseJsonl(text: string): any[] {
+  return text
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line));
+}
+
+/** Hash requests for deduplication. */
+function hashRequests(requests: BatchRequest[]): string {
+  const sorted = [...requests].sort((a, b) => a.id.localeCompare(b.id));
+  const str = JSON.stringify(sorted);
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(16);
+}

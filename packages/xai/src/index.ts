@@ -14,8 +14,9 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
-  OpenAICompatibleBatchClient,
+  registerBatchTools,
 } from "@omp-provider-capabilities/core";
+import { XaiBatchClient } from "./batch-client.js";
 
 /** Remote MCP server the maker connects to on its side. */
 export interface RemoteMcpServer {
@@ -115,7 +116,7 @@ export default function xaiExtension(pi: ExtensionAPI) {
   const registry = new CapabilityRegistry();
   const eligibility = new BatchEligibility(registry);
 
-  let batchClient: OpenAICompatibleBatchClient | null = null;
+  let batchClient: XaiBatchClient | null = null;
   let apiKey = "";
   void eligibility;
   void registry;
@@ -126,53 +127,19 @@ export default function xaiExtension(pi: ExtensionAPI) {
     if (creds && credentialResolver.isBatchEligible(creds)) {
       apiKey = process.env.XAI_API_KEY || "";
       if (apiKey) {
-        batchClient = new OpenAICompatibleBatchClient(
-          { baseUrl: "https://api.x.ai", apiKey },
-          store,
-          "xai",
-        );
+        batchClient = new XaiBatchClient(apiKey, store);
       }
     }
     await store.restore();
   });
 
-  pi.registerTool({
-    name: "xai_batch_submit",
-    label: "xAI Batch Submit",
-    description: "Submit a batch job to xAI Batch API (async discounted lifecycle).",
-    parameters: pi.zod.object({
-      requests: pi.zod
-        .array(
-          pi.zod.object({
-            id: pi.zod.string().describe("Unique request ID"),
-            model: pi.zod.string().describe("Model name"),
-            messages: pi.zod
-              .array(
-                pi.zod.object({
-                  role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-                  content: pi.zod.string().describe("Message content"),
-                }),
-              )
-              .describe("Messages"),
-          }),
-        )
-        .describe("Batch requests"),
-    }),
-    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as {
-        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
-      };
-      if (!batchClient) {
-        return { content: [{ type: "text", text: "xAI batch client not available." }], isError: true };
-      }
-      try {
-        const job = await batchClient.submit(p.requests);
-        return { content: [{ type: "text", text: `Batch submitted: ${job.id}` }], details: { job } };
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
-      }
-    },
+  registerBatchTools(pi, {
+    provider: "xai",
+    label: "xAI",
+    description: "Submit a batch job to xAI Batch API (async, discounted).",
+    unavailable: "xAI batch client not available. Set XAI_API_KEY.",
+    store,
+    getClient: () => batchClient,
   });
 
   pi.registerTool({

@@ -6,7 +6,16 @@
  */
 
 import { type AnthropicMessage, DEFAULT_MAX_TOKENS, splitSystemMessages } from "./direct-http.js";
-import { BatchStore, BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "@omp-provider-capabilities/core";
+import {
+  BatchClient,
+  type BatchJob,
+  BatchJobStatus,
+  type BatchRequest,
+  type BatchResult,
+  type BatchSnapshot,
+  BatchStore,
+  type FetchedResults,
+} from "@omp-provider-capabilities/core";
 
 export interface AnthropicBatchSubmitRequest {
   requests: Array<{
@@ -51,194 +60,69 @@ export function parseBatchResults(body: string): BatchResult[] {
     });
 }
 
-export class AnthropicBatchClient {
-  private apiKey: string;
-  private store: BatchStore;
+const BATCHES_URL = "https://api.anthropic.com/v1/messages/batches";
 
-  constructor(apiKey: string, store: BatchStore) {
-    this.apiKey = apiKey;
-    this.store = store;
+export class AnthropicBatchClient extends BatchClient {
+  constructor(
+    private readonly apiKey: string,
+    store: BatchStore,
+  ) {
+    super(store, "anthropic", { maxRequests: 100000, maxBytes: 256 * 1024 * 1024 });
   }
 
-  /**
-   * Submit a batch job to Anthropic.
-   */
-  async submit(requests: BatchRequest[]): Promise<BatchJob> {
-    const job = this.store.createJob({
-      provider: "anthropic",
-      status: BatchJobStatus.PENDING,
-      requests,
-      results: [],
-      maxRetries: 3,
-      inputHash: this.hashRequests(requests),
+  protected async create(requests: BatchRequest[]): Promise<string> {
+    const payload: AnthropicBatchSubmitRequest = {
+      requests: requests.map((request) => ({
+        custom_id: request.id,
+        params: {
+          model: request.model,
+          ...splitSystemMessages(request.messages),
+          max_tokens: request.maxTokens ?? DEFAULT_MAX_TOKENS,
+        },
+      })),
+    };
+    const body = JSON.stringify(payload);
+    this.checkSize(body);
+    const response = await this.http("submission", BATCHES_URL, {
+      method: "POST",
+      headers: { ...this.auth(), "Content-Type": "application/json" },
+      body,
     });
+    return ((await response.json()) as { id: string }).id;
+  }
 
-    try {
-      this.store.updateStatus(job.id, BatchJobStatus.VALIDATING);
-      this.store.updateStatus(job.id, BatchJobStatus.SUBMITTING);
-
-      const body: AnthropicBatchSubmitRequest = {
-        requests: requests.map((req) => ({
-          custom_id: req.id,
-          params: {
-            model: req.model,
-            ...splitSystemMessages(req.messages),
-            max_tokens: DEFAULT_MAX_TOKENS,
-          },
-        })),
-      };
-
-      const response = await fetch("https://api.anthropic.com/v1/messages/batches", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": this.apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (!response.ok) {
-        const error = await response.text();
-        throw new Error(`Anthropic batch submission failed: ${response.status} ${error}`);
-      }
-
-      const data = await response.json();
-      job.providerBatchId = data.id;
-      job.submittedAt = Date.now();
-      this.store.updateStatus(job.id, BatchJobStatus.SUBMITTED);
-
-      return job;
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      this.store.updateStatus(job.id, BatchJobStatus.FAILED, msg);
-      throw error;
+  protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {
+    const response = await this.http("status check", this.batchUrl(batchId), { headers: this.auth() });
+    const batch = (await response.json()) as { processing_status: string; cancel_initiated_at?: string | null };
+    switch (batch.processing_status) {
+      case "in_progress":
+        return { state: "running" };
+      case "canceling":
+        return { state: "cancelling" };
+      case "ended":
+        // A cancelled batch also reports "ended"; its partial results stay readable.
+        return {
+          state: batch.cancel_initiated_at || job.status === BatchJobStatus.CANCELLING ? "cancelled" : "completed",
+        };
+      default:
+        throw new Error(`anthropic returned an unknown batch status: ${batch.processing_status}`);
     }
   }
 
-  /**
-   * Poll the status of a submitted batch.
-   */
-  async status(jobId: string): Promise<BatchJobStatus> {
-    const job = this.store.getJob(jobId);
-    if (!job || !job.providerBatchId) {
-      return job?.status ?? BatchJobStatus.FAILED;
-    }
-
-    try {
-      const response = await fetch(
-        `https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}`,
-        {
-          headers: {
-            "x-api-key": this.apiKey,
-            "anthropic-version": "2023-06-01",
-          },
-        },
-      );
-
-      if (!response.ok) return job.status;
-
-      const data = await response.json();
-      const providerStatus = data.processing_status;
-
-      switch (providerStatus) {
-        case "in_progress":
-          this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
-          return BatchJobStatus.PROCESSING;
-        case "ended":
-          // A cancelled batch also reports "ended"; its partial results stay collectable.
-          if (job.status === BatchJobStatus.CANCELLING) {
-            this.store.updateStatus(job.id, BatchJobStatus.CANCELLED);
-          } else {
-            // Not complete until collect() has read the results.
-            this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
-          }
-          return job.status;
-        case "canceling":
-          this.store.updateStatus(job.id, BatchJobStatus.CANCELLING);
-          return BatchJobStatus.CANCELLING;
-        default:
-          return job.status;
-      }
-    } catch {
-      return job.status;
-    }
+  protected async fetchResults(_job: BatchJob, batchId: string): Promise<FetchedResults> {
+    const response = await this.http("result download", `${this.batchUrl(batchId)}/results`, { headers: this.auth() });
+    return { results: parseBatchResults(await response.text()) };
   }
 
-  /**
-   * Collect results from a completed batch.
-   */
-  async collect(jobId: string): Promise<BatchResult[]> {
-    const job = this.store.getJob(jobId);
-    if (!job || !job.providerBatchId) return [];
-
-    try {
-      const response = await fetch(
-        `https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}/results`,
-        {
-          headers: {
-            "x-api-key": this.apiKey,
-            "anthropic-version": "2023-06-01",
-          },
-        },
-      );
-
-      if (!response.ok) return job.results;
-
-      const results = parseBatchResults(await response.text());
-
-      this.store.addResults(jobId, results);
-
-      const hasErrors = results.some((r) => !r.success);
-      // The state machine only completes a job that has been processing.
-      if (job.status === BatchJobStatus.SUBMITTED) {
-        this.store.updateStatus(jobId, BatchJobStatus.PROCESSING);
-      }
-      if (job.status === BatchJobStatus.CANCELLING) {
-        this.store.updateStatus(jobId, BatchJobStatus.CANCELLED);
-      } else if (hasErrors) {
-        this.store.updateStatus(jobId, BatchJobStatus.PARTIALLY_COMPLETED);
-      } else {
-        this.store.updateStatus(jobId, BatchJobStatus.COMPLETED);
-      }
-
-      return results;
-    } catch {
-      return job.results;
-    }
+  protected async requestCancel(_job: BatchJob, batchId: string): Promise<void> {
+    await this.http("cancel", `${this.batchUrl(batchId)}/cancel`, { method: "POST", headers: this.auth() });
   }
 
-  /**
-   * Cancel a batch job.
-   */
-  async cancel(jobId: string): Promise<void> {
-    const job = this.store.getJob(jobId);
-    if (!job || !job.providerBatchId) return;
-
-    try {
-      await fetch(`https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}/cancel`, {
-        method: "POST",
-        headers: {
-          "x-api-key": this.apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-      });
-
-      this.store.updateStatus(jobId, BatchJobStatus.CANCELLING);
-    } catch {
-      // Ignore cancel errors
-    }
+  private batchUrl(batchId: string): string {
+    return `${BATCHES_URL}/${encodeURIComponent(batchId)}`;
   }
 
-  /** Hash requests for deduplication. */
-  private hashRequests(requests: BatchRequest[]): string {
-    const sorted = [...requests].sort((a, b) => a.id.localeCompare(b.id));
-    const str = JSON.stringify(sorted);
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      const char = str.charCodeAt(i);
-      hash = (hash << 5) - hash + char;
-    }
-    return hash.toString(16);
+  private auth(): Record<string, string> {
+    return { "x-api-key": this.apiKey, "anthropic-version": "2023-06-01" };
   }
 }
