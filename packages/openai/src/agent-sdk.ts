@@ -65,7 +65,7 @@ export class OpenAIAgentSDK implements AgentSDK {
       const agent = new Agent({
         name: "assistant",
         instructions: config.instruction || "You are a helpful assistant.",
-        model: config.model || "gpt-4o",
+        model: config.model || "gpt-6.1-sol",
         ...(agentTools && agentTools.length > 0 && { tools: agentTools }),
       });
 
@@ -123,7 +123,7 @@ export class OpenAIAgentSDK implements AgentSDK {
 
     for (let turn = 0; turn < maxTurns; turn++) {
       const body: Record<string, unknown> = {
-        model: config.model || "gpt-4o",
+        model: config.model || "gpt-6.1-sol",
         messages,
       };
 

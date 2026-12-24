@@ -5,6 +5,7 @@
  * message batch results.
  */
 
+import { type AnthropicMessage, DEFAULT_MAX_TOKENS, splitSystemMessages } from "./direct-http.js";
 import { BatchStore, BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "@omp-provider-capabilities/core";
 
 export interface AnthropicBatchSubmitRequest {
@@ -12,24 +13,42 @@ export interface AnthropicBatchSubmitRequest {
     custom_id: string;
     params: {
       model: string;
-      messages: Array<{ role: string; content: string }>;
+      system?: string;
+      messages: AnthropicMessage[];
       max_tokens: number;
     };
   }>;
 }
 
-export interface AnthropicBatchResponse {
-  data: Array<{
-    custom_id: string;
-    error?: {
-      code: string;
-      message: string;
-    };
-    result?: {
-      type: string;
-      response: unknown;
-    };
-  }>;
+/** One line of the JSONL results stream. */
+export interface AnthropicBatchResultLine {
+  custom_id: string;
+  result: {
+    type: "succeeded" | "errored" | "canceled" | "expired";
+    message?: { usage?: { input_tokens?: number; output_tokens?: number } };
+    error?: { error?: { type?: string; message?: string } };
+  };
+}
+
+/** Parse the JSONL body of `GET /v1/messages/batches/{id}/results`. */
+export function parseBatchResults(body: string): BatchResult[] {
+  return body
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => {
+      const { custom_id, result } = JSON.parse(line) as AnthropicBatchResultLine;
+      const success = result.type === "succeeded";
+      const usage = result.message?.usage;
+      return {
+        requestId: custom_id,
+        success,
+        response: result.message,
+        error: success ? undefined : (result.error?.error?.message ?? `Request ${result.type}`),
+        usage: usage
+          ? { inputTokens: usage.input_tokens ?? 0, outputTokens: usage.output_tokens ?? 0 }
+          : undefined,
+      };
+    });
 }
 
 export class AnthropicBatchClient {
@@ -63,13 +82,13 @@ export class AnthropicBatchClient {
           custom_id: req.id,
           params: {
             model: req.model,
-            messages: req.messages,
-            max_tokens: 4096,
+            ...splitSystemMessages(req.messages),
+            max_tokens: DEFAULT_MAX_TOKENS,
           },
         })),
       };
 
-      const response = await fetch("https://api.anthropic.com/v1/message_batches", {
+      const response = await fetch("https://api.anthropic.com/v1/messages/batches", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -108,7 +127,7 @@ export class AnthropicBatchClient {
 
     try {
       const response = await fetch(
-        `https://api.anthropic.com/v1/message_batches/${job.providerBatchId}`,
+        `https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}`,
         {
           headers: {
             "x-api-key": this.apiKey,
@@ -127,9 +146,15 @@ export class AnthropicBatchClient {
           this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
           return BatchJobStatus.PROCESSING;
         case "ended":
-          // Need to collect results
-          return BatchJobStatus.PROCESSING;
-        case "cancel_requested":
+          // A cancelled batch also reports "ended"; its partial results stay collectable.
+          if (job.status === BatchJobStatus.CANCELLING) {
+            this.store.updateStatus(job.id, BatchJobStatus.CANCELLED);
+          } else {
+            // Not complete until collect() has read the results.
+            this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
+          }
+          return job.status;
+        case "canceling":
           this.store.updateStatus(job.id, BatchJobStatus.CANCELLING);
           return BatchJobStatus.CANCELLING;
         default:
@@ -149,7 +174,7 @@ export class AnthropicBatchClient {
 
     try {
       const response = await fetch(
-        `https://api.anthropic.com/v1/message_batches/${job.providerBatchId}/results`,
+        `https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}/results`,
         {
           headers: {
             "x-api-key": this.apiKey,
@@ -160,18 +185,18 @@ export class AnthropicBatchClient {
 
       if (!response.ok) return job.results;
 
-      const data: AnthropicBatchResponse = await response.json();
-      const results: BatchResult[] = data.data.map((item) => ({
-        requestId: item.custom_id,
-        success: !item.error,
-        response: item.result?.response,
-        error: item.error?.message,
-      }));
+      const results = parseBatchResults(await response.text());
 
       this.store.addResults(jobId, results);
 
       const hasErrors = results.some((r) => !r.success);
-      if (hasErrors) {
+      // The state machine only completes a job that has been processing.
+      if (job.status === BatchJobStatus.SUBMITTED) {
+        this.store.updateStatus(jobId, BatchJobStatus.PROCESSING);
+      }
+      if (job.status === BatchJobStatus.CANCELLING) {
+        this.store.updateStatus(jobId, BatchJobStatus.CANCELLED);
+      } else if (hasErrors) {
         this.store.updateStatus(jobId, BatchJobStatus.PARTIALLY_COMPLETED);
       } else {
         this.store.updateStatus(jobId, BatchJobStatus.COMPLETED);
@@ -191,7 +216,7 @@ export class AnthropicBatchClient {
     if (!job || !job.providerBatchId) return;
 
     try {
-      await fetch(`https://api.anthropic.com/v1/message_batches/${job.providerBatchId}/cancel`, {
+      await fetch(`https://api.anthropic.com/v1/messages/batches/${job.providerBatchId}/cancel`, {
         method: "POST",
         headers: {
           "x-api-key": this.apiKey,

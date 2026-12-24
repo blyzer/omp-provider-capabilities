@@ -8,7 +8,7 @@ For the **Vibe coding agent** harness (`vibe-acp`), install separately:
 ## Features
 
 - **Batch API**: `/v1/batches` with 50% cost discount (OpenAI-compatible)
-- **Agents API**: Code Execution, Web Search, Image Generation, MCP integration
+- **Conversations API** (`mistral_agent_call`): Code Interpreter, Image Generation, Document Library (`libraryIds`), Connectors (`connectorIds`); optional Web Search. Calls are not stored. Connectors replace the old `mcp` flag
 - **Agent SDK**: Wraps `@mistralai/mistralai` with direct HTTP fallback
 
 ## Installation

@@ -36,7 +36,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 |---|---|---|
 | Message Batches | **Keep extension** | Async discounted lifecycle; no OMP batch owner |
 | Advisor Tool (`advisor_20260301`) | **Keep extension** | Maker server tool ≠ Watchdog |
-| Tool Search / Programmatic Tool Calling | **Keep extension** | Beta server tools |
+| Tool Search / Programmatic Tool Calling | **Keep extension** | Server tools (generally available; no beta header) |
 | Prompt caching | **OMPv1 native** | Chat `cache_control` / `PromptCacheCaps` |
 | Catalog Messages streaming | **OMPv1 native** | Already catalogued |
 | Claude Code harness | **Keep** `claude-code` | External agent spawn |
@@ -47,7 +47,8 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 |---|---|---|
 | Batches API | **Keep extension** | Async lifecycle |
 | `code_interpreter` / `file_search` | **Keep extension** | Hosted Responses tools (`openai_server_side_call`) |
-| Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse; keep opt-in flag |
+| Hosted `image_generation` / remote `mcp` | **Keep extension** | Hosted Responses tools (`openai_server_side_call`) |
+| Hosted `web_search` / `shell` | **Optional extension** | Prefer OMPv1 browse and bash; keep opt-in flags |
 | Prompt caching / structured output | **OMPv1 native** | Chat pipeline caps |
 | Codex harness | **Keep** `codex` | Maker SDK spawn |
 
@@ -56,7 +57,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | Capability | Decision | Why |
 |---|---|---|
 | Batch API | **Keep extension** | Async discounted lifecycle |
-| `code_execution` / `x_search` / `collections_search` | **Keep extension** | Maker built-ins (`xai_agentic_call`) |
+| Code execution / `x_search` / collections search / `image_generation` / `mcp` | **Keep extension** | Maker built-ins (`xai_agentic_call`) |
 | Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse |
 | Catalog streaming | **OMPv1 native** | Already catalogued |
 | Grok Build harness | **Keep** `grok-build` | ACP spawn |
@@ -66,7 +67,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | Capability | Decision | Why |
 |---|---|---|
 | Batch | **Keep extension** | Async lifecycle |
-| `code_execution` / `image_gen` / `mcp` | **Keep extension** | Agents tools (`mistral_agent_call`) |
+| `code_interpreter` / `image_generation` / `document_library` / `connector` | **Keep extension** | Conversations API tools (`mistral_agent_call`) |
 | Hosted `web_search` | **Optional extension** | Prefer OMPv1 browse |
 | Vibe harness (`vibe-acp`) | **Keep** `mistral-vibe` | Maker ACP agent ([docs](https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides)); not the deprecated JetBrains Mistral Code plugin |
 
@@ -75,6 +76,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 | Capability | Decision | Why |
 |---|---|---|
 | Batch | **Keep extension** | Upstream-dependent async |
+| `advisor` / `subagent` / `fusion` / `web_fetch` / `image_generation` | **Keep extension** | `openrouter:*` server tools; its advisor is not the Watchdog |
 | Hosted `shell` / `web_search` | **Optional extension** | Prefer OMPv1 bash + browse; keep opt-in flags |
 
 #### Together / Qwen / Cloudflare
@@ -147,3 +149,13 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 - Shipping Mastra/LangChain/Portkey-style orchestration.
 - Local inference (Ollama is native).
 - Treating maker server tools as duplicates of OMPv1 product features without a case-by-case check.
+
+## Model and tool refresh (2026-12-24, OMPv1 19.8.14)
+
+Default models follow the OMPv1 catalog (`@oh-my-pi/pi-catalog`), and retired ids are blocked by
+`tests/model-defaults.test.ts`. Tool payloads follow the makers' current docs.
+
+Known gap: only the Anthropic and Cloudflare clients build a real batch submission. The OpenAI client
+and the shared OpenAI-compatible client (xAI, OpenRouter, Qwen, Together, Mistral) still send a
+placeholder `input_file_id`, so those submissions are rejected. xAI, OpenRouter and Mistral also use
+their own batch protocols rather than OpenAI's. Cloudflare status and result polling is not implemented.

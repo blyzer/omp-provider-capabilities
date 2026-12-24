@@ -47,7 +47,7 @@ export class xAIAgentSDK implements AgentSDK {
         : prompt;
 
       const response = await client.responses.create({
-        model: config.model || "grok-4",
+        model: config.model || "grok-4.6",
         input,
         stream: false,
         ...(config.tools && config.tools.length > 0 && {
@@ -93,7 +93,7 @@ export class xAIAgentSDK implements AgentSDK {
 
     for (let turn = 0; turn < maxTurns; turn++) {
       const body: Record<string, unknown> = {
-        model: config.model || "grok-4",
+        model: config.model || "grok-4.6",
         messages,
       };
 

@@ -1,12 +1,12 @@
 /**
  * Direct HTTP scripting for Anthropic provider-native server features.
  *
- * These run on Anthropic’s infrastructure (or need beta headers OMP’s chat
- * pipeline cannot yet mutate). They are not OMPv1 product duplicates:
+ * These run on Anthropic’s infrastructure. Only the Advisor Tool still needs a
+ * beta header; Tool Search and Programmatic Tool Calling are generally available. They are not OMPv1 product duplicates:
  *
  * - Advisor Tool (`advisor_20260301`) — maker server tool (executor↔advisor)
  * - Tool Search — server-side tool discovery
- * - Programmatic Tool Calling — provider-defined tool execution
+ * - Programmatic Tool Calling — Claude calls your tools from code execution
  *
  * Distinct from OMPv1 Advisor/Watchdog (`packages/coding-agent/src/advisor/`),
  * which is a session-level review agent, not the Anthropic Messages Advisor Tool.
@@ -35,15 +35,11 @@ export interface AdvisorToolConfig {
 export interface ToolSearchConfig {
 	/** Enable Tool Search */
 	enabled: boolean;
-	/** Beta header value */
-	betaHeader: string;
 }
 
 export interface ProgrammaticToolConfig {
 	/** Enable Programmatic Tool Calling */
 	enabled: boolean;
-	/** Beta header value */
-	betaHeader: string;
 }
 
 export interface DirectHttpFeaturesConfig {
@@ -52,22 +48,73 @@ export interface DirectHttpFeaturesConfig {
 	programmaticTools: ProgrammaticToolConfig;
 }
 
+/** Custom (client) tool definition passed through to the Messages API. */
+export interface AnthropicCustomTool {
+	name: string;
+	description?: string;
+	input_schema: Record<string, unknown>;
+}
+
+/** Message content: plain text, or content blocks such as `tool_use`/`tool_result`. */
+export type AnthropicMessageContent = string | Array<Record<string, unknown>>;
+
+export interface AnthropicMessage {
+	role: string;
+	content: AnthropicMessageContent;
+}
+
+/** Code execution version that supports programmatic tool calling. */
+const CODE_EXECUTION_TYPE = "code_execution_20260120";
+
+/**
+ * Thinking is always on for current Claude models and counts against
+ * max_tokens, so small caps cut the answer off.
+ */
+export const DEFAULT_MAX_TOKENS = 16000;
+
 /** Default configuration for direct HTTP features (maker-documented betas). */
 export const DEFAULT_DIRECT_HTTP_CONFIG: DirectHttpFeaturesConfig = {
 	advisor: {
 		enabled: false,
 		betaHeader: "advisor-tool-2026-03-01",
-		advisorModel: "claude-opus-4-20250514",
+		advisorModel: "claude-opus-5-6",
 	},
 	toolSearch: {
 		enabled: false,
-		betaHeader: "tool-search-tool-2025-11-19",
 	},
 	programmaticTools: {
 		enabled: false,
-		betaHeader: "programmatic-tool-use-2025-04-09",
 	},
 };
+
+/**
+ * Default advisor for an executor. The advisor must be at least as capable as
+ * the executor: Fable/Mythos 5.1 and 5.2 reject Opus advisors.
+ */
+export function defaultAdvisorModel(executor: string): string {
+	return /(fable|mythos)-5-[12]\b/.test(executor)
+		? "claude-fable-5-2"
+		: DEFAULT_DIRECT_HTTP_CONFIG.advisor.advisorModel;
+}
+
+/**
+ * Move system messages to the top-level `system` field. The Messages API does
+ * not accept `role: "system"` as the first entry of `messages`.
+ */
+export function splitSystemMessages(messages: AnthropicMessage[]): {
+	system?: string;
+	messages: AnthropicMessage[];
+} {
+	const system = messages
+		.filter((m) => m.role === "system")
+		.map((m) =>
+			typeof m.content === "string" ? m.content : m.content.map((block) => String(block.text ?? "")).join("\n"),
+		);
+	return {
+		...(system.length > 0 && { system: system.join("\n\n") }),
+		messages: messages.filter((m) => m.role !== "system"),
+	};
+}
 
 /**
  * Resolve the API key from the configured source.
@@ -81,23 +128,11 @@ export function resolveApiKey(config: DirectHttpConfig): string | null {
 }
 
 /**
- * Build the Anthropic-beta header value from enabled features.
- * Multiple features can be comma-separated in the beta header.
+ * Build the anthropic-beta header value from enabled features.
+ * Only the Advisor Tool is still in beta.
  */
 export function buildBetaHeader(config: DirectHttpFeaturesConfig): string | undefined {
-	const headers: string[] = [];
-
-	if (config.advisor.enabled) {
-		headers.push(config.advisor.betaHeader);
-	}
-	if (config.toolSearch.enabled) {
-		headers.push(config.toolSearch.betaHeader);
-	}
-	if (config.programmaticTools.enabled) {
-		headers.push(config.programmaticTools.betaHeader);
-	}
-
-	return headers.length > 0 ? headers.join(",") : undefined;
+	return config.advisor.enabled ? config.advisor.betaHeader : undefined;
 }
 
 /** Anthropic Advisor Tool definition (Messages API server tool). */
@@ -126,6 +161,34 @@ export function buildToolSearchDefinition(config: ToolSearchConfig) {
 		type: "tool_search_tool_regex_20251119" as const,
 		name: "tool_search_tool_regex",
 	};
+}
+
+/**
+ * Build the full `tools` array: enabled server tools plus the caller's tools.
+ *
+ * Caller tools are deferred for Tool Search (the search tool itself stays
+ * loaded) and restricted to code execution for Programmatic Tool Calling.
+ */
+export function buildTools(
+	config: DirectHttpFeaturesConfig,
+	customTools: AnthropicCustomTool[] = [],
+): Array<Record<string, unknown>> {
+	const tools: Array<Record<string, unknown>> = [];
+	const advisor = buildAdvisorToolDefinition(config.advisor);
+	if (advisor) tools.push(advisor);
+	const toolSearch = buildToolSearchDefinition(config.toolSearch);
+	if (toolSearch) tools.push(toolSearch);
+	if (config.programmaticTools.enabled) {
+		tools.push({ type: CODE_EXECUTION_TYPE, name: "code_execution" });
+	}
+	for (const tool of customTools) {
+		tools.push({
+			...tool,
+			...(config.toolSearch.enabled && { defer_loading: true }),
+			...(config.programmaticTools.enabled && { allowed_callers: [CODE_EXECUTION_TYPE] }),
+		});
+	}
+	return tools;
 }
 
 /**
@@ -159,13 +222,14 @@ export class AnthropicDirectHttpClient {
 	}
 
 	/**
-	 * Make a direct message request with beta features enabled.
+	 * Make a direct message request with the configured server features enabled.
 	 * This bypasses OMP's request pipeline and calls Anthropic directly.
 	 */
 	async sendMessage(
-		messages: Array<{ role: string; content: string }>,
+		messages: AnthropicMessage[],
 		model: string,
 		maxTokens: number,
+		options: { tools?: AnthropicCustomTool[]; effort?: string; container?: string } = {},
 	): Promise<unknown> {
 		const apiKey = this.getApiKey();
 		if (!apiKey) {
@@ -185,17 +249,19 @@ export class AnthropicDirectHttpClient {
 			headers["anthropic-beta"] = betaHeader;
 		}
 
-		const tools: unknown[] = [];
-		const advisor = buildAdvisorToolDefinition(this.features.advisor);
-		if (advisor) tools.push(advisor);
-		const toolSearch = buildToolSearchDefinition(this.features.toolSearch);
-		if (toolSearch) tools.push(toolSearch);
+		const tools = buildTools(this.features, options.tools);
 
 		const body: Record<string, unknown> = {
 			model,
-			messages,
+			...splitSystemMessages(messages),
 			max_tokens: maxTokens,
 		};
+		if (options.effort) {
+			body.output_config = { effort: options.effort };
+		}
+		if (options.container) {
+			body.container = options.container;
+		}
 		if (tools.length > 0) {
 			body.tools = tools;
 		}

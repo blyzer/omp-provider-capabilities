@@ -5,7 +5,7 @@ OpenRouter provider features for OMP: batch execution and server tools.
 ## Features
 
 - **Batch API**: `/v1/batches` with 50% cost discount (OpenAI-compatible, multi-endpoint)
-- **Server Tools**: Shell, Web Search (beta)
+- **Server Tools** (beta, via the Responses API): Advisor, Subagent, Fusion, Web Fetch, Image Generation; optional Shell and Web Search
 - **640+ Models**: Access to a wide range of models through OpenRouter
 
 ## Installation

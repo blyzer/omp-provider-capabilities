@@ -9,12 +9,22 @@ describe("buildXaiServerTools", () => {
         xSearch: true,
         codeExecution: true,
         collectionsSearch: true,
+        collectionIds: ["col_1"],
+        imageGeneration: true,
+        mcpServers: [{ serverLabel: "docs", serverUrl: "https://example.com/mcp", allowedTools: ["search"] }],
       }),
     ).toEqual([
       { type: "web_search" },
       { type: "x_search" },
-      { type: "code_execution" },
-      { type: "collections_search" },
+      { type: "code_interpreter" },
+      { type: "file_search", vector_store_ids: ["col_1"] },
+      { type: "image_generation" },
+      {
+        type: "mcp",
+        server_label: "docs",
+        server_url: "https://example.com/mcp",
+        allowed_tools: ["search"],
+      },
     ]);
   });
 

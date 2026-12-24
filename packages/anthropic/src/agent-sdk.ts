@@ -95,7 +95,7 @@ export class AnthropicAgentSDK implements AgentSDK {
           ? this.buildPromptFromHistory(config.history, prompt)
           : prompt,
         options: {
-          model: config.model || "claude-sonnet-4-20250514",
+          model: config.model || "claude-opus-5-6",
           ...(allowedTools && allowedTools.length > 0 && { allowedTools }),
           maxTurns: config.maxTurns || 50,
           ...(config.maxCost && { maxCost: config.maxCost }),
@@ -170,22 +170,22 @@ export class AnthropicAgentSDK implements AgentSDK {
       { role: "user", content: prompt },
     ];
 
-    if (config.instruction) {
-      messages.unshift({ role: "system", content: config.instruction });
-    }
+    // Text of the latest turn; the last one is the answer.
+    let output = "";
 
     for (let turn = 0; turn < maxTurns; turn++) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${this.apiKey}`,
+          "x-api-key": this.apiKey,
           "Anthropic-Version": "2023-06-01",
         },
         body: JSON.stringify({
-          model: config.model || "claude-sonnet-4-20250514",
+          model: config.model || "claude-opus-5-6",
+          ...(config.instruction && { system: config.instruction }),
           messages,
-          max_tokens: 4096,
+          max_tokens: 16000,
           tools: config.tools?.map((t) => ({
             name: t.name,
             description: t.description,
@@ -215,11 +215,13 @@ export class AnthropicAgentSDK implements AgentSDK {
       // Process response content
       const content = data.content || [];
       let hasToolCalls = false;
+      output = "";
 
       for (const block of content) {
         if (block.type === "text") {
           messages.push({ role: "assistant", content: block.text });
           history.push({ role: "assistant", content: block.text });
+          output += block.text;
         } else if (block.type === "tool_use") {
           hasToolCalls = true;
           toolCallCount++;
@@ -259,8 +261,6 @@ export class AnthropicAgentSDK implements AgentSDK {
       // If no tool calls, we're done
       if (!hasToolCalls) break;
     }
-
-    const output = "";
 
     return {
       output,
