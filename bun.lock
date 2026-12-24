@@ -55,9 +55,9 @@
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
@@ -81,9 +81,9 @@
     },
     "packages/codex": {
       "name": "@omp-provider-capabilities/codex",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
       "devDependencies": {
         "@openai/codex-sdk": ">=0.172.0",
@@ -140,9 +140,9 @@
     },
     "packages/dsh": {
       "name": "@omp-provider-capabilities/dsh",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/google": {
@@ -180,9 +180,9 @@
     },
     "packages/grok-build": {
       "name": "@omp-provider-capabilities/grok-build",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/harness": {
@@ -222,9 +222,9 @@
     },
     "packages/kilo-code": {
       "name": "@omp-provider-capabilities/kilo-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/kimi": {
@@ -236,9 +236,9 @@
     },
     "packages/kimi-code": {
       "name": "@omp-provider-capabilities/kimi-code",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/kiro": {
@@ -250,9 +250,9 @@
     },
     "packages/kiro-harness": {
       "name": "@omp-provider-capabilities/kiro-harness",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/meta": {
@@ -284,9 +284,9 @@
     },
     "packages/mistral-vibe": {
       "name": "@omp-provider-capabilities/mistral-vibe",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.3.0",
+        "@omp-provider-capabilities/harness": "^0.3.2",
       },
     },
     "packages/muse-code-harness": {
