@@ -5,11 +5,6 @@ Devin AI provider extension: Agent SDK wrapper and SWE models (SWE-2, SWE-1.7, K
 OMPv1 already handles Devin API streaming natively via `devin.ts`.
 This package provides only the Agent SDK wrapper for programmatic agent loops.
 
-For the Devin harness adapter, install separately:
-
-```sh
-omp plugin install @omp-provider-capabilities/devin-harness
-```
 
 ## Installation
 

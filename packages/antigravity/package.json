@@ -5,7 +5,11 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src/", "README.md", "LICENSE"],
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
@@ -29,7 +33,9 @@
     "@omp-provider-capabilities/google-adk": "^0.1.0"
   },
   "omp": {
-    "extensions": [{ "entry": "src/index.ts" }]
+    "extensions": [
+      "./src/index.ts"
+    ]
   },
   "publishConfig": {
     "access": "public"

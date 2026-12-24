@@ -218,7 +218,7 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       // Official MSP client: MuseClient.spawn → startSession → session.run
       const client = await sdk.MuseClient.spawn({
         args: ["serve"],
-        clientInfo: { name: "omp_muse_code_harness", version: "0.1.1" },
+        clientInfo: { name: "omp_muse_code_harness", version: "0.1.2" },
       });
 
       try {

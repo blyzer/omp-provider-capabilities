@@ -5,7 +5,11 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src/", "README.md", "LICENSE"],
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
@@ -46,21 +50,21 @@
     "@google/adk": ">=2.5.0"
   },
   "omp": {
-    "extensions": [{ "entry": "src/index.ts" }],
-    "settings": [
-      {
-        "key": "googleAdk.enabled",
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "googleAdk.enabled": {
         "type": "boolean",
         "default": true,
         "description": "Enable Google ADK harness adapter"
       },
-      {
-        "key": "googleAdk.model",
+      "googleAdk.model": {
         "type": "string",
         "default": "gemini-flash-latest",
         "description": "Default Gemini model for ADK sessions"
       }
-    ]
+    }
   },
   "publishConfig": {
     "access": "public"
