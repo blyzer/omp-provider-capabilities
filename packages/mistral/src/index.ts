@@ -3,7 +3,8 @@
  *
  * Maker surfaces (case-by-case):
  * - Batch API
- * - Agents / server tools: code_execution, image_gen, mcp; optional web_search
+ * - Conversations API built-in tools: code interpreter, image generation,
+ *   document library, connectors; optional web_search
  *
  * Prefer OMPv1 web_search for browse. Chat catalog stays native.
  */
@@ -20,25 +21,55 @@ export interface MistralAgentToolConfig {
   codeExecution: boolean;
   webSearch: boolean;
   imageGen: boolean;
-  mcp: boolean;
+  /** Document library ids to search. */
+  libraryIds?: string[];
+  /** Connector names or ids registered in Mistral Studio. */
+  connectorIds?: string[];
 }
 
 export const DEFAULT_MISTRAL_CONFIG: MistralAgentToolConfig = {
   codeExecution: false,
   webSearch: false,
   imageGen: false,
-  mcp: false,
 };
 
+/** Build Conversations API built-in tool list (pure; unit-tested). */
 export function buildMistralServerTools(
   config: MistralAgentToolConfig,
 ): Array<Record<string, unknown>> {
   const tools: Array<Record<string, unknown>> = [];
-  if (config.codeExecution) tools.push({ type: "code_execution" });
+  if (config.codeExecution) tools.push({ type: "code_interpreter" });
   if (config.webSearch) tools.push({ type: "web_search" });
-  if (config.imageGen) tools.push({ type: "image_gen" });
-  if (config.mcp) tools.push({ type: "mcp" });
+  if (config.imageGen) tools.push({ type: "image_generation" });
+  if (config.libraryIds?.length) {
+    tools.push({ type: "document_library", library_ids: config.libraryIds });
+  }
+  for (const id of config.connectorIds ?? []) {
+    tools.push({ type: "connector", connector_id: id });
+  }
   return tools;
+}
+
+/**
+ * Build a `/v1/conversations` request body (pure; unit-tested).
+ *
+ * Chat Completions rejects the code interpreter, so built-in tools go through
+ * Conversations. System messages become `instructions`; nothing is stored.
+ */
+export function buildMistralConversation(
+  messages: Array<{ role: string; content: string }>,
+  model: string,
+  config: MistralAgentToolConfig,
+): Record<string, unknown> {
+  const instructions = messages.filter((m) => m.role === "system").map((m) => m.content);
+  const tools = buildMistralServerTools(config);
+  return {
+    model,
+    inputs: messages.filter((m) => m.role !== "system"),
+    store: false,
+    ...(instructions.length > 0 && { instructions: instructions.join("\n\n") }),
+    ...(tools.length > 0 && { tools }),
+  };
 }
 
 export class MistralDirectHttpClient {
@@ -54,17 +85,13 @@ export class MistralDirectHttpClient {
     messages: Array<{ role: string; content: string }>,
     model: string,
   ): Promise<unknown> {
-    const body: Record<string, unknown> = { model, messages };
-    const tools = buildMistralServerTools(this.config);
-    if (tools.length > 0) body.tools = tools;
-
-    const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+    const response = await fetch("https://api.mistral.ai/v1/conversations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this.apiKey}`,
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(buildMistralConversation(messages, model, this.config)),
     });
     if (!response.ok) {
       const errorText = await response.text();
@@ -144,9 +171,9 @@ export default function mistralExtension(pi: ExtensionAPI) {
     name: "mistral_agent_call",
     label: "Mistral Agent Call",
     description:
-      "Direct Mistral call with maker agent tools (code_execution, image_gen, mcp; optional web_search). Prefer OMPv1 web_search for browse.",
+      "Direct Mistral Conversations call with built-in tools (code interpreter, image generation, document libraries, connectors; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({
-      model: pi.zod.string().describe("Model name"),
+      model: pi.zod.string().describe("Model (e.g., mistral-large-latest, mistral-medium-latest)"),
       messages: pi.zod
         .array(
           pi.zod.object({
@@ -155,9 +182,13 @@ export default function mistralExtension(pi: ExtensionAPI) {
           }),
         )
         .describe("Messages"),
-      codeExecution: pi.zod.boolean().optional().describe("Enable code_execution (default: true)"),
-      imageGen: pi.zod.boolean().optional().describe("Enable image_gen (default: false)"),
-      mcp: pi.zod.boolean().optional().describe("Enable mcp tool (default: false)"),
+      codeExecution: pi.zod.boolean().optional().describe("Enable the code interpreter (default: true)"),
+      imageGen: pi.zod.boolean().optional().describe("Enable image generation (default: false)"),
+      libraryIds: pi.zod.array(pi.zod.string()).optional().describe("Document library IDs to search"),
+      connectorIds: pi.zod
+        .array(pi.zod.string())
+        .optional()
+        .describe("Mistral Studio connector names or IDs (hosted MCP servers)"),
       webSearch: pi.zod
         .boolean()
         .optional()
@@ -169,7 +200,8 @@ export default function mistralExtension(pi: ExtensionAPI) {
         messages: Array<{ role: string; content: string }>;
         codeExecution?: boolean;
         imageGen?: boolean;
-        mcp?: boolean;
+        libraryIds?: string[];
+        connectorIds?: string[];
         webSearch?: boolean;
       };
       if (!apiKey) {
@@ -179,7 +211,8 @@ export default function mistralExtension(pi: ExtensionAPI) {
         const config: MistralAgentToolConfig = {
           codeExecution: p.codeExecution !== false,
           imageGen: p.imageGen === true,
-          mcp: p.mcp === true,
+          libraryIds: p.libraryIds,
+          connectorIds: p.connectorIds,
           webSearch: p.webSearch === true,
         };
         const client = new MistralDirectHttpClient(apiKey, config);

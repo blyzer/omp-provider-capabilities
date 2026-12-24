@@ -29,7 +29,7 @@ describe("BatchEligibility", () => {
 
   test("accepts valid Anthropic batch", () => {
     const requests: BatchRequest[] = [
-      { id: "1", model: "claude-sonnet-4-20250514", messages: [{ role: "user", content: "hi" }] },
+      { id: "1", model: "claude-sonnet-5-6", messages: [{ role: "user", content: "hi" }] },
     ];
     const result = eligibility.evaluate(ProviderId.ANTHROPIC, requests);
     expect(result.eligible).toBe(true);
@@ -37,7 +37,7 @@ describe("BatchEligibility", () => {
 
   test("rejects ineligible model", () => {
     const requests: BatchRequest[] = [
-      { id: "1", model: "gpt-4o", messages: [{ role: "user", content: "hi" }] },
+      { id: "1", model: "gpt-6.1-sol", messages: [{ role: "user", content: "hi" }] },
     ];
     const result = eligibility.evaluate(ProviderId.ANTHROPIC, requests);
     expect(result.eligible).toBe(false);
@@ -45,14 +45,14 @@ describe("BatchEligibility", () => {
   });
 
   test("rejects request with no messages", () => {
-    const requests: BatchRequest[] = [{ id: "1", model: "claude-sonnet-4-20250514", messages: [] }];
+    const requests: BatchRequest[] = [{ id: "1", model: "claude-sonnet-5-6", messages: [] }];
     const result = eligibility.evaluate(ProviderId.ANTHROPIC, requests);
     expect(result.eligible).toBe(false);
   });
 
   test("warns on tight deadline", () => {
     const requests: BatchRequest[] = [
-      { id: "1", model: "claude-sonnet-4-20250514", messages: [{ role: "user", content: "hi" }] },
+      { id: "1", model: "claude-sonnet-5-6", messages: [{ role: "user", content: "hi" }] },
     ];
     const result = eligibility.evaluate(ProviderId.ANTHROPIC, requests, {
       deadline: Date.now() + 1800000, // 30 min
@@ -63,7 +63,7 @@ describe("BatchEligibility", () => {
   test("warns on budget exceeded", () => {
     const requests: BatchRequest[] = Array.from({ length: 200 }, (_, i) => ({
       id: `req-${i}`,
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-5-6",
       messages: [{ role: "user", content: "hi" }],
     }));
     const result = eligibility.evaluate(ProviderId.ANTHROPIC, requests, {
@@ -75,7 +75,7 @@ describe("BatchEligibility", () => {
   test("isRequestBatchable rejects tool messages", () => {
     const request: BatchRequest = {
       id: "1",
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-5-6",
       messages: [{ role: "tool", content: "result" }],
     };
     expect(eligibility.isRequestBatchable(request)).toBe(false);
@@ -84,7 +84,7 @@ describe("BatchEligibility", () => {
   test("isRequestBatchable accepts valid request", () => {
     const request: BatchRequest = {
       id: "1",
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-5-6",
       messages: [{ role: "user", content: "hi" }],
     };
     expect(eligibility.isRequestBatchable(request)).toBe(true);

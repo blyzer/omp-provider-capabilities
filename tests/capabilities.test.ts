@@ -50,9 +50,9 @@ describe("CapabilityRegistry", () => {
   });
 
   test("checks model eligibility for batch", () => {
-    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "claude-sonnet-4-20250514")).toBe(true);
-    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "claude-opus-4-20250514")).toBe(true);
-    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "gpt-4o")).toBe(false);
+    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "claude-sonnet-5-6")).toBe(true);
+    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "claude-opus-5-6")).toBe(true);
+    expect(registry.isModelEligibleForBatch(ProviderId.ANTHROPIC, "gpt-6.1-sol")).toBe(false);
   });
 
   test("retrieves feature definitions", () => {

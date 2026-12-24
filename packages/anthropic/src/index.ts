@@ -4,7 +4,7 @@
  * Provides maker **server** surfaces that are not OMPv1 chat/catalog:
  * - Message Batches API (async lifecycle; no OMP batch owner)
  * - Advisor Tool (Anthropic Messages server tool — not OMP Watchdog)
- * - Tool Search (direct HTTP — beta headers until OMP RFC B)
+ * - Tool Search (direct HTTP)
  * - Programmatic Tool Calling (direct HTTP)
  *
  * Prompt caching for ordinary chat stays OMPv1 (`PromptCacheCaps` / wire
@@ -25,6 +25,9 @@ import { AnthropicBatchClient } from "./batch-client.js";
 import {
 	AnthropicDirectHttpClient,
 	DEFAULT_DIRECT_HTTP_CONFIG,
+	DEFAULT_MAX_TOKENS,
+	defaultAdvisorModel,
+	type AnthropicCustomTool,
 	type DirectHttpFeaturesConfig,
 } from "./direct-http.js";
 
@@ -133,7 +136,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 			advisorModel: pi.zod
 				.string()
 				.optional()
-				.describe("Advisor model id (default: claude-opus-4-20250514)"),
+				.describe("Advisor model id (default: claude-opus-5-6, or claude-fable-5-2 for Fable/Mythos 5.1+ executors). Must be at least as capable as the executor. Opus 5.6 and Fable need 30-day data retention; use claude-opus-5-5 without it"),
 			messages: pi.zod
 				.array(
 					pi.zod.object({
@@ -142,7 +145,11 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					}),
 				)
 				.describe("Messages"),
-			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 4096)"),
+			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 16000; includes thinking)"),
+			effort: pi.zod
+				.enum(["low", "medium", "high", "xhigh", "max"])
+				.optional()
+				.describe("Thinking effort (model default when omitted; Claude 4.6+; xhigh needs 4.7+)"),
 			maxUses: pi.zod.number().optional().describe("Max advisor uses in this turn"),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
@@ -151,6 +158,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				advisorModel?: string;
 				messages: Array<{ role: string; content: string }>;
 				maxTokens?: number;
+				effort?: string;
 				maxUses?: number;
 			};
 			if (!directClient) {
@@ -165,14 +173,16 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					advisor: {
 						...directConfig.advisor,
 						enabled: true,
-						advisorModel: p.advisorModel || directConfig.advisor.advisorModel,
+						advisorModel: p.advisorModel || defaultAdvisorModel(p.model),
 						maxUses: p.maxUses,
 					},
 					toolSearch: { ...directConfig.toolSearch, enabled: false },
 					programmaticTools: { ...directConfig.programmaticTools, enabled: false },
 				};
 				directClient = recreateDirectClient(directConfig);
-				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || 4096);
+				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || DEFAULT_MAX_TOKENS, {
+					effort: p.effort,
+				});
 				return {
 					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
 					details: { result },
@@ -188,7 +198,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		name: "anthropic_tool_search_call",
 		label: "Anthropic Tool Search Call",
 		description:
-			"Direct Anthropic Messages call with Tool Search enabled (server-side tool discovery beta).",
+			"Direct Anthropic Messages call with Tool Search: Claude searches your deferred tools and loads only the ones it needs.",
 		parameters: pi.zod.object({
 			model: pi.zod.string().describe("Executor model compatible with Tool Search"),
 			messages: pi.zod
@@ -199,13 +209,29 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					}),
 				)
 				.describe("Messages"),
-			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 4096)"),
+			tools: pi.zod
+				.array(
+					pi.zod.object({
+						name: pi.zod.string().describe("Tool name"),
+						description: pi.zod.string().optional().describe("Tool description"),
+						input_schema: pi.zod.record(pi.zod.string(), pi.zod.unknown()).describe("JSON Schema"),
+					}),
+				)
+				.min(1)
+				.describe("Your tools; sent deferred so Claude finds them by search. Calls are returned, not executed"),
+			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 16000; includes thinking)"),
+			effort: pi.zod
+				.enum(["low", "medium", "high", "xhigh", "max"])
+				.optional()
+				.describe("Thinking effort (model default when omitted; Claude 4.6+; xhigh needs 4.7+)"),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			const p = params as {
 				model: string;
 				messages: Array<{ role: string; content: string }>;
+				tools: AnthropicCustomTool[];
 				maxTokens?: number;
+				effort?: string;
 			};
 			if (!directClient) {
 				return {
@@ -221,7 +247,10 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					programmaticTools: { ...directConfig.programmaticTools, enabled: false },
 				};
 				directClient = recreateDirectClient(directConfig);
-				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || 4096);
+				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || DEFAULT_MAX_TOKENS, {
+					effort: p.effort,
+					tools: p.tools,
+				});
 				return {
 					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
 					details: { result },
@@ -237,7 +266,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		name: "anthropic_programmatic_call",
 		label: "Anthropic Programmatic Tool Call",
 		description:
-			"Direct Anthropic Messages call with Programmatic Tool Calling beta enabled (provider-defined tool execution).",
+			"Direct Anthropic Messages call with Programmatic Tool Calling: Claude calls your tools from code it runs in a hosted container. Not available on Haiku 4.5.",
 		parameters: pi.zod.object({
 			model: pi.zod.string().describe("Executor model compatible with Programmatic Tool Calling"),
 			messages: pi.zod
@@ -248,13 +277,29 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					}),
 				)
 				.describe("Messages"),
-			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 4096)"),
+			tools: pi.zod
+				.array(
+					pi.zod.object({
+						name: pi.zod.string().describe("Tool name"),
+						description: pi.zod.string().optional().describe("Tool description"),
+						input_schema: pi.zod.record(pi.zod.string(), pi.zod.unknown()).describe("JSON Schema"),
+					}),
+				)
+				.min(1)
+				.describe("Your tools; callable only from code execution. Calls are returned, not executed"),
+			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 16000; includes thinking)"),
+			effort: pi.zod
+				.enum(["low", "medium", "high", "xhigh", "max"])
+				.optional()
+				.describe("Thinking effort (model default when omitted; Claude 4.6+; xhigh needs 4.7+)"),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			const p = params as {
 				model: string;
 				messages: Array<{ role: string; content: string }>;
+				tools: AnthropicCustomTool[];
 				maxTokens?: number;
+				effort?: string;
 			};
 			if (!directClient) {
 				return {
@@ -270,7 +315,10 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 					programmaticTools: { ...directConfig.programmaticTools, enabled: true },
 				};
 				directClient = recreateDirectClient(directConfig);
-				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || 4096);
+				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || DEFAULT_MAX_TOKENS, {
+					effort: p.effort,
+					tools: p.tools,
+				});
 				return {
 					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
 					details: { result },

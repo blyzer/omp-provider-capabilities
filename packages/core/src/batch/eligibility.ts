@@ -44,13 +44,13 @@ export class BatchEligibility {
       return { eligible: false, reasons, warnings };
     }
 
-    const maxRequests = options.maxRequests ?? 1000;
+    const batchCap = this.registry.getBatchCapability(provider);
+    const maxRequests = options.maxRequests ?? batchCap?.maxRequestsPerBatch ?? 1000;
     if (requests.length > maxRequests) {
       reasons.push(`Too many requests: ${requests.length} > ${maxRequests}`);
     }
 
     // Check model eligibility
-    const batchCap = this.registry.getBatchCapability(provider);
     if (batchCap?.eligibleModels && batchCap.eligibleModels.length > 0) {
       for (const req of requests) {
         const eligible = batchCap.eligibleModels.some((m) => req.model.includes(m.split("-")[0]));

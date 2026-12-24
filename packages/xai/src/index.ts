@@ -3,8 +3,8 @@
  *
  * Maker surfaces (case-by-case):
  * - Batch API (async lifecycle)
- * - Responses built-in tools: code_execution, x_search, collections/file search,
- *   optional web_search (prefer OMPv1 browse)
+ * - Responses built-in tools: code execution, x_search, collections search,
+ *   image_generation, remote mcp, optional web_search (prefer OMPv1 browse)
  *
  * Chat catalog streaming stays OMPv1-native.
  */
@@ -17,11 +17,22 @@ import {
   OpenAICompatibleBatchClient,
 } from "@omp-provider-capabilities/core";
 
+/** Remote MCP server the maker connects to on its side. */
+export interface RemoteMcpServer {
+  serverLabel: string;
+  serverUrl: string;
+  allowedTools?: string[];
+}
+
 export interface xAIAgenticToolConfig {
   webSearch: boolean;
   xSearch: boolean;
   codeExecution: boolean;
   collectionsSearch: boolean;
+  /** Collection ids; required by collections search. */
+  collectionIds?: string[];
+  imageGeneration?: boolean;
+  mcpServers?: RemoteMcpServer[];
 }
 
 export const DEFAULT_XAI_CONFIG: xAIAgenticToolConfig = {
@@ -31,15 +42,31 @@ export const DEFAULT_XAI_CONFIG: xAIAgenticToolConfig = {
   collectionsSearch: false,
 };
 
-/** Build xAI Responses API built-in tool list (pure; unit-tested). */
+/**
+ * Build xAI Responses API built-in tool list (pure; unit-tested).
+ *
+ * The Responses wire names differ from the feature names: code execution is
+ * `code_interpreter` and collections search is `file_search`.
+ */
 export function buildXaiServerTools(
   config: xAIAgenticToolConfig,
 ): Array<Record<string, unknown>> {
   const tools: Array<Record<string, unknown>> = [];
   if (config.webSearch) tools.push({ type: "web_search" });
   if (config.xSearch) tools.push({ type: "x_search" });
-  if (config.codeExecution) tools.push({ type: "code_execution" });
-  if (config.collectionsSearch) tools.push({ type: "collections_search" });
+  if (config.codeExecution) tools.push({ type: "code_interpreter" });
+  if (config.collectionsSearch) {
+    tools.push({ type: "file_search", vector_store_ids: config.collectionIds ?? [] });
+  }
+  if (config.imageGeneration) tools.push({ type: "image_generation" });
+  for (const server of config.mcpServers ?? []) {
+    tools.push({
+      type: "mcp",
+      server_label: server.serverLabel,
+      server_url: server.serverUrl,
+      ...(server.allowedTools?.length && { allowed_tools: server.allowedTools }),
+    });
+  }
   return tools;
 }
 
@@ -146,9 +173,9 @@ export default function xaiExtension(pi: ExtensionAPI) {
     name: "xai_agentic_call",
     label: "xAI Agentic Call",
     description:
-      "Direct xAI Responses call with maker built-in tools (code_execution, x_search, collections_search; optional web_search). Prefer OMPv1 web_search for browse.",
+      "Direct xAI Responses call with maker built-in tools (code execution, x_search, collections search, image generation, remote MCP; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({
-      model: pi.zod.string().describe("Model (e.g., grok-4)"),
+      model: pi.zod.string().describe("Model (e.g., grok-4.6, grok-4.7)"),
       input: pi.zod.string().optional().describe("Single input string (Responses API)"),
       messages: pi.zod
         .array(
@@ -159,12 +186,27 @@ export default function xaiExtension(pi: ExtensionAPI) {
         )
         .optional()
         .describe("Messages (used as Responses input when input omitted)"),
-      codeExecution: pi.zod.boolean().optional().describe("Enable code_execution (default: true)"),
+      codeExecution: pi.zod.boolean().optional().describe("Enable code execution (default: true)"),
       xSearch: pi.zod.boolean().optional().describe("Enable x_search (default: false)"),
       collectionsSearch: pi.zod
         .boolean()
         .optional()
-        .describe("Enable collections_search (default: false)"),
+        .describe("Enable collections search (default: false; needs collectionIds)"),
+      collectionIds: pi.zod
+        .array(pi.zod.string())
+        .optional()
+        .describe("Collection IDs, required when collectionsSearch is true"),
+      imageGeneration: pi.zod.boolean().optional().describe("Enable image_generation (default: false)"),
+      mcpServers: pi.zod
+        .array(
+          pi.zod.object({
+            serverLabel: pi.zod.string().describe("Label used in tool-call names"),
+            serverUrl: pi.zod.string().describe("Public URL of the MCP server"),
+            allowedTools: pi.zod.array(pi.zod.string()).optional().describe("Limit to these tools"),
+          }),
+        )
+        .optional()
+        .describe("Remote MCP servers xAI may call. Tools run WITHOUT approval: list only trusted servers"),
       webSearch: pi.zod
         .boolean()
         .optional()
@@ -178,6 +220,9 @@ export default function xaiExtension(pi: ExtensionAPI) {
         codeExecution?: boolean;
         xSearch?: boolean;
         collectionsSearch?: boolean;
+        collectionIds?: string[];
+        imageGeneration?: boolean;
+        mcpServers?: RemoteMcpServer[];
         webSearch?: boolean;
       };
       if (!apiKey) {
@@ -190,11 +235,20 @@ export default function xaiExtension(pi: ExtensionAPI) {
           isError: true,
         };
       }
+      if (p.collectionsSearch && !p.collectionIds?.length) {
+        return {
+          content: [{ type: "text", text: "collectionsSearch needs at least one id in collectionIds." }],
+          isError: true,
+        };
+      }
       try {
         const config: xAIAgenticToolConfig = {
           codeExecution: p.codeExecution !== false,
           xSearch: p.xSearch === true,
           collectionsSearch: p.collectionsSearch === true,
+          collectionIds: p.collectionIds,
+          imageGeneration: p.imageGeneration === true,
+          mcpServers: p.mcpServers,
           webSearch: p.webSearch === true,
         };
         const client = new xAIDirectHttpClient(apiKey, config);

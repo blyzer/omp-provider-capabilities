@@ -48,7 +48,7 @@ export class KimiAgentSDK implements AgentSDK {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: config.model || "kimi-k2",
+          model: config.model || "kimi-k2.7-code",
           messages,
           max_tokens: 4096,
           tools: config.tools?.map((t) => ({

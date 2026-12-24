@@ -50,7 +50,7 @@ export class OpenRouterAgentSDK implements AgentSDK {
           "X-Title": "OMP Provider Capabilities",
         },
         body: JSON.stringify({
-          model: config.model || "anthropic/claude-sonnet-4",
+          model: config.model || "anthropic/claude-sonnet-5.6",
           messages,
           max_tokens: 4096,
           tools: config.tools?.map((t) => ({

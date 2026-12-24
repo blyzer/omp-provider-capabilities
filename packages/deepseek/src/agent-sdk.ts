@@ -48,7 +48,7 @@ export class DeepSeekAgentSDK implements AgentSDK {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: config.model || "deepseek-chat",
+          model: config.model || "deepseek-v4-pro",
           messages,
           max_tokens: 4096,
           tools: config.tools?.map((t) => ({

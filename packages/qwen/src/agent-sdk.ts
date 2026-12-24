@@ -48,7 +48,7 @@ export class QwenAgentSDK implements AgentSDK {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: config.model || "qwen-coder-plus",
+          model: config.model || "qwen3.7-plus",
           messages,
           max_tokens: 4096,
           tools: config.tools?.map((t) => ({

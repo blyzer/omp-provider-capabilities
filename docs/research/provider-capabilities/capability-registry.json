@@ -4,7 +4,7 @@
   "capabilities": [
     {"id": "batch.submit", "description": "Submit batch job", "owner": "extension:core", "interface": "BatchStateMachine"},
     {"id": "batch.poll", "description": "Poll batch status", "owner": "extension:core", "interface": "BatchStateMachine"},
-    {"id": "batch.anthropic", "description": "Anthropic /v1/message_batches", "owner": "extension:anthropic", "interface": "AnthropicBatchClient"},
+    {"id": "batch.anthropic", "description": "Anthropic /v1/messages/batches", "owner": "extension:anthropic", "interface": "AnthropicBatchClient"},
     {"id": "batch.openai", "description": "OpenAI /v1/batches", "owner": "extension:openai", "interface": "OpenAIBatchClient"},
     {"id": "batch.xai", "description": "xAI /v1/batches", "owner": "extension:xai", "interface": "xAIBatchClient"},
     {"id": "batch.openrouter", "description": "OpenRouter /v1/batches", "owner": "extension:openrouter", "interface": "OpenRouterBatchClient"},

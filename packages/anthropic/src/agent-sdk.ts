@@ -95,7 +95,7 @@ export class AnthropicAgentSDK implements AgentSDK {
           ? this.buildPromptFromHistory(config.history, prompt)
           : prompt,
         options: {
-          model: config.model || "claude-sonnet-4-20250514",
+          model: config.model || "claude-opus-5-6",
           ...(allowedTools && allowedTools.length > 0 && { allowedTools }),
           maxTurns: config.maxTurns || 50,
           ...(config.maxCost && { maxCost: config.maxCost }),
@@ -170,22 +170,19 @@ export class AnthropicAgentSDK implements AgentSDK {
       { role: "user", content: prompt },
     ];
 
-    if (config.instruction) {
-      messages.unshift({ role: "system", content: config.instruction });
-    }
-
     for (let turn = 0; turn < maxTurns; turn++) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${this.apiKey}`,
+          "x-api-key": this.apiKey,
           "Anthropic-Version": "2023-06-01",
         },
         body: JSON.stringify({
-          model: config.model || "claude-sonnet-4-20250514",
+          model: config.model || "claude-opus-5-6",
+          ...(config.instruction && { system: config.instruction }),
           messages,
-          max_tokens: 4096,
+          max_tokens: 16000,
           tools: config.tools?.map((t) => ({
             name: t.name,
             description: t.description,
