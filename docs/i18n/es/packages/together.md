@@ -1,22 +1,36 @@
 # @omp-provider-capabilities/together
 
-Together AI provider extension: batch execution (OpenAI-compatible).
+Lotes de Together AI para OMPv1, con acceso a una amplia variedad de modelos de código abierto.
 
-**Version:** 0.3.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
+| `together_batch_submit` | Envía un lote y devuelve el id del trabajo. Cada lote admite un solo modelo |
+| `together_batch_job` | Según `action`: `list`, `status`, `results` o `cancel` |
 
-## Installation
+El paquete también exporta `TogetherAgentSDK`, un bucle con llamadas a herramientas cuyo modelo por defecto es `zai-org/GLM-5.3-Flash`.
 
-```bash
+## Configuración
+
+| Variable | Uso |
+|---|---|
+| `TOGETHER_API_KEY` | Obligatoria |
+
+El manifiesto declara el ajuste `batch.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- Los modelos de chat no tienen descuento por lotes. La ventaja es que los lotes usan límites de tasa separados.
+- Los trabajos, con sus prompts y resultados, se guardan en `.batch-store.json`, en el directorio de trabajo. No subas ese archivo al control de versiones.
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/together
 ```
 
-## License
+## Más información
 
-MIT
+- [README del paquete (en inglés)](../../../../packages/together/README.md)
+- [Índice en español](../INDEX.md)

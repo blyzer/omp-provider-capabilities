@@ -1,7 +1,29 @@
 # @omp-provider-capabilities/google-adk
 
-Google ADK harness (`@google/adk`). Not Antigravity (OMPv1-native).
+Consulta um modelo Gemini em segundo plano através do Agent Development Kit oficial da Google (`@google/adk`). Pode ter várias sessões em simultâneo.
 
-Tools: `google_adk_spawn`, `google_adk_status`, `google_adk_cancel`.
+Não é o Antigravity, que o OMPv1 suporta de forma nativa.
 
-MIT
+## Ferramentas OMP
+
+| Ferramenta | Para que serve |
+|---|---|
+| `google_adk_spawn` | Inicia uma sessão com uma `task` e, opcionalmente, o id de um modelo Gemini em `model` |
+| `google_adk_status` | Indica o estado e, quando a sessão termina, a resposta ou o erro |
+| `google_adk_cancel` | Cancela uma sessão em curso |
+
+## Instalação
+
+```sh
+omp plugin install @omp-provider-capabilities/google-adk
+```
+
+O `@google/adk` é instalado em conjunto. Defina `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` ou `GEMINI_API_KEY`.
+
+## A ter em conta
+
+O `@google/adk` corre num processo separado, para que as outras extensões não interfiram.
+
+O agente trabalha **só com texto** e não tem ferramentas: não lê ficheiros, não altera código nem executa comandos. Inclua na `task` tudo o que o modelo precisa de saber.
+
+[README do pacote (em inglês)](../../../../packages/google-adk/README.md) · [Índice](../INDEX.md)

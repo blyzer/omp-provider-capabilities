@@ -33,6 +33,8 @@ import {
 	type DirectHttpFeaturesConfig,
 } from "./direct-http.js";
 
+export { AnthropicAgentSDK } from "./agent-sdk";
+
 function recreateDirectClient(config: DirectHttpFeaturesConfig): AnthropicDirectHttpClient {
 	return new AnthropicDirectHttpClient(
 		{

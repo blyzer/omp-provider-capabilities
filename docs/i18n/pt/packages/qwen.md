@@ -1,23 +1,45 @@
 # @omp-provider-capabilities/qwen
 
-Qwen/Alibaba provider extension: batch execution (OpenAI-compatible).
+API de batch do Qwen (Alibaba) através do Dashscope, por uma interface compatível com a OpenAI. Suporta contextos até 256K.
 
-**Version:** 0.3.0
+## Ferramentas OMP
 
-## Dependencies
-
-| Dependency | Type |
+| Ferramenta | Para que serve |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
-| `@omp-provider-capabilities/harness` | runtime |
+| `qwen_batch_submit` | Envia um batch (desconto de 50%), com um único modelo por batch |
+| `qwen_batch_job` | Lista os trabalhos; para um trabalho concreto, consulta o estado, lê os resultados ou cancela-o |
 
-## Installation
+A biblioteca exporta `QwenAgentSDK`, um ciclo de agente com chamadas a ferramentas.
 
-```bash
+## Instalação
+
+```sh
 omp plugin install @omp-provider-capabilities/qwen
 ```
 
-## License
+## Variáveis de ambiente
 
-MIT
+| Variável | Utilização |
+|---|---|
+| `DASHSCOPE_API_KEY` | Chave da API; obrigatória |
+| `DASHSCOPE_BATCH_BASE_URL` | Endpoint de batch; por omissão, o de Pequim |
+
+As chaves são regionais. Com uma chave de Singapura, defina:
+
+```sh
+export DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode
+```
+
+## Definições
+
+| Definição | Tipo | Valor por omissão |
+|---|---|---|
+| `batch.enabled` | booleano | `true` |
+
+O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+
+## A ter em conta
+
+Os trabalhos, com prompts e resultados, ficam em `.batch-store.json`, no diretório de trabalho. Não inclua esse ficheiro no controlo de versões.
+
+[README do pacote (em inglês)](../../../../packages/qwen/README.md) · [Índice](../INDEX.md)

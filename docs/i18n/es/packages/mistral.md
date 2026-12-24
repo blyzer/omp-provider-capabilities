@@ -1,22 +1,41 @@
 # @omp-provider-capabilities/mistral
 
-Mistral provider extension: batch execution, Agents API (code execution, web search).
+Lotes y herramientas integradas de Mistral para OMPv1.
 
-**Version:** 0.3.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
+| `mistral_batch_submit` | Envía un lote y devuelve el id del trabajo. Cada lote admite un solo modelo |
+| `mistral_batch_job` | Según `action`: `list`, `status`, `results` o `cancel` |
+| `mistral_agent_call` | Llamada a la Conversations API con herramientas integradas |
 
-## Installation
+Los lotes tienen un 50% de descuento.
 
-```bash
+`mistral_agent_call` activa Code Interpreter por defecto. El resto es opcional: Image Generation, Document Library (`libraryIds`), Connectors (`connectorIds`) y Web Search. Para buscar en la web, es preferible `web_search` de OMPv1. Las llamadas no se almacenan en Mistral. Los conectores reemplazan la antigua opción `mcp`.
+
+El paquete también incluye `MistralAgentSDK`, un bucle con llamadas a herramientas sobre Chat Completions cuyo modelo por defecto es `mistral-large-latest`.
+
+## Configuración
+
+| Variable | Uso |
+|---|---|
+| `MISTRAL_API_KEY` | Obligatoria para todas las herramientas |
+
+El manifiesto declara los ajustes `batch.enabled` y `tools.enabled` (activados por defecto), pero la extensión todavía no los consulta: cambiarlos no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- Los trabajos, con sus prompts y resultados, se guardan en `.batch-store.json`, en el directorio de trabajo. No subas ese archivo al control de versiones.
+- Para usar el agente de programación Vibe, instala [mistral-vibe](mistral-vibe.md).
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/mistral
 ```
 
-## License
+## Más información
 
-MIT
+- [README del paquete (en inglés)](../../../../packages/mistral/README.md)
+- [Índice en español](../INDEX.md)

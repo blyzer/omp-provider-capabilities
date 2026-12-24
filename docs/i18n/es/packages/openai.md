@@ -1,23 +1,41 @@
 # @omp-provider-capabilities/openai
 
-OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).
+Lotes y herramientas alojadas de OpenAI para OMPv1.
 
-**Version:** 0.3.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
-| `@openai/agents` | peer |
+| `openai_batch_submit` | Envía un lote y devuelve el id del trabajo. Cada lote admite un solo modelo |
+| `openai_batch_job` | Según `action`: `list`, `status`, `results` o `cancel` |
+| `openai_server_side_call` | Llamada a la Responses API con herramientas alojadas por OpenAI |
 
-## Installation
+Los lotes tienen un 50% de descuento.
 
-```bash
+`openai_server_side_call` activa Code Interpreter por defecto. El resto es opcional: File Search (requiere `vectorStoreIds`), Image Generation, MCP remoto, Shell y Web Search. Para los dos últimos, es preferible usar `bash` y `web_search` de OMPv1.
+
+El paquete también incluye `OpenAIAgentSDK`, un bucle con llamadas a herramientas sobre la Responses API cuyo modelo por defecto es `gpt-6.1-sol`. Siempre llama a la API HTTP de OpenAI con la clave que recibe el constructor: no usa `@openai/agents` ni necesita dependencias opcionales.
+
+## Configuración
+
+| Variable | Uso |
+|---|---|
+| `OPENAI_API_KEY` | Obligatoria para todas las herramientas |
+
+El manifiesto declara los ajustes `batch.enabled` y `tools.enabled` (activados por defecto), pero la extensión todavía no los consulta: cambiarlos no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- **Las herramientas de MCP remoto se ejecutan sin pedir aprobación.** Indica solo servidores de confianza y limita su alcance con `allowedTools`.
+- Los trabajos, con sus prompts y resultados, se guardan en `.batch-store.json`, en el directorio de trabajo. No subas ese archivo al control de versiones.
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/openai
 ```
 
-## License
+## Más información
 
-MIT
+- [README del paquete (en inglés)](../../../../packages/openai/README.md)
+- [Índice en español](../INDEX.md)

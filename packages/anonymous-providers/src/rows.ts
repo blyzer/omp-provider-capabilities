@@ -1,10 +1,9 @@
 /**
- * Anonymous provider rows approved by the owner on 2026-11-28, from the
- * verification notes in docs/research (anonymous-provider index).
+ * Anonymous provider rows. The verification notes are in the repository's docs/research.
  *
  * Every row is registered through OMPv1's `registerProvider` by the table
  * registrar in core. Nothing here is a proxy or a second credential store: the
- * keys are documented public sentinels, never a secret.
+ * keys are public placeholders, never a secret.
  */
 import type { ProviderModelConfig } from "@oh-my-pi/pi-coding-agent";
 import type { ProviderRow } from "@omp-provider-capabilities/core";
@@ -77,7 +76,7 @@ export const KILO_ROW: AnonymousRow = {
 	optIn: {
 		notice:
 			"Kilo free models (anonymous): Kilo logs requests and may use them to train models (its model list flags " +
-			"mayTrainOnYourPrompts), and anonymous use is limited to about 200 requests per hour per IP. Nothing paid " +
+			"mayTrainOnYourPrompts), and anonymous use is rate-limited per IP address. Nothing paid " +
 			"is ever used: paid models require signing in. Do not send confidential code. Turn it off with " +
 			"anonymous.kilo.enabled=false.",
 	},
@@ -90,6 +89,9 @@ export const KILO_ROW: AnonymousRow = {
 		},
 	},
 };
+
+/** OMP's own prompt and tools need about this much room, so smaller models cannot answer. */
+const MIN_CONTEXT = 16_000;
 
 /**
  * AI Horde, OpenAI-compatible interface. Verified 2026-11-28 with the documented public
@@ -113,7 +115,10 @@ export const AIHORDE_ROW: AnonymousRow = {
 	discovery: {
 		path: "/models",
 		sendAuthorization: true,
-		select: (entry) => textModel(entry, () => "community worker"),
+		select(entry) {
+			const model = textModel(entry, () => "community worker");
+			return model && (model.contextWindow ?? 0) >= MIN_CONTEXT ? model : undefined;
+		},
 	},
 };
 

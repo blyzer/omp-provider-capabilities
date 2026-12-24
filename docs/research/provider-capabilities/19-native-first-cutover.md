@@ -138,7 +138,7 @@ Decide per capability by *how the maker exposes it*, not by keyword:
 ## Implementation waves
 
 1. **Done:** stop promoting hollow + antigravity packages; document SDK corrections; soft-fix web_search wording/defaults.
-2. **Done:** migrate `codex` → `@openai/codex-sdk`; rescue ADK as `google-adk` (antigravity → deprecated shim); align Copilot / Muse / OpenCode adapters to maker APIs.
+2. **Done:** migrate `codex` → `@openai/codex-sdk`; rescue ADK as `google-adk` (antigravity shim since removed); align Copilot / Muse / OpenCode adapters to maker APIs.
 3. **Done:** restore Anthropic Advisor Tool; separate Watchdog vs maker Advisor.
 4. **Done (this change):** apply the same case-by-case method to **all** promoted providers — per-call maker tool flags (OpenAI/xAI/Mistral/OpenRouter), registry batch+feature truth, full per-provider matrix.
 5. **Later:** deprecate/unpublish hollow npm packages; RFC B for native beta headers; AsyncJobManager for durable harness jobs; prefer official clients for batch HTTP where available; add Qwen/Cloudflare maker tools only when makers document a real unique surface.

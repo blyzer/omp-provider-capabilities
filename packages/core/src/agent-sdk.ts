@@ -14,6 +14,14 @@
  * - Groq: groq SDK + Compound agent system
  */
 
+/** A tool call requested by the model. */
+export interface AgentToolCall {
+  id: string;
+  name: string;
+  /** Arguments as JSON text, exactly as the model wrote them */
+  arguments: string;
+}
+
 /** A single message in an agent conversation. */
 export interface AgentMessage {
   role: "user" | "assistant" | "system" | "tool";
@@ -22,6 +30,12 @@ export interface AgentMessage {
   toolCallId?: string;
   /** Tool name, if this message is a tool result */
   toolName?: string;
+  /** True if this message is a tool result that reports a failure */
+  isError?: boolean;
+  /** Tools the assistant called in this message */
+  toolCalls?: AgentToolCall[];
+  /** The provider's original message, sent back unchanged when the same provider continues */
+  native?: { provider: string; message: unknown };
 }
 
 /** A tool definition for an agent. */

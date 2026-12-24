@@ -18,6 +18,8 @@ import {
 } from "@omp-provider-capabilities/core";
 import { XaiBatchClient } from "./batch-client.js";
 
+export { xAIAgentSDK } from "./agent-sdk";
+
 /** Remote MCP server the maker connects to on its side. */
 export interface RemoteMcpServer {
   serverLabel: string;

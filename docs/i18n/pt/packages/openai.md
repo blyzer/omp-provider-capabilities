@@ -1,23 +1,39 @@
 # @omp-provider-capabilities/openai
 
-OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).
+API de batch e ferramentas alojadas da OpenAI, mais um ciclo de agente para o seu próprio código.
 
-**Version:** 0.3.0
+## Ferramentas OMP
 
-## Dependencies
-
-| Dependency | Type |
+| Ferramenta | Para que serve |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
-| `@openai/agents` | peer |
+| `openai_batch_submit` | Envia um batch (desconto de 50%), com um único modelo por batch |
+| `openai_batch_job` | Lista os trabalhos; para um trabalho concreto, consulta o estado, lê os resultados ou cancela-o |
+| `openai_server_side_call` | Chamada à Responses API com ferramentas alojadas |
 
-## Installation
+Em `openai_server_side_call`, o Code Interpreter está ativo por omissão. O File Search (exige `vectorStoreIds`), a geração de imagens, os servidores MCP remotos, a shell e a pesquisa na Web só são ativados a pedido. Para shell e pesquisa, prefira as ferramentas nativas do OMPv1.
 
-```bash
+A biblioteca exporta `OpenAIAgentSDK`, um ciclo com chamadas a ferramentas sobre a Responses API (modelo por omissão: `gpt-6.1-sol`). Chama sempre a API HTTP da OpenAI com a chave passada ao construtor e não precisa de nenhuma dependência opcional.
+
+## Instalação
+
+```sh
 omp plugin install @omp-provider-capabilities/openai
 ```
 
-## License
+Defina `OPENAI_API_KEY`.
 
-MIT
+## Definições
+
+| Definição | Tipo | Valor por omissão |
+|---|---|---|
+| `batch.enabled` | booleano | `true` |
+| `tools.enabled` | booleano | `true` |
+
+O pacote declara estas definições, mas o seu código não as consulta: alterá-las não desativa as ferramentas. Para as desativar, desinstale o pacote.
+
+## A ter em conta
+
+- As ferramentas dos servidores MCP remotos são executadas **sem pedir aprovação**. Indique apenas servidores em que confia e, se possível, restrinja-os com `allowedTools`.
+- Os trabalhos, com prompts e resultados, ficam em `.batch-store.json`, no diretório de trabalho. Não inclua esse ficheiro no controlo de versões.
+
+[README do pacote (em inglês)](../../../../packages/openai/README.md) · [Índice](../INDEX.md)

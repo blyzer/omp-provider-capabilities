@@ -1,7 +1,7 @@
 /**
  * Kiro adapter using the shared ACP client.
  *
- * Implements HarnessDriver by spawning `kiro acp` and connecting
+ * Implements HarnessDriver by spawning `kiro-cli acp` and connecting
  * the ACP protocol client for session management, streaming, and cancellation.
  *
  * @see https://github.com/anthropics/kiro
@@ -47,7 +47,7 @@ export class KiroAdapter extends EventEmitter implements HarnessDriver {
   private _kiroSessionIds = new Map<string, string>();
   private _eventQueues = new Map<string, HarnessEvent[]>();
 
-  private _binaryPath = process.env.KIRO_PATH || "kiro";
+  private _binaryPath = process.env.KIRO_PATH || "kiro-cli";
 
   capabilities(): HarnessCapabilities {
     return {

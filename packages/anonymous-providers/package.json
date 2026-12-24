@@ -10,9 +10,41 @@
     "src/",
     "README.md"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blyzer/omp-provider-capabilities.git",
+    "directory": "packages/anonymous-providers"
+  },
+  "homepage": "https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/anonymous-providers",
+  "bugs": {
+    "url": "https://github.com/blyzer/omp-provider-capabilities/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "omp-package",
+    "omp-plugin",
+    "omp-extension",
+    "oh-my-pi",
+    "anonymous",
+    "free-models",
+    "kilo",
+    "ai-horde"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@omp-provider-capabilities/core": "^0.5.0"
+  },
+  "peerDependencies": {
+    "@oh-my-pi/pi-coding-agent": "*"
+  },
   "omp": {
     "extensions": [
       "./src/index.ts"
     ]
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

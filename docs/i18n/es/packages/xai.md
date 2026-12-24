@@ -1,22 +1,42 @@
 # @omp-provider-capabilities/xai
 
-xAI provider extension: batch execution, agentic tools (web browse, X search, code execution).
+Lotes y herramientas agénticas de xAI para OMPv1.
 
-**Version:** 0.3.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@oh-my-pi/pi-coding-agent` | peer |
-| `@omp-provider-capabilities/core` | runtime |
+| `xai_batch_submit` | Envía un lote y devuelve el id del trabajo. |
+| `xai_batch_job` | Según `action`: `list`, `status`, `results` o `cancel` |
+| `xai_agentic_call` | Llamada a la Responses API con herramientas integradas de xAI |
 
-## Installation
+Los lotes tienen un 20% de descuento en los modelos que xAI incluye en esa oferta.
 
-```bash
+`xai_agentic_call` activa la ejecución de código por defecto. El resto es opcional: X Search, Collections Search (requiere `collectionIds`), Image Generation, MCP remoto y Web Search. Para buscar en la web, es preferible `web_search` de OMPv1.
+
+El paquete también incluye `xAIAgentSDK`, un bucle con llamadas a herramientas sobre la Responses API cuyo modelo por defecto es `grok-4.6`.
+
+## Configuración
+
+| Variable | Uso |
+|---|---|
+| `XAI_API_KEY` | Obligatoria para todas las herramientas |
+
+El manifiesto declara los ajustes `batch.enabled` y `tools.enabled` (activados por defecto), pero la extensión todavía no los consulta: cambiarlos no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- **Las herramientas de MCP remoto se ejecutan sin pedir aprobación.** Indica solo servidores de confianza y limita su alcance con `allowedTools`.
+- Los trabajos, con sus prompts y resultados, se guardan en `.batch-store.json`, en el directorio de trabajo. No subas ese archivo al control de versiones.
+- Para usar Grok Build como agente externo, instala [grok-build](grok-build.md).
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/xai
 ```
 
-## License
+## Más información
 
-MIT
+- [README del paquete (en inglés)](../../../../packages/xai/README.md)
+- [Índice en español](../INDEX.md)

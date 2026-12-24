@@ -11,7 +11,7 @@ Anthropic **batch** and **maker server-tool** surfaces for OMPv1 (direct HTTP un
 | `anthropic_advisor_call` | Maker server tool | `advisor_20260301` — **not** Watchdog Advisor |
 | `anthropic_tool_search_call` | Maker server tool | Tool Search (no beta header). Pass your `tools`; they are sent deferred |
 | `anthropic_programmatic_call` | Maker server tool | Programmatic Tool Calling (no beta header). Pass your `tools`; Claude calls them from code execution |
-| Agent SDK module | Library export | optional `@anthropic-ai/claude-agent-sdk` |
+| Agent loop (`AnthropicAgentSDK`) | Library export | Messages API for your own tools and history; optional `@anthropic-ai/claude-agent-sdk` otherwise |
 
 Calls return the raw response. Your tools are not executed by the extension.
 

@@ -1,22 +1,44 @@
 # @omp-provider-capabilities/opencode-harness
 
-OpenCode harness adapter using @opencode/sdk
+Usa OpenCode como agente de programación externo desde OMPv1, mediante el `@opencode/sdk` oficial.
 
-**Version:** 0.1.0
+## Herramientas
 
-## Dependencies
-
-| Dependency | Type |
+| Herramienta | Función |
 |---|---|
-| `@omp-provider-capabilities/harness` | runtime |
-| `@opencode/sdk` | peer |
+| `opencode_spawn` | Inicia una sesión de OpenCode con la tarea indicada en `task`; `workspacePath` es opcional |
+| `opencode_status` | Consulta el estado de la sesión |
+| `opencode_cancel` | Cancela una sesión en curso |
 
-## Installation
+OpenCode también ofrece, fuera de este adaptador, un modo servidor (`opencode serve`) y una interfaz web (`opencode web`).
 
-```bash
+## Requisitos
+
+- `@opencode/sdk` (dependencia peer opcional).
+- La CLI de OpenCode instalada y autenticada.
+
+## Instalación
+
+```sh
 omp plugin install @omp-provider-capabilities/opencode-harness
+cd ~/.omp/plugins
+npm install @opencode/sdk
 ```
 
-## License
+Instala el SDK dentro de `~/.omp/plugins`: desde otro directorio, el plugin no lo encontrará.
 
-MIT
+## Ajustes
+
+El manifiesto declara el ajuste `opencodeHarness.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+
+## Limitaciones
+
+- `opencode_status` devuelve el estado y la duración de la sesión, no el texto de la respuesta. Para leer los mensajes desde tu código, usa `events()` del adaptador.
+- El adaptador no mide los tokens: siempre aparecen como 0.
+- OpenCode gestiona internamente las aprobaciones de herramientas. El adaptador no las muestra en OMP y sus herramientas no permiten responderlas: configura los permisos en OpenCode.
+- El modelo se elige en la configuración de OpenCode; `opencode_spawn` no lo recibe.
+
+## Más información
+
+- [README del paquete (en inglés)](../../../../packages/opencode-harness/README.md)
+- [Índice en español](../INDEX.md)

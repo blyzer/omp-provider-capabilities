@@ -25,7 +25,7 @@ Each harness adapter is now a separate independently installable package. Instal
 |---|---|---|
 | **Claude Code** | `@omp-provider-capabilities/claude-code` | SDK (@anthropic-ai/claude-agent-sdk) |
 | **OpenAI Codex** | `@omp-provider-capabilities/codex` | Maker SDK `@openai/codex-sdk` (transitional `@openai/agents`) |
-| **Antigravity** | `@omp-provider-capabilities/antigravity` | SDK (@google/adk) |
+| **Google ADK** | `@omp-provider-capabilities/google-adk` | SDK (`@google/adk`) |
 | **GitHub Copilot** | `@omp-provider-capabilities/copilot` | SDK (@microsoft/copilot-sdk) |
 | **Muse Code** | `@omp-provider-capabilities/muse-code-harness` | SDK (@muse-code/sdk) |
 | **OpenCode** | `@omp-provider-capabilities/opencode-harness` | SDK (@opencode/sdk) |
@@ -87,28 +87,10 @@ Our CLI wrappers were strictly less capable than OMP's native providers. The rem
 
 ## Installation
 
-Install via OMP plugin manager:
+This is a library: it holds the driver interface and the ACP and headless clients for the other packages, and it is not an OMP extension. The packages that need it install it themselves. To use it in your own code:
 
 ```sh
-omp plugin install @omp-provider-capabilities/harness
-```
-
-Install from GitHub:
-
-```sh
-omp plugin install https://github.com/blyzer/omp-provider-capabilities/tree/main/packages/harness
-```
-
-Link a local checkout:
-
-```sh
-omp plugin link /path/to/omp-provider-capabilities/packages/harness
-```
-
-Load the extension source for one invocation:
-
-```sh
-omp -e /path/to/omp-provider-capabilities/packages/harness/src/index.ts
+npm install @omp-provider-capabilities/harness
 ```
 
 ## License

@@ -63,7 +63,18 @@ export type {
   AgentConfig,
   AgentResult,
   AgentSDK,
+  AgentToolCall,
 } from "./agent-sdk.js";
+export {
+  nativeMessage,
+  readAgentResponse,
+  runAgentLoop,
+  runChatCompletionsAgent,
+  safeToolArguments,
+} from "./agent-loop.js";
+export { runResponsesAgent } from "./responses-loop.js";
+export type { ResponsesAgentOptions } from "./responses-loop.js";
+export type { AgentLoopOptions, AgentTurn, ChatCompletionsOptions } from "./agent-loop.js";
 
 // Model Context Protocol (MCP) — using official @modelcontextprotocol/sdk
 export {
@@ -96,6 +107,7 @@ export type {
 } from "./mcp.js";
 
 // Settings system
+export { agentFile } from "./config-file.js";
 export {
   getSettings,
   writeSettings,
