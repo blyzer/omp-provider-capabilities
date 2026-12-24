@@ -40,16 +40,33 @@ export function resultText(response: any): string | undefined {
   return typeof response?.response === "string" ? response.response || undefined : undefined;
 }
 
-function describeResult(result: BatchResult): Record<string, unknown> {
-  if (!result.success) return { id: result.requestId, error: result.error ?? "Request failed" };
-  const text = resultText(result.response);
-  const stop = (result.response as any)?.choices?.[0]?.finish_reason ?? (result.response as any)?.stop_reason;
-  return {
-    id: result.requestId,
-    // Without text (tool calls, refusals, a spent token cap) show the whole response.
-    ...(text === undefined ? { response: result.response } : { text }),
-    ...((stop === "length" || stop === "max_tokens") && { truncated: true }),
-  };
+const NORMAL_STOPS = new Set(["stop", "eos", "end_turn", "stop_sequence", "tool_calls", "function_call", "tool_use"]);
+const TRUNCATED_STOPS = new Set(["length", "max_tokens", "model_length", "model_context_window_exceeded"]);
+
+interface DescribedResult {
+  /** Fields that say how to read the body. */
+  flags: Record<string, unknown>;
+  key: "text" | "response" | "error";
+  body: unknown;
+}
+
+function describeResult(result: BatchResult): DescribedResult {
+  if (!result.success) return { flags: {}, key: "error", body: result.error ?? "Request failed" };
+  const response = result.response as any;
+  const stop = response?.choices?.[0]?.finish_reason ?? response?.stop_reason;
+  if (stop === "refusal") {
+    // Any text is a fragment that must not be used as an answer.
+    const reason = response.stop_details?.explanation ?? response.stop_details?.category;
+    return { flags: {}, key: "error", body: `The model refused this request${reason ? `: ${reason}` : ""}` };
+  }
+  const flags = TRUNCATED_STOPS.has(stop)
+    ? { truncated: true }
+    : stop && !NORMAL_STOPS.has(stop)
+      ? { stopReason: stop }
+      : {};
+  const text = resultText(response);
+  // Without text (tool calls, a spent token cap) show the whole response.
+  return text === undefined ? { flags, key: "response", body: response } : { flags, key: "text", body: text };
 }
 
 function describeJob(job: BatchJob): string {
@@ -65,20 +82,34 @@ function describeJob(job: BatchJob): string {
   return parts.join(", ");
 }
 
-function pageResults(job: BatchJob, offset: number): string {
+function pageResults(job: BatchJob, offset: number, textOffset: number): string {
+  const total = job.results.length;
   const lines: string[] = [];
   let size = 0;
   let next = offset;
-  for (; next < job.results.length; next++) {
-    const line = JSON.stringify(describeResult(job.results[next]));
-    if (lines.length > 0 && size + line.length > PAGE_CHARS) break;
-    // One huge result must not flood the context; the store file has all of it.
-    lines.push(line.length > PAGE_CHARS ? `${line.slice(0, PAGE_CHARS)}... [cut]` : line);
+  for (; next < total; next++) {
+    const result = job.results[next];
+    const { flags, key, body } = describeResult(result);
+    const line = JSON.stringify({ id: result.requestId, ...flags, [key]: body });
+    if (lines.length === 0 && (textOffset > 0 || line.length > PAGE_CHARS)) {
+      // Too long for one reply: return this result alone, in parts.
+      const full = typeof body === "string" ? body : JSON.stringify(body);
+      const end = textOffset + PAGE_CHARS;
+      lines.push(JSON.stringify({ id: result.requestId, ...flags, [key]: full.slice(textOffset, end) }));
+      if (end < full.length) {
+        lines.push(
+          `Showing characters ${textOffset + 1}-${end} of ${full.length} of this result. Call again with offset ${next} and textOffset ${end}.`,
+        );
+        return lines.join("\n");
+      }
+      next++;
+      break;
+    }
+    if (size + line.length > PAGE_CHARS) break;
+    lines.push(line);
     size += line.length;
   }
-  if (next < job.results.length) {
-    lines.push(`Showing results ${offset + 1}-${next} of ${job.results.length}. Call again with offset ${next}.`);
-  }
+  if (next < total) lines.push(`Showing results ${offset + 1}-${next} of ${total}. Call again with offset ${next}.`);
   return lines.join("\n");
 }
 
@@ -87,6 +118,11 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
   const z = pi.zod;
   const reply = (text: string, details?: unknown) => ({ content: [{ type: "text", text }], details });
   const fail = (text: string) => ({ content: [{ type: "text", text }], isError: true });
+  /** Save, and return a note for the reply when that failed. */
+  const save = async () =>
+    (await store.save())
+      ? ""
+      : `\nWarning: this could not be saved to ${store.path}. Note the provider id; the job will be unknown after this session.`;
 
   pi.registerTool({
     name: `${provider}_batch_submit`,
@@ -117,12 +153,11 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
       if (!client) return fail(options.unavailable);
       try {
         const job = await client.submit(requests);
-        return reply(`Batch submitted: ${describeJob(job)}`, { job });
-      } catch (error) {
-        return fail(`Batch submit failed: ${error instanceof Error ? error.message : String(error)}`);
-      } finally {
         // Save now: the provider bills the batch even if this session ends abruptly.
+        return reply(`Batch submitted: ${describeJob(job)}${await save()}`, { job });
+      } catch (error) {
         await store.save();
+        return fail(`Batch submit failed: ${error instanceof Error ? error.message : String(error)}`);
       }
     },
   });
@@ -135,9 +170,15 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
       action: z.enum(["list", "status", "results", "cancel"]).describe("What to do"),
       jobId: z.string().optional().describe(`Job id from ${provider}_batch_submit; required except for list`),
       offset: z.number().int().min(0).optional().describe("First result to return, for long result sets"),
+      textOffset: z.number().int().min(0).optional().describe("First character to return of one very long result"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const { action, jobId, offset } = params as { action: string; jobId?: string; offset?: number };
+      const { action, jobId, offset, textOffset } = params as {
+        action: string;
+        jobId?: string;
+        offset?: number;
+        textOffset?: number;
+      };
       // Pick up jobs saved by other sessions.
       await store.restore();
       if (action === "list") {
@@ -156,14 +197,13 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
           await client.status(jobId);
         }
         const job = store.getJob(jobId)!;
-        const summary = describeJob(job);
+        const summary = describeJob(job) + (await save());
         if (action !== "results") return reply(summary);
         if (job.results.length === 0) return reply(job.error ? summary : `${summary}. No results yet.`);
-        return reply([summary, pageResults(job, offset ?? 0)].filter(Boolean).join("\n"));
+        return reply([summary, pageResults(job, offset ?? 0, textOffset ?? 0)].filter(Boolean).join("\n"));
       } catch (error) {
-        return fail(`Batch ${action} failed: ${error instanceof Error ? error.message : String(error)}`);
-      } finally {
         await store.save();
+        return fail(`Batch ${action} failed: ${error instanceof Error ? error.message : String(error)}`);
       }
     },
   });

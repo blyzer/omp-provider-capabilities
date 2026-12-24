@@ -30,6 +30,12 @@ export interface BatchSnapshot {
 
 export interface FetchedResults {
   results: BatchResult[];
+  /** Why some results are missing. Collecting again retries the download. */
+  incomplete?: string;
+}
+
+export interface CreatedBatch {
+  id: string;
   warning?: string;
 }
 
@@ -49,7 +55,7 @@ export abstract class BatchClient {
   ) {}
 
   /** Send the batch and return the provider's batch id. */
-  protected abstract create(requests: BatchRequest[]): Promise<string>;
+  protected abstract create(requests: BatchRequest[]): Promise<CreatedBatch>;
   /** Read the current provider state. */
   protected abstract retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot>;
   /** Download results of a batch that has ended. */
@@ -72,11 +78,13 @@ export abstract class BatchClient {
       this.store.updateStatus(id, BatchJobStatus.VALIDATING);
       this.validate(requests);
       this.store.updateStatus(id, BatchJobStatus.SUBMITTING);
-      const providerBatchId = await this.create(requests);
+      // Keep a record in case the process ends before the provider answers.
+      await this.store.save();
+      const { id: providerBatchId, warning } = await this.create(requests);
       if (!providerBatchId) {
         throw new Error(`${this.provider} accepted the batch but returned no batch id`);
       }
-      this.store.updateJob(id, { providerBatchId, submittedAt: Date.now() });
+      this.store.updateJob(id, { providerBatchId, warning, submittedAt: Date.now() });
       this.store.updateStatus(id, BatchJobStatus.SUBMITTED);
       return this.store.getJob(id)!;
     } catch (error) {
@@ -125,10 +133,12 @@ export abstract class BatchClient {
     let job = this.getOwnJob(jobId);
     if (!job.resultsReady) return job.results;
 
-    if (job.results.length === 0) {
-      const { results, warning } = await this.fetchResults(job, this.batchId(job));
-      if (warning) this.store.updateJob(jobId, { warning });
-      this.saveResults(jobId, results, job.status === BatchJobStatus.FAILED ? "failed" : "completed");
+    if (job.results.length === 0 || job.resultsIncomplete) {
+      const { results, incomplete } = await this.fetchResults(job, this.batchId(job));
+      this.saveResults(jobId, results, job.status === BatchJobStatus.FAILED ? "failed" : "completed", incomplete);
+      if (incomplete || job.resultsIncomplete) {
+        this.store.updateJob(jobId, { resultsIncomplete: Boolean(incomplete), warning: incomplete });
+      }
       job = this.getOwnJob(jobId);
     }
     this.store.updateStatus(
@@ -197,19 +207,29 @@ export abstract class BatchClient {
   }
 
   private batchId(job: BatchJob): string {
-    if (!job.providerBatchId) throw new Error(`Batch job ${job.id} was never accepted by ${this.provider}`);
+    if (!job.providerBatchId) {
+      throw new Error(
+        `Batch job ${job.id} has no ${this.provider} batch id: it is still being submitted, or the session ended first. ` +
+          `Check the ${this.provider} dashboard before submitting it again`,
+      );
+    }
     return job.providerBatchId;
   }
 
   /** Store results, adding a failure for each request the provider left out. */
-  private saveResults(jobId: string, results: BatchResult[], state: BatchSnapshot["state"]): void {
+  private saveResults(
+    jobId: string,
+    results: BatchResult[],
+    state: BatchSnapshot["state"],
+    missingReason = "The provider returned no result for this request",
+  ): void {
     const seen = new Set(results.map((r) => r.requestId));
     const missing: BatchResult[] =
       state === "failed" && results.length === 0
         ? [] // Nothing ran; the job error says why.
         : this.getOwnJob(jobId)
             .requests.filter((r) => !seen.has(r.id))
-            .map((r) => ({ requestId: r.id, success: false, error: "The provider returned no result for this request" }));
+            .map((r) => ({ requestId: r.id, success: false, error: missingReason }));
     this.store.addResults(jobId, [...results, ...missing]);
   }
 }

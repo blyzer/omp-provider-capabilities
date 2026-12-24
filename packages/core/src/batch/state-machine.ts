@@ -45,7 +45,9 @@ export interface BatchJob {
   providerBatchId?: string;
   /** The provider has finished with the batch, so results (if any) can be collected. */
   resultsReady?: boolean;
-  /** Provider message that does not change the status, such as an unreadable error file. */
+  /** Some results could not be downloaded yet; collecting again retries them. */
+  resultsIncomplete?: boolean;
+  /** Message that does not change the status, such as an unreadable error file. */
   warning?: string;
   createdAt: number;
   submittedAt?: number;

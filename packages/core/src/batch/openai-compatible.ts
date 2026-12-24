@@ -6,7 +6,15 @@
  * use the same steps with other paths and fields, so they override those parts.
  */
 
-import { BatchClient, BatchLimits, BatchSnapshot, FetchedResults, parseJsonl, parseResultLine } from "./client.js";
+import {
+  BatchClient,
+  BatchLimits,
+  BatchSnapshot,
+  CreatedBatch,
+  FetchedResults,
+  parseJsonl,
+  parseResultLine,
+} from "./client.js";
 import type { BatchStore } from "./persistence.js";
 import type { BatchJob, BatchRequest } from "./state-machine.js";
 
@@ -75,8 +83,8 @@ export class OpenAICompatibleBatchClient extends BatchClient {
   }
 
   /** Read the batch object out of the create response. */
-  protected createdBatch(data: any): any {
-    return data;
+  protected createdBatch(data: any): CreatedBatch {
+    return { id: data.id };
   }
 
   protected resultFiles(batch: any): { output?: string | null; error?: string | null } {
@@ -98,7 +106,7 @@ export class OpenAICompatibleBatchClient extends BatchClient {
     };
   }
 
-  protected async create(requests: BatchRequest[]): Promise<string> {
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     const input = requests.map((request) => JSON.stringify(this.inputLine(request))).join("\n");
     this.checkSize(input);
 
@@ -119,7 +127,7 @@ export class OpenAICompatibleBatchClient extends BatchClient {
       headers: { ...this.auth(), "Content-Type": "application/json" },
       body: JSON.stringify(this.createBody(file.id, requests)),
     });
-    return this.createdBatch(await created.json())?.id;
+    return this.createdBatch(await created.json());
   }
 
   protected async retrieve(_job: BatchJob, batchId: string): Promise<BatchSnapshot> {
@@ -138,7 +146,7 @@ export class OpenAICompatibleBatchClient extends BatchClient {
     } catch (e) {
       // Without any successes there is nothing to protect, so let the caller retry.
       if (results.length === 0) throw e;
-      return { results, warning: `Could not read the error file: ${e instanceof Error ? e.message : String(e)}` };
+      return { results, incomplete: `Could not read the error file: ${e instanceof Error ? e.message : String(e)}` };
     }
   }
 

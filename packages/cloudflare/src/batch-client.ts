@@ -10,6 +10,7 @@ import {
   type BatchResult,
   type BatchSnapshot,
   BatchStore,
+  type CreatedBatch,
   type FetchedResults,
   parseUsage,
 } from "@omp-provider-capabilities/core";
@@ -23,18 +24,13 @@ export class CloudflareBatchClient extends BatchClient {
     super(store, "cloudflare", { maxBytes: 10 * 1024 * 1024, singleModel: true });
   }
 
-  protected async create(requests: BatchRequest[]): Promise<string> {
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     const body = JSON.stringify({
-      requests: requests.map((request) => ({
-        messages: request.messages,
-        // Several models stop after 256 tokens unless told otherwise.
-        max_tokens: request.maxTokens ?? 4096,
-        external_reference: request.id,
-      })),
+      requests: requests.map((request) => ({ ...modelInput(request), external_reference: request.id })),
     });
     this.checkSize(body);
     const data = await this.run("submission", requests[0].model, body);
-    return data.result?.request_id;
+    return { id: data.result?.request_id };
   }
 
   protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {
@@ -72,6 +68,23 @@ export class CloudflareBatchClient extends BatchClient {
     );
     return response.json();
   }
+}
+
+/** Batch input differs by model; see each model's batch input schema in the Workers AI docs. */
+function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string, unknown> {
+  if (model.startsWith("@cf/openai/gpt-oss-")) {
+    if (maxTokens) throw new Error(`${model} batches do not accept maxTokens`);
+    return { input: messages };
+  }
+  // Llama models stop after 256 tokens unless told otherwise.
+  const max_tokens = maxTokens ?? (model.startsWith("@cf/meta/llama-") ? 4096 : 16000);
+  if (model.startsWith("@cf/meta/llama-3.3-")) {
+    // Only takes a prompt. Label the turns when there is a conversation to follow.
+    const labelled = messages.some((message) => message.role === "assistant");
+    const prompt = messages.map((m) => (labelled ? `${m.role}: ${m.content}` : m.content)).join("\n\n");
+    return { prompt, max_tokens };
+  }
+  return { messages, max_tokens };
 }
 
 function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {

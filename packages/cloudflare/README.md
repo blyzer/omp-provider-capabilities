@@ -4,7 +4,7 @@ Cloudflare Workers AI provider features for OMP: async batch execution via queue
 
 ## Features
 
-- **Async Batch API**: `cloudflare_batch_submit` queues a batch (one model each); `cloudflare_batch_job` lists jobs, checks one or reads results. Cloudflare has no way to cancel a queued batch
+- **Async Batch API**: `cloudflare_batch_submit` queues a batch (one model each); `cloudflare_batch_job` lists jobs, checks one or reads results. Cloudflare has no way to cancel a queued batch. Input follows each model's batch schema: `gpt-oss` takes no `maxTokens`, and Llama 3.3 gets the messages joined into one prompt
 - **Workers AI**: Serverless model inference on Cloudflare's edge network
 - **AI Gateway**: 129+ models through Cloudflare AI Gateway
 

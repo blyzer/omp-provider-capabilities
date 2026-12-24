@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { AnthropicAgentSDK } from "../packages/anthropic/src/agent-sdk";
 import { AnthropicBatchClient } from "../packages/anthropic/src/batch-client";
 import { AnthropicDirectHttpClient, DEFAULT_DIRECT_HTTP_CONFIG } from "../packages/anthropic/src/direct-http";
@@ -14,6 +17,7 @@ import { QwenAgentSDK } from "../packages/qwen/src/agent-sdk";
 import { buildXaiServerTools } from "../packages/xai/src/index";
 
 const realFetch = globalThis.fetch;
+const tempStore = () => join(mkdtempSync(join(tmpdir(), "store-")), "batch.json");
 afterEach(() => {
   globalThis.fetch = realFetch;
 });
@@ -50,7 +54,7 @@ describe("Cloudflare batch model id", () => {
   for (const model of ["../../../accounts", "@cf/../x", "@cf/meta/x?y=1", "@cf/meta/x#y", "gpt-6"]) {
     test(`rejects ${model} without a request`, async () => {
       const calls = mockFetch(() => ({}));
-      await expect(new CloudflareBatchClient("acct", "key", new BatchStore()).submit(request(model))).rejects.toThrow(
+      await expect(new CloudflareBatchClient("acct", "key", new BatchStore(tempStore())).submit(request(model))).rejects.toThrow(
         "Invalid Workers AI model id",
       );
       expect(calls).toHaveLength(0);
@@ -58,7 +62,7 @@ describe("Cloudflare batch model id", () => {
   }
   test("accepts a catalog id", async () => {
     const calls = mockFetch(() => ({ result: { request_id: "r1" } }));
-    await new CloudflareBatchClient("acct", "key", new BatchStore()).submit(
+    await new CloudflareBatchClient("acct", "key", new BatchStore(tempStore())).submit(
       request("@cf/meta/llama-3.3-70b-instruct-fp8-fast"),
     );
     expect(calls[0].url).toContain("/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast?queueRequest=true");
@@ -107,7 +111,7 @@ describe("Anthropic batch lifecycle", () => {
   const request = [{ id: "a", model: "claude-opus-5-6", messages: [{ role: "user", content: "hi" }] }];
   const line = JSON.stringify({ custom_id: "a", result: { type: "succeeded", message: { content: [] } } });
   const setup = async () => {
-    const store = new BatchStore();
+    const store = new BatchStore(tempStore());
     let processing = "ended";
     mockFetch((url) =>
       url.endsWith("/results") ? line : url.includes("/batches/") ? { processing_status: processing } : { id: "b1" },

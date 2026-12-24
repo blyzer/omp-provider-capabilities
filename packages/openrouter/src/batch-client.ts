@@ -7,6 +7,7 @@ import {
   type BatchResult,
   type BatchSnapshot,
   BatchStore,
+  type CreatedBatch,
   type FetchedResults,
   parseResultLine,
 } from "@omp-provider-capabilities/core";
@@ -32,7 +33,7 @@ export class OpenRouterBatchClient extends BatchClient {
     super(store, "openrouter", { maxBytes: 200 * 1024 * 1024, singleModel: true });
   }
 
-  protected async create(requests: BatchRequest[]): Promise<string> {
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     // The body is read as a stream: `requests` must be the last field.
     const body = JSON.stringify({
       endpoint: "/v1/chat/completions",
@@ -48,7 +49,7 @@ export class OpenRouterBatchClient extends BatchClient {
       headers: { ...this.auth(), "Content-Type": "application/json" },
       body,
     });
-    return ((await response.json()) as { id: string }).id;
+    return { id: ((await response.json()) as { id: string }).id };
   }
 
   protected async retrieve(_job: BatchJob, batchId: string): Promise<BatchSnapshot> {

@@ -29,7 +29,7 @@ export class TogetherBatchClient extends OpenAICompatibleBatchClient {
     return { input_file_id: fileId, endpoint: "/v1/chat/completions" };
   }
 
-  protected override createdBatch(data: any): any {
-    return data.job;
+  protected override createdBatch(data: any) {
+    return { id: data.job?.id, warning: data.warning || undefined };
   }
 }

@@ -10,6 +10,7 @@ import {
   type BatchResult,
   type BatchSnapshot,
   BatchStore,
+  type CreatedBatch,
   type FetchedResults,
   parseUsage,
 } from "@omp-provider-capabilities/core";
@@ -26,7 +27,7 @@ export class XaiBatchClient extends BatchClient {
     super(store, "xai", { maxRequests: 50000, maxBytes: 50 * 1024 * 1024 });
   }
 
-  protected async create(requests: BatchRequest[]): Promise<string> {
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     const input = requests
       .map((request) =>
         JSON.stringify({
@@ -58,7 +59,7 @@ export class XaiBatchClient extends BatchClient {
       headers: { ...this.auth(), "Content-Type": "application/json" },
       body: JSON.stringify({ name: `omp-${file.id}`, input_file_id: file.id }),
     });
-    return ((await created.json()) as { batch_id: string }).batch_id;
+    return { id: ((await created.json()) as { batch_id: string }).batch_id };
   }
 
   protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {

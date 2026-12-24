@@ -14,6 +14,7 @@ import {
   type BatchResult,
   type BatchSnapshot,
   BatchStore,
+  type CreatedBatch,
   type FetchedResults,
 } from "@omp-provider-capabilities/core";
 
@@ -70,7 +71,7 @@ export class AnthropicBatchClient extends BatchClient {
     super(store, "anthropic", { maxRequests: 100000, maxBytes: 256 * 1024 * 1024 });
   }
 
-  protected async create(requests: BatchRequest[]): Promise<string> {
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     const payload: AnthropicBatchSubmitRequest = {
       requests: requests.map((request) => ({
         custom_id: request.id,
@@ -88,7 +89,7 @@ export class AnthropicBatchClient extends BatchClient {
       headers: { ...this.auth(), "Content-Type": "application/json" },
       body,
     });
-    return ((await response.json()) as { id: string }).id;
+    return { id: ((await response.json()) as { id: string }).id };
   }
 
   protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {

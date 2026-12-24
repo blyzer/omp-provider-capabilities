@@ -3,7 +3,7 @@
  * against a fake server that follows each maker's documented wire format.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as z from "zod";
@@ -68,13 +68,18 @@ function serve(handler: (call: Call) => Reply | undefined): Call[] {
       call.form = {};
       for (const [key, value] of init.body.entries()) {
         call.form[key] = typeof value === "string" ? value : await value.text();
+        if (typeof value !== "string") call.form.filename = (value as File).name;
       }
     } else if (init.body) {
       call.raw = init.body;
       call.json = JSON.parse(init.body);
     }
     calls.push(call);
-    const reply = handler(call) ?? { status: 404, text: `no route: ${call.method} ${call.url}` };
+    if (call.form && !/\.jsonl$/.test(call.form.filename)) return new Response("no filename", { status: 400 });
+    const authorized = call.url.includes("anthropic.com")
+      ? call.headers["x-api-key"] === "k" && call.headers["anthropic-version"] === "2023-06-01"
+      : call.headers.Authorization === "Bearer k";
+    const reply = !authorized ? { status: 401, text: "no credentials" } : handler(call) ?? { status: 404, text: `no route: ${call.method} ${call.url}` };
     return new Response(reply.text ?? JSON.stringify(reply.json), { status: reply.status ?? 200 });
   }) as typeof fetch;
   return calls;
@@ -321,7 +326,7 @@ const SCENARIOS: Scenario[] = [
     verify: (calls) => {
       expect(calls[0].json.requests[0]).toEqual({
         messages: [{ role: "user", content: "one" }],
-        max_tokens: 4096,
+        max_tokens: 16000,
         external_reference: "a",
       });
     },
@@ -465,13 +470,17 @@ describe("batch edge cases", () => {
   }
 
   test("an unreadable error file does not discard the successes", async () => {
-    const { run } = await openaiJob(
-      { status: "completed", output_file_id: "out", error_file_id: "err" },
-      { out: okFile, err: { status: 403, text: "no" } },
-    );
+    const files: Record<string, Reply> = { out: okFile, err: { status: 503, text: "no" } };
+    const { run } = await openaiJob({ status: "completed", output_file_id: "out", error_file_id: "err" }, files);
     const { text } = await run("results");
     expect(text).toContain('{"id":"a","text":"ONE"}');
     expect(text).toContain("warning: Could not read the error file");
+
+    // Once the file is readable, the real reason replaces the placeholder.
+    files.err = { text: lines([{ custom_id: "b", error: { message: "real reason" } }]) };
+    const again = (await run("results")).text;
+    expect(again).toContain('{"id":"b","error":"real reason"}');
+    expect(again).not.toContain("warning");
   });
 
   test("a provider outage is an error, and the job can be polled again", async () => {
@@ -553,7 +562,163 @@ describe("batch edge cases", () => {
   });
 });
 
+describe("documented provider statuses", () => {
+  const cases: Array<[string, Record<string, string>]> = [
+    ["openai", { validating: "processing", failed: "failed", expired: "expired", cancelling: "cancelling", cancelled: "cancelled" }],
+    ["together", { VALIDATING: "processing", FAILED: "failed", EXPIRED: "expired", CANCELLED: "cancelled" }],
+    [
+      "mistral",
+      { QUEUED: "processing", FAILED: "failed", TIMEOUT_EXCEEDED: "expired", CANCELLATION_REQUESTED: "cancelling", CANCELLED: "cancelled" },
+    ],
+    ["openrouter", { finalizing: "processing", failed: "failed", expired: "expired", cancelling: "cancelling", cancelled: "cancelled" }],
+  ];
+  for (const [name, statuses] of cases) {
+    for (const [status, expected] of Object.entries(statuses)) {
+      test(`${name}: ${status} is ${expected}`, async () => {
+        const s = SCENARIOS.find((x) => x.name === name)!;
+        const handler = s.handler(() => "running");
+        serve((c) => (c.method === "GET" ? { json: { status } } : handler(c)));
+        const run = await load(s.extension);
+        const { job } = await run(`${name}_batch_submit`, { requests: requests(s.model) });
+        const { text } = await run(`${name}_batch_job`, { action: "status", jobId: job.id });
+        expect(text).toContain(`${job.id}: ${expected},`);
+      });
+    }
+  }
+});
+
+describe("what the reader is told", () => {
+  /** Read one successful OpenAI-hosted result with this body. */
+  async function read(body: unknown, params: object = {}) {
+    serve((c) => {
+      if (c.url.endsWith("/content")) return { text: lines([{ custom_id: "a", response: { status_code: 200, body } }]) };
+      return { json: { id: "b1", status: "completed", output_file_id: "out" } };
+    });
+    const run = await load(openai);
+    const { job } = await run("openai_batch_submit", { requests: [requests("gpt-6-luna")[0]] });
+    return (extra: object = {}) => run("openai_batch_job", { action: "results", jobId: job.id, ...params, ...extra });
+  }
+  const stopped = (finish_reason: string) => ({ choices: [{ message: { content: "part" }, finish_reason }] });
+
+  test("cut-off and filtered answers are marked", async () => {
+    expect((await (await read(stopped("length")))()).text).toContain('{"id":"a","truncated":true,"text":"part"}');
+    expect((await (await read(stopped("model_length")))()).text).toContain('"truncated":true');
+    expect((await (await read(stopped("content_filter")))()).text).toContain('"stopReason":"content_filter"');
+  });
+
+  test("a refusal is an error, without its partial text", async () => {
+    const body = { content: [{ type: "text", text: "part" }], stop_reason: "refusal", stop_details: { category: "cyber" } };
+    const { text } = await (await read(body))();
+    expect(text).toContain('{"id":"a","error":"The model refused this request: cyber"}');
+    expect(text).not.toContain("part\"");
+  });
+
+  test("one very long result can be read in parts", async () => {
+    const answer = Array.from({ length: 15000 }, (_, i) => String(i).padStart(6, "0")).join("");
+    const next = await read(chat(answer));
+    let seen = "";
+    let args: object | undefined = {};
+    while (args) {
+      const { text } = await next(args);
+      seen += JSON.parse(text.split("\n").find((l) => l.startsWith("{"))!).text;
+      const more = /offset (\d+) and textOffset (\d+)/.exec(text);
+      args = more ? { offset: Number(more[1]), textOffset: Number(more[2]) } : undefined;
+    }
+    expect(seen).toBe(answer);
+  });
+
+  test("together: a warning on the created job is shown", async () => {
+    serve((c) => (c.form ? { json: { id: "f" } } : { json: { job: { id: "j" }, warning: "slow model" } }));
+    const run = await load(together);
+    const { text } = await run("together_batch_submit", { requests: requests("m") });
+    expect(text).toContain("warning: slow model");
+  });
+
+  test("a job that cannot be saved says so", async () => {
+    mkdirSync(".batch-store.json");
+    serve(() => ({ json: { id: "x" } }));
+    const run = await load(openai);
+    const { text } = await run("openai_batch_submit", { requests: requests("gpt-6-luna") });
+    expect(text).toContain("could not be saved");
+  });
+
+  test("a session that ended mid-submit leaves a record and asks for a check", async () => {
+    let saved: any;
+    serve(() => {
+      saved = JSON.parse(readFileSync(".batch-store.json", "utf-8"));
+      return { json: { id: "x" } };
+    });
+    await (await load(openai))("openai_batch_submit", { requests: requests("gpt-6-luna") });
+    expect(saved.jobs[0].job.status).toBe("submitting");
+    writeFileSync(".batch-store.json", JSON.stringify(saved)); // as if the process had died there
+
+    const run = await load(openai);
+    const { text } = await run("openai_batch_job", { action: "status", jobId: saved.jobs[0].id });
+    expect(text).toContain("dashboard before submitting it again");
+  });
+});
+
+describe("cloudflare input follows the model's batch schema", () => {
+  const send = async (request: object) => {
+    const calls = serve(() => ({ json: { result: { request_id: "r" } } }));
+    const run = await load(cloudflare);
+    const { text } = await run("cloudflare_batch_submit", { requests: [request] });
+    return { item: calls[0]?.json.requests[0], text };
+  };
+  const messages = [
+    { role: "system", content: "be brief" },
+    { role: "user", content: "hi" },
+  ];
+  test("gpt-oss takes input and no token cap", async () => {
+    const model = "@cf/openai/gpt-oss-120b";
+    expect((await send({ id: "a", model, messages })).item).toEqual({ input: messages, external_reference: "a" });
+    expect((await send({ id: "a", model, messages, maxTokens: 5 })).text).toContain("do not accept maxTokens");
+  });
+  test("llama 3.3 takes a prompt", async () => {
+    const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+    const { item } = await send({ id: "a", model, messages });
+    expect(item).toEqual({ prompt: "be brief\n\nhi", max_tokens: 4096, external_reference: "a" });
+  });
+});
+
 describe("batch store shared by several extensions", () => {
+  test("processes saving at the same moment keep each other's jobs", async () => {
+    const core = join(import.meta.dir, "../packages/core/src/batch/persistence.ts");
+    const script = `
+      const { BatchStore } = await import(${JSON.stringify(core)});
+      const store = new BatchStore();
+      const start = Number(process.argv.at(-1));
+      while (Date.now() < start) {}
+      for (let i = 0; i < 5; i++) {
+        store.createJob({ provider: "p", status: "submitted", requests: [], results: [], maxRetries: 3, inputHash: "h" });
+        if (!(await store.save())) process.exit(1);
+      }`;
+    writeFileSync("save.ts", script);
+    const start = String(Date.now() + 700);
+    const children = Array.from({ length: 4 }, () => Bun.spawn([process.execPath, "save.ts", start], { cwd: dir }));
+    expect(await Promise.all(children.map((child) => child.exited))).toEqual([0, 0, 0, 0]);
+    expect(JSON.parse(readFileSync(".batch-store.json", "utf-8")).jobs).toHaveLength(20);
+    expect(existsSync(".batch-store.json.lock")).toBe(false);
+  });
+
+  test("a slow poll does not undo results another session collected", async () => {
+    const [a, b] = [new BatchStore(), new BatchStore()];
+    const { id } = a.createJob({
+      provider: "openai", status: BatchJobStatus.PROCESSING, requests: [], results: [], maxRetries: 3, inputHash: "h",
+    });
+    await a.save();
+    await b.restore();
+    a.addResults(id, [{ requestId: "a", success: true }]);
+    a.updateStatus(id, BatchJobStatus.COMPLETED);
+    await a.save();
+    b.updateJob(id, { resultsReady: true });
+    await b.save();
+    expect(b.getJob(id)!.status).toBe(BatchJobStatus.COMPLETED);
+    const fresh = new BatchStore();
+    await fresh.restore();
+    expect(fresh.getJob(id)!.results).toHaveLength(1);
+  });
+
   test("extensions do not overwrite each other's jobs", async () => {
     serve((c) => ({ json: c.url.includes("grok") ? { id: "f", batch_id: "b" } : { id: "x" } }));
     const [runOpenai, runXai] = [await load(openai), await load(xai)];
