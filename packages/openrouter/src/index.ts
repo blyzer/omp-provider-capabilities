@@ -53,6 +53,30 @@ export function buildOpenRouterServerTools(
   return tools;
 }
 
+/**
+ * Convert chat messages to Responses API input items. Replayed assistant turns
+ * need an id, a status and `output_text` parts; other roles use `input_text`.
+ */
+export function toResponsesInput(
+  messages: Array<{ role: string; content: string }>,
+): Array<Record<string, unknown>> {
+  return messages.map((message, index) =>
+    message.role === "assistant"
+      ? {
+          type: "message",
+          role: "assistant",
+          id: `msg_${index}`,
+          status: "completed",
+          content: [{ type: "output_text", text: message.content, annotations: [] }],
+        }
+      : {
+          type: "message",
+          role: message.role,
+          content: [{ type: "input_text", text: message.content }],
+        },
+  );
+}
+
 export class OpenRouterDirectHttpClient {
   private apiKey: string;
   private config: OpenRouterServerToolConfig;
@@ -66,7 +90,7 @@ export class OpenRouterDirectHttpClient {
     messages: Array<{ role: string; content: string }>,
     model: string,
   ): Promise<unknown> {
-    const body: Record<string, unknown> = { model, input: messages };
+    const body: Record<string, unknown> = { model, input: toResponsesInput(messages) };
     const tools = buildOpenRouterServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
 

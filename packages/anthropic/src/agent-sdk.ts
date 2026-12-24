@@ -170,6 +170,9 @@ export class AnthropicAgentSDK implements AgentSDK {
       { role: "user", content: prompt },
     ];
 
+    // Text of the latest turn; the last one is the answer.
+    let output = "";
+
     for (let turn = 0; turn < maxTurns; turn++) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
@@ -212,11 +215,13 @@ export class AnthropicAgentSDK implements AgentSDK {
       // Process response content
       const content = data.content || [];
       let hasToolCalls = false;
+      output = "";
 
       for (const block of content) {
         if (block.type === "text") {
           messages.push({ role: "assistant", content: block.text });
           history.push({ role: "assistant", content: block.text });
+          output += block.text;
         } else if (block.type === "tool_use") {
           hasToolCalls = true;
           toolCallCount++;
@@ -256,8 +261,6 @@ export class AnthropicAgentSDK implements AgentSDK {
       // If no tool calls, we're done
       if (!hasToolCalls) break;
     }
-
-    const output = "";
 
     return {
       output,

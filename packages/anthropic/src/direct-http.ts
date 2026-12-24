@@ -55,6 +55,14 @@ export interface AnthropicCustomTool {
 	input_schema: Record<string, unknown>;
 }
 
+/** Message content: plain text, or content blocks such as `tool_use`/`tool_result`. */
+export type AnthropicMessageContent = string | Array<Record<string, unknown>>;
+
+export interface AnthropicMessage {
+	role: string;
+	content: AnthropicMessageContent;
+}
+
 /** Code execution version that supports programmatic tool calling. */
 const CODE_EXECUTION_TYPE = "code_execution_20260120";
 
@@ -93,11 +101,15 @@ export function defaultAdvisorModel(executor: string): string {
  * Move system messages to the top-level `system` field. The Messages API does
  * not accept `role: "system"` as the first entry of `messages`.
  */
-export function splitSystemMessages(messages: Array<{ role: string; content: string }>): {
+export function splitSystemMessages(messages: AnthropicMessage[]): {
 	system?: string;
-	messages: Array<{ role: string; content: string }>;
+	messages: AnthropicMessage[];
 } {
-	const system = messages.filter((m) => m.role === "system").map((m) => m.content);
+	const system = messages
+		.filter((m) => m.role === "system")
+		.map((m) =>
+			typeof m.content === "string" ? m.content : m.content.map((block) => String(block.text ?? "")).join("\n"),
+		);
 	return {
 		...(system.length > 0 && { system: system.join("\n\n") }),
 		messages: messages.filter((m) => m.role !== "system"),
@@ -214,10 +226,10 @@ export class AnthropicDirectHttpClient {
 	 * This bypasses OMP's request pipeline and calls Anthropic directly.
 	 */
 	async sendMessage(
-		messages: Array<{ role: string; content: string }>,
+		messages: AnthropicMessage[],
 		model: string,
 		maxTokens: number,
-		options: { tools?: AnthropicCustomTool[]; effort?: string } = {},
+		options: { tools?: AnthropicCustomTool[]; effort?: string; container?: string } = {},
 	): Promise<unknown> {
 		const apiKey = this.getApiKey();
 		if (!apiKey) {
@@ -246,6 +258,9 @@ export class AnthropicDirectHttpClient {
 		};
 		if (options.effort) {
 			body.output_config = { effort: options.effort };
+		}
+		if (options.container) {
+			body.container = options.container;
 		}
 		if (tools.length > 0) {
 			body.tools = tools;

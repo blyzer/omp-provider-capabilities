@@ -28,6 +28,7 @@ import {
 	DEFAULT_MAX_TOKENS,
 	defaultAdvisorModel,
 	type AnthropicCustomTool,
+	type AnthropicMessage,
 	type DirectHttpFeaturesConfig,
 } from "./direct-http.js";
 
@@ -141,7 +142,9 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				.array(
 					pi.zod.object({
 						role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-						content: pi.zod.string().describe("Message content"),
+						content: pi.zod
+							.union([pi.zod.string(), pi.zod.array(pi.zod.record(pi.zod.string(), pi.zod.unknown()))])
+							.describe("Text, or content blocks. To continue, send back the assistant content unchanged, then tool_result blocks"),
 					}),
 				)
 				.describe("Messages"),
@@ -156,7 +159,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 			const p = params as {
 				model: string;
 				advisorModel?: string;
-				messages: Array<{ role: string; content: string }>;
+				messages: AnthropicMessage[];
 				maxTokens?: number;
 				effort?: string;
 				maxUses?: number;
@@ -205,7 +208,9 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				.array(
 					pi.zod.object({
 						role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-						content: pi.zod.string().describe("Message content"),
+						content: pi.zod
+							.union([pi.zod.string(), pi.zod.array(pi.zod.record(pi.zod.string(), pi.zod.unknown()))])
+							.describe("Text, or content blocks. To continue, send back the assistant content unchanged, then tool_result blocks"),
 					}),
 				)
 				.describe("Messages"),
@@ -228,7 +233,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			const p = params as {
 				model: string;
-				messages: Array<{ role: string; content: string }>;
+				messages: AnthropicMessage[];
 				tools: AnthropicCustomTool[];
 				maxTokens?: number;
 				effort?: string;
@@ -273,7 +278,9 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				.array(
 					pi.zod.object({
 						role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-						content: pi.zod.string().describe("Message content"),
+						content: pi.zod
+							.union([pi.zod.string(), pi.zod.array(pi.zod.record(pi.zod.string(), pi.zod.unknown()))])
+							.describe("Text, or content blocks. To continue, send back the assistant content unchanged, then tool_result blocks"),
 					}),
 				)
 				.describe("Messages"),
@@ -287,6 +294,10 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				)
 				.min(1)
 				.describe("Your tools; callable only from code execution. Calls are returned, not executed"),
+			container: pi.zod
+				.string()
+				.optional()
+				.describe("container.id from the previous response; required when returning tool results"),
 			maxTokens: pi.zod.number().optional().describe("Max tokens (default: 16000; includes thinking)"),
 			effort: pi.zod
 				.enum(["low", "medium", "high", "xhigh", "max"])
@@ -296,8 +307,9 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			const p = params as {
 				model: string;
-				messages: Array<{ role: string; content: string }>;
+				messages: AnthropicMessage[];
 				tools: AnthropicCustomTool[];
+				container?: string;
 				maxTokens?: number;
 				effort?: string;
 			};
@@ -318,6 +330,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				const result = await directClient.sendMessage(p.messages, p.model, p.maxTokens || DEFAULT_MAX_TOKENS, {
 					effort: p.effort,
 					tools: p.tools,
+					container: p.container,
 				});
 				return {
 					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],

@@ -47,6 +47,11 @@ export class CloudflareBatchClient {
         throw new Error(`Cloudflare batches need exactly one model, got: ${models.join(", ") || "none"}`);
       }
 
+      // The model is part of the authenticated URL, so accept only model ids.
+      if (!/^@(cf|hf)\/[\w-][\w.-]*\/[\w-][\w.-]*$/.test(models[0])) {
+        throw new Error(`Invalid Workers AI model id: ${models[0]} (expected @cf/<maker>/<model>)`);
+      }
+
       // Cloudflare Workers AI queue-based API
       const response = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${this.account_id}/ai/run/${models[0]}?queueRequest=true`,

@@ -60,13 +60,19 @@ export function buildOpenAIServerTools(
   if (config.imageGeneration) tools.push({ type: "image_generation" });
   if (config.shell) tools.push({ type: "shell", environment: { type: "container_auto" } });
   for (const server of config.mcpServers ?? []) {
+    // Only an omitted list means "all tools"; an empty one must not widen access.
+    if (server.allowedTools?.length === 0) {
+      throw new Error(
+        `MCP server "${server.serverLabel}" has an empty allowedTools list. Omit allowedTools to allow every tool, or leave the server out.`,
+      );
+    }
     tools.push({
       type: "mcp",
       server_label: server.serverLabel,
       server_url: server.serverUrl,
       // A single call cannot answer an approval request, so approvals are off.
       require_approval: "never",
-      ...(server.allowedTools?.length && { allowed_tools: server.allowedTools }),
+      ...(server.allowedTools && { allowed_tools: server.allowedTools }),
     });
   }
   return tools;
@@ -206,7 +212,7 @@ export default function openaiExtension(pi: ExtensionAPI) {
           pi.zod.object({
             serverLabel: pi.zod.string().describe("Label used in tool-call names"),
             serverUrl: pi.zod.string().describe("Public URL of the MCP server"),
-            allowedTools: pi.zod.array(pi.zod.string()).optional().describe("Limit to these tools"),
+            allowedTools: pi.zod.array(pi.zod.string()).min(1).optional().describe("Limit to these tools (all tools when omitted)"),
           }),
         )
         .optional()

@@ -5,7 +5,7 @@
  * message batch results.
  */
 
-import { DEFAULT_MAX_TOKENS, splitSystemMessages } from "./direct-http.js";
+import { type AnthropicMessage, DEFAULT_MAX_TOKENS, splitSystemMessages } from "./direct-http.js";
 import { BatchStore, BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "@omp-provider-capabilities/core";
 
 export interface AnthropicBatchSubmitRequest {
@@ -14,7 +14,7 @@ export interface AnthropicBatchSubmitRequest {
     params: {
       model: string;
       system?: string;
-      messages: Array<{ role: string; content: string }>;
+      messages: AnthropicMessage[];
       max_tokens: number;
     };
   }>;
@@ -146,8 +146,14 @@ export class AnthropicBatchClient {
           this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
           return BatchJobStatus.PROCESSING;
         case "ended":
-          // Need to collect results
-          return BatchJobStatus.PROCESSING;
+          // A cancelled batch also reports "ended"; its partial results stay collectable.
+          if (job.status === BatchJobStatus.CANCELLING) {
+            this.store.updateStatus(job.id, BatchJobStatus.CANCELLED);
+          } else {
+            // Not complete until collect() has read the results.
+            this.store.updateStatus(job.id, BatchJobStatus.PROCESSING);
+          }
+          return job.status;
         case "canceling":
           this.store.updateStatus(job.id, BatchJobStatus.CANCELLING);
           return BatchJobStatus.CANCELLING;
@@ -184,7 +190,13 @@ export class AnthropicBatchClient {
       this.store.addResults(jobId, results);
 
       const hasErrors = results.some((r) => !r.success);
-      if (hasErrors) {
+      // The state machine only completes a job that has been processing.
+      if (job.status === BatchJobStatus.SUBMITTED) {
+        this.store.updateStatus(jobId, BatchJobStatus.PROCESSING);
+      }
+      if (job.status === BatchJobStatus.CANCELLING) {
+        this.store.updateStatus(jobId, BatchJobStatus.CANCELLED);
+      } else if (hasErrors) {
         this.store.updateStatus(jobId, BatchJobStatus.PARTIALLY_COMPLETED);
       } else {
         this.store.updateStatus(jobId, BatchJobStatus.COMPLETED);
