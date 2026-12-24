@@ -1,0 +1,98 @@
+/**
+ * Cloudflare Workers AI batch client. Submitting and polling are both a POST to
+ * the model's run URL with `queueRequest=true`; there is no cancel endpoint.
+ */
+
+import {
+  BatchClient,
+  type BatchJob,
+  type BatchRequest,
+  type BatchResult,
+  type BatchSnapshot,
+  BatchStore,
+  type CreatedBatch,
+  type FetchedResults,
+  parseUsage,
+} from "@omp-provider-capabilities/core";
+
+export class CloudflareBatchClient extends BatchClient {
+  constructor(
+    private readonly apiKey: string,
+    private readonly accountId: string,
+    store: BatchStore,
+  ) {
+    super(store, "cloudflare", { maxBytes: 10 * 1024 * 1024, singleModel: true });
+  }
+
+  protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
+    const body = JSON.stringify({
+      requests: requests.map((request) => ({ ...modelInput(request), external_reference: request.id })),
+    });
+    this.checkSize(body);
+    const data = await this.run("submission", requests[0].model, body);
+    return { id: data.result?.request_id };
+  }
+
+  protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {
+    const data = await this.run("status check", job.requests[0].model, JSON.stringify({ request_id: batchId }));
+    const { status, responses } = data.result ?? {};
+    // A finished batch has responses and no status.
+    if (Array.isArray(responses)) {
+      return { state: "completed", results: responses.map((item) => parseCloudflareResult(item, job.requests)) };
+    }
+    if (status === "queued" || status === "running") return { state: "running" };
+    throw new Error(`cloudflare returned an unexpected batch response: ${JSON.stringify(data).slice(0, 1000)}`);
+  }
+
+  protected async fetchResults(): Promise<FetchedResults> {
+    return { results: [] }; // They arrive with the status.
+  }
+
+  protected async requestCancel(): Promise<void> {
+    throw new Error("Cloudflare Workers AI cannot cancel a queued batch");
+  }
+
+  private async run(action: string, model: string, body: string): Promise<any> {
+    // The model is part of the authenticated URL, so accept only model ids.
+    if (!/^@(cf|hf)\/[\w-][\w.-]*\/[\w-][\w.-]*$/.test(model)) {
+      throw new Error(`Invalid Workers AI model id: ${model} (expected @cf/<maker>/<model>)`);
+    }
+    const response = await this.http(
+      action,
+      `https://api.cloudflare.com/client/v4/accounts/${this.accountId}/ai/run/${model}?queueRequest=true`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+        body,
+      },
+    );
+    return response.json();
+  }
+}
+
+/** Batch input differs by model; see each model's batch input schema in the Workers AI docs. */
+function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string, unknown> {
+  if (model.startsWith("@cf/openai/gpt-oss-")) {
+    if (maxTokens) throw new Error(`${model} batches do not accept maxTokens`);
+    return { input: messages };
+  }
+  // Llama models stop after 256 tokens unless told otherwise.
+  const max_tokens = maxTokens ?? (model.startsWith("@cf/meta/llama-") ? 4096 : 16000);
+  if (model.startsWith("@cf/meta/llama-3.3-")) {
+    // Only takes a prompt. Label the turns when there is a conversation to follow.
+    const labelled = messages.some((message) => message.role === "assistant");
+    const prompt = messages.map((m) => (labelled ? `${m.role}: ${m.content}` : m.content)).join("\n\n");
+    return { prompt, max_tokens };
+  }
+  return { messages, max_tokens };
+}
+
+function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {
+  // `id` is the index of the request; not every model echoes external_reference.
+  const requestId = item.external_reference ?? requests[item.id]?.id ?? String(item.id);
+  if (item.success) {
+    return { requestId, success: true, response: item.result, usage: parseUsage(item.result?.usage) };
+  }
+  // The shape of a failed item is undocumented, so keep all of it.
+  return { requestId, success: false, response: item, error: `Request failed: ${JSON.stringify(item).slice(0, 500)}` };
+}

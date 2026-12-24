@@ -1,10 +1,11 @@
 # @omp-provider-capabilities/qwen
 
-Qwen (Alibaba/Dashscope) provider features for OMP: batch execution via OpenAI-compatible API.
+Qwen (Alibaba/Dashscope) provider features for OMP: batch execution via its OpenAI-compatible API.
 
 ## Features
 
-- **Batch API**: `/v1/batches` with 50% cost discount (OpenAI-compatible)
+- **Batch API** (50% discount): `qwen_batch_submit` sends a batch (one model each); `qwen_batch_job` lists jobs, checks one, reads results or cancels
+- **Regions**: uses the Beijing endpoint. For a Singapore key set `DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode`
 - **256K Context**: Extended context window for batch jobs
 - **Dashscope Integration**: Native support for Alibaba Cloud's Dashscope platform
 

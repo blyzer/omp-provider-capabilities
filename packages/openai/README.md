@@ -4,7 +4,7 @@ OpenAI provider features for OMP: batch execution, server-side tools, and Agent 
 
 ## Features
 
-- **Batch API**: `/v1/batches` with 50% cost discount
+- **Batch API** (50% discount): `openai_batch_submit` sends a batch (one model each); `openai_batch_job` lists jobs, checks one, reads results or cancels
 - **Server-Side Tools** (`openai_server_side_call`): Code Interpreter, File Search, Image Generation, remote MCP; optional hosted Shell and Web Search. Remote MCP tools run without approval, so list only servers you trust
 - **Agent SDK**: Wraps `@openai/agents` with direct HTTP fallback (default model `gpt-6.1-sol`)
 

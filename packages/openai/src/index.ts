@@ -15,6 +15,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { OpenAIBatchClient } from "./batch-client.js";
 
@@ -137,51 +138,13 @@ export default function openaiExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  pi.registerTool({
-    name: "openai_batch_submit",
-    label: "OpenAI Batch Submit",
-    description: "Submit a batch job to OpenAI Batch API (async discounted lifecycle).",
-    parameters: pi.zod.object({
-      requests: pi.zod
-        .array(
-          pi.zod.object({
-            id: pi.zod.string().describe("Unique request ID"),
-            model: pi.zod.string().describe("Model name"),
-            messages: pi.zod
-              .array(
-                pi.zod.object({
-                  role: pi.zod.enum(["system", "user", "assistant"]).describe("Message role"),
-                  content: pi.zod.string().describe("Message content"),
-                }),
-              )
-              .describe("Messages"),
-          }),
-        )
-        .describe("Batch requests"),
-    }),
-    async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const p = params as {
-        requests: Array<{ id: string; model: string; messages: Array<{ role: string; content: string }> }>;
-      };
-      if (!batchClient) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: "OpenAI batch client not available. Ensure OPENAI_API_KEY is set.",
-            },
-          ],
-          isError: true,
-        };
-      }
-      try {
-        const job = await batchClient.submit(p.requests);
-        return { content: [{ type: "text", text: `Batch submitted: ${job.id}` }], details: { job } };
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Batch submit failed: ${msg}` }], isError: true };
-      }
-    },
+  registerBatchTools(pi, {
+    provider: "openai",
+    label: "OpenAI",
+    description: "Submit a batch job to OpenAI Batch API (async, discounted). One model per batch.",
+    unavailable: "OpenAI batch client not available. Set OPENAI_API_KEY.",
+    store,
+    getClient: () => batchClient,
   });
 
   pi.registerTool({

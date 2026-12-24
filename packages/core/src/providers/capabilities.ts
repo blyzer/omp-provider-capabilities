@@ -348,7 +348,7 @@ export class CapabilityRegistry {
       ],
       batch: {
         supported: true,
-        endpointBase: "https://api.x.ai/v1/batches",
+        endpointBase: "https://api.grok.com/v1/batches",
         pricingDiscount: 0.2,
         docsUrl: "https://docs.grok.com/developers/advanced-api-usage/batch-api",
       },
@@ -411,7 +411,7 @@ export class CapabilityRegistry {
       batch: {
         supported: true,
         endpointBase: "https://openrouter.ai/api/v1/batches",
-        docsUrl: "https://openrouter.ai/docs",
+        docsUrl: "https://openrouter.ai/docs/guides/features/batch-api",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
@@ -472,8 +472,9 @@ export class CapabilityRegistry {
       features: [],
       batch: {
         supported: true,
-        endpointBase: "https://api.together.xyz/v1/batches",
-        docsUrl: "https://docs.together.ai/",
+        endpointBase: "https://api.together.ai/v1/batches",
+        maxRequestsPerBatch: 50000,
+        docsUrl: "https://docs.together.ai/docs/inference/batch/overview",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
@@ -488,6 +489,8 @@ export class CapabilityRegistry {
       batch: {
         supported: true,
         endpointBase: "https://dashscope.aliyuncs.com/compatible-mode/v1/batches",
+        maxRequestsPerBatch: 50000,
+        pricingDiscount: 0.5,
       },
       authModes: ["api_key"],
       openaiCompatible: true,

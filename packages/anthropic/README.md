@@ -7,6 +7,7 @@ Anthropic **batch** and **maker server-tool** surfaces for OMPv1 (direct HTTP un
 | Tool / surface | Kind | Notes |
 |---|---|---|
 | `anthropic_batch_submit` | Async server lifecycle | Message Batches API |
+| `anthropic_batch_job` | Async server lifecycle | List batch jobs, check one, read results or cancel |
 | `anthropic_advisor_call` | Maker server tool | `advisor_20260301` — **not** Watchdog Advisor |
 | `anthropic_tool_search_call` | Maker server tool | Tool Search (no beta header). Pass your `tools`; they are sent deferred |
 | `anthropic_programmatic_call` | Maker server tool | Programmatic Tool Calling (no beta header). Pass your `tools`; Claude calls them from code execution |

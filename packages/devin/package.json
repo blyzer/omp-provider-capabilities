@@ -34,7 +34,7 @@
     "cognition"
   ],
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.3.0"
+    "@omp-provider-capabilities/core": "^0.4.0"
   },
   "license": "MIT"
 }

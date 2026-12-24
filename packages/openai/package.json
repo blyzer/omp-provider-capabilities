@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/openai",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "OpenAI provider extension: batch execution, server-side tools (Code Interpreter, Web Search, File Search).",
   "type": "module",
   "main": "src/index.ts",
@@ -9,7 +9,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.3.0"
+    "@omp-provider-capabilities/core": "^0.4.0"
   },
   "devDependencies": {
     "@openai/agents": ">=0.22.0"
