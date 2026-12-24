@@ -166,7 +166,7 @@ Each package declares `omp.settings` in `package.json`. OMPv1's plugin settings 
 
 | Provider | Provider Package | Batch | Server Tools | Agent SDK | Harness Package |
 |---|---|---|---|---|---|
-| Anthropic | `anthropic` | ✓ | Tool Search (Advisor = OMP native) | harness | `claude-code` |
+| Anthropic | `anthropic` | ✓ | Advisor Tool, Tool Search, Programmatic Tools (Watchdog = OMP native) | harness | `claude-code` |
 | OpenAI | `openai` | ✓ | Code Interpreter / File Search | harness | `codex` |
 | xAI | `xai` | ✓ | Agentic (non-search) | harness | `grok-build` |
 | OpenRouter | `openrouter` | ✓ | batch-focused | — | — |

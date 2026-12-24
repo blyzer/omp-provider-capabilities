@@ -66,6 +66,46 @@ export interface ProviderCapability {
   notes?: string;
 }
 
+/**
+ * Current Claude models on the Anthropic API (OMPv1 catalog, 2026-12-24).
+ * Dated Claude 4.0 / 3.5 ids are retired upstream and must not be used as defaults.
+ */
+const CLAUDE_MODELS = [
+  "claude-fable-5-2",
+  "claude-fable-5-1",
+  "claude-fable-5",
+  "claude-opus-5-6",
+  "claude-opus-5-5",
+  "claude-opus-5",
+  "claude-opus-4-8",
+  "claude-opus-4-7",
+  "claude-opus-4-6",
+  "claude-sonnet-5-6",
+  "claude-sonnet-5-5",
+  "claude-sonnet-5",
+  "claude-sonnet-4-6",
+  "claude-haiku-5-5",
+  "claude-haiku-4-5",
+];
+
+/** Current OpenAI text models (OMPv1 catalog, 2026-12-24). */
+const OPENAI_MODELS = [
+  "gpt-6.3-astra",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6-astra",
+  "gpt-6-sol",
+  "gpt-6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-5.6-luna",
+  "gpt-5.5",
+  "gpt-5.4",
+  "gpt-5.4-mini",
+];
+
 export class CapabilityRegistry {
   private providers: Map<ProviderId, ProviderCapability> = new Map();
   private features: Map<string, FeatureDef> = new Map();
@@ -88,62 +128,57 @@ export class CapabilityRegistry {
             "Anthropic Advisor Tool (advisor_20260301) — maker server tool; not OMPv1 Watchdog Advisor",
           betaHeader: "anthropic-beta",
           requiredTools: ["advisor"],
-          compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
-          docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/advisor-tool",
+          compatibleModels: CLAUDE_MODELS,
+          docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
           notes:
             "Extension surface via anthropic_advisor_call (direct HTTP). OMP Watchdog Advisor is a separate native product.",
         },
         {
           name: "tool_search",
-          status: FeatureStatus.BETA,
-          description: "Anthropic Tool Search — server-side tool discovery",
-          betaHeader: "anthropic-beta",
-          compatibleModels: ["claude-sonnet-4-20250514"],
-          docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-search",
-          notes: "Requires native OMP change: server-side tool definitions in request body",
+          status: FeatureStatus.STABLE,
+          description: "Anthropic Tool Search — server-side discovery of deferred tools",
+          compatibleModels: CLAUDE_MODELS,
+          docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+          notes: "Extension via anthropic_tool_search_call; no beta header",
         },
         {
           name: "programmatic_tools",
-          status: FeatureStatus.BETA,
-          description: "Programmatic Tool Calling — provider-defined tool execution",
-          betaHeader: "anthropic-beta",
-          docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/programmatic-tool-calling",
-          notes: "Requires native OMP change: server-side tool support",
+          status: FeatureStatus.STABLE,
+          description: "Programmatic Tool Calling — Claude calls your tools from code execution",
+          requiredTools: ["code_execution"],
+          compatibleModels: CLAUDE_MODELS.filter((m) => m !== "claude-haiku-4-5"),
+          incompatibleModels: ["claude-haiku-4-5"],
+          docsUrl:
+            "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling",
+          notes: "Extension via anthropic_programmatic_call; no beta header",
         },
         {
           name: "prompt_caching",
           status: FeatureStatus.STABLE,
           description: "Prompt caching via explicit cache control markers",
-          compatibleModels: [
-            "claude-sonnet-4-20250514",
-            "claude-opus-4-20250514",
-            "claude-haiku-3-5-20241022",
-          ],
-          docsUrl: "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+          compatibleModels: CLAUDE_MODELS,
+          docsUrl: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
           notes: "Supported via OMP PromptCacheCaps / ContextSpec",
         },
         {
           name: "structured_output",
           status: FeatureStatus.STABLE,
           description: "JSON schema-based structured outputs",
-          compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
-          docsUrl: "https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs",
+          compatibleModels: CLAUDE_MODELS,
+          docsUrl: "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
           notes: "Supported via OMP ChatCaps.structured_output",
         },
       ],
       batch: {
         supported: true,
-        endpointBase: "https://api.anthropic.com/v1/message_batches",
-        maxRequestsPerBatch: 1000,
-        expirationHours: 720, // 30 days
-        resultDownloadTtlHours: 720,
+        endpointBase: "https://api.anthropic.com/v1/messages/batches",
+        maxRequestsPerBatch: 100000,
+        maxRequestSizeBytes: 256 * 1024 * 1024, // whole batch
+        expirationHours: 24,
+        resultDownloadTtlHours: 29 * 24,
         pricingDiscount: 0.5, // ~50% discount
-        eligibleModels: [
-          "claude-sonnet-4-20250514",
-          "claude-opus-4-20250514",
-          "claude-haiku-3-5-20241022",
-        ],
-        docsUrl: "https://docs.anthropic.com/en/docs/build-with-claude/batching",
+        eligibleModels: CLAUDE_MODELS,
+        docsUrl: "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
       },
       authModes: ["api_key"],
       openaiCompatible: false,
@@ -158,7 +193,7 @@ export class CapabilityRegistry {
           name: "structured_output",
           status: FeatureStatus.STABLE,
           description: "JSON schema-based structured outputs",
-          compatibleModels: ["gpt-4o", "gpt-4o-mini", "o1", "o3-mini"],
+          compatibleModels: OPENAI_MODELS,
           docsUrl: "https://platform.openai.com/docs/guides/structured-outputs",
           notes: "OMPv1 ChatCaps — chat pipeline",
         },
@@ -166,7 +201,7 @@ export class CapabilityRegistry {
           name: "prompt_caching",
           status: FeatureStatus.BETA,
           description: "Prompt caching via suffix caching",
-          compatibleModels: ["gpt-4o"],
+          compatibleModels: OPENAI_MODELS,
           docsUrl: "https://platform.openai.com/docs/guides/prompt-caching",
           notes: "Chat-pipeline feature — OMPv1 PromptCacheCaps; not an extension tool",
         },
@@ -191,16 +226,37 @@ export class CapabilityRegistry {
           docsUrl: "https://platform.openai.com/docs/guides/tools-web-search",
           notes: "Optional extension path; prefer OMPv1 web_search for browse",
         },
+        {
+          name: "shell",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted shell (OpenAI-managed container)",
+          docsUrl: "https://developers.openai.com/api/docs/guides/tools-shell",
+          notes: "Optional extension path; prefer OMPv1 bash + approvals",
+        },
+        {
+          name: "image_generation",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted image_generation",
+          docsUrl: "https://developers.openai.com/api/docs/guides/tools-image-generation",
+          notes: "Extension via openai_server_side_call; OMPv1 generate_image is native",
+        },
+        {
+          name: "mcp",
+          status: FeatureStatus.STABLE,
+          description: "Responses hosted remote MCP client",
+          docsUrl: "https://developers.openai.com/api/docs/guides/tools-connectors-mcp",
+          notes: "Extension via openai_server_side_call; local MCP servers stay OMPv1-native",
+        },
       ],
       batch: {
         supported: true,
         endpointBase: "https://api.openai.com/v1/batches",
         maxRequestsPerBatch: 50000,
-        maxRequestSizeBytes: 51200, // 50MB input file
-        expirationHours: 720,
-        resultDownloadTtlHours: 24,
+        maxRequestSizeBytes: 200 * 1024 * 1024, // whole input file
+        expirationHours: 24,
+        resultDownloadTtlHours: 720,
         pricingDiscount: 0.5, // ~50% discount
-        eligibleModels: ["gpt-4o", "gpt-4o-mini", "gpt-4o-2024-08-06"],
+        eligibleModels: OPENAI_MODELS,
         docsUrl: "https://platform.openai.com/docs/guides/batch",
       },
       authModes: ["api_key"],
@@ -216,17 +272,18 @@ export class CapabilityRegistry {
           name: "structured_output",
           status: FeatureStatus.STABLE,
           description: "JSON schema-based structured outputs",
-          compatibleModels: ["gemini-2.0-flash", "gemini-2.5-pro"],
+          compatibleModels: ["gemini-4-argon", "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro"],
           docsUrl: "https://ai.google.dev/gemini-api/docs/structured-output",
         },
       ],
       batch: {
         supported: false,
         endpointBase: "",
-        docsUrl: "https://ai.google.dev/gemini-api/docs",
+        docsUrl: "https://ai.google.dev/gemini-api/docs/batch-api",
       },
       authModes: ["api_key", "oauth"],
       openaiCompatible: false,
+      notes: "Google offers a Batch API (batchGenerateContent); no client in this repo yet",
     });
 
     // --- Groq ---
@@ -250,15 +307,15 @@ export class CapabilityRegistry {
         {
           name: "code_execution",
           status: FeatureStatus.STABLE,
-          description: "xAI Responses built-in code_execution",
-          docsUrl: "https://docs.x.ai/docs/guides/tools/code-execution",
+          description: "xAI code execution (Responses wire type: code_interpreter)",
+          docsUrl: "https://docs.grok.com/developers/tools/code-execution",
           notes: "Extension via xai_agentic_call",
         },
         {
           name: "x_search",
           status: FeatureStatus.STABLE,
           description: "xAI X Search built-in tool",
-          docsUrl: "https://docs.x.ai/docs/guides/tools/x-search",
+          docsUrl: "https://docs.grok.com/developers/tools/x-search",
           notes: "Extension via xai_agentic_call — not OMPv1 browse",
         },
         {
@@ -270,14 +327,30 @@ export class CapabilityRegistry {
         {
           name: "collections_search",
           status: FeatureStatus.STABLE,
-          description: "xAI collections / document retrieval",
+          description: "xAI collections search (Responses wire type: file_search)",
+          docsUrl: "https://docs.grok.com/developers/tools/collections-search",
+          notes: "Extension via xai_agentic_call; needs collection ids",
+        },
+        {
+          name: "image_generation",
+          status: FeatureStatus.STABLE,
+          description: "xAI hosted image generation and editing",
+          docsUrl: "https://docs.grok.com/developers/tools/image-generation",
           notes: "Extension via xai_agentic_call",
+        },
+        {
+          name: "mcp",
+          status: FeatureStatus.STABLE,
+          description: "xAI hosted remote MCP client",
+          docsUrl: "https://docs.grok.com/developers/tools/remote-mcp",
+          notes: "Extension via xai_agentic_call; local MCP servers stay OMPv1-native",
         },
       ],
       batch: {
         supported: true,
         endpointBase: "https://api.x.ai/v1/batches",
-        docsUrl: "https://docs.x.ai/docs/guides/batch-api",
+        pricingDiscount: 0.2,
+        docsUrl: "https://docs.grok.com/developers/advanced-api-usage/batch-api",
       },
       authModes: ["api_key"],
       openaiCompatible: true,
@@ -301,6 +374,39 @@ export class CapabilityRegistry {
           description: "OpenRouter hosted web_search",
           notes: "Optional extension path; prefer OMPv1 web_search for browse",
         },
+        {
+          name: "web_fetch",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter hosted URL fetch",
+          notes: "Extension via openrouter_server_side_call",
+        },
+        {
+          name: "image_generation",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter hosted image generation",
+          notes: "Extension via openrouter_server_side_call",
+        },
+        {
+          name: "advisor",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter advisor: consult a stronger model mid-generation",
+          docsUrl: "https://openrouter.ai/docs/guides/features/server-tools/advisor",
+          notes: "Extension via openrouter_server_side_call — not OMPv1 Watchdog Advisor",
+        },
+        {
+          name: "subagent",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter subagent: delegate tasks to a cheaper worker model",
+          docsUrl: "https://openrouter.ai/docs/guides/features/server-tools/subagent",
+          notes: "Extension via openrouter_server_side_call",
+        },
+        {
+          name: "fusion",
+          status: FeatureStatus.BETA,
+          description: "OpenRouter fusion: panel of models plus an analyst",
+          docsUrl: "https://openrouter.ai/docs/guides/features/server-tools/fusion",
+          notes: "Extension via openrouter_server_side_call",
+        },
       ],
       batch: {
         supported: true,
@@ -320,13 +426,13 @@ export class CapabilityRegistry {
         {
           name: "code_execution",
           status: FeatureStatus.STABLE,
-          description: "Mistral Agents code_execution",
+          description: "Mistral code execution (Conversations wire type: code_interpreter)",
           notes: "Extension via mistral_agent_call",
         },
         {
           name: "image_gen",
           status: FeatureStatus.BETA,
-          description: "Mistral image generation tool",
+          description: "Mistral image generation (wire type: image_generation)",
           notes: "Extension via mistral_agent_call",
         },
         {
@@ -335,11 +441,25 @@ export class CapabilityRegistry {
           description: "Mistral hosted web_search",
           notes: "Optional extension path; prefer OMPv1 web_search for browse",
         },
+        {
+          name: "document_library",
+          status: FeatureStatus.BETA,
+          description: "Mistral document library retrieval",
+          notes: "Extension via mistral_agent_call; needs library ids",
+        },
+        {
+          name: "connector",
+          status: FeatureStatus.BETA,
+          description: "Mistral connectors (hosted MCP servers registered in Studio)",
+          docsUrl: "https://docs.mistral.ai/studio/connectors/conversations",
+          notes: "Extension via mistral_agent_call; replaces the undocumented mcp type",
+        },
       ],
       batch: {
         supported: true,
-        endpointBase: "https://api.mistral.ai/v1/batch",
-        docsUrl: "https://docs.mistral.ai/",
+        endpointBase: "https://api.mistral.ai/v1/batch/jobs",
+        pricingDiscount: 0.5,
+        docsUrl: "https://docs.mistral.ai/inference/batch-processing",
       },
       authModes: ["api_key"],
       openaiCompatible: true,

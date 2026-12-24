@@ -135,7 +135,7 @@ export class GoogleAgentSDK implements AgentSDK {
 
     for (let turn = 0; turn < maxTurns; turn++) {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-2.0-flash"}:generateContent?key=${this.apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-flash-latest"}:generateContent?key=${this.apiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

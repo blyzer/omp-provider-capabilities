@@ -3,7 +3,8 @@
  *
  * Maker surfaces (case-by-case — not Watchdog / catalog duplicates):
  * - Batch API (async lifecycle)
- * - Responses hosted tools: code_interpreter, file_search, optional web_search
+ * - Responses hosted tools: code_interpreter, file_search, image_generation,
+ *   remote mcp, optional shell and web_search
  *
  * Chat prompt-cache markers stay OMPv1 (`PromptCacheCaps`). Prefer OMPv1
  * `web_search` for browse; OpenAI hosted web_search remains an opt-in maker path.
@@ -17,11 +18,21 @@ import {
 } from "@omp-provider-capabilities/core";
 import { OpenAIBatchClient } from "./batch-client.js";
 
+/** Remote MCP server the maker connects to on its side. */
+export interface RemoteMcpServer {
+  serverLabel: string;
+  serverUrl: string;
+  allowedTools?: string[];
+}
+
 export interface OpenAIServerSideToolConfig {
   codeInterpreter: boolean;
   webSearch: boolean;
   fileSearch: boolean;
   fileSearchVectorStoreIds?: string[];
+  imageGeneration?: boolean;
+  shell?: boolean;
+  mcpServers?: RemoteMcpServer[];
 }
 
 export const DEFAULT_OPENAI_CONFIG: OpenAIServerSideToolConfig = {
@@ -46,6 +57,24 @@ export function buildOpenAIServerTools(
     }
     tools.push(fs);
   }
+  if (config.imageGeneration) tools.push({ type: "image_generation" });
+  if (config.shell) tools.push({ type: "shell", environment: { type: "container_auto" } });
+  for (const server of config.mcpServers ?? []) {
+    // Only an omitted list means "all tools"; an empty one must not widen access.
+    if (server.allowedTools?.length === 0) {
+      throw new Error(
+        `MCP server "${server.serverLabel}" has an empty allowedTools list. Omit allowedTools to allow every tool, or leave the server out.`,
+      );
+    }
+    tools.push({
+      type: "mcp",
+      server_label: server.serverLabel,
+      server_url: server.serverUrl,
+      // A single call cannot answer an approval request, so approvals are off.
+      require_approval: "never",
+      ...(server.allowedTools && { allowed_tools: server.allowedTools }),
+    });
+  }
   return tools;
 }
 
@@ -58,10 +87,11 @@ export class OpenAIDirectHttpClient {
     this.config = config;
   }
 
-  async sendMessage(input: string, model: string): Promise<unknown> {
+  async sendMessage(input: string, model: string, effort?: string): Promise<unknown> {
     const body: Record<string, unknown> = { model, input };
     const tools = buildOpenAIServerTools(this.config);
     if (tools.length > 0) body.tools = tools;
+    if (effort) body.reasoning = { effort };
 
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -158,9 +188,9 @@ export default function openaiExtension(pi: ExtensionAPI) {
     name: "openai_server_side_call",
     label: "OpenAI Server-Side Call",
     description:
-      "Direct OpenAI Responses call with maker hosted tools. Enable code_interpreter / file_search (and optional web_search). Prefer OMPv1 web_search for browse.",
+      "Direct OpenAI Responses call with maker hosted tools. Enable code_interpreter / file_search / image_generation / remote MCP (and optional shell, web_search). Prefer OMPv1 bash and web_search.",
     parameters: pi.zod.object({
-      model: pi.zod.string().describe("Model (e.g., gpt-4o)"),
+      model: pi.zod.string().describe("Model (e.g., gpt-6.1-sol, gpt-6.3-astra, gpt-6-luna)"),
       input: pi.zod.string().describe("Input message"),
       codeInterpreter: pi.zod.boolean().optional().describe("Enable code_interpreter (default: true)"),
       fileSearch: pi.zod.boolean().optional().describe("Enable file_search (default: false)"),
@@ -172,6 +202,25 @@ export default function openaiExtension(pi: ExtensionAPI) {
         .array(pi.zod.string())
         .optional()
         .describe("Vector store IDs required when fileSearch is true"),
+      imageGeneration: pi.zod.boolean().optional().describe("Enable image_generation (default: false)"),
+      shell: pi.zod
+        .boolean()
+        .optional()
+        .describe("Enable OpenAI hosted shell container (default: false; prefer OMPv1 bash)"),
+      mcpServers: pi.zod
+        .array(
+          pi.zod.object({
+            serverLabel: pi.zod.string().describe("Label used in tool-call names"),
+            serverUrl: pi.zod.string().describe("Public URL of the MCP server"),
+            allowedTools: pi.zod.array(pi.zod.string()).min(1).optional().describe("Limit to these tools (all tools when omitted)"),
+          }),
+        )
+        .optional()
+        .describe("Remote MCP servers OpenAI may call. Tools run WITHOUT approval: list only trusted servers"),
+      effort: pi.zod
+        .string()
+        .optional()
+        .describe("Reasoning effort, e.g. low, medium, high (supported levels depend on the model)"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       const p = params as {
@@ -181,6 +230,10 @@ export default function openaiExtension(pi: ExtensionAPI) {
         fileSearch?: boolean;
         webSearch?: boolean;
         vectorStoreIds?: string[];
+        imageGeneration?: boolean;
+        shell?: boolean;
+        mcpServers?: RemoteMcpServer[];
+        effort?: string;
       };
       if (!apiKey) {
         return {
@@ -194,9 +247,12 @@ export default function openaiExtension(pi: ExtensionAPI) {
           fileSearch: p.fileSearch === true,
           webSearch: p.webSearch === true,
           fileSearchVectorStoreIds: p.vectorStoreIds,
+          imageGeneration: p.imageGeneration === true,
+          shell: p.shell === true,
+          mcpServers: p.mcpServers,
         };
         const client = new OpenAIDirectHttpClient(apiKey, config);
-        const result = await client.sendMessage(p.input, p.model);
+        const result = await client.sendMessage(p.input, p.model, p.effort);
         return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: { result } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);

@@ -50,9 +50,10 @@ export class OpenRouterAgentSDK implements AgentSDK {
           "X-Title": "OMP Provider Capabilities",
         },
         body: JSON.stringify({
-          model: config.model || "anthropic/claude-sonnet-4",
+          model: config.model || "anthropic/claude-sonnet-5.6",
           messages,
-          max_tokens: 4096,
+          // Includes reasoning tokens, so a small cap can leave no room for the answer.
+          max_tokens: 16000,
           tools: config.tools?.map((t) => ({
             type: "function",
             function: { name: t.name, description: t.description, parameters: t.parameters },
@@ -75,7 +76,7 @@ export class OpenRouterAgentSDK implements AgentSDK {
       if (choices.length === 0) break;
 
       const message = choices[0].message;
-      if (message.tool_calls) {
+      if (message.tool_calls?.length) {
         toolCallCount += message.tool_calls.length;
         for (const tc of message.tool_calls) {
           messages.push({ role: "assistant", content: JSON.stringify(tc) });
@@ -96,6 +97,13 @@ export class OpenRouterAgentSDK implements AgentSDK {
         history.push({ role: "assistant", content: message.content });
         return {
           output: message.content, history, toolCallCount,
+          usage: { inputTokens: totalInputTokens, outputTokens: totalOutputTokens, totalTokens: totalInputTokens + totalOutputTokens },
+        };
+      } else {
+        // Repeating the same request would only spend more tokens.
+        return {
+          output: "", history, toolCallCount,
+          error: `OpenRouter returned no content and no tool calls (finish_reason: ${choices[0].finish_reason ?? "unknown"})`,
           usage: { inputTokens: totalInputTokens, outputTokens: totalOutputTokens, totalTokens: totalInputTokens + totalOutputTokens },
         };
       }

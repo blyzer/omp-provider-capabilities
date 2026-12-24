@@ -41,9 +41,20 @@ export class CloudflareBatchClient {
       this.store.updateStatus(job.id, BatchJobStatus.VALIDATING);
       this.store.updateStatus(job.id, BatchJobStatus.SUBMITTING);
 
+      // One queued call runs one model, so a batch cannot mix models.
+      const models = [...new Set(requests.map((req) => req.model))];
+      if (models.length !== 1) {
+        throw new Error(`Cloudflare batches need exactly one model, got: ${models.join(", ") || "none"}`);
+      }
+
+      // The model is part of the authenticated URL, so accept only model ids.
+      if (!/^@(cf|hf)\/[\w-][\w.-]*\/[\w-][\w.-]*$/.test(models[0])) {
+        throw new Error(`Invalid Workers AI model id: ${models[0]} (expected @cf/<maker>/<model>)`);
+      }
+
       // Cloudflare Workers AI queue-based API
       const response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${this.account_id}/ai/run/@cf/meta/llama-3-8b-instruct`,
+        `https://api.cloudflare.com/client/v4/accounts/${this.account_id}/ai/run/${models[0]}?queueRequest=true`,
         {
           method: "POST",
           headers: {
@@ -51,8 +62,10 @@ export class CloudflareBatchClient {
             Authorization: `Bearer ${this.apiKey}`,
           },
           body: JSON.stringify({
-            queueRequest: true,
-            messages: requests[0]?.messages || [],
+            requests: requests.map((req) => ({
+              messages: req.messages,
+              external_reference: req.id,
+            })),
           }),
         },
       );
@@ -63,7 +76,7 @@ export class CloudflareBatchClient {
       }
 
       const data = await response.json();
-      job.providerBatchId = data.result?.id || `cf_${job.id}`;
+      job.providerBatchId = data.result?.request_id || `cf_${job.id}`;
       job.submittedAt = Date.now();
       this.store.updateStatus(job.id, BatchJobStatus.SUBMITTED);
 

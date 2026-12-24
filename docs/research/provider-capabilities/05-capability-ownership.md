@@ -10,7 +10,7 @@ Each capability has a stable ID, owner, and interface.
 |---|---|---|---|
 | `batch.submit` | Submit batch job | Extension (`core`) | `BatchStateMachine` |
 | `batch.poll` | Poll batch status | Extension (`core`) | `BatchStateMachine` |
-| `batch.anthropic` | Anthropic `/v1/message_batches` | Extension (`anthropic`) | `AnthropicBatchClient` |
+| `batch.anthropic` | Anthropic `/v1/messages/batches` | Extension (`anthropic`) | `AnthropicBatchClient` |
 | `batch.openai` | OpenAI `/v1/batches` | Extension (`openai`) | `OpenAIBatchClient` |
 | `batch.xai` | xAI `/v1/batches` | Extension (`xai`) | `xAIBatchClient` |
 | `batch.openrouter` | OpenRouter `/v1/batches` | Extension (`openrouter`) | `OpenRouterBatchClient` |

@@ -40,37 +40,31 @@ export class BetaFeatureRegistry {
       description:
         "Anthropic Advisor Tool (advisor_20260301) — maker server tool: executor consults a stronger advisor mid-turn. Distinct from OMPv1 Watchdog Advisor. Direct HTTP until OMP can mutate beta headers.",
       enabled: false,
-      compatibleModels: ["claude-sonnet-4-20250514", "claude-opus-4-20250514"],
       directHttpSupported: true,
       requiresNativeChange: false,
-      docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/advisor-tool",
+      docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
     });
 
     this.register({
       name: "tool_search",
       provider: "anthropic",
-      betaHeader: "anthropic-beta",
-      betaHeaderValue: "tool-search-2025-02-24",
       description:
-        "Anthropic Tool Search — server-side tool discovery. Implemented via direct HTTP call outside OMP pipeline.",
+        "Anthropic Tool Search — server-side tool discovery. Generally available (no beta header). Implemented via direct HTTP call outside OMP pipeline.",
       enabled: false,
-      compatibleModels: ["claude-sonnet-4-20250514"],
       directHttpSupported: true,
       requiresNativeChange: false,
-      docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/tool-search",
+      docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
     });
 
     this.register({
       name: "programmatic_tools",
       provider: "anthropic",
-      betaHeader: "anthropic-beta",
-      betaHeaderValue: "programmatic-tool-use-2025-04-09",
       description:
-        "Programmatic Tool Calling — provider-defined tool execution. Implemented via direct HTTP call outside OMP pipeline.",
+        "Programmatic Tool Calling — Claude calls your tools from code execution. Generally available (no beta header). Implemented via direct HTTP call outside OMP pipeline.",
       enabled: false,
       directHttpSupported: true,
       requiresNativeChange: false,
-      docsUrl: "https://docs.anthropic.com/en/docs/agents-and-tools/programmatic-tool-calling",
+      docsUrl: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling",
     });
   }
 

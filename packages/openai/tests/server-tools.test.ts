@@ -25,6 +25,28 @@ describe("buildOpenAIServerTools", () => {
     ]);
   });
 
+  test("emits image_generation, hosted shell and remote mcp", () => {
+    expect(
+      buildOpenAIServerTools({
+        codeInterpreter: false,
+        webSearch: false,
+        fileSearch: false,
+        imageGeneration: true,
+        shell: true,
+        mcpServers: [{ serverLabel: "docs", serverUrl: "https://example.com/mcp" }],
+      }),
+    ).toEqual([
+      { type: "image_generation" },
+      { type: "shell", environment: { type: "container_auto" } },
+      {
+        type: "mcp",
+        server_label: "docs",
+        server_url: "https://example.com/mcp",
+        require_approval: "never",
+      },
+    ]);
+  });
+
   test("returns empty when all disabled", () => {
     expect(
       buildOpenAIServerTools({

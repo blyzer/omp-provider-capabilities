@@ -44,7 +44,7 @@ declare module "@oh-my-pi/omptype/zod" {
   export function literal(value: string | number | boolean): ZodLikeSchema<string | number | boolean>;
   export { enumSchema as enum };
   export function enumSchema<T extends readonly string[]>(values: T): ZodLikeSchema<T[number]>;
-  export function union(...schemas: ZodLikeSchema<unknown>[]): ZodLikeSchema<unknown>;
+  export function union(schemas: ZodLikeSchema<unknown>[]): ZodLikeSchema<unknown>;
   export function array(element: ZodLikeSchema<unknown>): ZodLikeSchema<unknown[]>;
   export function object(shape: Record<string, ZodLikeSchema<unknown>>): ZodLikeSchema<unknown>;
   export function record(keyOrValueSchema: ZodLikeSchema<unknown>, valueSchema?: ZodLikeSchema<unknown>): ZodLikeSchema<Record<string, unknown>>;
