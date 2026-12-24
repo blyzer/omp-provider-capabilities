@@ -39,7 +39,7 @@
     "test": "bun test tests/"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "workspace:*"
+    "@omp-provider-capabilities/core": "^0.4.0"
   },
   "devDependencies": {
     "@opencode/sdk": ">=2.4.0",

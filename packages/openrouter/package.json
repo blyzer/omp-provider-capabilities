@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/openrouter",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "OpenRouter provider extension: batch execution, server tools (shell, web search).",
   "type": "module",
   "main": "src/index.ts",
@@ -9,7 +9,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.3.0"
+    "@omp-provider-capabilities/core": "^0.4.0"
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
