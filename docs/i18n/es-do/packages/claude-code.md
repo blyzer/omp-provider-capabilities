@@ -16,7 +16,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 
 | Herramienta | Qué hace |
 |---|---|
-| `claude_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
+| `claude_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) y un modelo (`model`) |
 | `claude_code_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `claude_code_cancel` | Cancela una sesión en curso |
 

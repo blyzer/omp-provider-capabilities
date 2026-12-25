@@ -53,7 +53,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       cancellation: true,
       resumption: true,
       permissionHandling: true,
-      usageReporting: true,
+      usageReporting: false,
       modelSelection: true,
       workspaceIsolation: true,
       concurrentSessions: true,
@@ -176,6 +176,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       if (!sdk?.OpenCode?.create) {
         throw new Error("@opencode/sdk not installed. Run: npm install @opencode/sdk");
       }
+      if (abortController.signal.aborted) return;
 
       this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
       const turnEvent: TurnStartedEvent = {
@@ -191,6 +192,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       const client = await sdk.OpenCode.create();
 
       try {
+        if (abortController.signal.aborted) return;
         const ocSession = await client.sessions.create({
           ...(request.workspacePath
             ? { location: { directory: request.workspacePath } }
@@ -219,6 +221,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         if (abortController.signal.aborted) return;
 
         const messages = await client.sessions.context({ sessionID: ocSession.id });
+        if (abortController.signal.aborted) return;
         const replies = messages.filter((message) => message.type === "assistant");
         const last = replies.at(-1);
         const finalText = (last?.content ?? [])
@@ -265,21 +268,15 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           usage,
         };
         this.emit("event", turnDone);
-
-        await client.close();
-      } catch (error) {
+      } finally {
         try {
           await client.close();
         } catch {
           /* ignore */
         }
-        if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
-          return;
-        }
-        throw error;
       }
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
         return;
       }
       this._handleError(session, error instanceof Error ? error.message : String(error));

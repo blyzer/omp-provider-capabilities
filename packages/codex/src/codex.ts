@@ -173,11 +173,15 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 		let toolCallCount = 0;
 		const turnId = `turn_${Date.now()}`;
 
+		let streamError = "";
+
 		try {
 			const sdk = await import("@openai/codex-sdk").catch(() => null);
 			if (!sdk?.Codex) {
 				throw new Error("@openai/codex-sdk not installed. Run: npm install @openai/codex-sdk");
 			}
+
+			if (abortController.signal.aborted) return;
 
 			const { Codex } = sdk;
 			const codex = new Codex({
@@ -209,7 +213,6 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 			let inputTokens = 0;
 			let outputTokens = 0;
 			let completed = false;
-			let streamError = "";
 
 			for await (const event of events) {
 				if (abortController.signal.aborted) break;
@@ -298,6 +301,7 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 					inputTokens = event.usage?.input_tokens ?? 0;
 					outputTokens = event.usage?.output_tokens ?? 0;
 				} else if (event.type === "turn.failed") {
+					streamError = "";
 					throw new Error(event.error?.message || "Codex turn failed");
 				} else if (event.type === "error") {
 					// Also sent while Codex reconnects, so it only counts if the turn never completes.
@@ -347,7 +351,9 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 			if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
 				return;
 			}
-			this._handleError(session, error instanceof Error ? error.message : String(error));
+			const reason = error instanceof Error ? error.message : String(error);
+			// The CLI's exit error does not say what went wrong; the event before it does.
+			this._handleError(session, streamError && streamError !== reason ? `${streamError} (${reason})` : reason);
 		}
 	}
 

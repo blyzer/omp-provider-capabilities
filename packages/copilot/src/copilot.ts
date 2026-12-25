@@ -48,7 +48,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			cancellation: true,
 			resumption: false,
 			permissionHandling: true,
-			usageReporting: true,
+			usageReporting: false,
 			modelSelection: true,
 			workspaceIsolation: true,
 			concurrentSessions: true,
@@ -165,6 +165,8 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 				throw new Error("@microsoft/copilot-sdk not installed. Run: npm install @microsoft/copilot-sdk");
 			}
 
+			if (abortController.signal.aborted) return;
+
 			const { CopilotClient, approveAll } = sdk;
 
 			this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
@@ -179,12 +181,15 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 
 			client = new CopilotClient({ mode: "coding-agent" });
 			await client.start();
+			if (abortController.signal.aborted) return;
 
 			copilotSession = await client.createSession({
 				...(request.model ? { model: request.model } : {}),
 				...(request.workspacePath ? { workingDirectory: request.workspacePath } : {}),
 				...(approveAll ? { permissions: { onRequest: approveAll } } : {}),
 			});
+
+			if (abortController.signal.aborted) return;
 
 			let output = "";
 			const done = new Promise<void>((resolve, reject) => {
@@ -198,6 +203,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 				abortController.signal.addEventListener("abort", onAbort, { once: true });
 
 				copilotSession!.on("session.error", (event) => {
+					if (event.agentId) return; // the main agent goes on without the sub-agent
 					abortController.signal.removeEventListener("abort", onAbort);
 					reject(new Error(event.data.message || "Copilot session failed"));
 				});

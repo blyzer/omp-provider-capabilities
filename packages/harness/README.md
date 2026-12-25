@@ -53,7 +53,7 @@ Each harness package registers 3 OMP tools automatically: `*_spawn`, `*_status`,
 **When to use ACP adapters:**
 - ✅ IDE integration (editor drives the agent)
 - ✅ Tool integration (another tool orchestrates the agent)
-- ✅ Real-time streaming with live steering
+- ✅ Real-time streaming
 - ✅ Multi-turn interactive sessions
 
 **When NOT to use ACP stdio adapters:**

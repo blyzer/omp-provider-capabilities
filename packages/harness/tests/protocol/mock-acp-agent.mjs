@@ -58,6 +58,18 @@ async function prompt(id, text) {
 		process.stderr.write("out of memory\n");
 		return setTimeout(() => process.exit(3), 20);
 	}
+	if (text === "big-exit") {
+		say("x".repeat(300_000));
+		process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id, result: { stopReason: "end_turn" } })}\n`, () => process.exit(0));
+		return;
+	}
+	if (text === "unknown-request") {
+		const rpcId = nextId++;
+		send({ id: rpcId, method: "fs/read_text_file", params: {} });
+		const { error } = await new Promise((resolve) => waiting.set(rpcId, resolve));
+		say(`error ${error.code}`);
+		return end("end_turn");
+	}
 	if (text === "slow") {
 		await new Promise((resolve) => setTimeout(resolve, 400));
 		say("late");
@@ -74,11 +86,12 @@ async function prompt(id, text) {
 	end("end_turn");
 }
 
-createInterface({ input: process.stdin }).on("line", (line) => {
+createInterface({ input: process.stdin }).on("line", async (line) => {
 	const { id, method, params, result } = JSON.parse(line);
-	if (!method) return waiting.get(id)?.(result);
+	if (!method) return waiting.get(id)?.(result ?? JSON.parse(line));
 	switch (method) {
 		case "initialize":
+			if (process.env.MOCK_ACP_DELAY) await new Promise((resolve) => setTimeout(resolve, Number(process.env.MOCK_ACP_DELAY)));
 			return send({
 				id,
 				result: {
@@ -90,6 +103,9 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 			if (process.env.MOCK_ACP_AUTH) return send({ id, error: { code: -32000, message: "Authentication required" } });
 			if (!params.cwd?.startsWith("/") || !Array.isArray(params.mcpServers)) {
 				return send({ id, error: { code: -32602, message: "Invalid params" } });
+			}
+			if (process.env.MOCK_ACP_MODELS) {
+				return send({ id, result: { sessionId: "remote-1", models: { currentModelId: model, availableModels: [{ modelId: "vendor/large", name: "Large" }] } } });
 			}
 			return send({
 				id,
@@ -110,6 +126,9 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 		case "session/set_config_option":
 			model = params.value;
 			return send({ id, result: { configOptions: [] } });
+		case "session/set_model":
+			model = params.modelId;
+			return send({ id, result: {} });
 		case "session/load":
 			say("old answer");
 			return send({ id, result: {} });
@@ -122,4 +141,8 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 		default:
 			if (id !== undefined) send({ id, error: { code: -32601, message: "Method not found" } });
 	}
-}).on("close", () => process.exit(0));
+}).on("close", () => {
+	// Some agents only stop on a signal.
+	if (process.env.MOCK_ACP_STUBBORN) setInterval(() => {}, 1000);
+	else process.exit(0);
+});

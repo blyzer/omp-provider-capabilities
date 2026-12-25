@@ -16,6 +16,8 @@ const untilAborted = (signal?: AbortSignal) =>
 const saved = { ...process.env };
 let claudeOptions: any;
 let interrupted = false;
+let openHosts = 0;
+let muse: any;
 
 /** Tasks: "answer" succeeds, "fail" fails the way the SDK reports it, "hang" waits. */
 beforeAll(() => {
@@ -30,6 +32,7 @@ beforeAll(() => {
 			return (async function* () {
 				const usage = { input_tokens: 5, output_tokens: 6, cache_read_input_tokens: 1, cache_creation_input_tokens: 2 };
 				yield { type: "assistant", parent_tool_use_id: null, message: { content: [{ type: "text", text: "Looking" }, { type: "tool_use", id: "t", name: "Read", input: {} }] } };
+				yield { type: "assistant", parent_tool_use_id: "t", message: { content: [{ type: "text", text: "sub-agent" }] } };
 				yield { type: "user", parent_tool_use_id: null, message: { content: [{ type: "tool_result", tool_use_id: "t" }] } };
 				if (prompt === "hang") await untilAborted(options.abortController.signal);
 				const result = { type: "result", usage, total_cost_usd: 0.5, num_turns: 2 };
@@ -49,8 +52,9 @@ beforeAll(() => {
 					runStreamed: async (task: string, { signal }: any) => ({
 						events: (async function* () {
 							yield { type: "item.completed", item: { type: "agent_message", text: "Looking" } };
-							yield { type: "error", message: task === "fail" ? "boom" : "Reconnecting... 1/5" };
+							yield { type: "error", message: task === "fail" || task === "exit" ? "boom" : "Reconnecting... 1/5" };
 							if (task === "fail") return;
+							if (task === "exit") throw new Error("Codex Exec exited with code 1");
 							if (task === "hang") await untilAborted(signal);
 							yield { type: "item.completed", item: { type: "agent_message", text: "The answer" } };
 							yield { type: "turn.completed", usage: { input_tokens: 5, output_tokens: 6 } };
@@ -75,9 +79,14 @@ beforeAll(() => {
 						handlers["assistant.message"]({ data: { content: "Looking" } });
 						if (prompt === "fail") return handlers["session.error"]({ data: { message: "boom" } });
 						if (prompt === "hang") return;
-						handlers["assistant.message"]({ data: { content: "The answer" } });
-						handlers["assistant.message"]({ agentId: "sub", data: { content: "sub-agent" } });
-						handlers["session.idle"]({ data: {} });
+						handlers["session.error"]({ agentId: "sub", data: { message: "sub-agent failed" } });
+						handlers["session.idle"]({ agentId: "sub", data: {} });
+						// send() resolves when the task is accepted, before the answer.
+						setTimeout(() => {
+							handlers["assistant.message"]({ data: { content: "The answer" } });
+							handlers["assistant.message"]({ agentId: "sub", data: { content: "sub-agent" } });
+							handlers["session.idle"]({ data: {} });
+						}, 5);
 					},
 				};
 			}
@@ -88,10 +97,12 @@ beforeAll(() => {
 		MuseClient: {
 			spawn: async () => ({
 				close: async () => {},
-				startSession: async () => ({
+				startSession: async (options: any) => ({
+					setModel: async (model: any) => void (muse = { ...options, ...model }),
 					onApproval() {},
 					run: async (task: string, { signal }: any) => {
 						if (task === "hang") await untilAborted(signal);
+						if (task === "not-run") return { items: [], outcome: { kind: "other" } };
 						const failed = task === "fail";
 						return {
 							items: [],
@@ -111,22 +122,25 @@ beforeAll(() => {
 		return {
 			OpenCode: {
 				create: async () => ({
-					close: async () => {},
+					close: async () => void openHosts--,
 					sessions: {
-						create: async () => ({ id: "oc" }),
+						create: async () => {
+							openHosts++;
+							return { id: "oc" };
+						},
 						prompt: async ({ text }: any) => void (task = text),
 						wait: () => (task === "hang" ? new Promise<void>((resolve) => (stop = resolve)) : Promise.resolve()),
 						interrupt: async () => {
 							interrupted = true;
 							stop();
 						},
-						context: async () => [
+						context: async () => (task === "slow-context" && (await Bun.sleep(80)), [
 							{ type: "user", text: task },
 							{ type: "assistant", content: [{ type: "text", text: "Looking" }, { type: "tool" }], finish: "tool-calls" },
 							task === "fail"
 								? { type: "assistant", content: [], finish: "error", error: { type: "x", message: "boom" } }
-								: { type: "assistant", content: [{ type: "reasoning", text: "hm" }, { type: "text", text: "The answer" }], finish: "stop" },
-						],
+								: { type: "assistant", content: [{ type: "reasoning", text: "hm" }, { type: "text", text: "The answer" }], finish: task === "cut" ? "length" : "stop" },
+						]),
 					},
 				}),
 			},
@@ -206,6 +220,15 @@ describe.each([...SDK, ...ACP])("%s tools", (pkg) => {
 		await harness.shutdown();
 	});
 
+	if (acp) {
+		test("declines permission requests instead of waiting for an answer", async () => {
+			const harness = await load(pkg);
+			const status = await harness.finished(await harness.spawn("permission"));
+			expect(status).toMatchObject({ state: "completed", declinedPermissions: ["rm -rf build"] });
+			await harness.shutdown();
+		});
+	}
+
 	test("an unknown session is an error", async () => {
 		const harness = await load(pkg);
 		for (const action of ["_status", "_cancel"]) {
@@ -242,7 +265,23 @@ describe.each(SDK)("%s events()", (pkg) => {
 		expect(early[0]).toBe("session_created");
 		expect(early.at(-1)).toBe("turn_completed");
 		expect(await read()).toEqual(early);
+		expect(early).not.toContain("turn_failed");
 		await adapter.dispose();
+	});
+
+	test("ends when the session is cancelled at once", async () => {
+		const adapter = await ADAPTERS[pkg]();
+		const session = await adapter.start({ task: "answer" });
+		await adapter.cancel(session);
+		await Bun.sleep(30);
+		const types: string[] = [];
+		for await (const event of adapter.events(session)) types.push(event.type);
+		expect(types.at(-1)).toBe("session_cancelled");
+		expect((await adapter.status(session)).state).toBe("cancelled");
+		await adapter.start({ task: "answer" });
+		await adapter.dispose();
+		await Bun.sleep(30);
+		expect(adapter._logs.size).toBe(0);
 	});
 });
 
@@ -262,4 +301,50 @@ test("claude-code: an API error reported as a success is a failure", async () =>
 	await harness.shutdown();
 });
 
-test("opencode: cancel interrupts the agent", () => expect(interrupted).toBe(true));
+test("claude-code: text of a subagent is not a message of the session", async () => {
+	const adapter = await ADAPTERS["claude-code"]();
+	const session = await adapter.start({ task: "answer" });
+	const texts: string[] = [];
+	for await (const event of adapter.events(session)) if (event.type === "message") texts.push(event.text);
+	expect(texts).toEqual(["Looking", "The answer"]);
+});
+
+test("codex: the reported reason is kept when the CLI exits with an error", async () => {
+	const harness = await load("codex");
+	expect(await harness.finished(await harness.spawn("exit"))).toMatchObject({ state: "failed", error: "boom (Codex Exec exited with code 1)" });
+	await harness.shutdown();
+});
+
+test("muse-code: passes the model and an absolute workspace, and notices a task that did not run", async () => {
+	const adapter = await ADAPTERS["muse-code-harness"]();
+	const read = async (request: any) => {
+		const session = await adapter.start(request);
+		for await (const _ of adapter.events(session));
+		return adapter.status(session);
+	};
+	await read({ task: "answer", model: "muse-x", workspacePath: "." });
+	expect(muse).toEqual({ workspaceRoot: process.cwd(), modelId: "muse-x" });
+	expect(await read({ task: "not-run" })).toMatchObject({ state: "failed", error: "Muse Code ended without running the task" });
+});
+
+test("opencode: cancel interrupts the agent, and every host is closed", async () => {
+	const harness = await load("opencode-harness");
+	interrupted = false;
+	openHosts = 0;
+	const hanging = await harness.spawn("hang");
+	await Bun.sleep(30);
+	await harness.call("_cancel", { sessionId: hanging });
+	await Bun.sleep(30);
+	expect(interrupted).toBe(true);
+
+	const reading = await harness.spawn("slow-context");
+	await Bun.sleep(30);
+	await harness.call("_cancel", { sessionId: reading });
+	await Bun.sleep(100);
+	expect(await harness.finished(reading)).toMatchObject({ state: "cancelled" });
+
+	expect(await harness.finished(await harness.spawn("cut"))).toMatchObject({ state: "failed", error: "OpenCode stopped early: length", output: "The answer" });
+	await Bun.sleep(5);
+	expect(openHosts).toBe(0);
+	await harness.shutdown();
+});

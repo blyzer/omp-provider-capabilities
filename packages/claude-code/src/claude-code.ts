@@ -322,6 +322,8 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
     if (!current) throw new Error(`Session ${session.id} not found`);
     if (current.state === "completed" || current.state === "failed" || current.state === "cancelled") return;
 
+    this._abortControllers.get(current.id)?.abort();
+    this._abortControllers.delete(current.id);
     this._updateSessionState(current, "cancelled");
     session.state = "cancelled";
     this._emit(current, {
@@ -330,8 +332,6 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
       sessionId: current.id,
       reason: "Cancelled by user",
     });
-    this._abortControllers.get(current.id)?.abort();
-    this._abortControllers.delete(current.id);
   }
 
   /**

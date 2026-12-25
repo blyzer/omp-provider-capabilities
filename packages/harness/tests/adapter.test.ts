@@ -177,6 +177,125 @@ describe("AcpHarnessAdapter", () => {
 	});
 });
 
+describe("agent processes", () => {
+	const gone = async (pid: number, ms = 3000) => {
+		for (const end = Date.now() + ms; alive(pid) && Date.now() < end; ) await Bun.sleep(20);
+		return !alive(pid);
+	};
+	const child = (adapter: AcpHarnessAdapter) => [...(adapter as any)._children][0]?.child.pid as number;
+
+	test("dispose() waits until an agent that ignores a closed stdin has stopped", async () => {
+		const adapter = create();
+		const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
+		await adapter.dispose();
+		expect(alive(session.processId!)).toBe(false);
+	});
+
+	test("no agent outlives a host that exits without dispose()", async () => {
+		const code = `
+			import { AcpHarnessAdapter } from ${JSON.stringify(join(import.meta.dir, "../src"))};
+			const adapter = new AcpHarnessAdapter({ id: "m", name: "M", command: "node", args: [${JSON.stringify(AGENT)}], prefix: "m" });
+			const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
+			console.log(session.processId);
+			process.exit(0);`;
+		const host = Bun.spawnSync([process.execPath, "-e", code]);
+		const pid = Number(host.stdout.toString());
+		expect(pid).toBeGreaterThan(0);
+		expect(await gone(pid)).toBe(true);
+	});
+
+	test("dispose() stops an agent that is still starting", async () => {
+		const adapter = create();
+		const starting = adapter.start({ task: "hang", env: { MOCK_ACP_DELAY: "300", MOCK_ACP_STUBBORN: "1" } });
+		const failed = starting.catch((error: Error) => error);
+		await Bun.sleep(50);
+		const pid = child(adapter);
+		await adapter.dispose();
+		expect(String(await failed)).toContain("closed while the session was starting");
+		expect(alive(pid)).toBe(false);
+	});
+
+	test("cancel() also stops an agent behind a launcher script", async () => {
+		const adapter = create({}, "/bin/sh", ["-c", `node "${AGENT}"; exit 0`]);
+		const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
+		const group = session.processId!;
+		expect(alive(-group)).toBe(true);
+		await adapter.cancel(session);
+		expect(await gone(-group)).toBe(true);
+	});
+
+	test("two resumes of one session share a process", async () => {
+		const adapter = create();
+		const session = { id: "s", harnessId: "mock", remoteId: "remote-1", state: "completed", createdAt: "", updatedAt: "" } as HarnessSession;
+		const [a, b] = await Promise.all([adapter.resume(session), adapter.resume(session)]);
+		expect(a.processId).toBe(b.processId);
+		expect((adapter as any)._children.size).toBe(1);
+	});
+
+	test("a cancelled turn does not end the turn after a resume", async () => {
+		const adapter = create();
+		const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
+		await adapter.cancel(session);
+		const resumed = await adapter.resume(session);
+		await adapter.send(resumed, { content: "hang" });
+		await gone(session.processId!); // now the old turn learns why its process ended
+		await Bun.sleep(100);
+		expect(await adapter.status(resumed)).toMatchObject({ state: "running" });
+		expect(alive(resumed.processId!)).toBe(true);
+	});
+
+	test("keeps an answer written just before the agent exits", async () => {
+		const adapter = create();
+		const sessions = await Promise.all(Array.from({ length: 6 }, () => adapter.start({ task: "big-exit" })));
+		for (const session of sessions) {
+			await read(adapter, session);
+			const status = await adapter.status(session);
+			expect([status.state, status.output?.length]).toEqual(["completed", 300_000]);
+		}
+	});
+
+	test("a missing workspace is not blamed on the command", async () => {
+		await expect(create().start({ task: "x", workspacePath: "/no/such" })).rejects.toThrow("Workspace directory not found: /no/such");
+	});
+});
+
+test("a listener that throws does not change the result", async () => {
+	const adapter = create();
+	const warnings: Error[] = [];
+	const onWarning = (warning: Error) => void warnings.push(warning);
+	process.on("warning", onWarning);
+	adapter.on("event", () => {
+		throw new Error("listener bug");
+	});
+	const session = await adapter.start({ task: "hi" });
+	expect(types(await read(adapter, session)).at(-1)).toBe("turn_completed");
+	expect((await adapter.status(session)).state).toBe("completed");
+	await Bun.sleep(10);
+	process.off("warning", onWarning);
+	expect(warnings[0].message).toBe("listener bug");
+});
+
+test("drops events after the end of a turn, and clears the old error on the next", async () => {
+	const adapter = create();
+	const session = await adapter.start({ task: "cut" });
+	const before = await read(adapter, session);
+	adapter.emit("event", { type: "message", sessionId: session.id, timestamp: "", text: "stray", isFinal: true });
+	expect(await read(adapter, session)).toEqual(before);
+	await adapter.send(session, { content: "hi" });
+	await read(adapter, session);
+	expect((await adapter.status(session)).error).toBeUndefined();
+});
+
+test("selects a model through the older field, and refuses unknown agent requests", async () => {
+	const adapter = create();
+	const session = await adapter.start({ task: "hi", model: "vendor/large", env: { MOCK_ACP_MODELS: "1" } });
+	await read(adapter, session);
+	expect((await adapter.status(session)).output).toBe("hi (vendor/large)");
+	const other = await adapter.start({ task: "unknown-request" });
+	await read(adapter, other);
+	expect((await adapter.status(other)).output).toBe("error -32601");
+});
+
 function alive(pid: number): boolean {
 	try {
 		process.kill(pid, 0);

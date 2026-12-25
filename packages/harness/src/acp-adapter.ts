@@ -1,6 +1,7 @@
 /** The adapter behind every harness that is driven through an ACP command. */
 
 import { type ChildProcess, spawn } from "node:child_process";
+import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { HarnessAdapterBase } from "./adapter";
 import type { HarnessDriver } from "./driver";
@@ -45,6 +46,55 @@ interface Agent {
 	exited: Promise<string>;
 	stderr: string;
 	approvals: Map<string, ApprovalRequest>;
+	/** Set once the process is being stopped; resolves when it is gone. */
+	stopped?: Promise<void>;
+	/** It was asked to stop with SIGTERM. */
+	terminated?: boolean;
+}
+
+const WINDOWS = process.platform === "win32";
+
+/** The agent, or a process it started, is still running. */
+function isRunning({ child }: Agent): boolean {
+	if (child.pid === undefined) return false;
+	if (WINDOWS) return child.exitCode === null && child.signalCode === null;
+	try {
+		process.kill(-child.pid, 0);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/** Signal the agent and what it started: the command is often a launcher. */
+function signal({ child }: Agent, name: "SIGTERM" | "SIGKILL"): void {
+	if (child.pid === undefined) return;
+	try {
+		if (WINDOWS) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on("error", () => child.kill());
+		else process.kill(-child.pid, name);
+	} catch {
+		/* already gone */
+	}
+}
+
+async function waitUntilGone(agent: Agent, ms: number): Promise<boolean> {
+	for (const end = Date.now() + ms; isRunning(agent); ) {
+		if (Date.now() >= end) return false;
+		await new Promise((done) => setTimeout(done, 20));
+	}
+	return true;
+}
+
+/** Agents of every adapter, so that none outlives this process. */
+const running = new Set<Agent>();
+let watchingExit = false;
+function track(agent: Agent): void {
+	running.add(agent);
+	if (watchingExit) return;
+	watchingExit = true;
+	process.on("exit", () => {
+		for (const left of running) signal(left, left.terminated ? "SIGKILL" : "SIGTERM");
+	});
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -65,6 +115,13 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	private _sessions = new Map<string, HarnessSession>();
 	private _agents = new Map<string, Agent>();
 	private _declined = new Map<string, string[]>();
+	/** Every agent of this adapter, including those that are still starting. */
+	private _children = new Set<Agent>();
+	private _resuming = new Map<string, Promise<HarnessSession>>();
+	/** The turn in progress. cancel() and dispose() clear it. */
+	private _turns = new Map<string, symbol>();
+	/** Counts dispose() calls, so that a session which was still starting is not kept. */
+	private _disposals = 0;
 
 	constructor(config: AcpHarnessConfig, options: AcpHarnessOptions = {}) {
 		super();
@@ -115,6 +172,15 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	async resume(session: HarnessSession): Promise<HarnessSession> {
 		const existing = this._sessions.get(session.id);
 		if (existing && this._agents.has(session.id)) return existing;
+		let resuming = this._resuming.get(session.id);
+		if (!resuming) {
+			resuming = this._reopen(session).finally(() => this._resuming.delete(session.id));
+			this._resuming.set(session.id, resuming);
+		}
+		return resuming;
+	}
+
+	private async _reopen(session: HarnessSession): Promise<HarnessSession> {
 		const { remoteId } = session;
 		if (!remoteId) throw new Error(`Session ${session.id} has no remote ID`);
 
@@ -168,7 +234,6 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			session.state = "cancelled";
 			this._emit(id, { type: "session_cancelled" });
 		}
-		await this._agents.get(id)?.client.cancel().catch(() => {});
 		this._stop(id);
 	}
 
@@ -181,13 +246,17 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	}
 
 	async dispose(): Promise<void> {
-		for (const id of [...this._agents.keys()]) this._stop(id);
+		this._disposals++;
+		const stopped = [...this._children].map((agent) => this._kill(agent));
+		this._agents.clear();
+		this._turns.clear();
 		this._clearLogs();
 		this._sessions.clear();
 		this._sessionState.clear();
 		this._turnCounters.clear();
 		this._usageStore.clear();
 		this._declined.clear();
+		await Promise.all(stopped);
 	}
 
 	protected _forget(id: string): void {
@@ -205,10 +274,14 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		env: Record<string, string> | undefined,
 		open: (client: AcpClient) => Promise<{ sessionId: string }>,
 	): Promise<void> {
+		if (!statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`Workspace directory not found: ${cwd}`);
+		const disposals = this._disposals;
 		const child = spawn(this._config.command, this._config.args, {
 			cwd,
 			env: { ...process.env, ...env },
 			stdio: ["pipe", "pipe", "pipe"],
+			// Its own process group, so that signal() reaches everything it starts.
+			detached: !WINDOWS,
 		});
 		const client = new AcpClient({ readStream: child.stdout, writeStream: child.stdin, requestTimeout: 60_000 });
 		const agent: Agent = {
@@ -218,24 +291,38 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			approvals: new Map(),
 			exited: new Promise((done) => {
 				child.once("error", (error) => done(`could not run "${this._config.command}": ${error.message}`));
-				child.once("exit", (code, signal) => done(`${this._config.command} exited with ${signal ? `signal ${signal}` : `code ${code}`}`));
+				child.once("exit", (code, signal) => {
+					const reason = `${this._config.command} exited with ${signal ? `signal ${signal}` : `code ${code}`}`;
+					// Its last output can still be unread; "close" comes after it, unless another process holds the pipe.
+					const timer = setTimeout(() => done(reason), 500);
+					child.once("close", () => {
+						clearTimeout(timer);
+						done(reason);
+					});
+				});
 			}),
 		};
 		child.stderr.on("data", (chunk) => {
 			agent.stderr = (agent.stderr + String(chunk)).slice(-2000);
 		});
+		this._children.add(agent);
+		track(agent);
 		void agent.exited.then(() => {
-			void client.close();
 			if (this._agents.get(session.id) === agent) this._agents.delete(session.id);
+			void this._kill(agent);
 		});
 
 		try {
 			await client.initialize();
 			session.remoteId = (await open(client)).sessionId;
 		} catch (error) {
-			const reason = await this._explain(agent, error);
-			this._kill(agent);
-			throw new Error(reason);
+			const reason = disposals === this._disposals ? await this._explain(agent, error) : "";
+			void this._kill(agent);
+			throw new Error(reason || `The ${this.name} adapter was closed while the session was starting`);
+		}
+		if (disposals !== this._disposals) {
+			void this._kill(agent);
+			throw new Error(`The ${this.name} adapter was closed while the session was starting`);
 		}
 		session.processId = child.pid;
 		this._agents.set(session.id, agent);
@@ -247,6 +334,8 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 
 	private async _runTurn(id: string, agent: Agent, turnId: string, turnNumber: number, prompt: string): Promise<void> {
 		const { client } = agent;
+		const turn = Symbol(turnId);
+		this._turns.set(id, turn);
 		const startedAt = Date.now();
 		// The answer is the agent's last message: text before a tool call is commentary.
 		let answer = "";
@@ -311,8 +400,9 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			client.off("permission_requested", onPermission);
 			agent.approvals.clear();
 		}
-		// cancel() or dispose() has already ended the turn.
-		if (this._sessionState.get(id) !== "running") return;
+		// cancel() or dispose() has already ended the turn, and a new one may be running.
+		if (this._turns.get(id) !== turn) return;
+		this._turns.delete(id);
 
 		const total = this._usageStore.get(id);
 		const usage: HarnessUsage = { inputTokens: 0, outputTokens: 0, ...tokens, requests: 1, durationMs: Date.now() - startedAt };
@@ -362,20 +452,31 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	}
 
 	private _stop(id: string): void {
+		this._turns.delete(id);
 		const agent = this._agents.get(id);
 		if (!agent) return;
 		this._agents.delete(id);
-		this._kill(agent);
+		void this._kill(agent);
 	}
 
 	/** Closing stdin ends an ACP agent; the signals are for one that does not listen. */
-	private _kill(agent: Agent): void {
-		const { child } = agent;
-		void agent.client.close();
-		child.stdin?.end();
-		const running = () => child.pid !== undefined && child.exitCode === null && child.signalCode === null;
-		setTimeout(() => running() && child.kill("SIGTERM"), 500).unref();
-		setTimeout(() => running() && child.kill("SIGKILL"), 5000).unref();
+	private _kill(agent: Agent): Promise<void> {
+		agent.stopped ??= (async () => {
+			await agent.client.cancel().catch(() => {});
+			await agent.client.close().catch(() => {});
+			agent.child.stdin?.end();
+			if (!(await waitUntilGone(agent, 500))) {
+				agent.terminated = true;
+				signal(agent, "SIGTERM");
+				if (!(await waitUntilGone(agent, 2000))) {
+					signal(agent, "SIGKILL");
+					await waitUntilGone(agent, 500);
+				}
+			}
+			this._children.delete(agent);
+			running.delete(agent);
+		})();
+		return agent.stopped;
 	}
 
 	private _setState(id: string, state: HarnessSessionState): void {

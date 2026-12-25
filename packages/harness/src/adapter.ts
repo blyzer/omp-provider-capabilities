@@ -31,7 +31,13 @@ export abstract class HarnessAdapterBase extends EventEmitter {
 
 	override emit(name: string | symbol, ...args: any[]): boolean {
 		if (name === "event" && !this._record(args[0] as HarnessEvent)) return false;
-		return super.emit(name, ...args);
+		try {
+			return super.emit(name, ...args);
+		} catch (error) {
+			// A listener's own bug must not change how the agent's run ends.
+			process.emitWarning(error instanceof Error ? error : String(error));
+			return true;
+		}
 	}
 
 	/**
@@ -83,7 +89,7 @@ export abstract class HarnessAdapterBase extends EventEmitter {
 			log.done = false;
 			log.output = undefined;
 			log.error = undefined;
-		} else if (log.done) {
+		} else if (log.done && event.type !== "session_resumed") {
 			return false;
 		}
 

@@ -53,7 +53,7 @@ await adapter.dispose();
 | Structured events | ✅ |
 | Cancellation | ✅ |
 | Permission handling | ✅ |
-| Usage reporting | ✅ |
+| Usage reporting | ❌ |
 | Concurrent sessions | ✅ |
 | Persistent sessions | ❌ |
 | Session resumption | ❌ |

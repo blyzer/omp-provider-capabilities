@@ -179,6 +179,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       if (!sdk?.MuseClient) {
         throw new Error("@muse-code/sdk not installed. Run: npm install @muse-code/sdk");
       }
+      if (abortController.signal.aborted) return;
 
       this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
       const turnEvent: TurnStartedEvent = {
@@ -197,6 +198,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       });
 
       try {
+        if (abortController.signal.aborted) return;
         const museSession = await client.startSession({
           workspaceRoot: resolve(request.workspacePath || process.cwd()),
         });
@@ -300,18 +302,12 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           usage,
         };
         this.emit("event", turnDone);
-
-        await client.close();
-      } catch (error) {
+      } finally {
         try {
           await client.close();
         } catch {
           /* ignore */
         }
-        if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
-          return;
-        }
-        throw error;
       }
     } catch (error) {
       if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {

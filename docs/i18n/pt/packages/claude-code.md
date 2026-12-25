@@ -6,7 +6,7 @@ Permite ao OMPv1 controlar o Claude Code como agente de programação externo, a
 
 | Ferramenta | Para que serve |
 |---|---|
-| `claude_code_spawn` | Inicia uma sessão do Claude Code. Recebe `task` e, opcionalmente, `workspacePath` |
+| `claude_code_spawn` | Inicia uma sessão do Claude Code. Recebe `task` e, opcionalmente, `workspacePath` e `model` |
 | `claude_code_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `claude_code_cancel` | Cancela uma sessão em curso |
 
