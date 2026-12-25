@@ -31,14 +31,15 @@ export default function copilotExtension(pi: ExtensionAPI) {
     parameters: pi.zod.object({
       task: pi.zod.string().describe("The coding task or prompt"),
       workspacePath: pi.zod.string().optional().describe("Workspace directory"),
+      model: pi.zod.string().min(1).optional().describe("Model for this session, using Copilot's ids. Leave out to use Copilot's default"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
         return { content: [{ type: "text", text: "Copilot adapter not initialized." }], isError: true };
       }
-      const p = params as { task: string; workspacePath?: string };
+      const p = params as { task: string; workspacePath?: string; model?: string };
       try {
-        const session = await adapter.start({ task: p.task, workspacePath: p.workspacePath });
+        const session = await adapter.start({ task: p.task, workspacePath: p.workspacePath, model: p.model });
         return { content: [{ type: "text", text: `Copilot session started: ${session.id}` }], details: { sessionId: session.id } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);

@@ -241,7 +241,9 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       // Official MSP client: MuseClient.spawn → startSession → session.run
       const client = await sdk.MuseClient.spawn({
         args: ["serve"],
-        clientInfo: { name: "omp_muse_code_harness", version: "0.3.0" },
+        clientInfo: { name: "omp_muse_code_harness", version: "0.4.0" },
+        // Nobody can answer a question here, and Muse Code would wait for the answer.
+        capabilities: { userInputDialogs: false },
       });
 
       try {

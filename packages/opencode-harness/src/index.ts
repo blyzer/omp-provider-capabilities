@@ -18,7 +18,8 @@ export default function opencodeHarnessExtension(pi: ExtensionAPI) {
 
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("OpenCode harness extension loaded");
-    adapter = createOpenCodeAdapter();
+    // Nobody can answer a permission request here. What the agent may do is set in OpenCode.
+    adapter = createOpenCodeAdapter({ permissions: "decline" });
   });
 
   pi.registerTool({
@@ -48,7 +49,7 @@ export default function opencodeHarnessExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "opencode_status",
     label: "OpenCode Status",
-    description: "Get the status of a OpenCode session. Once it has ended, output holds the answer or error says what went wrong.",
+    description: "Get the status of a OpenCode session. Once it has ended, output holds the answer or error says what went wrong. declinedPermissions lists what the agent was not allowed to do.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "OpenCode adapter not initialized." }], isError: true };

@@ -18,7 +18,7 @@ O SDK é uma dependência peer opcional, mas sem ele nenhuma sessão roda.
 
 | Ferramenta | O que faz |
 |---|---|
-| `copilot_spawn` | Inicia uma sessão do Copilot. Recebe `task` e, opcionalmente, `workspacePath` |
+| `copilot_spawn` | Inicia uma sessão do Copilot. Recebe `task` e, opcionalmente, `workspacePath` e `model` |
 | `copilot_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `copilot_cancel` | Cancela uma sessão em execução |
 
@@ -46,7 +46,8 @@ Use `adapter.cancel(session)` para cancelar e `adapter.dispose()` para liberar o
 
 - **As ferramentas recusam os pedidos de permissão do Copilot**, porque ninguém pode respondê-los, e `copilot_status` os mostra em `declinedPermissions`. Para aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` e reinicie o OMP; faça isso apenas se for aceitável em todos os seus projetos. Os arquivos de um projeto e as variáveis de ambiente não podem mudar essa opção. Se os arquivos `.env` de um projeto definirem uma variável que decide onde ficam os arquivos do OMP, como `HOME` ou `XDG_DATA_HOME`, os pedidos são sempre recusados nesse projeto. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {copilot: {permissions: approve}}` em `~/.omp/agent/config.yml`.
 - No seu código, `createCopilotAdapter()` espera a sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
-- Aceita sessões simultâneas, mas não sessões persistentes nem retomada. A ferramenta `copilot_spawn` não permite escolher o modelo.
+- Aceita sessões simultâneas, mas não sessões persistentes nem retomada.
+- Informe o modelo em `model`, com os identificadores do Copilot. Sem ele, o Copilot usa o modelo padrão dele.
 - `copilot_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O adaptador não mede os tokens, que aparecem sempre como 0.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/copilot/)
