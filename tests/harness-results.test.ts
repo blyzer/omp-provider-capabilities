@@ -128,8 +128,11 @@ beforeAll(() => {
 							openHosts++;
 							return { id: "oc" };
 						},
-						prompt: async ({ text }: any) => void (task = text),
-						wait: () => (task === "hang" ? new Promise<void>((resolve) => (stop = resolve)) : Promise.resolve()),
+						prompt: async ({ text }: any) => {
+							task = text;
+							if (text === "slow-prompt") await Bun.sleep(60);
+						},
+						wait: () => (task === "hang" || task === "slow-prompt" ? new Promise<void>((resolve) => (stop = resolve)) : Promise.resolve()),
 						interrupt: async () => {
 							interrupted = true;
 							stop();
@@ -269,6 +272,20 @@ describe.each(SDK)("%s events()", (pkg) => {
 		await adapter.dispose();
 	});
 
+	test.each(["session_created", "turn_started", "message"])("a listener can cancel on %s", async (type) => {
+		const adapter = await ADAPTERS[pkg]();
+		adapter.on("event", (event: any) => {
+			if (event.type === type && (type !== "message" || event.isFinal)) void adapter.cancel({ id: event.sessionId });
+		});
+		const session = await adapter.start({ task: "answer" });
+		const types: string[] = [];
+		for await (const event of adapter.events(session)) types.push(event.type);
+		expect(types.at(-1)).toBe("session_cancelled");
+		await Bun.sleep(30);
+		expect((await adapter.status(session)).state).toBe("cancelled");
+		await adapter.dispose();
+	});
+
 	test("ends when the session is cancelled at once", async () => {
 		const adapter = await ADAPTERS[pkg]();
 		const session = await adapter.start({ task: "answer" });
@@ -336,6 +353,12 @@ test("opencode: cancel interrupts the agent, and every host is closed", async ()
 	await harness.call("_cancel", { sessionId: hanging });
 	await Bun.sleep(30);
 	expect(interrupted).toBe(true);
+
+	const prompting = await harness.spawn("slow-prompt");
+	await Bun.sleep(20);
+	await harness.call("_cancel", { sessionId: prompting });
+	await Bun.sleep(80);
+	expect(openHosts).toBe(0);
 
 	const reading = await harness.spawn("slow-context");
 	await Bun.sleep(30);

@@ -168,6 +168,7 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
     this._updateSessionState(session, "running");
     this._turnCounters.set(session.id, turnNumber);
     this._emit(session, { type: "session_created", ...base(), session });
+    if (signal.aborted) return; // cancelled by a listener
     this._emit(session, { type: "turn_started", ...base(), turnId, turnNumber });
 
     const toolNames = new Map<string, string>();
@@ -258,6 +259,7 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
       if (result.is_error) throw new Error(result.result || "Claude Code failed");
 
       this._emit(session, { type: "message", ...base(), turnId, text: result.result, isFinal: true });
+      if (signal.aborted) return;
       this._updateSessionState(session, "completed");
       this._emit(session, {
         type: "turn_completed",

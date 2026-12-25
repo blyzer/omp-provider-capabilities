@@ -211,8 +211,56 @@ describe("agent processes", () => {
 		await Bun.sleep(50);
 		const pid = child(adapter);
 		await adapter.dispose();
-		expect(String(await failed)).toContain("closed while the session was starting");
+		expect(String(await failed)).toContain("stopped while the session was starting");
 		expect(alive(pid)).toBe(false);
+	});
+
+	test.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)("a host killed by %s takes its agents along", async (name) => {
+		const code = `
+			import { AcpHarnessAdapter } from ${JSON.stringify(join(import.meta.dir, "../src"))};
+			const adapter = new AcpHarnessAdapter({ id: "m", name: "M", command: "node", args: [${JSON.stringify(AGENT)}], prefix: "m" });
+			const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "all" } });
+			console.log(session.processId);
+			setInterval(() => {}, 1000);`;
+		const host = Bun.spawn([process.execPath, "-e", code], { stdout: "pipe" });
+		const { value } = await host.stdout.getReader().read();
+		const pid = Number(new TextDecoder().decode(value));
+		host.kill(name);
+		await host.exited;
+		expect(host.signalCode).toBe(name);
+		expect(await gone(pid)).toBe(true);
+	});
+
+	test("signal handlers are removed with the last agent", async () => {
+		const before = process.listenerCount("SIGINT");
+		const adapter = create();
+		await adapter.start({ task: "hang" });
+		await adapter.dispose();
+		expect(process.listenerCount("SIGINT")).toBeLessThanOrEqual(before);
+	});
+
+	test("cancel() stops a resume that is still starting", async () => {
+		const adapter = create();
+		const session = await adapter.start({ task: "hang" });
+		await adapter.cancel(session);
+		process.env.MOCK_ACP_DELAY = "300";
+		const resuming = adapter.resume(session).catch((error: Error) => error);
+		delete process.env.MOCK_ACP_DELAY;
+		await Bun.sleep(50);
+		await adapter.cancel(session);
+		expect(String(await resuming)).toContain("stopped while the session was starting");
+		expect((await adapter.status(session)).state).toBe("cancelled");
+	});
+
+	test.each(["session_created", "turn_started", "message"])("a listener can cancel on %s", async (type) => {
+		const adapter = create();
+		adapter.on("event", (event) => {
+			if (event.type === type && (type !== "message" || event.isFinal)) void adapter.cancel({ id: event.sessionId } as HarnessSession);
+		});
+		const session = await adapter.start({ task: "hi" });
+		expect(types(await read(adapter, session)).at(-1)).toBe("session_cancelled");
+		await Bun.sleep(100);
+		expect((await adapter.status(session)).state).toBe("cancelled");
 	});
 
 	test("cancel() also stops an agent behind a launcher script", async () => {
@@ -267,12 +315,15 @@ test("a listener that throws does not change the result", async () => {
 	adapter.on("event", () => {
 		throw new Error("listener bug");
 	});
+	let heard = 0;
+	adapter.on("event", () => heard++);
 	const session = await adapter.start({ task: "hi" });
 	expect(types(await read(adapter, session)).at(-1)).toBe("turn_completed");
 	expect((await adapter.status(session)).state).toBe("completed");
 	await Bun.sleep(10);
 	process.off("warning", onWarning);
 	expect(warnings[0].message).toBe("listener bug");
+	expect(heard).toBe(5);
 });
 
 test("drops events after the end of a turn, and clears the old error on the next", async () => {

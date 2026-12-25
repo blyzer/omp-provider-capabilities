@@ -31,13 +31,17 @@ export abstract class HarnessAdapterBase extends EventEmitter {
 
 	override emit(name: string | symbol, ...args: any[]): boolean {
 		if (name === "event" && !this._record(args[0] as HarnessEvent)) return false;
-		try {
-			return super.emit(name, ...args);
-		} catch (error) {
-			// A listener's own bug must not change how the agent's run ends.
-			process.emitWarning(error instanceof Error ? error : String(error));
-			return true;
+		const listeners = this.rawListeners(name);
+		if (listeners.length === 0) return super.emit(name, ...args);
+		for (const listener of listeners) {
+			try {
+				listener.apply(this, args);
+			} catch (error) {
+				// A listener's own bug must not change how the run ends, or what the others see.
+				process.emitWarning(error instanceof Error ? error : String(error));
+			}
 		}
+		return true;
 	}
 
 	/**

@@ -12,6 +12,7 @@ const say = (text, messageId) =>
 
 const waiting = new Map();
 let nextId = 100;
+if (process.env.MOCK_ACP_STUBBORN === "all") process.on("SIGTERM", () => {});
 let cancelTurn = () => {};
 let model = "small";
 

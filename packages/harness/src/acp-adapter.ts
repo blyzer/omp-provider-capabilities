@@ -48,8 +48,8 @@ interface Agent {
 	approvals: Map<string, ApprovalRequest>;
 	/** Set once the process is being stopped; resolves when it is gone. */
 	stopped?: Promise<void>;
-	/** It was asked to stop with SIGTERM. */
-	terminated?: boolean;
+	/** cancel() or dispose() came while the session was still starting. */
+	abandoned?: boolean;
 }
 
 const WINDOWS = process.platform === "win32";
@@ -87,14 +87,41 @@ async function waitUntilGone(agent: Agent, ms: number): Promise<boolean> {
 
 /** Agents of every adapter, so that none outlives this process. */
 const running = new Set<Agent>();
-let watchingExit = false;
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+
+/** For a process that is about to end: nothing asynchronous runs any more. */
+function stopAll(): void {
+	for (const agent of running) signal(agent, "SIGTERM");
+	const pause = new Int32Array(new SharedArrayBuffer(4));
+	for (let i = 0; i < 25 && [...running].some(isRunning); i++) Atomics.wait(pause, 0, 0, 20);
+	for (const agent of running) signal(agent, "SIGKILL");
+	running.clear();
+}
+
+/** Agents have their own process group, so Ctrl-C in a terminal does not reach them. */
+function onSignal(name: NodeJS.Signals): void {
+	// Another listener means that the host decides whether to exit.
+	if (process.listenerCount(name) > 1) return;
+	stopAll();
+	unwatch();
+	process.kill(process.pid, name);
+}
+
+function unwatch(): void {
+	process.off("exit", stopAll);
+	for (const name of SIGNALS) process.off(name, onSignal);
+}
+
 function track(agent: Agent): void {
+	if (running.size === 0) {
+		process.on("exit", stopAll);
+		for (const name of SIGNALS) process.on(name, onSignal);
+	}
 	running.add(agent);
-	if (watchingExit) return;
-	watchingExit = true;
-	process.on("exit", () => {
-		for (const left of running) signal(left, left.terminated ? "SIGKILL" : "SIGTERM");
-	});
+}
+
+function untrack(agent: Agent): void {
+	if (running.delete(agent) && running.size === 0) unwatch();
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -117,11 +144,10 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	private _declined = new Map<string, string[]>();
 	/** Every agent of this adapter, including those that are still starting. */
 	private _children = new Set<Agent>();
+	private _starting = new Map<string, Agent>();
 	private _resuming = new Map<string, Promise<HarnessSession>>();
 	/** The turn in progress. cancel() and dispose() clear it. */
 	private _turns = new Map<string, symbol>();
-	/** Counts dispose() calls, so that a session which was still starting is not kept. */
-	private _disposals = 0;
 
 	constructor(config: AcpHarnessConfig, options: AcpHarnessOptions = {}) {
 		super();
@@ -164,7 +190,8 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		const cwd = resolve(request.workspacePath || process.cwd());
 		await this._connect(session, cwd, request.env, (client) => client.createSession({ cwd, model: request.model }));
 		this._emit(session.id, { type: "session_created", session });
-		if (request.task) await this.send(session, { content: request.task });
+		// A listener can have cancelled it already.
+		if (request.task && this._sessionState.get(session.id) === "created") await this.send(session, { content: request.task });
 		return session;
 	}
 
@@ -204,8 +231,11 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		this._declined.delete(id);
 		this._setState(id, "running");
 		const turnId = `turn_${turnNumber}`;
+		const turn = Symbol(turnId);
+		this._turns.set(id, turn);
 		this._emit(id, { type: "turn_started", turnId, turnNumber });
-		void this._runTurn(id, agent, turnId, turnNumber, input.content);
+		if (this._turns.get(id) !== turn) return; // cancelled by a listener
+		void this._runTurn(id, agent, turn, turnId, turnNumber, input.content);
 	}
 
 	async status(session: HarnessSession): Promise<HarnessStatus> {
@@ -228,8 +258,8 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	async cancel(session: HarnessSession): Promise<void> {
 		const { id } = session;
 		const state = this._sessionState.get(id);
-		if (!state) throw new Error(`Session ${id} not found`);
-		if (state !== "completed" && state !== "failed" && state !== "cancelled") {
+		if (!state && !this._starting.has(id)) throw new Error(`Session ${id} not found`);
+		if (state && state !== "completed" && state !== "failed" && state !== "cancelled") {
 			this._setState(id, "cancelled");
 			session.state = "cancelled";
 			this._emit(id, { type: "session_cancelled" });
@@ -246,7 +276,7 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	}
 
 	async dispose(): Promise<void> {
-		this._disposals++;
+		for (const agent of this._children) agent.abandoned = true;
 		const stopped = [...this._children].map((agent) => this._kill(agent));
 		this._agents.clear();
 		this._turns.clear();
@@ -275,7 +305,6 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		open: (client: AcpClient) => Promise<{ sessionId: string }>,
 	): Promise<void> {
 		if (!statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`Workspace directory not found: ${cwd}`);
-		const disposals = this._disposals;
 		const child = spawn(this._config.command, this._config.args, {
 			cwd,
 			env: { ...process.env, ...env },
@@ -306,6 +335,7 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			agent.stderr = (agent.stderr + String(chunk)).slice(-2000);
 		});
 		this._children.add(agent);
+		this._starting.set(session.id, agent);
 		track(agent);
 		void agent.exited.then(() => {
 			if (this._agents.get(session.id) === agent) this._agents.delete(session.id);
@@ -316,14 +346,13 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			await client.initialize();
 			session.remoteId = (await open(client)).sessionId;
 		} catch (error) {
-			const reason = disposals === this._disposals ? await this._explain(agent, error) : "";
+			const reason = agent.abandoned ? "" : await this._explain(agent, error);
 			void this._kill(agent);
-			throw new Error(reason || `The ${this.name} adapter was closed while the session was starting`);
+			throw new Error(reason || `${this.name} was stopped while the session was starting`);
+		} finally {
+			if (this._starting.get(session.id) === agent) this._starting.delete(session.id);
 		}
-		if (disposals !== this._disposals) {
-			void this._kill(agent);
-			throw new Error(`The ${this.name} adapter was closed while the session was starting`);
-		}
+		if (agent.abandoned) throw new Error(`${this.name} was stopped while the session was starting`);
 		session.processId = child.pid;
 		this._agents.set(session.id, agent);
 		this._sessions.set(session.id, session);
@@ -332,10 +361,8 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		this._usageStore.set(session.id, { inputTokens: 0, outputTokens: 0, requests: 0, durationMs: 0 });
 	}
 
-	private async _runTurn(id: string, agent: Agent, turnId: string, turnNumber: number, prompt: string): Promise<void> {
+	private async _runTurn(id: string, agent: Agent, turn: symbol, turnId: string, turnNumber: number, prompt: string): Promise<void> {
 		const { client } = agent;
-		const turn = Symbol(turnId);
-		this._turns.set(id, turn);
 		const startedAt = Date.now();
 		// The answer is the agent's last message: text before a tool call is commentary.
 		let answer = "";
@@ -402,7 +429,6 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 		}
 		// cancel() or dispose() has already ended the turn, and a new one may be running.
 		if (this._turns.get(id) !== turn) return;
-		this._turns.delete(id);
 
 		const total = this._usageStore.get(id);
 		const usage: HarnessUsage = { inputTokens: 0, outputTokens: 0, ...tokens, requests: 1, durationMs: Date.now() - startedAt };
@@ -414,6 +440,8 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			durationMs: usage.durationMs + (total?.durationMs ?? 0),
 		});
 		if (answer) this._emit(id, { type: "message", turnId, text: answer, isFinal: true });
+		if (this._turns.get(id) !== turn) return; // cancelled by a listener
+		this._turns.delete(id);
 		this._setState(id, cancelled ? "cancelled" : error ? "failed" : "completed");
 		if (cancelled) this._emit(id, { type: "session_cancelled" });
 		else if (error) this._emit(id, { type: "turn_failed", turnId, turnNumber, error });
@@ -453,6 +481,11 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 
 	private _stop(id: string): void {
 		this._turns.delete(id);
+		const starting = this._starting.get(id);
+		if (starting) {
+			starting.abandoned = true;
+			void this._kill(starting);
+		}
 		const agent = this._agents.get(id);
 		if (!agent) return;
 		this._agents.delete(id);
@@ -466,7 +499,6 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			await agent.client.close().catch(() => {});
 			agent.child.stdin?.end();
 			if (!(await waitUntilGone(agent, 500))) {
-				agent.terminated = true;
 				signal(agent, "SIGTERM");
 				if (!(await waitUntilGone(agent, 2000))) {
 					signal(agent, "SIGKILL");
@@ -474,7 +506,7 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 				}
 			}
 			this._children.delete(agent);
-			running.delete(agent);
+			untrack(agent);
 		})();
 		return agent.stopped;
 	}

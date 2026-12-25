@@ -164,6 +164,8 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     request: HarnessTaskRequest,
     abortController: AbortController,
   ): Promise<void> {
+    if (abortController.signal.aborted) return;
+
     const now = new Date().toISOString();
     this._sessionState.set(session.id, "running");
     session.state = "running";
@@ -214,6 +216,12 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           text: request.task,
         });
 
+        if (abortController.signal.aborted) {
+          // The first interrupt can have come before the turn had started.
+          await client.sessions.interrupt({ sessionID: ocSession.id });
+          return;
+        }
+
         if (typeof client.sessions.wait === "function") {
           await client.sessions.wait({ sessionID: ocSession.id });
         }
@@ -238,6 +246,8 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
             isFinal: true,
           } as MessageEvent);
         }
+
+        if (abortController.signal.aborted) return;
 
         if (last?.error) throw new Error(last.error.message);
         if (last?.finish === "length" || last?.finish === "content-filter" || last?.finish === "error") {

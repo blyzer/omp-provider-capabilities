@@ -165,6 +165,8 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 		request: HarnessTaskRequest,
 		abortController: AbortController,
 	): Promise<void> {
+		if (abortController.signal.aborted) return;
+
 		const now = new Date().toISOString();
 		this._sessionState.set(session.id, "running");
 		session.state = "running";
@@ -321,6 +323,8 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 					isFinal: true,
 				} as MessageEvent);
 			}
+
+			if (abortController.signal.aborted) return;
 
 			if (!completed) throw new Error(streamError || "Codex ended before the turn was complete");
 

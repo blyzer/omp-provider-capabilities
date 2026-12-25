@@ -146,6 +146,8 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 		request: HarnessTaskRequest,
 		abortController: AbortController,
 	): Promise<void> {
+		if (abortController.signal.aborted) return;
+
 		const now = new Date().toISOString();
 		this._sessionState.set(session.id, "running");
 		session.state = "running";
@@ -276,6 +278,8 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 					isFinal: true,
 				} as MessageEvent);
 			}
+
+			if (abortController.signal.aborted) return;
 
 			const usage: HarnessUsage = {
 				inputTokens: 0,
