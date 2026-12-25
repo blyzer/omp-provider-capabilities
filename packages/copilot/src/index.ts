@@ -43,7 +43,7 @@ export default function copilotExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "copilot_status",
     label: "GitHub Copilot Status",
-    description: "Get the status of a Copilot session.",
+    description: "Get the status of a Copilot session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "Copilot adapter not initialized." }], isError: true };

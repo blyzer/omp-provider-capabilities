@@ -43,7 +43,7 @@ export default function museCodeHarnessExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "muse_code_status",
     label: "Meta Muse Code Status",
-    description: "Get the status of a Muse Code session.",
+    description: "Get the status of a Muse Code session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "Muse Code adapter not initialized." }], isError: true };

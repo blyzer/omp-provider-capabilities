@@ -14,7 +14,8 @@ let adapter: DshAdapter | null = null;
 export default function dshExtension(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("DeepSeek Harness extension loaded");
-    adapter = createDshAdapter();
+    // These tools cannot answer a permission request or send a follow-up.
+    adapter = createDshAdapter({ unattended: true });
   });
 
   pi.registerTool({
@@ -43,7 +44,7 @@ export default function dshExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "dsh_status",
     label: "DeepSeek Harness Status",
-    description: "Get the status of a DSH session.",
+    description: "Get the status of a DSH session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "DSH adapter not initialized." }], isError: true };

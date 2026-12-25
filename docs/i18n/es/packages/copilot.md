@@ -7,7 +7,7 @@ Usa GitHub Copilot como agente de programación externo desde OMPv1, mediante el
 | Herramienta | Función |
 |---|---|
 | `copilot_spawn` | Inicia una sesión de GitHub Copilot con la tarea indicada en `task`; `workspacePath` es opcional |
-| `copilot_status` | Consulta el estado de la sesión |
+| `copilot_status` | Consulta el estado; cuando la sesión termina, incluye la respuesta o el error |
 | `copilot_cancel` | Cancela una sesión en curso |
 
 También puedes usarlo desde tu código:
@@ -48,7 +48,7 @@ El manifiesto declara el ajuste `copilot.enabled` (activado por defecto), pero l
 
 ## Limitaciones
 
-- `copilot_status` devuelve el estado y la duración de la sesión, no el texto de la respuesta. Para leer los mensajes desde tu código, usa `events()` del adaptador.
+- `copilot_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - El adaptador no mide los tokens: siempre aparecen como 0.
 - **El adaptador aprueba automáticamente todas las solicitudes de permiso de Copilot.** Úsalo solo en espacios de trabajo donde eso sea aceptable.
 - Admite varias sesiones a la vez, pero no sesiones persistentes, reanudación ni selección de modelo.

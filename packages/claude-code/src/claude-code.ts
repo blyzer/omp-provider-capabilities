@@ -12,28 +12,25 @@
  * @see https://github.com/anthropics/claude-agent-sdk-typescript
  */
 
-import { EventEmitter } from "node:events";
+import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
+import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
   HarnessSession,
   HarnessTaskRequest,
   HarnessInput,
-  HarnessEvent,
   HarnessStatus,
   HarnessUsage,
   ApprovalDecision,
-  ApprovalRequest,
   SessionCreatedEvent,
   TurnStartedEvent,
   MessageEvent,
   ToolRequestedEvent,
   ToolCompletedEvent,
-  PermissionRequestedEvent,
   TurnCompletedEvent,
   TurnFailedEvent,
   SessionCancelledEvent,
-  UsageEvent,
 } from "@omp-provider-capabilities/harness";
 
 /** Union of all specific event types */
@@ -43,11 +40,9 @@ type AnyHarnessEvent =
   | MessageEvent
   | ToolRequestedEvent
   | ToolCompletedEvent
-  | PermissionRequestedEvent
   | TurnCompletedEvent
   | TurnFailedEvent
-  | SessionCancelledEvent
-  | UsageEvent;
+  | SessionCancelledEvent;
 
 // ============================================================================
 // Claude Code Harness Adapter
@@ -64,7 +59,7 @@ type AnyHarnessEvent =
  * - Cost tracking
  * - Model selection
  */
-export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
+export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "claude-code";
   readonly name = "Claude Code";
 
@@ -148,8 +143,10 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
     const abortController = new AbortController();
     this._abortControllers.set(sessionId, abortController);
 
+    this._usageStore.set(sessionId, { inputTokens: 0, outputTokens: 0, requests: 0, durationMs: 0 });
+
     // Start the agent loop in the background
-    this._runAgentLoop(session, request, abortController.signal);
+    void this._runAgentLoop(session, request, abortController);
 
     return session;
   }
@@ -160,258 +157,132 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
   private async _runAgentLoop(
     session: HarnessSession,
     request: HarnessTaskRequest,
-    signal: AbortSignal,
+    abortController: AbortController,
   ): Promise<void> {
-    const sdk = await this._loadSDK();
-    if (!sdk) return;
-
-    const query = sdk.query;
-    if (!query) {
-      this._emit(session, {
-        type: "turn_failed",
-        timestamp: new Date().toISOString(),
-        sessionId: session.id,
-        turnId: "init",
-        turnNumber: 0,
-        error: "SDK query() function not found",
-      });
-      return;
-    }
-
-    // Update session state
-    this._updateSessionState(session, "running");
-    const turnNumber = (this._turnCounters.get(session.id) || 0) + 1;
-    this._turnCounters.set(session.id, turnNumber);
+    const { signal } = abortController;
+    const turnNumber = 1;
     const turnId = `turn-${turnNumber}`;
-
-    // Emit events
-    this._emit(session, {
-      type: "session_created",
-      timestamp: new Date().toISOString(),
-      sessionId: session.id,
-      session,
-    });
-
-    this._emit(session, {
-      type: "turn_started",
-      timestamp: new Date().toISOString(),
-      sessionId: session.id,
-      turnId,
-      turnNumber,
-    });
-
     const startTime = Date.now();
+    const base = () => ({ timestamp: new Date().toISOString(), sessionId: session.id });
 
-    // Build SDK options
-    const options: Record<string, unknown> = {
-      cwd: request.workspacePath || process.cwd(),
-      model: request.model,
-      maxTurns: 50,
-      permissionMode: "acceptEdits",
-    };
+    this._updateSessionState(session, "running");
+    this._turnCounters.set(session.id, turnNumber);
+    this._emit(session, { type: "session_created", ...base(), session });
+    this._emit(session, { type: "turn_started", ...base(), turnId, turnNumber });
 
-    // Note: HarnessTaskRequest doesn't have instruction field.
-    // System prompts would need to be part of the task itself.
-
+    const toolNames = new Map<string, string>();
     try {
-      // Start the query stream
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment
-      const stream = (query as Function)({ prompt: request.task, options });
+      const sdk = await this._loadSDK();
+      if (!sdk?.query) {
+        throw new Error(
+          "@anthropic-ai/claude-agent-sdk could not be loaded. Run: npm install @anthropic-ai/claude-agent-sdk",
+        );
+      }
+      if (signal.aborted) return;
 
-      let toolCallCount = 0;
-      let inputTokens = 0;
-      let outputTokens = 0;
-      let costUsd = 0;
+      const stream = sdk.query({
+        prompt: request.task,
+        options: {
+          cwd: request.workspacePath || process.cwd(),
+          ...(request.model ? { model: request.model } : {}),
+          maxTurns: 50,
+          permissionMode: "acceptEdits",
+          abortController,
+        },
+      });
 
-      // Consume the stream
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      for await (const message of stream) {
-        if (signal.aborted) break;
+      let result: SDKResultMessage | undefined;
+      try {
+        for await (const message of stream) {
+          if (signal.aborted) return;
 
-        const typed = message as Record<string, unknown>;
-        const msgType = typed.type as string;
-
-        switch (msgType) {
-          case "assistant": {
-            const content = (typed.message as { content?: string })?.content || "";
-            this._emit(session, {
-              type: "message",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              turnId,
-              text: content,
-              isFinal: false,
-            });
-            break;
-          }
-
-          case "text": {
-            this._emit(session, {
-              type: "message",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              turnId,
-              text: typed.text as string,
-              isFinal: false,
-            });
-            break;
-          }
-
-          case "tool_use": {
-            toolCallCount++;
-            this._emit(session, {
-              type: "tool_requested",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              toolExecutionId: typed.tool_use_id as string,
-              turnId,
-              toolName: typed.tool as string,
-              parameters: typed.input as Record<string, unknown>,
-            });
-            break;
-          }
-
-          case "tool_result": {
-            this._emit(session, {
-              type: "tool_completed",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              toolExecutionId: typed.tool_use_id as string,
-              turnId,
-              toolName: "unknown",
-              success: !(typed.is_error as boolean),
-              durationMs: 0,
-            });
-            break;
-          }
-
-          case "permission": {
-            const approval: ApprovalRequest = {
-              id: typed.permission_id as string,
-              type: "custom",
-              description: typed.description as string,
-              name: typed.type as string,
-            };
-            this._emit(session, {
-              type: "permission_requested",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              approval,
-            });
-            break;
-          }
-
-          case "result": {
-            const subtype = typed.subtype as string;
-            if (subtype === "success") {
-              this._updateSessionState(session, "completed");
-              const usage: HarnessUsage = {
-                inputTokens,
-                outputTokens,
-                cacheReadTokens: 0,
-                cacheWriteTokens: 0,
-                costUsd,
-                requests: toolCallCount,
-                durationMs: Date.now() - startTime,
-              };
-              this._usageStore.set(session.id, usage);
+          if (message.type === "assistant") {
+            // A message with a parent was written by a subagent.
+            if (message.parent_tool_use_id) continue;
+            for (const block of message.message.content) {
+              if (block.type === "text" && block.text) {
+                this._emit(session, { type: "message", ...base(), turnId, text: block.text, isFinal: false });
+              } else if (block.type === "tool_use") {
+                toolNames.set(block.id, block.name);
+                this._emit(session, {
+                  type: "tool_requested",
+                  ...base(),
+                  turnId,
+                  toolExecutionId: block.id,
+                  toolName: block.name,
+                  parameters: (block.input ?? {}) as Record<string, unknown>,
+                });
+              }
+            }
+          } else if (message.type === "user") {
+            const content = message.message.content;
+            if (message.parent_tool_use_id || typeof content === "string") continue;
+            for (const block of content) {
+              if (block.type !== "tool_result") continue;
               this._emit(session, {
-                type: "turn_completed",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
+                type: "tool_completed",
+                ...base(),
                 turnId,
-                turnNumber,
-                durationMs: usage.durationMs,
-                usage,
-              });
-            } else {
-              this._updateSessionState(session, "failed");
-              this._emit(session, {
-                type: "turn_failed",
-                timestamp: new Date().toISOString(),
-                sessionId: session.id,
-                turnId,
-                turnNumber,
-                error: (typed.result as string) || "Agent failed",
+                toolExecutionId: block.tool_use_id,
+                toolName: toolNames.get(block.tool_use_id) ?? "unknown",
+                success: !block.is_error,
+                durationMs: 0,
               });
             }
-            if (typed.total_cost_usd !== undefined) {
-              costUsd = typed.total_cost_usd as number;
-            }
-            break;
-          }
-
-          case "usage": {
-            inputTokens += (typed.input_tokens as number) || 0;
-            outputTokens += (typed.output_tokens as number) || 0;
-            const usage: HarnessUsage = {
-              inputTokens,
-              outputTokens,
-              cacheReadTokens: 0,
-              cacheWriteTokens: 0,
-              costUsd,
-              requests: toolCallCount,
-              durationMs: Date.now() - startTime,
-            };
-            this._usageStore.set(session.id, usage);
-            this._emit(session, {
-              type: "usage",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              usage,
-            });
-            break;
-          }
-
-          case "error": {
-            this._updateSessionState(session, "failed");
-            this._emit(session, {
-              type: "turn_failed",
-              timestamp: new Date().toISOString(),
-              sessionId: session.id,
-              turnId,
-              turnNumber,
-              error: typed.error as string,
-            });
-            break;
+          } else if (message.type === "result") {
+            result = message;
           }
         }
+      } catch (error) {
+        // The SDK can throw after a failed result; the result says more.
+        if (!result) throw error;
       }
+      if (signal.aborted) return;
+      if (!result) throw new Error("Claude Code ended without a result");
 
-      // If we exited the loop without a result event (e.g., cancelled)
-      if (signal.aborted && session.state === "running") {
-        this._updateSessionState(session, "cancelled");
-        this._emit(session, {
-          type: "session_cancelled",
-          timestamp: new Date().toISOString(),
-          sessionId: session.id,
-          reason: "Cancelled by user",
-        });
+      const usage: HarnessUsage = {
+        inputTokens: result.usage.input_tokens,
+        outputTokens: result.usage.output_tokens,
+        cacheReadTokens: result.usage.cache_read_input_tokens,
+        cacheWriteTokens: result.usage.cache_creation_input_tokens,
+        costUsd: result.total_cost_usd,
+        requests: result.num_turns,
+        durationMs: Date.now() - startTime,
+      };
+      this._usageStore.set(session.id, usage);
+
+      if (result.subtype !== "success") {
+        throw new Error(result.errors.join("\n") || `Claude Code stopped: ${result.subtype}`);
       }
+      // An API error also ends as "success", with the error in place of the answer.
+      if (result.is_error) throw new Error(result.result || "Claude Code failed");
+
+      this._emit(session, { type: "message", ...base(), turnId, text: result.result, isFinal: true });
+      this._updateSessionState(session, "completed");
+      this._emit(session, {
+        type: "turn_completed",
+        ...base(),
+        turnId,
+        turnNumber,
+        durationMs: usage.durationMs,
+        usage,
+      });
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
+      if (signal.aborted) return; // cancel() has already ended the session
       this._updateSessionState(session, "failed");
       this._emit(session, {
         type: "turn_failed",
-        timestamp: new Date().toISOString(),
-        sessionId: session.id,
+        ...base(),
         turnId,
         turnNumber,
-        error: msg,
+        error: error instanceof Error ? error.message : String(error),
       });
     }
   }
 
-  /**
-   * Load the Claude Agent SDK dynamically.
-   */
-  private async _loadSDK(): Promise<Record<string, unknown> | null> {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-      return (await import("@anthropic-ai/claude-agent-sdk")) as Record<string, unknown>;
-    } catch {
-      return null;
-    }
+  /** Load the Claude Agent SDK, an optional peer dependency. */
+  private async _loadSDK(): Promise<typeof import("@anthropic-ai/claude-agent-sdk") | null> {
+    return import("@anthropic-ai/claude-agent-sdk").catch(() => null);
   }
 
   /**
@@ -426,52 +297,6 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
   }
 
   /**
-   * Stream events from a session.
-   */
-  async *events(session: HarnessSession): AsyncIterable<HarnessEvent> {
-    const eventQueue: HarnessEvent[] = [];
-    let resolvePromise: (() => void) | null = null;
-    let done = false;
-
-    const handler = (event: HarnessEvent) => {
-      if (done) return;
-      eventQueue.push(event);
-      if (resolvePromise) {
-        resolvePromise();
-        resolvePromise = null;
-      }
-    };
-
-    this.on(`session:${session.id}`, handler);
-
-    try {
-      while (!done) {
-        if (eventQueue.length > 0) {
-          const event = eventQueue.shift();
-          if (event) {
-            if (
-              event.type === "turn_completed" ||
-              event.type === "turn_failed" ||
-              event.type === "session_cancelled" ||
-              event.type === "session_terminated"
-            ) {
-              done = true;
-            }
-            yield event;
-          }
-        } else {
-          await new Promise<void>((resolve) => {
-            resolvePromise = resolve;
-            setTimeout(resolve, 5 * 60 * 1000);
-          });
-        }
-      }
-    } finally {
-      this.off(`session:${session.id}`, handler);
-    }
-  }
-
-  /**
    * Get the current status of a session.
    */
   async status(session: HarnessSession): Promise<HarnessStatus> {
@@ -482,21 +307,31 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
 
     return {
       state: current.state,
+      turnNumber: this._turnCounters.get(session.id) ?? 0,
       turnActive: current.state === "running",
       usage: this._usageStore.get(session.id),
+      ...this._result(session.id),
     };
   }
 
   /**
-   * Cancel a running session.
+   * Cancel a session. One that has already finished keeps its state and answer.
    */
   async cancel(session: HarnessSession): Promise<void> {
-    const abortController = this._abortControllers.get(session.id);
-    if (abortController) {
-      abortController.abort();
-      this._abortControllers.delete(session.id);
-    }
-    this._updateSessionState(session, "cancelled");
+    const current = this._sessions.get(session.id);
+    if (!current) throw new Error(`Session ${session.id} not found`);
+    if (current.state === "completed" || current.state === "failed" || current.state === "cancelled") return;
+
+    this._updateSessionState(current, "cancelled");
+    session.state = "cancelled";
+    this._emit(current, {
+      type: "session_cancelled",
+      timestamp: new Date().toISOString(),
+      sessionId: current.id,
+      reason: "Cancelled by user",
+    });
+    this._abortControllers.get(current.id)?.abort();
+    this._abortControllers.delete(current.id);
   }
 
   /**
@@ -517,6 +352,7 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
         await this.cancel(session);
       }
     }
+    this._clearLogs();
     this._sessions.clear();
     this._abortControllers.clear();
     this._turnCounters.clear();
@@ -526,6 +362,13 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
   // ============================================================================
   // Internal Helpers
   // ============================================================================
+
+  protected _forget(sessionId: string): void {
+    this._sessions.delete(sessionId);
+    this._abortControllers.delete(sessionId);
+    this._turnCounters.delete(sessionId);
+    this._usageStore.delete(sessionId);
+  }
 
   private _updateSessionState(
     session: HarnessSession,
@@ -537,7 +380,8 @@ export class ClaudeCodeAdapter extends EventEmitter implements HarnessDriver {
   }
 
   private _emit(session: HarnessSession, event: AnyHarnessEvent): void {
-    this.emit(`session:${session.id}`, event as HarnessEvent);
+    this.emit("event", event);
+    this.emit(`session:${session.id}`, event);
   }
 }
 

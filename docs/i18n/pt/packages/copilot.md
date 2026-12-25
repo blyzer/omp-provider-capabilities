@@ -7,7 +7,7 @@ Permite ao OMPv1 controlar o GitHub Copilot como agente externo, através do `@m
 | Ferramenta | Para que serve |
 |---|---|
 | `copilot_spawn` | Inicia uma sessão do Copilot. Recebe `task` e, opcionalmente, `workspacePath` |
-| `copilot_status` | Consulta o estado de uma sessão, a partir do `sessionId` |
+| `copilot_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `copilot_cancel` | Cancela uma sessão em curso |
 
 ## Instalação
@@ -51,7 +51,7 @@ O pacote declara esta definição, mas o seu código não a consulta: alterá-la
 ## A ter em conta
 
 - O adaptador **aprova automaticamente todos os pedidos de permissão** do Copilot. Use-o apenas em diretórios onde isso seja aceitável.
-- `copilot_status` devolve o estado e a duração da sessão, não o texto da resposta. Para ler as mensagens no seu código, use `events()` do adaptador.
+- `copilot_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.
 - As sessões não são persistentes nem podem ser retomadas. As ferramentas OMP não permitem escolher o modelo.
 

@@ -7,7 +7,7 @@ Permite ao OMPv1 controlar o Claude Code como agente de programação externo, a
 | Ferramenta | Para que serve |
 |---|---|
 | `claude_code_spawn` | Inicia uma sessão do Claude Code. Recebe `task` e, opcionalmente, `workspacePath` |
-| `claude_code_status` | Consulta o estado de uma sessão, a partir do `sessionId` |
+| `claude_code_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `claude_code_cancel` | Cancela uma sessão em curso |
 
 ## Requisitos
@@ -40,9 +40,7 @@ O pacote declara estas definições, mas o seu código não as consulta: alterá
 - As sessões usam o modo de permissões `acceptEdits`: **o Claude Code edita ficheiros sem pedir confirmação**. Indique em `workspacePath` um diretório onde isso seja aceitável.
 - As ferramentas OMP não respondem aos outros pedidos de permissão do Claude Code. Configure as permissões no próprio Claude Code.
 - Cada sessão tem, no máximo, 50 interações.
-- `claude_code_status` devolve o estado e a duração da sessão, não o texto da resposta. Para ler as mensagens no seu código, use `events()` do adaptador.
-- Os tokens e o custo aparecem sempre como 0.
-- `claude_code_spawn` aceita um parâmetro `model`, mas não o transmite ao Claude Code.
+- `claude_code_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Não é possível enviar mais instruções a uma sessão em curso nem retomá-la. Para continuar o trabalho, inicie outra sessão.
 
 [README do pacote (em inglês)](../../../../packages/claude-code/README.md) · [Índice](../INDEX.md)

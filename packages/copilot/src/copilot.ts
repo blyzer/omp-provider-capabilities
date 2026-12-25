@@ -7,7 +7,7 @@
  * @see https://www.npmjs.com/package/@microsoft/copilot-sdk
  */
 
-import { EventEmitter } from "node:events";
+import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
 import type {
 	HarnessDriver,
 	HarnessCapabilities,
@@ -29,7 +29,7 @@ import type {
 	SessionCancelledEvent,
 } from "@omp-provider-capabilities/harness";
 
-export class CopilotAdapter extends EventEmitter implements HarnessDriver {
+export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver {
 	readonly id = "copilot";
 	readonly name = "GitHub Copilot";
 
@@ -97,43 +97,9 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 
 	async send(_session: HarnessSession, _input: HarnessInput): Promise<void> {}
 
-	async *events(session: HarnessSession): AsyncIterable<HarnessEvent> {
-		const ended = new Promise<void>((resolve) => {
-			const check = (e: HarnessEvent) => {
-				if (e.sessionId === session.id) {
-					if (e.type === "turn_completed" || e.type === "turn_failed" || e.type === "session_cancelled") {
-						this.off("event", check);
-						resolve();
-					}
-				}
-			};
-			this.on("event", check);
-		});
-
-		const queue: HarnessEvent[] = [];
-		const drain = (e: HarnessEvent) => {
-			if (e.sessionId === session.id) queue.push(e);
-		};
-		this.on("event", drain);
-
-		try {
-			while (true) {
-				if (queue.length > 0) {
-					yield queue.shift()!;
-					continue;
-				}
-				await Promise.race([
-					ended,
-					new Promise((resolve) => setTimeout(resolve, 100)),
-				]);
-			}
-		} finally {
-			this.off("event", drain);
-		}
-	}
-
 	async status(session: HarnessSession): Promise<HarnessStatus> {
-		const state = this._sessionState.get(session.id) || "created";
+		const state = this._sessionState.get(session.id);
+		if (!state) throw new Error(`Session ${session.id} not found`);
 		const usage = this._usageStore.get(session.id);
 
 		return {
@@ -141,10 +107,16 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 			turnNumber: this._turnCounters.get(session.id) || 0,
 			turnActive: state === "running",
 			usage,
+			...this._result(session.id),
 		};
 	}
 
+	/** Stop a session. One that has already finished keeps its state and answer. */
 	async cancel(session: HarnessSession): Promise<void> {
+		const state = this._sessionState.get(session.id);
+		if (!state) throw new Error(`Session ${session.id} not found`);
+		if (state === "completed" || state === "failed" || state === "cancelled") return;
+
 		const abortController = this._abortControllers.get(session.id);
 		if (abortController) {
 			abortController.abort();
@@ -153,8 +125,11 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 
 		const now = new Date().toISOString();
 		this._sessionState.set(session.id, "cancelled");
-		session.state = "cancelled";
-		session.updatedAt = now;
+		for (const target of [session, this._sessions.get(session.id)]) {
+			if (!target) continue;
+			target.state = "cancelled";
+			target.updatedAt = now;
+		}
 
 		const cancelledEvent: SessionCancelledEvent = {
 			type: "session_cancelled",
@@ -222,10 +197,16 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 				}
 				abortController.signal.addEventListener("abort", onAbort, { once: true });
 
+				copilotSession!.on("session.error", (event) => {
+					abortController.signal.removeEventListener("abort", onAbort);
+					reject(new Error(event.data.message || "Copilot session failed"));
+				});
+
 				copilotSession!.on("assistant.message", (event) => {
+					if (event.agentId) return; // written by a sub-agent
 					const text = (event as { data?: { content?: string } })?.data?.content || "";
 					if (text) {
-						output += text;
+						output = text; // the answer is the last message
 						this.emit("event", {
 							type: "message",
 							timestamp: new Date().toISOString(),
@@ -269,14 +250,15 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 					} as ToolCompletedEvent);
 				});
 
-				copilotSession!.on("session.idle", () => {
+				copilotSession!.on("session.idle", (event) => {
+					if (event.agentId) return;
 					abortController.signal.removeEventListener("abort", onAbort);
 					resolve();
 				});
 			});
 
-			await copilotSession.send({ prompt: request.task });
-			await done;
+			// Both at once: an error can arrive before send() has finished.
+			await Promise.all([copilotSession.send({ prompt: request.task }), done]);
 
 			if (output) {
 				this.emit("event", {
@@ -348,12 +330,22 @@ export class CopilotAdapter extends EventEmitter implements HarnessDriver {
 		this.emit("event", failedEvent);
 	}
 
+	protected _forget(sessionId: string): void {
+		this._sessions.delete(sessionId);
+		this._abortControllers.delete(sessionId);
+		this._turnCounters.delete(sessionId);
+		this._usageStore.delete(sessionId);
+		this._sessionState.delete(sessionId);
+		this._startTime.delete(sessionId);
+	}
+
 	async dispose(): Promise<void> {
 		for (const [, session] of this._sessions) {
 			if (session.state === "running") {
 				this.cancel(session).catch(() => {});
 			}
 		}
+		this._clearLogs();
 		this._sessions.clear();
 		this._abortControllers.clear();
 		this._turnCounters.clear();

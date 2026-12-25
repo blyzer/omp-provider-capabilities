@@ -30,7 +30,7 @@ npm install @omp-provider-capabilities/harness
 
 ## Limites do ACP
 
-As ferramentas OMP não respondem aos pedidos de permissão dos agentes ACP: configure as permissões em cada CLI.
+As ferramentas OMP recusam automaticamente os pedidos de permissão dos agentes ACP: conceda antes as permissões em cada CLI.
 
 Um agente ACP é um processo filho do OMP e depende de uma ligação stdio aberta: se o OMP terminar, o agente termina também. O ACP adequa-se a sessões interativas e à integração com IDE, mas não a tarefas que devam continuar sozinhas. Para CI ou execução em segundo plano, use os modos próprios de cada CLI:
 

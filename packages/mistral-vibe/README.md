@@ -24,7 +24,7 @@ Override binary: `MISTRAL_VIBE_ACP_PATH` or `VIBE_ACP_PATH`.
 | Tool | Purpose |
 |---|---|
 | `mistral_vibe_spawn` | Start a Vibe ACP session |
-| `mistral_vibe_status` | Session status |
+| `mistral_vibe_status` | Check a session; once it has ended, get the agent's answer or error |
 | `mistral_vibe_cancel` | Cancel a running session |
 
 ## Installation
@@ -32,6 +32,14 @@ Override binary: `MISTRAL_VIBE_ACP_PATH` or `VIBE_ACP_PATH`.
 ```sh
 omp plugin install @omp-provider-capabilities/mistral-vibe
 ```
+
+## Results
+
+`mistral_vibe_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+The tools decline the agent's permission requests, because nobody can answer them, and `mistral_vibe_status` lists them in `declinedPermissions`. Grant what the agent needs in its own CLI first. From code, answer them with `approve()`.
+
+Token counts are 0 when the agent does not report them.
 
 ## License
 

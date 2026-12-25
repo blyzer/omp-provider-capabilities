@@ -9,7 +9,7 @@ This package controls Kilo Code as a coding agent via `kilo acp` — creating se
 - **HarnessDriver Implementation**: Full session lifecycle via shared ACP client
 - **Event Normalization**: All events normalized to `HarnessEvent` types
 - **Cancellation**: Signal-based cancellation
-- **Session Resumption**: Resume via `--session-id`
+- **Session Resumption**: From code, with the adapter's `resume()`
 
 ## Installation
 
@@ -26,7 +26,7 @@ This package registers 3 OMP tools automatically:
 | Tool | Description |
 |---|---|
 | `kilo_code_spawn` | Start a new Kilo Code session |
-| `kilo_code_status` | Check session status |
+| `kilo_code_status` | Check a session; once it has ended, get the agent's answer or error |
 | `kilo_code_cancel` | Cancel a running session |
 
 ## Prerequisites
@@ -37,6 +37,14 @@ This package registers 3 OMP tools automatically:
 ## Additional Modes
 
 Kilo Code also supports server mode (`kilo serve`), attach mode (`kilo attach`), and remote relay (`kilo remote`). See the [harness README](../harness/README.md) for details.
+
+## Results
+
+`kilo_code_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+The tools decline the agent's permission requests, because nobody can answer them, and `kilo_code_status` lists them in `declinedPermissions`. Grant what the agent needs in its own CLI first. From code, answer them with `approve()`.
+
+Token counts are 0 when the agent does not report them.
 
 ## License
 

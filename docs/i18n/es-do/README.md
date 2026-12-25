@@ -34,7 +34,7 @@ Cada adaptador se instala por separado y registra sus herramientas de OMP autom�
 
 Todos los harnesses promocionados registran tres herramientas de OMP:
 - **`*_spawn`** — Inicia una sesión nueva
-- **`*_status`** — Consulta el estado de la sesión
+- **`*_status`** — Consulta el estado de la sesión y devuelve la respuesta del agente cuando termina
 - **`*_cancel`** — Cancela una sesión en curso
 
 | Paquete | SDK/Protocolo | Herramientas de OMP |

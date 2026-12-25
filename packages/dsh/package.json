@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/dsh",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "DeepSeek Harness (DSH) adapter using shared ACP protocol client.",
   "type": "module",
   "main": "src/index.ts",
@@ -33,7 +33,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.3.2"
+    "@omp-provider-capabilities/harness": "^0.4.0"
   },
   "omp": {
     "extensions": [

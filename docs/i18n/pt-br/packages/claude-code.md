@@ -17,7 +17,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 | Ferramenta | O que faz |
 |---|---|
 | `claude_code_spawn` | Inicia uma sessão do Claude Code. Recebe `task` e, opcionalmente, `workspacePath` e `model` |
-| `claude_code_status` | Informa o estado da sessão, se há um turno ativo e a duração (os tokens e o custo aparecem sempre como 0) |
+| `claude_code_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `claude_code_cancel` | Cancela uma sessão em execução |
 
 ## Pré-requisitos
@@ -32,8 +32,7 @@ As opções `claudeCode.enabled` e `claudeCode.model` aparecem nas configuraçõ
 - As sessões usam o modo de permissão `acceptEdits`: **edições de arquivos são aceitas sem perguntar**. Indique em `workspacePath` um diretório em que isso seja aceitável.
 - As ferramentas OMP não respondem aos outros pedidos de permissão do Claude Code. Configure as permissões no próprio Claude Code.
 - Cada sessão tem no máximo 50 turnos.
-- Por enquanto, `claude_code_spawn` aceita `model`, mas não o repassa ao SDK.
-- `claude_code_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- `claude_code_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto.
 
 Para batch e ferramentas de servidor da Anthropic, veja [anthropic](anthropic.md).
 

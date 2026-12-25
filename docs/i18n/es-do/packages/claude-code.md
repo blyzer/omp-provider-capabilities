@@ -17,7 +17,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | Herramienta | Qué hace |
 |---|---|
 | `claude_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `claude_code_status` | Devuelve el estado y la duración de la sesión |
+| `claude_code_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `claude_code_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -40,9 +40,7 @@ El paquete declara estos ajustes y OMPv1 los muestra en su interfaz, pero el có
 - Las sesiones corren en modo `acceptEdits`: **Claude edita archivos sin pedirte permiso**. Úsalo en un repositorio con los cambios guardados.
 - Ninguna herramienta de OMP responde las demás solicitudes de permiso. Configura los permisos en Claude Code.
 - Cada sesión llega hasta 50 turnos.
-- `claude_code_spawn` acepta un parámetro `model`, pero por ahora no lo aplica: se usa el modelo por defecto del SDK.
-- `claude_code_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
-- El adaptador no cuenta los tokens ni el costo: en `claude_code_status` siempre salen en 0.
+- `claude_code_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 
 [Índice](../INDEX.md) · [Guía de instalación](../INSTALLATION.md) · [Código del paquete](../../../../packages/claude-code/)

@@ -9,7 +9,7 @@ This package controls Kimi Code as a coding agent via `kimi acp` — creating se
 - **HarnessDriver Implementation**: Full session lifecycle via shared ACP client
 - **Event Normalization**: All events normalized to `HarnessEvent` types
 - **Cancellation**: Signal-based cancellation
-- **Session Resumption**: Resume via `--session-id`
+- **Session Resumption**: From code, with the adapter's `resume()`
 
 ## Installation
 
@@ -26,7 +26,7 @@ This package registers 3 OMP tools automatically:
 | Tool | Description |
 |---|---|
 | `kimi_code_spawn` | Start a new Kimi Code session |
-| `kimi_code_status` | Check session status |
+| `kimi_code_status` | Check a session; once it has ended, get the agent's answer or error |
 | `kimi_code_cancel` | Cancel a running session |
 
 ## Prerequisites
@@ -37,6 +37,14 @@ This package registers 3 OMP tools automatically:
 ## Additional Modes
 
 Kimi Code also supports web server mode (`kimi web`) with REST + WebSocket API, and headless mode (`kimi -p`). See the [harness README](../harness/README.md) for details.
+
+## Results
+
+`kimi_code_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+The tools decline the agent's permission requests, because nobody can answer them, and `kimi_code_status` lists them in `declinedPermissions`. Grant what the agent needs in its own CLI first. From code, answer them with `approve()`.
+
+Token counts are 0 when the agent does not report them.
 
 ## License
 

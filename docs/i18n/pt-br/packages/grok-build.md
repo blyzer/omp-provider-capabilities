@@ -13,7 +13,7 @@ omp plugin install @omp-provider-capabilities/grok-build
 | Ferramenta | O que faz |
 |---|---|
 | `grok_build_spawn` | Inicia uma sessão do Grok Build. Recebe `task` e, opcionalmente, `workspacePath` |
-| `grok_build_status` | Informa o estado da sessão, se há um turno ativo e a duração (os tokens aparecem sempre como 0) |
+| `grok_build_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `grok_build_cancel` | Cancela uma sessão em execução |
 
 ## Pré-requisitos
@@ -26,8 +26,8 @@ A opção `grok-build.enabled` aparece nas configurações do plugin, mas o cód
 ## Limites e avisos
 
 - O agente roda como processo filho do OMP, ligado por stdio. Quando o OMP encerra a sessão, ele também para.
-- As ferramentas OMP não respondem a pedidos de permissão do agente. Configure as permissões na própria CLI ou use `approve()` no adaptador.
-- `grok_build_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- As ferramentas recusam automaticamente os pedidos de permissão do agente, porque ninguém pode respondê-los, e `grok_build_status` os lista em `declinedPermissions`. Se o agente precisar dessas permissões, conceda-as antes na própria CLI ou use `approve()` no adaptador.
+- `grok_build_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. Os tokens só aparecem se o agente os informar; caso contrário, o valor é 0.
 - Também só pelo código é possível retomar uma sessão, com `resume()`. O adaptador é criado com `createGrokBuildAdapter()`.
 
 ## Outros modos
