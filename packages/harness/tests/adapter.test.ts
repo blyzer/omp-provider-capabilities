@@ -269,6 +269,15 @@ describe("agent processes", () => {
 		expect(await gone(agent)).toBe(true);
 	});
 
+	test("a helper that the agent leaves behind is stopped too", async () => {
+		const adapter = create({ unattended: true });
+		const session = await adapter.start({ task: "helper" });
+		await read(adapter, session);
+		const helper = Number((await adapter.status(session)).output);
+		expect(helper).toBeGreaterThan(0);
+		expect(await gone(helper)).toBe(true);
+	});
+
 	test("two resumes of one session share a process", async () => {
 		const adapter = create();
 		const session = { id: "s", harnessId: "mock", remoteId: "remote-1", state: "completed", createdAt: "", updatedAt: "" } as HarnessSession;

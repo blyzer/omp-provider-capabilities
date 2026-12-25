@@ -3,6 +3,7 @@
  * A small ACP v1 agent for the tests. The prompt picks what it does; unknown
  * methods get "Method not found", as in the real agents.
  */
+import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
@@ -69,6 +70,12 @@ async function prompt(id, text) {
 		send({ id: rpcId, method: "fs/read_text_file", params: {} });
 		const { error } = await new Promise((resolve) => waiting.set(rpcId, resolve));
 		say(`error ${error.code}`);
+		return end("end_turn");
+	}
+	if (text === "helper") {
+		// Like an MCP server that shares stderr and ignores a closed stdin.
+		const helper = spawn("sleep", ["20"], { stdio: ["ignore", "ignore", "inherit"] });
+		say(String(helper.pid));
 		return end("end_turn");
 	}
 	if (text === "slow") {

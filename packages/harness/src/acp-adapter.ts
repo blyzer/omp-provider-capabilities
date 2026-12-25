@@ -48,7 +48,7 @@ interface Agent {
 	approvals: Map<string, ApprovalRequest>;
 	/** Set once the process is being stopped; resolves when it is gone. */
 	stopped?: Promise<void>;
-	/** Its child processes, listed when it is first signalled. */
+	/** Its child processes, listed when it is told to stop. */
 	tree?: number[];
 	/** cancel() or dispose() came while the session was still starting. */
 	abandoned?: boolean;
@@ -489,9 +489,12 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 	/** Closing stdin ends an ACP agent; the signals are for one that does not listen. */
 	private _kill(agent: Agent): Promise<void> {
 		agent.stopped ??= (async () => {
+			const { child } = agent;
+			// Listed now: once the agent has exited, what it leaves behind can no longer be found.
+			if (process.platform !== "win32" && child.pid !== undefined && isRunning(agent)) agent.tree ??= descendants(child.pid);
 			await agent.client.cancel().catch(() => {});
 			await agent.client.close().catch(() => {});
-			agent.child.stdin?.end();
+			child.stdin?.end();
 			if (!(await waitUntilGone(agent, 500))) {
 				signal(agent, "SIGTERM");
 				if (!(await waitUntilGone(agent, 2000))) {
@@ -499,6 +502,9 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 					await waitUntilGone(agent, 500);
 				}
 			}
+			// A process that detached itself can hold these open, and would keep the host alive.
+			child.stdout?.destroy();
+			child.stderr?.destroy();
 			this._children.delete(agent);
 			running.delete(agent);
 		})();
