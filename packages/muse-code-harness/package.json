@@ -37,7 +37,7 @@
     "@omp-provider-capabilities/harness": "^0.4.1"
   },
   "peerDependencies": {
-    "@muse-code/sdk": ">=1.4.0"
+    "@muse-code/sdk": ">=1.4.15"
   },
   "peerDependenciesMeta": {
     "@muse-code/sdk": {
@@ -45,7 +45,7 @@
     }
   },
   "devDependencies": {
-    "@muse-code/sdk": ">=1.4.0"
+    "@muse-code/sdk": ">=1.4.15"
   },
   "omp": {
     "extensions": [

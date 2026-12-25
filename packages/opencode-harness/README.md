@@ -51,7 +51,9 @@ With `opencodeHarness.enabled` set to `false`, the package registers no tools. T
 
 When OpenCode's own settings make the agent ask for permission, the tools decline, because nobody can answer, and `opencode_status` lists the requests in `declinedPermissions`. The agent goes on without them. To allow something, set its permission to `allow` in OpenCode's settings. Questions to the user are dismissed too.
 
-From code, `createOpenCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`. An approval is for that one request.
+From code, `createOpenCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`. An approval is for that one request; declining one also declines the others of the same step.
+
+A session ends once its sub-agents have finished too.
 
 ## Model
 

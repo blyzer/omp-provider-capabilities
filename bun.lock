@@ -273,10 +273,10 @@
         "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
-        "@muse-code/sdk": ">=1.4.0",
+        "@muse-code/sdk": ">=1.4.15",
       },
       "peerDependencies": {
-        "@muse-code/sdk": ">=1.4.0",
+        "@muse-code/sdk": ">=1.4.15",
       },
       "optionalPeers": [
         "@muse-code/sdk",

@@ -36,7 +36,8 @@ Con `opencodeHarness.enabled` en `false` no se registran las herramientas del pa
 - `opencode_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - El adaptador no mide los tokens: siempre aparecen como 0.
 - Si la configuración de OpenCode hace que el agente pida permiso, **las herramientas lo rechazan**, porque nadie puede responder, y `opencode_status` muestra la solicitud en `declinedPermissions`. El agente sigue sin ese permiso. Para permitir algo, ponlo en `allow` en la configuración de OpenCode. Las preguntas al usuario también se descartan.
-- Desde código, `createOpenCodeAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
+- Desde código, `createOpenCodeAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`. Aprobar vale solo para esa solicitud; rechazar una rechaza también las demás del mismo paso.
+- La sesión termina cuando también han terminado sus subagentes.
 - Indica el modelo en `model` como `proveedor/modelo`, con los identificadores de OpenCode. Si no lo indicas, se usa el de la configuración de OpenCode.
 
 ## Más información

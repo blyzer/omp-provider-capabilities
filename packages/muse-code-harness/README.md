@@ -31,7 +31,7 @@ This package registers 3 OMP tools automatically:
 
 ## Prerequisites
 
-- `@muse-code/sdk >= 1.4.0` (optional peer dependency)
+- `@muse-code/sdk >= 1.4.15` (optional peer dependency)
 - Muse Code CLI installed and authenticated
 
 ## Results

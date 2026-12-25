@@ -186,12 +186,14 @@ beforeAll(() => {
 	mock.module(sdk("opencode-harness", "@opencode/sdk"), () => {
 		let task = "";
 		let stop = () => {};
+		let phase = 0;
+		let delivered = false;
 		let emit: (event: object) => void;
 		let closeEvents = () => {};
 		const waiting = new Map<string, (reply: any) => void>();
 		const ask = (id: string) => {
 			const reply = new Promise((resolve) => waiting.set(id, resolve));
-			emit({ type: "permission.asked", data: { id, sessionID: "sub-agent", action: "shell", resources: ["rm -rf build"] } });
+			emit({ type: "permission.asked", data: { id, sessionID: "sub-agent", source: { type: "tool", messageID: "m", id }, action: "shell", resources: ["rm -rf build"] } });
 			return reply;
 		};
 		return {
@@ -228,7 +230,7 @@ beforeAll(() => {
 					},
 					sessions: {
 						form: {
-							cancel: async (input: any) => (dismissed.push(input), stop()),
+							cancel: async (input: any, options: any) => (dismissed.push({ ...input, ...options.headers }), stop()),
 						},
 						create: async (input: any) => {
 							opencode = input;
@@ -239,19 +241,22 @@ beforeAll(() => {
 							task = text;
 							if (text === "slow-prompt") await Bun.sleep(60);
 						},
-						wait: async () => {
+						// The sub-agent asks, ends, and wakes the agent a moment later.
+						active: async () => (task === "delegate" && phase < 9 ? (phase++ === 0 || phase === 5 ? { child: {} } : {}) : {}),
+						wait: async ({ sessionID }: any) => {
+							if (sessionID === "child") return void (phase < 3 ? answers.push(await ask("p1")) : (delivered = true));
 							if (task === "permission") answers.push(await ask("p1"));
 							if (task === "two-permissions") answers.push(...(await Promise.all([ask("p1"), ask("p2")])));
 							if (task === "ask-broken") await ask("p1");
 							if (task === "stream-lost") closeEvents();
-							if (task === "question") emit({ type: "form.created", data: { form: { id: "f", sessionID: "sub-agent" } } });
+							if (task === "question") emit({ type: "form.created", location: { directory: "/my project" }, data: { form: { id: "f", sessionID: "sub-agent" } } });
 							if (["hang", "slow-prompt", "stream-lost", "question"].includes(task)) await new Promise<void>((resolve) => (stop = resolve));
 						},
 						interrupt: async () => {
 							interrupted = true;
 							stop();
 						},
-						context: async () => (task === "slow-context" && (await Bun.sleep(80)), [
+						context: async () => task === "delegate" ? [{ type: "assistant", content: [{ type: "text", text: delivered ? "With the result" : "Too early" }], finish: "stop" }] : (task === "slow-context" && (await Bun.sleep(80)), [
 							{ type: "user", text: task },
 							{ type: "assistant", content: [{ type: "text", text: "Looking" }, { type: "tool" }], finish: "tool-calls" },
 							task === "fail"
@@ -741,9 +746,29 @@ describe("opencode: what the agent asks", () => {
 		expect(await run("two-permissions")).toMatchObject({ state: "completed", declinedPermissions: ["rm -rf build", "rm -rf build"] });
 	});
 
+	test("the session lasts until its sub-agents have reported back", async () => {
+		expect(await run("delegate")).toMatchObject({ state: "completed", output: "With the result", declinedPermissions: ["rm -rf build"] });
+	});
+
+	test("declining one request of a step declines the others, and says so", async () => {
+		const adapter = await ADAPTERS["opencode-harness"]();
+		answers = [];
+		const session = await adapter.start({ task: "two-permissions" });
+		for (let i = 0; i < 100 && (await adapter.status(session)).pendingApprovals?.length !== 2; i++) await Bun.sleep(5);
+		await adapter.approve(session, { requestId: "p1", approved: false, reason: "" });
+		await expect(adapter.approve(session, { requestId: "p2", approved: true })).rejects.toThrow("not waiting");
+		await adapter.approve(session, { requestId: "p2", approved: false });
+		const events: any[] = [];
+		for await (const event of adapter.events(session)) events.push(event);
+		expect(events.filter((e) => e.type === "permission_resolved")).toMatchObject([{ approved: false }, { approved: false }]);
+		expect(answers).toMatchObject([{ message: "The user declined this." }, { message: "The user declined this." }]);
+		expect(await adapter.status(session)).toMatchObject({ state: "completed" });
+		await adapter.dispose();
+	});
+
 	test("a question is dismissed", async () => {
 		expect(await run("question")).toMatchObject({ state: "completed", output: "The answer" });
-		expect(dismissed).toMatchObject([{ sessionID: "sub-agent", formID: "f" }]);
+		expect(dismissed).toMatchObject([{ sessionID: "sub-agent", formID: "f", "x-opencode-directory": "%2Fmy%20project" }]);
 	});
 
 	test("the turn fails, instead of waiting, when an answer cannot get through", async () => {
