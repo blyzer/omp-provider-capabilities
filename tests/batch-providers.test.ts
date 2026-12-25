@@ -332,6 +332,35 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // As a live gpt-oss batch answered on 2026-12-25; the docs show the shape above.
+    name: "cloudflare",
+    extension: cloudflare,
+    model: "@cf/openai/gpt-oss-20b",
+    handler: (phase) => (c) => {
+      const url = "https://api.cloudflare.com/client/v4/accounts/acct/ai/run/@cf/openai/gpt-oss-20b?queueRequest=true";
+      if (c.method !== "POST" || c.url !== url) return undefined;
+      if (c.json.requests) return { json: { result: { status: "queued", request_id: "r1" }, success: true } };
+      if (phase() === "running") return { json: { result: { status: "running" }, success: true } };
+      const result = {
+        object: "response",
+        status: "completed",
+        output: [
+          { type: "reasoning", content: [{ type: "reasoning_text", text: "They want ONE." }] },
+          { type: "message", role: "assistant", content: [{ type: "output_text", text: "ONE" }] },
+        ],
+        usage: { input_tokens: 3, output_tokens: 2, total_tokens: 5 },
+      };
+      const results = [
+        { index: 1, success: false, note: "too late" },
+        { index: 0, success: true, result, external_reference: "a" },
+      ];
+      return { json: { result: { results, usage: { total_tokens: 5 } }, success: true } };
+    },
+    verify: (calls) => {
+      expect(calls[0].json.requests[0]).toEqual({ input: [{ role: "user", content: "one" }], external_reference: "a" });
+    },
+  },
+  {
     name: "anthropic",
     extension: anthropic,
     model: "claude-haiku-5-5",
@@ -359,7 +388,7 @@ const SCENARIOS: Scenario[] = [
 
 describe("batch lifecycle through the extension tools", () => {
   for (const s of SCENARIOS) {
-    test(`${s.name}: submit, poll, read results`, async () => {
+    test(`${s.name} ${s.model}: submit, poll, read results`, async () => {
       let phase: "running" | "done" = "running";
       const calls = serve(s.handler(() => phase));
       const run = await load(s.extension);

@@ -35,10 +35,11 @@ export class CloudflareBatchClient extends BatchClient {
 
   protected async retrieve(job: BatchJob, batchId: string): Promise<BatchSnapshot> {
     const data = await this.run("status check", job.requests[0].model, JSON.stringify({ request_id: batchId }));
-    const { status, responses } = data.result ?? {};
-    // A finished batch has responses and no status.
-    if (Array.isArray(responses)) {
-      return { state: "completed", results: responses.map((item) => parseCloudflareResult(item, job.requests)) };
+    const { status, responses, results } = data.result ?? {};
+    // A finished batch has no status. The docs call the list `responses`; gpt-oss batches return `results`.
+    const items = responses ?? results;
+    if (Array.isArray(items)) {
+      return { state: "completed", results: items.map((item) => parseCloudflareResult(item, job.requests)) };
     }
     if (status === "queued" || status === "running") return { state: "running" };
     throw new Error(`cloudflare returned an unexpected batch response: ${JSON.stringify(data).slice(0, 1000)}`);
@@ -88,8 +89,10 @@ function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string
 }
 
 function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {
-  // `id` is the index of the request; not every model echoes external_reference.
-  const requestId = item.external_reference ?? requests[item.id]?.id ?? String(item.id);
+  // The position of the request is `id` next to `responses` and `index` next to `results`.
+  // Not every model echoes external_reference.
+  const position = item.id ?? item.index;
+  const requestId = item.external_reference ?? requests[position]?.id ?? String(position);
   if (item.success) {
     return { requestId, success: true, response: item.result, usage: parseUsage(item.result?.usage) };
   }
