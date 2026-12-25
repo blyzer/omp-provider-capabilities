@@ -33,7 +33,7 @@ Com `opencodeHarness.enabled` em `false`, as ferramentas do pacote não são reg
 - No código, `createOpenCodeAdapter()` espera sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`. Aprovar vale só para aquele pedido; recusar um recusa também os outros da mesma etapa.
 - A sessão dura até que os subagentes dela e os comandos em segundo plano também terminem. Se só restarem comandos, ela espera até 10 minutos, porque um servidor nunca termina; depois o OpenCode os encerra. No código, isso muda com `shellWaitMs`.
 - Informe o modelo em `model` como `provedor/modelo`, com os identificadores do OpenCode. Sem ele, é usado o que estiver configurado no OpenCode.
-- `opencode_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O campo `usage` soma os tokens e as requisições de todas as chamadas ao modelo, inclusive as dos subagentes. Também soma o custo em dólares estimado pelo OpenCode. `inputTokens` não inclui os tokens em cache.
+- `opencode_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O campo `usage` soma os tokens de todas as chamadas ao modelo, inclusive as dos subagentes, e em `requests` os passos dos agentes. Também soma o custo em dólares estimado pelo OpenCode. `inputTokens` não inclui os tokens em cache.
 
 ## Outros modos
 

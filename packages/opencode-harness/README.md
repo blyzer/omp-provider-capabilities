@@ -41,7 +41,7 @@ OpenCode also supports server mode (`opencode serve`), Web UI (`opencode web`), 
 
 `opencode_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
 
-`usage` adds up the tokens, requests and cost in dollars that OpenCode has reported so far, sub-agents included. `inputTokens` leaves out cached tokens, and `outputTokens` includes reasoning. `requests` does not count the call that names the session. The cost is OpenCode's own estimate from its price list.
+`usage` adds up the tokens, requests and cost in dollars that OpenCode has reported so far, sub-agents included. `inputTokens` leaves out cached tokens, and `outputTokens` includes reasoning. `requests` counts the steps of the agents, not the calls with which OpenCode names a session or shortens a long conversation; their tokens are included. The cost is OpenCode's own estimate from its price list.
 
 ## Settings
 

@@ -23,6 +23,7 @@
  */
 
 import { readConfigNamespace, updateConfigNamespace } from "./config-file.js";
+import { toBoolean } from "./plugin-settings.js";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types
@@ -209,8 +210,8 @@ export function getSettingsSummary(): string {
 	lines.push("## @omp-provider-capabilities Settings");
 	lines.push("");
 
-	lines.push(`- Batch tools: ${settings.batch.enabled ? "on" : "off"}`);
-	lines.push(`- Harness tools: ${settings.harness.enabled ? "on" : "off"}`);
+	lines.push(`- Batch tools: ${toBoolean(settings.batch.enabled) === false ? "off" : "on"}`);
+	lines.push(`- Harness tools: ${toBoolean(settings.harness.enabled) === false ? "off" : "on"}`);
 	lines.push("");
 
 	// Provider-specific settings
@@ -219,7 +220,7 @@ export function getSettingsSummary(): string {
 	for (const provider of providers) {
 		const provSettings = (settings as any)[provider];
 		if (provSettings?.batch?.enabled !== undefined) {
-			lines.push(`- ${provider.charAt(0).toUpperCase() + provider.slice(1)}: batch=${provSettings.batch.enabled}`);
+			lines.push(`- ${provider.charAt(0).toUpperCase() + provider.slice(1)}: batch=${toBoolean(provSettings.batch.enabled) === false ? "off" : "on"}`);
 		}
 	}
 	lines.push("");

@@ -128,7 +128,8 @@ function candidates(namespace: string, key: string, options: PluginSettingOption
 	return values;
 }
 
-function toBoolean(value: unknown): boolean | undefined {
+/** Read `on`, `no`, `0` and the like; `undefined` when it is none of them. */
+export function toBoolean(value: unknown): boolean | undefined {
 	if (typeof value === "boolean") return value;
 	const text = String(value ?? "").trim().toLowerCase();
 	if (["true", "1", "on", "yes"].includes(text)) return true;

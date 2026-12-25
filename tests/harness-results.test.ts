@@ -101,6 +101,8 @@ beforeAll(() => {
 						const used = { inputTokens: 100, outputTokens: 10, cacheReadTokens: 40 };
 						handlers["assistant.usage"]({ data: used });
 						handlers["assistant.usage"]({ agentId: "sub", data: { ...used, cacheWriteTokens: 5 } });
+						handlers["session.compaction_complete"]({ data: { success: true, compactionTokensUsed: { ...used, requestCount: 2 } } });
+						handlers["session.compaction_complete"]({ data: { success: false } });
 						if (prompt === "fail") return handlers["session.error"]({ data: { message: "boom" } });
 						if (prompt === "hang") return;
 						if (prompt === "ask-fail") {
@@ -847,7 +849,7 @@ describe("opencode: what the agent asks", () => {
 
 test("copilot and opencode: the tokens of every model call are counted, after a failure or cancel too", async () => {
 	const expected = {
-		copilot: { inputTokens: 200, outputTokens: 20, cacheReadTokens: 80, cacheWriteTokens: 5, requests: 2 },
+		copilot: { inputTokens: 300, outputTokens: 30, cacheReadTokens: 120, cacheWriteTokens: 5, requests: 4 },
 		"opencode-harness": { inputTokens: 200, outputTokens: 10, cacheReadTokens: 40, cacheWriteTokens: 0, costUsd: 0.2, requests: 3 },
 	};
 	for (const [pkg, usage] of Object.entries(expected)) {

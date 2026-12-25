@@ -60,6 +60,8 @@ function describe(permission: PermissionRequest): ApprovalRequest {
 	}
 }
 
+type ModelUsage = Partial<Pick<HarnessUsage, "inputTokens" | "outputTokens" | "cacheReadTokens" | "cacheWriteTokens">>;
+
 export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver {
 	readonly id = "copilot";
 	readonly name = "GitHub Copilot";
@@ -318,18 +320,22 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 					} as ToolCompletedEvent);
 				});
 
-				// One event for every model call, sub-agents' included.
-				copilotSession!.on("assistant.usage", ({ data }) => {
+				const count = (used: ModelUsage, requests = 1) => {
 					const usage = this._usageStore.get(session.id);
 					if (!usage) return;
 					this._usageStore.set(session.id, {
-						inputTokens: usage.inputTokens + (data.inputTokens ?? 0),
-						outputTokens: usage.outputTokens + (data.outputTokens ?? 0),
-						cacheReadTokens: (usage.cacheReadTokens ?? 0) + (data.cacheReadTokens ?? 0),
-						cacheWriteTokens: (usage.cacheWriteTokens ?? 0) + (data.cacheWriteTokens ?? 0),
-						requests: usage.requests + 1,
+						inputTokens: usage.inputTokens + (used.inputTokens ?? 0),
+						outputTokens: usage.outputTokens + (used.outputTokens ?? 0),
+						cacheReadTokens: (usage.cacheReadTokens ?? 0) + (used.cacheReadTokens ?? 0),
+						cacheWriteTokens: (usage.cacheWriteTokens ?? 0) + (used.cacheWriteTokens ?? 0),
+						requests: usage.requests + requests,
 						durationMs: Date.now() - (this._startTime.get(session.id) ?? Date.now()),
 					});
+				};
+				// One event for every model call, sub-agents' included, except those that shorten the conversation.
+				copilotSession!.on("assistant.usage", ({ data }) => count(data));
+				copilotSession!.on("session.compaction_complete", ({ data: { compactionTokensUsed: used } }) => {
+					if (used) count(used, used.requestCount);
 				});
 
 				copilotSession!.on("session.idle", (event) => {

@@ -48,6 +48,6 @@ Use `adapter.cancel(session)` para cancelar e `adapter.dispose()` para liberar o
 - No seu código, `createCopilotAdapter()` espera a sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - Aceita sessões simultâneas, mas não sessões persistentes nem retomada.
 - Informe o modelo em `model`, com os identificadores do Copilot. Sem ele, o Copilot usa o modelo padrão dele.
-- `copilot_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O campo `usage` soma os tokens e as requisições de todas as chamadas ao modelo, inclusive as dos subagentes. Não inclui o custo, porque o Copilot não o informa em dólares.
+- `copilot_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O campo `usage` soma os tokens e as requisições de todas as chamadas ao modelo, inclusive as dos subagentes. `inputTokens` inclui os tokens em cache. Não inclui o custo, porque o Copilot não o informa em dólares.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/copilot/)
