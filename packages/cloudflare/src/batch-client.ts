@@ -80,12 +80,20 @@ function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string
   // Llama models stop after 256 tokens unless told otherwise.
   const max_tokens = maxTokens ?? (model.startsWith("@cf/meta/llama-") ? 4096 : 16000);
   if (model.startsWith("@cf/meta/llama-3.3-")) {
-    // Only takes a prompt. Label the turns when there is a conversation to follow.
-    const labelled = messages.some((message) => message.role === "assistant");
-    const prompt = messages.map((m) => (labelled ? `${m.role}: ${m.content}` : m.content)).join("\n\n");
-    return { prompt, max_tokens };
+    return { prompt: llamaPrompt(messages), max_tokens };
   }
   return { messages, max_tokens };
+}
+
+/**
+ * Llama 3.3 batches only take a prompt, and the model gets it as it is. Without
+ * the markers of its chat format it continues the text instead of answering.
+ */
+function llamaPrompt(messages: BatchRequest["messages"]): string {
+  const turn = (role: string, content: string) => `<|start_header_id|>${role}<|end_header_id|>\n\n${content}`;
+  // Markers inside a message could start a turn of their own.
+  const clean = (content: string) => content.replace(/<\|(begin_of_text|end_of_text|start_header_id|end_header_id|eot_id|eom_id)\|>/g, "");
+  return messages.map((m) => `${turn(m.role, clean(m.content).trim())}<|eot_id|>`).join("") + turn("assistant", "");
 }
 
 function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {
