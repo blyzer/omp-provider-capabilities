@@ -30,10 +30,6 @@ En esos casos, usa directamente la CLI del fabricante:
 | DeepSeek | Headless | `dsh --profile headless "job" --json` |
 | DeepSeek | Reanudar en modo headless | `dsh --profile headless "job" --session-id <id>` |
 
-## Ajustes
-
-El manifiesto declara `daemon.enabled`, `daemon.timeout` y `daemon.maxSessions`, pero la biblioteca aún no incluye un daemon, así que no tienen efecto.
-
 ## Instalación
 
 ```sh

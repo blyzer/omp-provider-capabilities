@@ -24,7 +24,7 @@ El paquete también incluye `AnthropicAgentSDK`, un bucle de agente. Con herrami
 
 Valores por defecto: `claude-opus-5-6` como asesor y como modelo del agente (`claude-fable-5-2` como asesor si el ejecutor es Fable o Mythos 5.1 o posterior) y `maxTokens` de 16000. El parámetro opcional `effort` corresponde a `output_config.effort`.
 
-El manifiesto declara los ajustes `batch.enabled` y `tools.enabled` (activados por defecto), pero la extensión todavía no los consulta: cambiarlos no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {anthropic: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

@@ -14,7 +14,7 @@
 ## 配置
 
 - **环境变量**：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`，两者都必须设置
-- **设置**：`package.json` 声明了设置 `batch.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
+- **设置**：`batch.enabled` 控制批处理工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {cloudflare: {batch.enabled: false}}`。
 
 ## 注意事项
 

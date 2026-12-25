@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/meta",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Meta provider extension: Agent SDK wrapper for Muse models (Spark, Wonder, Ember). For Muse Code harness, install @omp-provider-capabilities/muse-code-harness.",
   "type": "module",
   "main": "src/index.ts",
@@ -13,14 +13,7 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "settings": {
-      "agentSdk.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable Meta Agent SDK wrapper"
-      }
-    }
+    ]
   },
   "publishConfig": {
     "access": "public"

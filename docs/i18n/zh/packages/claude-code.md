@@ -14,7 +14,7 @@
 
 - 安装 `@anthropic-ai/claude-agent-sdk`（可选的 peer 依赖）
 - **必须设置 `ANTHROPIC_API_KEY`**。如果只登录了 Claude Code CLI 而没有设置该变量，`claude_code_spawn` 会报错
-- `package.json` 声明了设置 `claudeCode.enabled`（默认 `true`）和 `claudeCode.model`（默认为空）。目前包内代码不读取它们
+- 将 `claudeCode.enabled` 设为 `false` 后，本包不再注册工具。`claude_code_spawn` 未传入 `model` 时，使用 `claudeCode.model` 指定的模型。停用方法：运行 `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {claude-code: {enabled: false}}`。
 
 ## 注意事项
 

@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Kimi Code sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { KimiCodeAdapter, createKimiCodeAdapter } from "./kimi-code";
 
 export { KimiCodeAdapter, createKimiCodeAdapter };
@@ -12,6 +13,9 @@ export { KimiCodeAdapter, createKimiCodeAdapter };
 let adapter: KimiCodeAdapter | null = null;
 
 export default function kimiCodeExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("kimi-code", "kimi-code.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kimi Code harness extension loaded");
     // These tools cannot answer a permission request or send a follow-up.

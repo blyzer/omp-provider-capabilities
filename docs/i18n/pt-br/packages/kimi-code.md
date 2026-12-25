@@ -21,7 +21,7 @@ omp plugin install @omp-provider-capabilities/kimi-code
 - CLI do Kimi Code instalada e autenticada, com `kimi acp` disponível.
 - Se o executável não estiver no PATH, informe o caminho em `KIMI_CODE_PATH`.
 
-A opção `kimi-code.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
+Com `kimi-code.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {kimi-code: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

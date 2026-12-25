@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Codex sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { CodexAdapter, createCodexAdapter } from "./codex";
 
 export { CodexAdapter, createCodexAdapter };
@@ -12,6 +13,9 @@ export { CodexAdapter, createCodexAdapter };
 let adapter: CodexAdapter | null = null;
 
 export default function codexExtension(pi: ExtensionAPI) {
+	// Read once: a change takes effect the next time OMP starts.
+	if (!isPluginSettingEnabled("codex", "codex.enabled", "harness")) return;
+
 	pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
 		pi.logger.debug("OpenAI Codex harness extension loaded");
 		adapter = createCodexAdapter();

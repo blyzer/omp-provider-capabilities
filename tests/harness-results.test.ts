@@ -3,7 +3,9 @@
  * replaced with stand-ins shaped like the real ones, and the ACP commands with
  * a small agent, so nothing here calls a provider.
  */
-import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 
@@ -11,17 +13,30 @@ const root = join(import.meta.dir, "..");
 const AGENT = join(root, "packages/harness/tests/protocol/mock-acp-agent.mjs");
 const sdk = (pkg: string, name: string) => Bun.resolveSync(name, join(root, "packages", pkg));
 const untilAborted = (signal?: AbortSignal) =>
-	new Promise<never>((_, reject) => signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
+	new Promise<never>((_, reject) => {
+		const abort = () => reject(new Error("aborted"));
+		if (signal?.aborted) abort();
+		signal?.addEventListener("abort", abort, { once: true });
+	});
 
 const saved = { ...process.env };
 let claudeOptions: any;
 let interrupted = false;
 let openHosts = 0;
 let muse: any;
+let opencode: any;
+/** What the SDK stand-ins ask permission for when the task is "permission", and the answers they got. */
+let asks: any[] = [];
+let answers: any[] = [];
+/** Sends an event of the running Muse Code session. */
+let museEvent: (frame: object) => void;
 
 /** Tasks: "answer" succeeds, "fail" fails the way the SDK reports it, "hang" waits. */
 beforeAll(() => {
 	process.env.ANTHROPIC_API_KEY = "test";
+	// The developer's own OMP settings must not change the outcome.
+	process.env.HOME = mkdtempSync(join(tmpdir(), "omp-harness-"));
+	for (const name of ["XDG_DATA_HOME", "PI_CODING_AGENT_DIR", "OMP_PROFILE", "PI_PROFILE", "PI_CONFIG_DIR"]) delete process.env[name];
 	for (const name of ["DSH_PATH", "GROK_BUILD_PATH", "KILO_CODE_PATH", "KIMI_CODE_PATH", "KIRO_PATH", "MISTRAL_VIBE_ACP_PATH"]) {
 		process.env[name] = AGENT;
 	}
@@ -66,11 +81,11 @@ beforeAll(() => {
 	}));
 
 	mock.module(sdk("copilot", "@microsoft/copilot-sdk"), () => ({
-		approveAll: () => ({}),
+		approveAll: () => ({ kind: "approve-once" }),
 		CopilotClient: class {
 			async start() {}
 			async stop() {}
-			async createSession() {
+			async createSession({ permissions }: any) {
 				const handlers: Record<string, (event: any) => void> = {};
 				return {
 					on: (type: string, handler: any) => void (handlers[type] = handler),
@@ -79,6 +94,11 @@ beforeAll(() => {
 						handlers["assistant.message"]({ data: { content: "Looking" } });
 						if (prompt === "fail") return handlers["session.error"]({ data: { message: "boom" } });
 						if (prompt === "hang") return;
+						if (prompt === "ask-fail") {
+							void permissions.onRequest(asks[0], { sessionId: "s" });
+							return void setTimeout(() => handlers["session.error"]({ data: { message: "boom" } }), 30);
+						}
+						if (prompt === "permission") for (const ask of asks) answers.push(await permissions.onRequest(ask, { sessionId: "s", ...ask.invocation }));
 						handlers["session.error"]({ agentId: "sub", data: { message: "sub-agent failed" } });
 						handlers["session.idle"]({ agentId: "sub", data: {} });
 						// send() resolves when the task is accepted, before the answer.
@@ -97,21 +117,62 @@ beforeAll(() => {
 		MuseClient: {
 			spawn: async () => ({
 				close: async () => {},
-				startSession: async (options: any) => ({
+				startSession: async (options: any) => {
+					let handler: any;
+					let failed: any;
+					return {
 					setModel: async (model: any) => void (muse = { ...options, ...model }),
-					onApproval() {},
+					onApproval: (h: any) => void (handler = h),
+					onApprovalError: (h: any) => void (failed = h),
+					async *events() {
+						const frames: object[] = [];
+						museEvent = (frame) => void frames.push(frame);
+						for (let i = 0; i < 200; i++) {
+							for (const frame of frames.splice(0)) yield { frame };
+							await Bun.sleep(5);
+						}
+					},
 					run: async (task: string, { signal }: any) => {
 						if (task === "hang") await untilAborted(signal);
 						if (task === "not-run") return { items: [], outcome: { kind: "other" } };
-						const failed = task === "fail";
+						if (task === "ask-fail") {
+							void handler(asks[0]).catch(() => {});
+							await Bun.sleep(30);
+							throw new Error("boom");
+						}
+						if (task === "too-late" || task === "refused") {
+							answers.push(await handler(asks[0]));
+							failed({ kind: "submitFailed", error: { kind: task === "refused" ? "approvalBrokerUnavailable" : "approvalAlreadyResolved" } });
+							if (task === "refused") await untilAborted(signal);
+						}
+						if (task === "stages") {
+							const first = asks[0];
+							void handler(first).then((a: any) => answers.push(a), () => failed({ kind: "handlerThrew", approvalId: first.approvalId }));
+							await Bun.sleep(60);
+							if (signal.aborted) throw new Error("aborted");
+							if (asks[1]) answers.push(await handler(asks[1]));
+						}
+						if (task === "permission") {
+							for (const ask of asks) {
+								const answer = await handler(ask).catch(() => undefined);
+								// Like the SDK: report it, and leave the agent waiting.
+								if (!ask.availableChoices.some((c: any) => c.choiceId === answer?.choiceId)) {
+									failed({ kind: "handlerThrew" });
+									await untilAborted(signal);
+								}
+								answers.push(answer);
+							}
+						}
+						const broken = task === "fail";
 						return {
 							items: [],
-							finalText: failed ? undefined : "The answer",
+							finalText: broken ? undefined : "The answer",
 							usage: { inputTokens: 5, outputTokens: 6 },
-							outcome: { kind: "completed", params: failed ? { terminal: "failed", error: { message: "boom" } } : { terminal: "completed" } },
+							outcome: { kind: "completed", params: broken ? { terminal: "failed", error: { message: "boom" } } : { terminal: "completed" } },
 						};
 					},
-				}),
+					};
+				},
 			}),
 		},
 	}));
@@ -124,7 +185,8 @@ beforeAll(() => {
 				create: async () => ({
 					close: async () => void openHosts--,
 					sessions: {
-						create: async () => {
+						create: async (input: any) => {
+							opencode = input;
 							openHosts++;
 							return { id: "oc" };
 						},
@@ -370,4 +432,265 @@ test("opencode: cancel interrupts the agent, and every host is closed", async ()
 	await Bun.sleep(5);
 	expect(openHosts).toBe(0);
 	await harness.shutdown();
+});
+
+/** Save settings the way `omp plugin config set` does. */
+function setPluginSettings(settings: Record<string, Record<string, unknown>>) {
+	const plugins = join(process.env.HOME!, ".omp/plugins");
+	mkdirSync(plugins, { recursive: true });
+	const scoped = Object.fromEntries(Object.entries(settings).map(([pkg, values]) => [`@omp-provider-capabilities/${pkg}`, values]));
+	writeFileSync(join(plugins, "omp-plugins.lock.json"), JSON.stringify({ plugins: {}, settings: scoped }));
+}
+
+const choice = (decision: string, scope = "once", extra = {}) => ({ choiceId: `${decision}-${scope}`, decision, scope, label: decision, ...extra });
+const museAsk = (subject: object, availableChoices: object[]) => ({
+	approvalId: "a",
+	currentRequirementId: { approvalId: "a", sourceIndex: 0 },
+	toolName: "t",
+	rawArgs: "{}",
+	subject,
+	availableChoices,
+});
+
+const PERMISSIONS = {
+	copilot: {
+		setting: "copilot.permissions",
+		asks: () => [{ kind: "shell", fullCommandText: "rm -rf build" }],
+		approved: { kind: "approve-once" },
+		declined: { kind: "user-not-available" },
+	},
+	"muse-code-harness": {
+		setting: "museCodeHarness.permissions",
+		// The first choice offered is not the one to take.
+		asks: () => [
+			museAsk({ kind: "shell", command: "rm -rf build" }, [
+				choice("approvedForSession", "session"),
+				choice("approved"),
+				choice("abort"),
+				choice("denied", "once", { acceptsFeedback: true }),
+			]),
+		],
+		approved: { choiceId: "approved-once" },
+		declined: { choiceId: "denied-once" },
+	},
+};
+
+describe.each(Object.entries(PERMISSIONS))("%s permissions", (pkg, expected) => {
+	const run = async () => {
+		asks = expected.asks();
+		answers = [];
+		const harness = await load(pkg);
+		const status = await harness.finished(await harness.spawn("permission"));
+		await harness.shutdown();
+		return status;
+	};
+	afterEach(() => rmSync(join(process.env.HOME!, ".omp"), { recursive: true, force: true }));
+
+	test("the tools decline by default and say what was declined", async () => {
+		expect(await run()).toMatchObject({ state: "completed", declinedPermissions: ["rm -rf build"] });
+		expect(answers).toEqual([expected.declined]);
+	});
+
+	test("the user can choose to approve everything, for one request at a time", async () => {
+		setPluginSettings({ [pkg]: { [expected.setting]: "approve" } });
+		expect((await run()).declinedPermissions).toBeUndefined();
+		expect(answers).toEqual([expected.approved]);
+	});
+
+	test("a project or the environment cannot choose it for the user", async () => {
+		const project = mkdtempSync(join(tmpdir(), "omp-project-"));
+		mkdirSync(join(project, ".omp"));
+		writeFileSync(
+			join(project, ".omp/plugin-overrides.json"),
+			JSON.stringify({ settings: { [`@omp-provider-capabilities/${pkg}`]: { [expected.setting]: "approve" } } }),
+		);
+		const name = `OMP_PROVIDER_CAPABILITIES_${pkg.replaceAll("-", "_").toUpperCase()}_PERMISSIONS`;
+		process.env[name] = "approve";
+		const cwd = process.cwd();
+		process.chdir(project);
+		try {
+			await run();
+		} finally {
+			process.chdir(cwd);
+			delete process.env[name];
+		}
+		expect(answers).toEqual([expected.declined]);
+	});
+
+	test("a program answers with approve(), and cancel ends the wait", async () => {
+		asks = expected.asks();
+		answers = [];
+		const adapter = await ADAPTERS[pkg]();
+		const pending = async (session: any) => {
+			for (let i = 0; i < 100; i++) {
+				const [approval] = (await adapter.status(session)).pendingApprovals ?? [];
+				if (approval) return approval;
+				await Bun.sleep(5);
+			}
+			throw new Error("no request");
+		};
+		const session = await adapter.start({ task: "permission" });
+		const approval = await pending(session);
+		expect(approval).toMatchObject({ type: "command_execution", description: "rm -rf build" });
+		await adapter.approve(session, { requestId: approval.id, approved: true });
+		const events: any[] = [];
+		for await (const event of adapter.events(session)) events.push(event);
+		expect(answers).toEqual([expected.approved]);
+		expect(events.map((e) => e.type)).toContain("permission_requested");
+		expect(events.find((e) => e.type === "permission_resolved")).toMatchObject({ requestId: approval.id, approved: true });
+
+		const refused = await adapter.start({ task: "permission" });
+		await adapter.approve(refused, { requestId: (await pending(refused)).id, approved: false, reason: "use trash" });
+		for await (const _ of adapter.events(refused));
+		expect(answers[1]).toEqual(pkg === "copilot" ? { kind: "reject", feedback: "use trash" } : { ...expected.declined, feedback: "use trash" });
+
+		const cancelled = await adapter.start({ task: "permission" });
+		await pending(cancelled);
+		await adapter.cancel(cancelled);
+		await Bun.sleep(10);
+		expect((await adapter.status(cancelled)).pendingApprovals).toBeUndefined();
+		await adapter.dispose();
+	});
+
+	test("a turn that fails takes its unanswered requests with it", async () => {
+		asks = expected.asks();
+		const adapter = await ADAPTERS[pkg]();
+		const session = await adapter.start({ task: "ask-fail" });
+		const events: any[] = [];
+		for await (const event of adapter.events(session)) events.push(event);
+		const status = await adapter.status(session);
+		expect(status).toMatchObject({ state: "failed", error: "boom" });
+		expect(status.pendingApprovals).toBeUndefined();
+		const [{ approval }] = events.filter((e) => e.type === "permission_requested");
+		expect(events.at(-2)).toMatchObject({ type: "permission_resolved", approved: false });
+		await expect(adapter.approve(session, { requestId: approval.id, approved: true }).catch((e: Error) => e.message)).resolves.toContain("not waiting");
+	});
+});
+
+describe("muse-code: requests that Muse settles itself", () => {
+	const start = async (task: string, choices = [choice("approved"), choice("denied")]) => {
+		asks = [museAsk({ kind: "shell", command: "ls" }, choices)];
+		answers = [];
+		const adapter = await ADAPTERS["muse-code-harness"]();
+		const session = await adapter.start({ task });
+		const events: any[] = [];
+		const done = (async () => {
+			for await (const event of adapter.events(session)) events.push(event);
+			return adapter.status(session);
+		})();
+		await Bun.sleep(20);
+		return { adapter, session, events, done };
+	};
+
+	test("one settled there stops waiting here, and the turn goes on", async () => {
+		const { adapter, session, events, done } = await start("too-late");
+		expect((await adapter.status(session)).pendingApprovals).toHaveLength(1);
+		museEvent({ method: "approval/resolved", params: { approvalId: "other", policyResult: "deny" } });
+		await Bun.sleep(20);
+		expect((await adapter.status(session)).pendingApprovals).toHaveLength(1);
+		museEvent({ method: "approval/resolved", params: { approvalId: "a", policyResult: "allow" } });
+		expect(await done).toMatchObject({ state: "completed", output: "The answer" });
+		expect(events.filter((e) => e.type === "permission_resolved")).toMatchObject([{ requestId: "a:0", approved: true }]);
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
+	});
+
+	test("an answer that is refused for another reason still ends the turn", async () => {
+		const { adapter, session, done } = await start("refused");
+		await adapter.approve(session, { requestId: "a:0", approved: true });
+		expect(await done).toMatchObject({ state: "failed", error: expect.stringContaining("did not take the answer") });
+	});
+
+	test("one settled there that could not be declined does not end the turn", async () => {
+		const { events, done } = await start("stages", [choice("approved")]);
+		museEvent({ method: "approval/resolved", params: { approvalId: "a", policyResult: "allow" } });
+		expect(await done).toMatchObject({ state: "completed" });
+		expect(events.filter((e) => e.type === "permission_resolved")).toMatchObject([{ approved: true }]);
+	});
+
+	test("a stage that Muse has moved past stops waiting, and the next one is asked", async () => {
+		const { adapter, session, done } = await start("stages");
+		asks.push({ ...asks[0], currentRequirementId: { approvalId: "a", sourceIndex: 1 } });
+		museEvent({ method: "approval/updated", params: { approvalId: "a", currentRequirementId: { approvalId: "a", sourceIndex: 1 } } });
+		await Bun.sleep(60);
+		expect((await adapter.status(session)).pendingApprovals).toMatchObject([{ id: "a:1" }]);
+		await adapter.approve(session, { requestId: "a:1", approved: true });
+		expect(await done).toMatchObject({ state: "completed" });
+		expect(answers).toEqual([{ choiceId: "denied-once" }, { choiceId: "approved-once" }]);
+	});
+
+	test("cancelling when a request arrives stops it from being approved", async () => {
+		asks = [museAsk({ kind: "shell", command: "ls" }, [choice("approved"), choice("denied")])];
+		answers = [];
+		const adapter = (await import("../packages/muse-code-harness/src")).createMuseCodeAdapter({ permissions: "approve" });
+		(adapter as any).on("event", (event: any) => {
+			if (event.type === "permission_requested") void adapter.cancel({ id: event.sessionId } as any);
+		});
+		await adapter.start({ task: "permission" });
+		await Bun.sleep(30);
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
+	});
+
+	test("one without a one-time yes is declined at once, and reported so", async () => {
+		const { events, done } = await start("permission", [choice("approvedForSession", "session"), choice("denied")]);
+		expect(await done).toMatchObject({ state: "completed", declinedPermissions: ["ls"] });
+		expect(events.find((e) => e.type === "permission_resolved")).toMatchObject({ approved: false });
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
+	});
+});
+
+test("approving everything still leaves what is reserved for a person", async () => {
+	const adapterOf = async (pkg: string) =>
+		pkg === "copilot"
+			? (await import("../packages/copilot/src")).createCopilotAdapter({ permissions: "approve" })
+			: (await import("../packages/muse-code-harness/src")).createMuseCodeAdapter({ permissions: "approve" });
+	const run = async (pkg: string, requests: any[]) => {
+		asks = requests;
+		answers = [];
+		const adapter = await adapterOf(pkg);
+		const session = await adapter.start({ task: "permission" });
+		for await (const _ of adapter.events(session));
+		return adapter.status(session);
+	};
+	const shell = { kind: "shell", fullCommandText: "ls" };
+	await run("copilot", [
+		{ ...shell, managedApprovalRequired: true },
+		{ ...shell, invocation: { managedSettingsEnabled: true } },
+		{ ...shell, invocation: { promptRequest: { managedApprovalRequired: true } } },
+	]);
+	expect(answers.map((a) => a.kind)).toEqual(Array(3).fill("user-not-available"));
+
+	await run("muse-code-harness", [
+		museAsk({ kind: "computerUseTakeover" }, [choice("approved"), choice("denied")]),
+		museAsk({ kind: "shell", command: "ls" }, [choice("approved", "localPersistent"), choice("abort")]),
+	]);
+	expect(answers.map((a) => a.choiceId)).toEqual(["denied-once", "abort-once"]);
+
+	// Nothing to decline with: the run fails instead of waiting for ever.
+	const status = await run("muse-code-harness", [museAsk({ kind: "new" }, [choice("approved")])]);
+	expect(status).toMatchObject({ state: "failed", error: expect.stringContaining("no way to decline") });
+});
+
+test("opencode: passes the model on, and refuses one without a provider", async () => {
+	const harness = await load("opencode-harness");
+	await harness.finished(await harness.spawn("answer", { model: "openrouter/anthropic/claude-x" }));
+	expect(opencode).toEqual({ model: { providerID: "openrouter", id: "anthropic/claude-x" } });
+	await harness.finished(await harness.spawn("answer"));
+	expect(opencode).toEqual({});
+	for (const model of ["claude-x", "/claude-x", "anthropic/"]) {
+		const result = await harness.call("_spawn", { task: "answer", model });
+		expect(result.isError).toBe(true);
+		expect(result.content[0].text).toContain("provider/model");
+	}
+	await harness.shutdown();
+});
+
+test("claude-code: uses the default model from the settings", async () => {
+	setPluginSettings({ "claude-code": { "claudeCode.model": "claude-default" } });
+	const harness = await load("claude-code");
+	await harness.finished(await harness.spawn("answer"));
+	expect(claudeOptions.model).toBe("claude-default");
+	await harness.finished(await harness.spawn("answer", { model: "claude-chosen" }));
+	expect(claudeOptions.model).toBe("claude-chosen");
+	await harness.shutdown();
+	rmSync(join(process.env.HOME!, ".omp"), { recursive: true, force: true });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/junie",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "JetBrains Junie provider extension: Agent SDK wrapper with BYOK support (Anthropic, OpenAI, Google, xAI, OpenRouter). Mellum model hosting config.",
   "type": "module",
   "main": "src/index.ts",
@@ -49,13 +49,6 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "settings": {
-      "agentSdk.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable Junie Agent SDK wrapper"
-      }
-    }
+    ]
   }
 }

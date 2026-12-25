@@ -22,7 +22,7 @@ El paquete también incluye `MistralAgentSDK`, un bucle con llamadas a herramien
 |---|---|
 | `MISTRAL_API_KEY` | Obligatoria para todas las herramientas |
 
-El manifiesto declara los ajustes `batch.enabled` y `tools.enabled` (activados por defecto), pero la extensión todavía no los consulta: cambiarlos no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/mistral batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {mistral: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

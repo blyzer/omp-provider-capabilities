@@ -26,7 +26,7 @@ omp plugin install @omp-provider-capabilities/grok-build
 |---|---|
 | `GROK_BUILD_PATH` | Ruta del ejecutable, si `grok` no está en el PATH |
 
-El manifiesto declara el ajuste `grok-build.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+Con `grok-build.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {grok-build: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

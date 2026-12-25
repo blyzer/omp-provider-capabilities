@@ -5,6 +5,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { CloudflareBatchClient } from "./batch-client.js";
@@ -32,14 +33,17 @@ export default function cloudflareExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "cloudflare",
-    label: "Cloudflare",
-    description: "Submit a batch job to Cloudflare Workers AI (queue-based). One model per batch.",
-    unavailable: "Cloudflare batch client not available. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.",
-    store,
-    getClient: () => batchClient,
-  });
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("cloudflare", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "cloudflare",
+      label: "Cloudflare",
+      description: "Submit a batch job to Cloudflare Workers AI (queue-based). One model per batch.",
+      unavailable: "Cloudflare batch client not available. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
 
   pi.on("session_shutdown", async () => {
     await store.save();

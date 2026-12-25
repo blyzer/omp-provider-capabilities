@@ -34,7 +34,7 @@ export DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-m
 |---|---|---|
 | `batch.enabled` | `true` | Activar la API de batch |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+`batch.enabled` controla las herramientas de batch. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {qwen: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Uso desde código
 

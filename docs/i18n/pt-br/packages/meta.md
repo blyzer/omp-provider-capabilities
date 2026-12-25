@@ -25,7 +25,6 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 ## Limites e avisos
 
 - O limite de saída é de 16.000 tokens por resposta, incluindo o raciocínio.
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas o código atual não a consulta.
 
 Para controlar o Muse Code, instale [muse-code-harness](muse-code-harness.md).
 

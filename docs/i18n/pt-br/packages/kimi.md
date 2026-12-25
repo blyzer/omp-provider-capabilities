@@ -26,7 +26,6 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 
 - O limite de saída é de 16.000 tokens por resposta, incluindo o raciocínio.
 - As chamadas vão para `api.moonshot.cn`; use uma chave válida nesse endpoint.
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas o código atual não a consulta.
 
 Para controlar o Kimi Code, instale [kimi-code](kimi-code.md).
 

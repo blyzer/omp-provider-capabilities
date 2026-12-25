@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/muse-code-harness",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Meta Muse Code harness adapter using @muse-code/sdk (MSP protocol)",
   "type": "module",
   "main": "src/index.ts",
@@ -34,7 +34,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.4.0"
+    "@omp-provider-capabilities/harness": "^0.4.1"
   },
   "peerDependencies": {
     "@muse-code/sdk": ">=1.4.0"
@@ -56,6 +56,15 @@
         "type": "boolean",
         "default": true,
         "description": "Enable Meta Muse Code harness adapter"
+      },
+      "museCodeHarness.permissions": {
+        "type": "enum",
+        "values": [
+          "decline",
+          "approve"
+        ],
+        "default": "decline",
+        "description": "What to do when the agent asks for permission: decline (default), or approve every request without asking"
       }
     }
   },

@@ -18,7 +18,6 @@ omp plugin install @omp-provider-capabilities/kimi
 
 - Não regista ferramentas OMP nem acrescenta modelos ao catálogo.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 - Usa o endpoint `api.moonshot.cn`; a chave tem de ser válida aí.
 - Para controlar o Kimi Code a partir do OMP, instale o [kimi-code](kimi-code.md).
 

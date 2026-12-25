@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/dsh
 |---|---|---|
 | `dsh.enabled` | `true` | Activar el adaptador de DeepSeek Harness (DSH) |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `dsh.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/dsh dsh.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {dsh: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

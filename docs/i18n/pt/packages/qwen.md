@@ -36,7 +36,7 @@ export DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-m
 |---|---|---|
 | `batch.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+`batch.enabled` controla as ferramentas de batch. Para a desativar, use `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {qwen: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

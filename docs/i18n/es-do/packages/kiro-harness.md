@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/kiro-harness
 |---|---|---|
 | `kiro-harness.enabled` | `true` | Activar el adaptador de Kiro |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `kiro-harness.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {kiro-harness: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

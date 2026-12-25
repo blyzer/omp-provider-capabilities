@@ -29,15 +29,16 @@ El SDK `@microsoft/copilot-sdk`, que es una dependencia peer opcional. Se instal
 | Ajuste | Valor por defecto | Para qué es |
 |---|---|---|
 | `copilot.enabled` | `true` | Activar el adaptador de GitHub Copilot |
+| `copilot.permissions` | `decline` | Qué hacer cuando el agente pide permiso: `decline` (rechazar) o `approve` (aprobar todo) |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `copilot.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {copilot: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Uso desde código
 
 ```typescript
 import { createCopilotAdapter } from "@omp-provider-capabilities/copilot";
 
-const adapter = createCopilotAdapter();
+const adapter = createCopilotAdapter({ permissions: "decline" });
 const session = await adapter.start({
   task: "Implement a binary search tree",
   workspacePath: "/path/to/project",
@@ -52,7 +53,8 @@ await adapter.dispose();
 
 ## Límites y advertencias
 
-- El adaptador **aprueba automáticamente** todos los permisos que pide Copilot. Úsalo solo en proyectos donde eso no sea un problema.
+- **Las herramientas rechazan los permisos que pide Copilot**, porque nadie puede contestarlos, y `copilot_status` los muestra en `declinedPermissions`. Para aprobarlos todos sin preguntar, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` y reinicia OMP; hazlo solo si no te preocupa en ninguno de tus proyectos. Ni los archivos de un proyecto ni las variables de entorno pueden cambiar este ajuste. Si los archivos `.env` de un proyecto definen una variable que decide dónde están los archivos de OMP, como `HOME` o `XDG_DATA_HOME`, ahí siempre se rechazan. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {copilot: {permissions: approve}}` en `~/.omp/agent/config.yml`.
+- Desde código, `createCopilotAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
 - Puedes tener varias sesiones a la vez, pero no retomarlas después ni elegir el modelo desde la herramienta.
 - `copilot_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - El adaptador no cuenta los tokens: en `copilot_status` siempre salen en 0.

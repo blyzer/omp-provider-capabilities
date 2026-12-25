@@ -14,6 +14,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { MistralBatchClient } from "./batch-client.js";
@@ -127,14 +128,23 @@ export default function mistralExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "mistral",
-    label: "Mistral",
-    description: "Submit a batch job to Mistral (async, discounted). One model per batch.",
-    unavailable: "Mistral batch client not available. Set MISTRAL_API_KEY.",
-    store,
-    getClient: () => batchClient,
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("mistral", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "mistral",
+      label: "Mistral",
+      description: "Submit a batch job to Mistral (async, discounted). One model per batch.",
+      unavailable: "Mistral batch client not available. Set MISTRAL_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
+
+  pi.on("session_shutdown", async () => {
+    await store.save();
   });
+
+  if (!isPluginSettingEnabled("mistral", "tools.enabled")) return;
 
   pi.registerTool({
     name: "mistral_agent_call",
@@ -192,9 +202,5 @@ export default function mistralExtension(pi: ExtensionAPI) {
         return { content: [{ type: "text", text: `Mistral agent call failed: ${msg}` }], isError: true };
       }
     },
-  });
-
-  pi.on("session_shutdown", async () => {
-    await store.save();
   });
 }

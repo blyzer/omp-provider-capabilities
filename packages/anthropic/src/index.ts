@@ -20,6 +20,7 @@ import {
 	CapabilityRegistry,
 	BatchEligibility,
 	BetaFeatureRegistry,
+	isPluginSettingEnabled,
 	registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { AnthropicBatchClient } from "./batch-client.js";
@@ -78,14 +79,23 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 		await store.restore();
 	});
 
-	registerBatchTools(pi, {
-		provider: "anthropic",
-		label: "Anthropic",
-		description: "Submit a batch job to Anthropic Message Batches API (async, discounted). Server lifecycle — not a chat turn.",
-		unavailable: "Anthropic batch client not available. Set ANTHROPIC_API_KEY.",
-		store,
-		getClient: () => batchClient,
+	// Settings are read once: a change takes effect the next time OMP starts.
+	if (isPluginSettingEnabled("anthropic", "batch.enabled", "batch")) {
+		registerBatchTools(pi, {
+			provider: "anthropic",
+			label: "Anthropic",
+			description: "Submit a batch job to Anthropic Message Batches API (async, discounted). Server lifecycle — not a chat turn.",
+			unavailable: "Anthropic batch client not available. Set ANTHROPIC_API_KEY.",
+			store,
+			getClient: () => batchClient,
+		});
+	}
+
+	pi.on("session_shutdown", async () => {
+		await store.save();
 	});
+
+	if (!isPluginSettingEnabled("anthropic", "tools.enabled")) return;
 
 	// Maker Advisor Tool (server-side) — not OMPv1 Watchdog Advisor.
 	pi.registerTool({
@@ -305,9 +315,5 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 				};
 			}
 		},
-	});
-
-	pi.on("session_shutdown", async () => {
-		await store.save();
 	});
 }

@@ -18,7 +18,6 @@ omp plugin install @omp-provider-capabilities/kilo
 
 - Não regista ferramentas OMP nem acrescenta modelos ao catálogo.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 - Para controlar o Kilo Code a partir do OMP, instale o [kilo-code](kilo-code.md).
 - Para os modelos gratuitos da Kilo sem conta, veja [anonymous-providers](anonymous-providers.md).
 

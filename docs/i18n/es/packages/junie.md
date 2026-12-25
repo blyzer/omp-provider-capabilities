@@ -25,8 +25,6 @@ omp plugin install @omp-provider-capabilities/junie
 
 El paquete no necesita claves. Las variables de `JUNIE_ENV_VARS`, como `JUNIE_API_KEY` o `JUNIE_MODEL`, las usa Junie y no esta extensión.
 
-El manifiesto declara el ajuste `agentSdk.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada.
-
 ## Más información
 
 - [README del paquete (en inglés)](../../../../packages/junie/README.md)

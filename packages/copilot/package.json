@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/copilot",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "GitHub Copilot harness adapter using @microsoft/copilot-sdk",
   "type": "module",
   "main": "src/index.ts",
@@ -19,6 +19,15 @@
         "type": "boolean",
         "default": true,
         "description": "Enable GitHub Copilot harness adapter"
+      },
+      "copilot.permissions": {
+        "type": "enum",
+        "values": [
+          "decline",
+          "approve"
+        ],
+        "default": "decline",
+        "description": "What to do when the agent asks for permission: decline (default), or approve every request without asking"
       }
     }
   },
@@ -46,7 +55,7 @@
   },
   "dependencies": {
     "@omp-provider-capabilities/core": "^0.5.0",
-    "@omp-provider-capabilities/harness": "^0.4.0"
+    "@omp-provider-capabilities/harness": "^0.4.1"
   },
   "devDependencies": {
     "@microsoft/copilot-sdk": ">=2.0.0"

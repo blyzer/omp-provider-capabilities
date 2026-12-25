@@ -16,14 +16,6 @@ omp plugin install @omp-provider-capabilities/kilo
 import { KiloAgentSDK } from "@omp-provider-capabilities/kilo";
 ```
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - Necesita una clave de Kilo. Para los modelos gratis que no piden cuenta, mira [anonymous-providers](anonymous-providers.md).

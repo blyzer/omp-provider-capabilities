@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Kilo Code sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { KiloCodeAdapter, createKiloCodeAdapter } from "./kilo-code";
 
 export { KiloCodeAdapter, createKiloCodeAdapter };
@@ -12,6 +13,9 @@ export { KiloCodeAdapter, createKiloCodeAdapter };
 let adapter: KiloCodeAdapter | null = null;
 
 export default function kiloCodeExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("kilo-code", "kilo-code.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kilo Code harness extension loaded");
     // These tools cannot answer a permission request or send a follow-up.

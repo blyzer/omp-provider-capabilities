@@ -18,7 +18,6 @@
 ## 限制
 
 - Junie 没有公开的聊天 API，因此 `JunieAgentSDK` **不可用**：`run()` 返回说明原因的错误，不会发送任何请求。
-- `package.json` 声明了设置 `agentSdk.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
 
 ## 安装
 

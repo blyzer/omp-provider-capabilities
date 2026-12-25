@@ -169,7 +169,7 @@ The `core` package uses the official `@modelcontextprotocol/sdk` (v1.32.2) with 
 
 ### Settings Auto-Discovery
 
-Most packages declare `omp.settings` in `package.json`. OMPv1's plugin settings UI (⌘,) renders settings automatically. The core `settings-registry.ts` provides programmatic access for slash commands and cross-package configuration. Most of these settings are only declared so far: turning off `*.enabled` does not disable anything. `anonymous.<name>.enabled` is in use; it is not in that UI, so set it in `config.yml` or with an environment variable.
+Most packages declare `omp.settings` in `package.json`. OMPv1's plugin settings UI (⌘,) renders settings automatically. The core `settings-registry.ts` provides programmatic access for slash commands and cross-package configuration. Setting `*.enabled` to `false` removes the tools it covers the next time OMP starts. The order of precedence is: `OMP_PROVIDER_CAPABILITIES_<PACKAGE>_<SETTING>` environment variables, the project's `.omp/plugin-overrides.json`, OMP's plugin settings, and `ompProviderCapabilities.<package>` in `config.yml`. `batch.enabled` and `harness.enabled` directly under `ompProviderCapabilities` turn off every package of that kind. `anonymous.<name>.enabled` is not in that UI, so set it in `config.yml` or with an environment variable.
 
 ### Agent loops for your own code
 

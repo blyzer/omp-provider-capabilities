@@ -14,6 +14,6 @@ Para trabalhar com o Devin e os modelos SWE no OMP, use o provedor Devin nativo 
 omp plugin install @omp-provider-capabilities/devin
 ```
 
-Não há nada a configurar. A opção `agentSdk.enabled` aparece nas configurações do plugin, mas não altera esse comportamento.
+Não há nada a configurar.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/devin/)

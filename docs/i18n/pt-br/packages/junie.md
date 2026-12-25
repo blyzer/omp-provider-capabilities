@@ -30,6 +30,5 @@ Os provedores BYOK são Anthropic, OpenAI, Google, xAI, OpenRouter, GitHub Copil
 
 - **O Junie não tem API de chat pública.** `JunieAgentSDK` está sempre indisponível e devolve um erro que explica isso. Use a CLI do Junie ou o pacote do provedor cuja chave você usa com ele.
 - O pacote apenas informa os nomes das variáveis de ambiente; ele não as lê.
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas não altera esse comportamento.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/junie/)

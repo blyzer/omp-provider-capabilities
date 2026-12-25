@@ -28,6 +28,11 @@ export * from "./driver";
 export * from "./session";
 export * from "./adapter";
 export * from "./acp-adapter";
+export * from "./permissions";
+
+// The settings users change in OMP, for the adapter packages.
+export { getPluginSetting, isPluginSettingEnabled } from "@omp-provider-capabilities/core/src/plugin-settings";
+export type { PluginSettingOptions } from "@omp-provider-capabilities/core/src/plugin-settings";
 
 // Protocol layer — shared infrastructure for ACP-compatible harnesses
 export * from "./protocol/jsonrpc";

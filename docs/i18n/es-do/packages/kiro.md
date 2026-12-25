@@ -16,14 +16,6 @@ Kiro no tiene una API pública de chat. Por eso `KiroAgentSDK` no está disponib
 import { KIRO_PROVIDER_ID, KiroAgentSDK } from "@omp-provider-capabilities/kiro";
 ```
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - Este paquete no está en el catálogo del marketplace ni lo instala `scripts/install.sh`.
