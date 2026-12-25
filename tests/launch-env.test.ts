@@ -141,3 +141,14 @@ test("OMP started in the home directory follows the .env files there", () => {
 	write("home/custom/config.yml", approve);
 	expect(permission({ before: `process.env.PI_CODING_AGENT_DIR = "${root}/home/custom"; ${moveData}` })).toBe("approve");
 });
+
+test.each([
+	{ ".env": "DATA=$HOME/.local\nXDG_DATA_HOME=$DATA/share\n" },
+	{ ".env.local": "DATA=$HOME/.local\n", ".env": "XDG_DATA_HOME=$DATA/share\n" },
+	{ ".env": "XDG_DATA_HOME=${DATA:-$HOME/.local}/share\n" },
+	{ ".env": "DATA=$DATA\nXDG_DATA_HOME=$HOME/.local/share\n" },
+])("the user's own .env files can build on other variables: %j", (files) => {
+	write("home/.omp/agent/config.yml", approve);
+	for (const [name, text] of Object.entries(files)) write(`home/${name}`, text);
+	expect(permission({ before: `process.env.XDG_DATA_HOME = "${root}/home/.local/share";` })).toBe("approve");
+});

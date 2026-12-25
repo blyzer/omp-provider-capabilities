@@ -63,22 +63,26 @@ function homeDirectory(started: Environment): string | undefined {
 	}
 }
 
-/** Replace `$NAME` and `${NAME}`, as the runtime does with the `.env` files it loads itself. */
-function expand(values: Environment, started: Environment): Environment {
-	const replace = (value: string) => value.replace(/\$(?:\{(\w+)\}|(\w+))/g, (_, braced, bare) => started[braced ?? bare] ?? values[braced ?? bare] ?? "");
-	return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, value && replace(value)]));
+/** Replace `$NAME`, `${NAME}` and `${NAME:-default}`, as the runtime does with the `.env` files it loads itself. */
+function expand(values: Environment, known: Environment): Environment {
+	const once = (value: string) => value.replace(/\$(?:\{(\w+)(?::-([^}]*))?\}|(\w+))/g, (_, braced, otherwise, bare) => known[braced ?? bare] || (otherwise ?? ""));
+	// A value can refer to another one that does the same. The limit is for values that refer to themselves.
+	const fully = (value: string, rounds = 10): string => (rounds > 0 && value.includes("$") ? fully(once(value), rounds - 1) : value);
+	return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, value && fully(value)]));
 }
 
-/** What a `.env` file sets, as OMP reads it and as the runtime does. */
-function readBothWays(file: string, started: Environment): Environment[] {
-	const values = readDotenv(file);
-	return [values, expand(values, started)];
+/** What `.env` files loaded together set, as OMP reads them and as the runtime does. */
+function readBothWays(files: string[], started: Environment): Environment[] {
+	const all = files.map(readDotenv);
+	// `.env.local` wins over `.env`, and what was set before over both.
+	const known = { ...Object.assign({}, ...all), ...started };
+	return all.flatMap((values) => [values, expand(values, known)]);
 }
 
 /** What the `.env` files in the home directory set. The runtime loads all of them when OMP is started there. */
 function readHomeDotenv(home: string, started: Environment): Environment[] {
 	try {
-		return fs.readdirSync(home).filter((name) => DOTENV_FILE.test(name)).flatMap((name) => readBothWays(path.join(home, name), started));
+		return readBothWays(fs.readdirSync(home).filter((name) => DOTENV_FILE.test(name)).sort().map((name) => path.join(home, name)), started);
 	} catch {
 		return [];
 	}
@@ -114,7 +118,7 @@ export function directoriesMovedSinceLaunch(): boolean | undefined {
 			...choices.flatMap((choice) => choice.PI_CODING_AGENT_DIR || []).filter((directory) => path.isAbsolute(directory)),
 			...profiles.flatMap(({ directory }) => [directory, path.join(directory, "agent")]),
 		];
-		sources.push(...choices, ...own.flatMap((directory) => readBothWays(path.join(directory, ".env"), started)));
+		sources.push(...choices, ...own.flatMap((directory) => readBothWays([path.join(directory, ".env")], started)));
 	}
 	const moved = !!started[MOVED] || NAMES.some((name) => loaded[name] !== undefined && !sources.some((source) => source[name] === loaded[name]));
 	if (moved) process.env[MOVED] = "1";
