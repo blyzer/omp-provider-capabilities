@@ -31,7 +31,7 @@ This package registers 3 OMP tools automatically:
 
 ## Prerequisites
 
-- `@muse-code/sdk >= 1.4.0` (optional peer dependency)
+- `@muse-code/sdk >= 1.4.15` (optional peer dependency)
 - Muse Code CLI installed and authenticated
 
 ## Results
@@ -47,6 +47,14 @@ With `museCodeHarness.enabled` set to `false`, the package registers no tools. T
 The tools decline Muse Code's permission requests, because nobody can answer them, and `muse_code_status` lists them in `declinedPermissions`. To approve every request without being asked, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` and restart OMP. It applies to all your projects, so only do this if that is acceptable everywhere. A project's files and environment variables cannot change this setting. In a project whose `.env` files set a variable that decides where OMP's files are, such as `HOME` or `XDG_DATA_HOME`, requests are always declined. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}` in `~/.omp/agent/config.yml` instead. Requests that a policy reserves for a person are still declined.
 
 From code, `createMuseCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`.
+
+## Model
+
+Pass `model` to `muse_code_spawn`, using Muse Code's ids. Without it, Muse Code uses its default model.
+
+## Questions
+
+Muse Code is told that nobody can answer questions here, so the agent does not stop to ask one.
 
 ## License
 

@@ -16,7 +16,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 
 | Herramienta | Qué hace |
 |---|---|
-| `muse_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
+| `muse_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) y un modelo (`model`) |
 | `muse_code_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `muse_code_cancel` | Cancela una sesión en curso |
 
@@ -38,6 +38,8 @@ Con `museCodeHarness.enabled` en `false` no se registran las herramientas del pa
 
 - **Las herramientas rechazan los permisos que pide Muse Code**, porque nadie puede contestarlos, y `muse_code_status` los muestra en `declinedPermissions`. Para aprobarlos todos sin preguntar, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` y reinicia OMP; hazlo solo si no te preocupa en ninguno de tus proyectos. Ni los archivos de un proyecto ni las variables de entorno pueden cambiar este ajuste. Si los archivos `.env` de un proyecto definen una variable que decide dónde están los archivos de OMP, como `HOME` o `XDG_DATA_HOME`, ahí siempre se rechazan. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}` en `~/.omp/agent/config.yml`.
 - Desde código, `createMuseCodeAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
+- Pasa el modelo en `model`, con los identificadores de Muse Code. Si no lo pasas, Muse Code usa el suyo por defecto.
+- El agente no se para a hacer preguntas, porque nadie puede contestarlas.
 - `muse_code_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 

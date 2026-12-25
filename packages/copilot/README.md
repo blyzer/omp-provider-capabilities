@@ -57,7 +57,7 @@ await adapter.dispose();
 | Concurrent sessions | ✅ |
 | Persistent sessions | ❌ |
 | Session resumption | ❌ |
-| Model selection | ❌ |
+| Model selection | ✅ |
 
 ## Results
 
@@ -74,6 +74,10 @@ With `copilot.enabled` set to `false`, the package registers no tools. To turn i
 The tools decline Copilot's permission requests, because nobody can answer them, and `copilot_status` lists them in `declinedPermissions`. To approve every request without being asked, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` and restart OMP. It applies to all your projects, so only do this if that is acceptable everywhere. A project's files and environment variables cannot change this setting. In a project whose `.env` files set a variable that decides where OMP's files are, such as `HOME` or `XDG_DATA_HOME`, requests are always declined. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {copilot: {permissions: approve}}` in `~/.omp/agent/config.yml` instead. Requests that a policy reserves for a person are still declined.
 
 From code, `createCopilotAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`.
+
+## Model
+
+Pass `model` to `copilot_spawn`, using Copilot's ids. Without it, Copilot uses its default model.
 
 ## License
 

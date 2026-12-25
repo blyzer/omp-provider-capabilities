@@ -31,14 +31,15 @@ export default function museCodeHarnessExtension(pi: ExtensionAPI) {
     parameters: pi.zod.object({
       task: pi.zod.string().describe("The coding task or prompt"),
       workspacePath: pi.zod.string().optional().describe("Workspace directory"),
+      model: pi.zod.string().min(1).optional().describe("Model for this session, using Muse Code's ids. Leave out to use Muse Code's default"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
         return { content: [{ type: "text", text: "Muse Code adapter not initialized." }], isError: true };
       }
-      const p = params as { task: string; workspacePath?: string };
+      const p = params as { task: string; workspacePath?: string; model?: string };
       try {
-        const session = await adapter.start({ task: p.task, workspacePath: p.workspacePath });
+        const session = await adapter.start({ task: p.task, workspacePath: p.workspacePath, model: p.model });
         return { content: [{ type: "text", text: `Muse Code session started: ${session.id}` }], details: { sessionId: session.id } };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
