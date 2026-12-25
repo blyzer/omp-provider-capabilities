@@ -1,6 +1,6 @@
 /** The adapter behind every harness that is driven through an ACP command. */
 
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { HarnessAdapterBase } from "./adapter";
@@ -48,32 +48,55 @@ interface Agent {
 	approvals: Map<string, ApprovalRequest>;
 	/** Set once the process is being stopped; resolves when it is gone. */
 	stopped?: Promise<void>;
+	/** Its child processes, listed when it is first signalled. */
+	tree?: number[];
 	/** cancel() or dispose() came while the session was still starting. */
 	abandoned?: boolean;
 }
 
-const WINDOWS = process.platform === "win32";
-
-/** The agent, or a process it started, is still running. */
-function isRunning({ child }: Agent): boolean {
-	if (child.pid === undefined) return false;
-	if (WINDOWS) return child.exitCode === null && child.signalCode === null;
+const isAlive = (pid: number): boolean => {
 	try {
-		process.kill(-child.pid, 0);
+		process.kill(pid, 0);
 		return true;
 	} catch {
 		return false;
 	}
+};
+
+/** The processes started by `root`, and by those. */
+function descendants(root: number): number[] {
+	let table: number[][];
+	try {
+		const output = execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+		table = output.trim().split("\n").map((line) => line.trim().split(/\s+/).map(Number));
+	} catch {
+		return [];
+	}
+	const found = [root];
+	for (const parent of found) for (const [pid, ppid] of table) if (ppid === parent) found.push(pid);
+	return found.slice(1);
+}
+
+function isRunning({ child, tree = [] }: Agent): boolean {
+	return (child.pid !== undefined && child.exitCode === null && child.signalCode === null) || tree.some(isAlive);
 }
 
 /** Signal the agent and what it started: the command is often a launcher. */
-function signal({ child }: Agent, name: "SIGTERM" | "SIGKILL"): void {
+function signal(agent: Agent, name: "SIGTERM" | "SIGKILL"): void {
+	const { child } = agent;
 	if (child.pid === undefined) return;
-	try {
-		if (WINDOWS) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on("error", () => child.kill());
-		else process.kill(-child.pid, name);
-	} catch {
-		/* already gone */
+	if (process.platform === "win32") {
+		spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on("error", () => child.kill());
+		return;
+	}
+	agent.tree ??= descendants(child.pid);
+	child.kill(name);
+	for (const pid of agent.tree) {
+		try {
+			process.kill(pid, name);
+		} catch {
+			/* already gone */
+		}
 	}
 }
 
@@ -85,43 +108,16 @@ async function waitUntilGone(agent: Agent, ms: number): Promise<boolean> {
 	return true;
 }
 
-/** Agents of every adapter, so that none outlives this process. */
+/** Agents of every adapter, to stop them when this process exits without dispose(). */
 const running = new Set<Agent>();
-const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
-
-/** For a process that is about to end: nothing asynchronous runs any more. */
-function stopAll(): void {
-	for (const agent of running) signal(agent, "SIGTERM");
-	const pause = new Int32Array(new SharedArrayBuffer(4));
-	for (let i = 0; i < 25 && [...running].some(isRunning); i++) Atomics.wait(pause, 0, 0, 20);
-	for (const agent of running) signal(agent, "SIGKILL");
-	running.clear();
-}
-
-/** Agents have their own process group, so Ctrl-C in a terminal does not reach them. */
-function onSignal(name: NodeJS.Signals): void {
-	// Another listener means that the host decides whether to exit.
-	if (process.listenerCount(name) > 1) return;
-	stopAll();
-	unwatch();
-	process.kill(process.pid, name);
-}
-
-function unwatch(): void {
-	process.off("exit", stopAll);
-	for (const name of SIGNALS) process.off(name, onSignal);
-}
-
+let watchingExit = false;
 function track(agent: Agent): void {
-	if (running.size === 0) {
-		process.on("exit", stopAll);
-		for (const name of SIGNALS) process.on(name, onSignal);
-	}
 	running.add(agent);
-}
-
-function untrack(agent: Agent): void {
-	if (running.delete(agent) && running.size === 0) unwatch();
+	if (watchingExit) return;
+	watchingExit = true;
+	process.on("exit", () => {
+		for (const left of running) signal(left, "SIGTERM");
+	});
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -309,8 +305,6 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			cwd,
 			env: { ...process.env, ...env },
 			stdio: ["pipe", "pipe", "pipe"],
-			// Its own process group, so that signal() reaches everything it starts.
-			detached: !WINDOWS,
 		});
 		const client = new AcpClient({ readStream: child.stdout, writeStream: child.stdin, requestTimeout: 60_000 });
 		const agent: Agent = {
@@ -506,7 +500,7 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 				}
 			}
 			this._children.delete(agent);
-			untrack(agent);
+			running.delete(agent);
 		})();
 		return agent.stopped;
 	}

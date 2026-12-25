@@ -1,5 +1,6 @@
 /** The event log every adapter shares, and the adapter behind the ACP harnesses. */
 import { afterEach, describe, expect, test } from "bun:test";
+import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { AcpHarnessAdapter, type AcpHarnessOptions, type HarnessEvent, type HarnessSession } from "../src";
 
@@ -215,28 +216,22 @@ describe("agent processes", () => {
 		expect(alive(pid)).toBe(false);
 	});
 
-	test.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)("a host killed by %s takes its agents along", async (name) => {
+	test("Ctrl-C in a terminal reaches the agent, without a signal listener in the host", async () => {
 		const code = `
 			import { AcpHarnessAdapter } from ${JSON.stringify(join(import.meta.dir, "../src"))};
 			const adapter = new AcpHarnessAdapter({ id: "m", name: "M", command: "node", args: [${JSON.stringify(AGENT)}], prefix: "m" });
-			const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "all" } });
-			console.log(session.processId);
+			const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
+			console.log(session.processId, process.listenerCount("SIGINT"), process.listenerCount("SIGTERM"), process.listenerCount("SIGHUP"));
 			setInterval(() => {}, 1000);`;
-		const host = Bun.spawn([process.execPath, "-e", code], { stdout: "pipe" });
-		const { value } = await host.stdout.getReader().read();
-		const pid = Number(new TextDecoder().decode(value));
-		host.kill(name);
-		await host.exited;
-		expect(host.signalCode).toBe(name);
+		// Detached: the leader of its own process group, as a shell starts a command.
+		const host = spawn(process.execPath, ["-e", code], { detached: true, stdio: ["ignore", "pipe", "inherit"] });
+		const line = await new Promise<string>((done) => host.stdout!.once("data", (chunk) => done(String(chunk))));
+		const [pid, ...listeners] = line.trim().split(" ").map(Number);
+		expect(listeners).toEqual([0, 0, 0]);
+		const exited = new Promise((done) => host.once("exit", done));
+		process.kill(-host.pid!, "SIGINT");
+		await exited;
 		expect(await gone(pid)).toBe(true);
-	});
-
-	test("signal handlers are removed with the last agent", async () => {
-		const before = process.listenerCount("SIGINT");
-		const adapter = create();
-		await adapter.start({ task: "hang" });
-		await adapter.dispose();
-		expect(process.listenerCount("SIGINT")).toBeLessThanOrEqual(before);
 	});
 
 	test("cancel() stops a resume that is still starting", async () => {
@@ -266,10 +261,12 @@ describe("agent processes", () => {
 	test("cancel() also stops an agent behind a launcher script", async () => {
 		const adapter = create({}, "/bin/sh", ["-c", `node "${AGENT}"; exit 0`]);
 		const session = await adapter.start({ task: "hang", env: { MOCK_ACP_STUBBORN: "1" } });
-		const group = session.processId!;
-		expect(alive(-group)).toBe(true);
+		const { stdout } = Bun.spawnSync(["ps", "-A", "-o", "pid=,ppid="]);
+		const row = stdout.toString().split("\n").find((line) => line.trim().endsWith(` ${session.processId}`))!;
+		const agent = Number(row.trim().split(/\s+/)[0]);
+		expect(alive(agent)).toBe(true);
 		await adapter.cancel(session);
-		expect(await gone(-group)).toBe(true);
+		expect(await gone(agent)).toBe(true);
 	});
 
 	test("two resumes of one session share a process", async () => {
