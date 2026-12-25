@@ -53,7 +53,7 @@ await adapter.dispose();
 | Structured events | ✅ |
 | Cancellation | ✅ |
 | Permission handling | ✅ |
-| Usage reporting | ❌ |
+| Usage reporting | ✅ |
 | Concurrent sessions | ✅ |
 | Persistent sessions | ❌ |
 | Session resumption | ❌ |
@@ -62,6 +62,8 @@ await adapter.dispose();
 ## Results
 
 `copilot_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+`usage` counts the tokens and requests of every model call so far, sub-agents included, as Copilot reports them. It has no cost: Copilot does not report one in dollars.
 
 Token counts are not measured and are always 0.
 

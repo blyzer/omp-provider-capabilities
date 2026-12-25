@@ -151,13 +151,13 @@ describe("where a setting is read from", () => {
 	test("the settings listing shows the values the packages use", () => {
 		const installed = join(home, ".omp/plugins/node_modules/@omp-provider-capabilities");
 		for (const pkg of ["copilot", "core", "xai"]) write(join(installed, pkg, "package.json"), readFileSync(join(root, pkg, "package.json"), "utf-8"));
-		config("ompProviderCapabilities:\n  ui:\n    language: es\n  batch:\n    enabled: false\n");
+		config("ompProviderCapabilities:\n  batch:\n    enabled: false\n");
 		override("copilot", { "copilot.permissions": "approve" });
 		const cwd = process.cwd();
 		process.chdir(project);
 		try {
 			const values = Object.fromEntries(getAllSettings().map((setting) => [setting.key, setting.value]));
-			expect(values).toMatchObject({ "core.ui.language": "es", "copilot.copilot.permissions": "decline", "xai.batch.enabled": false, "xai.tools.enabled": true });
+			expect(values).toMatchObject({ "copilot.copilot.permissions": "decline", "xai.batch.enabled": false, "xai.tools.enabled": true });
 		} finally {
 			process.chdir(cwd);
 		}

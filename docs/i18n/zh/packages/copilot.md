@@ -23,7 +23,7 @@
 - 在自己的代码中，`createCopilotAdapter()` 会等待你的答复：读取 `status().pendingApprovals` 并用 `approve()` 答复，或传入 `permissions: "decline"` 或 `"approve"`。
 - 不支持持久会话和会话恢复。
 - 用 `model` 指定模型，使用 Copilot 的标识符；不指定时使用 Copilot 的默认模型。
-- 目前不统计 token 用量，状态中的 token 数始终为 0。
+- `usage` 累计所有模型调用（包括子代理）的 token 数和请求数。不含费用，因为 Copilot 不提供美元金额。
 - 会话结束后，`copilot_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 
 ## 安装

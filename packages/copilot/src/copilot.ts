@@ -88,7 +88,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			cancellation: true,
 			resumption: false,
 			permissionHandling: true,
-			usageReporting: false,
+			usageReporting: true,
 			modelSelection: true,
 			workspaceIsolation: true,
 			concurrentSessions: true,
@@ -318,6 +318,20 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 					} as ToolCompletedEvent);
 				});
 
+				// One event for every model call, sub-agents' included.
+				copilotSession!.on("assistant.usage", ({ data }) => {
+					const usage = this._usageStore.get(session.id);
+					if (!usage) return;
+					this._usageStore.set(session.id, {
+						inputTokens: usage.inputTokens + (data.inputTokens ?? 0),
+						outputTokens: usage.outputTokens + (data.outputTokens ?? 0),
+						cacheReadTokens: (usage.cacheReadTokens ?? 0) + (data.cacheReadTokens ?? 0),
+						cacheWriteTokens: (usage.cacheWriteTokens ?? 0) + (data.cacheWriteTokens ?? 0),
+						requests: usage.requests + 1,
+						durationMs: Date.now() - (this._startTime.get(session.id) ?? Date.now()),
+					});
+				});
+
 				copilotSession!.on("session.idle", (event) => {
 					if (event.agentId) return;
 					abortController.signal.removeEventListener("abort", onAbort);
@@ -343,9 +357,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			if (abortController.signal.aborted) return;
 
 			const usage: HarnessUsage = {
-				inputTokens: 0,
-				outputTokens: 0,
-				requests: 1,
+				...(this._usageStore.get(session.id) ?? { inputTokens: 0, outputTokens: 0, requests: 0 }),
 				durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
 			};
 			this._usageStore.set(session.id, usage);

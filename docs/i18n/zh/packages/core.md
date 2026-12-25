@@ -16,8 +16,6 @@
 
 设置写在 `~/.omp/agent/config.yml` 的 `ompProviderCapabilities` 下。用 `getSettings` 读取时，`OMP_PROVIDER_CAPABILITIES_*` 环境变量优先于该文件。
 
-`ui.language`（`en`、`es`、`zh`、`pt`，默认 `en`）目前只决定设置摘要中显示的语言值，输出内容仍为英文。它只从 `config.yml` 读取，不受环境变量影响。
-
 ## 安装
 
 ```sh

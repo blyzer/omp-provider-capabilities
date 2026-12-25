@@ -22,7 +22,7 @@
 - 如果 OpenCode 的配置要求代理请求权限，**这些工具会拒绝该请求**，因为没有人可以答复；`opencode_status` 会在 `declinedPermissions` 中列出它，代理则在没有该权限的情况下继续。如需允许某项操作，请在 OpenCode 的配置中将其设为 `allow`。向用户提出的问题也会被取消。
 - 在自己的代码中，`createOpenCodeAdapter()` 会等待你的答复：读取 `status().pendingApprovals` 并用 `approve()` 答复，或传入 `permissions: "decline"` 或 `"approve"`。批准仅对该请求有效；拒绝其中一个会同时拒绝同一步骤中的其他请求。
 - 子代理和后台命令全部完成后，会话才会结束。如果只剩后台命令，最多等待 10 分钟（因为服务器进程不会自行结束），之后 OpenCode 会停止它们。在代码中可用 `shellWaitMs` 更改该时间。
-- 目前不统计 token 用量，状态中的 token 数始终为 0。
+- `usage` 累计所有模型调用（包括子代理）的 token 数和请求数。还会累计 OpenCode 估算的美元费用。`inputTokens` 不含缓存的 token。
 - 会话结束后，`opencode_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 - OpenCode 自身还提供服务器模式（`opencode serve`）和 Web 界面（`opencode web`），本包不管理它们。
 

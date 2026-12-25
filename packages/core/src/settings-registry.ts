@@ -241,7 +241,6 @@ function loadPackageValues(namespace: string, settings: Record<string, PluginSet
 	return Object.fromEntries(
 		Object.entries(settings).map(([key, schema]) => {
 			if (schema.type === "number") return [key, saved?.[key] ?? schema.default];
-			if (namespace === "core" && key === "ui.language") return [key, getUiLanguage()];
 			// Each kind of package has a switch for all of them; see plugin-settings.ts.
 			if (key === "batch.enabled") return [key, isPluginSettingEnabled(namespace, key, "batch")];
 			if (key.endsWith(".enabled") && key !== "tools.enabled") return [key, isPluginSettingEnabled(namespace, key, "harness")];
@@ -318,11 +317,6 @@ export function getUnifiedSettingsSummary(): string {
 	lines.push("");
 	lines.push(`Discovered ${packages.length} package(s):\n`);
 
-	// UI settings (always first)
-	lines.push("### UI");
-	lines.push(`- Language: ${getUiLanguage()}`);
-	lines.push("");
-
 	for (const pkg of packages) {
 		lines.push(`### ${pkg.namespace} (v${pkg.version})`);
 
@@ -361,7 +355,9 @@ export function getUnifiedSettingsSummary(): string {
 }
 
 /**
- * Get the current UI language setting.
+ * The `ui.language` in `config.yml`.
+ *
+ * @deprecated Nothing is translated, so it has no effect.
  */
 export function getUiLanguage(): string {
 	const ui = readConfigNamespace().ui as { language?: string } | undefined;
@@ -388,45 +384,6 @@ export function setSettingValue(namespace: string, key: string, value: unknown):
  * These are used when a package doesn't have `omp.settings` in package.json yet.
  */
 export const BUILTIN_SETTINGS: Record<string, Record<string, PluginSettingSchema>> = {
-	core: {
-		"ui.language": {
-			type: "enum",
-			values: ["en", "es", "zh", "pt"],
-			default: "en",
-			description: "UI language for settings output",
-		},
-	},
-	harness: {
-		"daemon.enabled": {
-			type: "boolean",
-			default: false,
-			description: "Enable daemon process for session persistence",
-		},
-		"daemon.timeout": {
-			type: "number",
-			default: 300,
-			min: 0,
-			description: "Daemon idle timeout in seconds (0 = never)",
-		},
-		"daemon.maxSessions": {
-			type: "number",
-			default: 10,
-			min: 1,
-			max: 100,
-			description: "Maximum sessions managed by daemon",
-		},
-  "sandbox.provider": {
-            type: "enum",
-            values: ["vercel", "e2b"],
-            default: "e2b",
-            description: "Default sandbox provider (vercel or e2b for VM isolation)",
-        },
-		"sandbox.useSandbox": {
-			type: "boolean",
-			default: false,
-			description: "Enable sandbox isolation for harness sessions",
-		},
-	},
 	anthropic: {
 		"batch.enabled": {
 			type: "boolean",

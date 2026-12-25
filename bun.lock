@@ -96,7 +96,7 @@
     },
     "packages/copilot": {
       "name": "@omp-provider-capabilities/copilot",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
         "@omp-provider-capabilities/harness": "^0.4.1",
@@ -114,7 +114,7 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
@@ -294,7 +294,7 @@
     },
     "packages/opencode-harness": {
       "name": "@omp-provider-capabilities/opencode-harness",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.1",
       },

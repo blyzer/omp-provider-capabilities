@@ -58,7 +58,7 @@ await adapter.dispose();
 - Puedes tener varias sesiones a la vez, pero no retomarlas después.
 - Pasa el modelo en `model`, con los identificadores de Copilot. Si no lo pasas, Copilot usa el suyo por defecto.
 - `copilot_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
-- El adaptador no cuenta los tokens: en `copilot_status` siempre salen en 0.
+- `usage` suma los tokens y las peticiones de todas las llamadas al modelo, también las de los subagentes. No trae el costo, porque Copilot no lo da en dólares.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 
 [Índice](../INDEX.md) · [Guía de instalación](../INSTALLATION.md) · [Código del paquete](../../../../packages/copilot/)
