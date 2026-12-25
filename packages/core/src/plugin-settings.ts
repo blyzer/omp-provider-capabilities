@@ -5,7 +5,8 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { readConfigNamespace } from "./config-file.js";
+import { agentDirectory, readConfigNamespace } from "./config-file.js";
+import { directoriesMovedSinceLaunch } from "./launch-env.js";
 
 const SCOPE = "@omp-provider-capabilities/";
 const ENV_PREFIX = "OMP_PROVIDER_CAPABILITIES_";
@@ -79,14 +80,37 @@ function environmentName(namespace: string, key: string): string {
 	return ENV_PREFIX + `${namespace}.${key}`.replace(/[^A-Za-z0-9]/g, "_").toUpperCase();
 }
 
+/** The directory and all those above it. */
+function withParents(directory: string): string[] {
+	const parent = path.dirname(directory);
+	return parent === directory ? [directory] : [directory, ...withParents(parent)];
+}
+
 /**
- * Whether the project's `.env` files set a variable that moves OMP's
+ * Where to look when it is not known what the environment was at the start: a
+ * `.env` that moves OMP's directories most likely moves them next to itself.
+ */
+function placesOfMovedDirectories(): string[] {
+	const usual = path.join(process.env.HOME || os.homedir(), ".omp") + path.sep;
+	return [pluginsDirectory(), agentDirectory()]
+		.map((directory) => path.resolve(directory))
+		.filter((directory) => !directory.startsWith(usual))
+		.flatMap(withParents);
+}
+
+/**
+ * Whether a project's `.env` files set a variable that moves OMP's
  * directories. The runtime loads them, so "the user's" files could then be the
  * project's own.
  */
 function projectMovesDirectories(cwd: string): boolean {
+	const moved = directoriesMovedSinceLaunch();
+	if (moved) return true;
+	// A relative path means another place in every directory.
+	const relative = [process.env.PI_CODING_AGENT_DIR, process.env.XDG_DATA_HOME].some((value) => value && !path.isAbsolute(value));
+	if (moved === undefined && relative) return true;
 	// OMP can work in another directory than the one it was started in.
-	return [...new Set([cwd, process.cwd(), process.env.PWD || cwd])].some((directory) => {
+	return [...new Set([cwd, process.cwd(), process.env.PWD || cwd, ...placesOfMovedDirectories()])].some((directory) => {
 		try {
 			// The user's own `.env`, which OMP reads wherever it runs.
 			if (path.resolve(directory) === os.userInfo().homedir) return false;

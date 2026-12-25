@@ -96,9 +96,9 @@
     },
     "packages/copilot": {
       "name": "@omp-provider-capabilities/copilot",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.3",
         "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
@@ -114,7 +114,7 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
@@ -171,9 +171,9 @@
     },
     "packages/harness": {
       "name": "@omp-provider-capabilities/harness",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.1",
+        "@omp-provider-capabilities/core": "^0.5.3",
       },
       "devDependencies": {
         "@opencode/sdk": ">=2.4.0",
@@ -268,9 +268,9 @@
     },
     "packages/muse-code-harness": {
       "name": "@omp-provider-capabilities/muse-code-harness",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.1",
+        "@omp-provider-capabilities/harness": "^0.4.2",
       },
       "devDependencies": {
         "@muse-code/sdk": ">=1.4.15",

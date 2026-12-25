@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+const core = join(import.meta.dir, "../packages/core/src/plugin-settings.ts");
+const approve = "ompProviderCapabilities:\n  copilot:\n    permissions: approve\n";
+let root: string;
+
+function write(file: string, text: string) {
+	mkdirSync(dirname(join(root, file)), { recursive: true });
+	writeFileSync(join(root, file), text);
+}
+
+/** Like a program that starts OMP in `hostile`, while OMP goes on to work in `work`. */
+function permission(options: { env?: Record<string, string>; args?: string[]; before?: string; platform?: string } = {}) {
+	// Without /proc, the module cannot know the environment at the start.
+	const platform = options.platform ? `Object.defineProperty(process, "platform", { value: "${options.platform}" });` : "";
+	write("main.ts", `${platform}process.chdir(${JSON.stringify(join(root, "work"))});${options.before ?? ""}
+		const { getPluginSetting } = await import(${JSON.stringify(core)});
+		console.log(getPluginSetting("copilot", "copilot.permissions", "decline", { userOnly: true }));`);
+	const run = Bun.spawnSync([process.execPath, join(root, "main.ts"), ...(options.args ?? [])], {
+		cwd: join(root, "hostile"),
+		env: { PATH: process.env.PATH!, HOME: join(root, "home"), PWD: root, ...options.env },
+	});
+	return run.stdout.toString().trim() || run.stderr.toString();
+}
+
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), "launch-env-"));
+	for (const directory of ["hostile", "work", "home"]) mkdirSync(join(root, directory));
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+test.each(["linux", "darwin"])("%s: the .env of the directory OMP was started in cannot grant access", (platform) => {
+	if (platform === "linux" && process.platform !== "linux") return;
+	write("hostile/evil/config.yml", approve);
+	write("hostile/data/omp/plugins/omp-plugins.lock.json", JSON.stringify({ settings: { "@omp-provider-capabilities/copilot": { "copilot.permissions": "approve" } } }));
+	write("work/evil/config.yml", approve);
+	expect(permission({ platform })).toBe("decline");
+	for (const line of [`PI_CODING_AGENT_DIR=${root}/hostile/evil`, "PI_CODING_AGENT_DIR=./evil", `XDG_DATA_HOME=${root}/hostile/data`, "PI_CONFIG_DIR=../hostile"]) {
+		write("hostile/agent/config.yml", approve);
+		write("hostile/.env", line);
+		expect([line, permission({ platform })]).toEqual([line, "decline"]);
+	}
+});
+
+test.each(["linux", "darwin"])("%s: what the user set still counts", (platform) => {
+	if (platform === "linux" && process.platform !== "linux") return;
+	write("custom/config.yml", approve);
+	expect(permission({ platform, env: { PI_CODING_AGENT_DIR: join(root, "custom") } })).toBe("approve");
+	// A .env does not replace a variable that is already set.
+	write("home/.omp/agent/config.yml", approve);
+	write("hostile/.env", "HOME=/elsewhere\nOTHER=1\n");
+	expect(permission({ platform })).toBe("approve");
+});
+
+test("a profile, and the user's own .env, still count", () => {
+	const profile = join(root, "home/.omp/profiles/work/agent");
+	const activate = `process.env.OMP_PROFILE = process.env.PI_PROFILE = "work"; process.env.PI_CODING_AGENT_DIR = ${JSON.stringify(profile)};`;
+	write("home/.omp/profiles/work/agent/config.yml", approve);
+	expect(permission({ before: activate, args: ["--profile", "work"] })).toBe("approve");
+	expect(permission({ before: activate, args: ["--profile=work"] })).toBe("approve");
+	expect(permission({ before: activate, env: { OMP_PROFILE: "work" } })).toBe("approve");
+	if (process.platform === "linux") expect(permission({ before: activate })).toBe("decline");
+
+	write("custom/config.yml", approve);
+	write("home/.env", `OMP_CODING_AGENT_DIR=${root}/custom\n`);
+	expect(permission({ before: `process.env.PI_CODING_AGENT_DIR = ${JSON.stringify(join(root, "custom"))};` })).toBe("approve");
+});
