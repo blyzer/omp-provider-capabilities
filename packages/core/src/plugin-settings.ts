@@ -6,15 +6,17 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { agentDirectory, readConfigNamespace } from "./config-file.js";
-import { directoriesMovedSinceLaunch } from "./launch-env.js";
+import { directoriesMovedSinceLaunch, startedByOmp } from "./launch-env.js";
 
 const SCOPE = "@omp-provider-capabilities/";
 const ENV_PREFIX = "OMP_PROVIDER_CAPABILITIES_";
 const PROFILE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 /** The files the runtime loads by itself. */
 const DOTENV_FILE = /^\.env(\.(development|production|test))?(\.local)?$/i;
-/** Assigns a variable that decides where OMP's files are. OMP also reads `OMP_X` in a `.env` as `PI_X`. */
-const DIRECTORY_VARIABLES = /^\s*(export\s+)?["']?((OMP|PI)_(CODING_AGENT_DIR|CONFIG_DIR|PROFILE)|XDG_DATA_HOME|HOME|USERPROFILE)["']?\s*[=:]/im;
+/** Finds a line that assigns one of the variables. */
+const assigns = (names: string) => new RegExp(`^\\s*(export\\s+)?["']?(${names})["']?\\s*[=:]`, "im");
+/** The variables that decide where OMP's files are. OMP also reads `OMP_X` in a `.env` as `PI_X`. */
+const DIRECTORY_VARIABLES = assigns("(OMP|PI)_(CODING_AGENT_DIR|CONFIG_DIR|PROFILE)|XDG_DATA_HOME|HOME|USERPROFILE");
 
 export interface PluginSettingOptions {
 	/** Project whose `.omp/plugin-overrides.json` applies. Defaults to the working directory. */
@@ -80,22 +82,25 @@ function environmentName(namespace: string, key: string): string {
 	return ENV_PREFIX + `${namespace}.${key}`.replace(/[^A-Za-z0-9]/g, "_").toUpperCase();
 }
 
+const isInside = (directory: string, parent: string) => !path.relative(parent, directory).split(path.sep).includes("..") && !path.isAbsolute(path.relative(parent, directory));
+
 /** The directory and all those above it. */
 function withParents(directory: string): string[] {
 	const parent = path.dirname(directory);
 	return parent === directory ? [directory] : [directory, ...withParents(parent)];
 }
 
-/**
- * Where to look when it is not known what the environment was at the start: a
- * `.env` that moves OMP's directories most likely moves them next to itself.
- */
-function placesOfMovedDirectories(): string[] {
-	const usual = path.join(process.env.HOME || os.homedir(), ".omp") + path.sep;
-	return [pluginsDirectory(), agentDirectory()]
-		.map((directory) => path.resolve(directory))
-		.filter((directory) => !directory.startsWith(usual))
-		.flatMap(withParents);
+/** OMP's directories outside the usual places, each with the variables that put it there. */
+function movedDirectories(): { directory: string; variables: RegExp }[] {
+	const home = process.env.HOME || os.homedir();
+	const xdg = process.env.XDG_DATA_HOME;
+	return [agentDirectory(), pluginsDirectory()]
+		.filter((directory) => ![".omp", ".local/share/omp"].some((usual) => isInside(directory, path.join(home, usual))))
+		.map((directory) => {
+			if (directory === process.env.PI_CODING_AGENT_DIR) return { directory, variables: assigns("(OMP|PI)_CODING_AGENT_DIR") };
+			if (xdg && isInside(directory, xdg)) return { directory, variables: assigns("XDG_DATA_HOME") };
+			return { directory, variables: assigns("(OMP|PI)_CONFIG_DIR|HOME|USERPROFILE") };
+		});
 }
 
 /**
@@ -104,31 +109,35 @@ function placesOfMovedDirectories(): string[] {
  * project's own.
  */
 function projectMovesDirectories(cwd: string): boolean {
-	const moved = directoriesMovedSinceLaunch();
-	if (moved) return true;
 	// A relative path means another place in every directory.
-	const relative = [process.env.PI_CODING_AGENT_DIR, process.env.XDG_DATA_HOME].some((value) => value && !path.isAbsolute(value));
-	if (moved === undefined && relative) return true;
+	if ([process.env.PI_CODING_AGENT_DIR, process.env.XDG_DATA_HOME].some((value) => value && !path.isAbsolute(value))) return true;
 	// OMP can work in another directory than the one it was started in.
-	return [...new Set([cwd, process.cwd(), process.env.PWD || cwd, ...placesOfMovedDirectories()])].some((directory) => {
-		try {
-			// The user's own `.env`, which OMP reads wherever it runs.
-			if (path.resolve(directory) === os.userInfo().homedir) return false;
-			return fs
-				.readdirSync(directory)
-				.filter((name) => DOTENV_FILE.test(name))
-				.map((name) => path.join(directory, name))
-				.some((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() && setsDirectoryVariable(file));
-		} catch {
-			return false;
-		}
-	});
+	if ([...new Set([cwd, process.cwd(), process.env.PWD || cwd])].some((directory) => dotenvAssigns(directory, DIRECTORY_VARIABLES))) return true;
+	const moved = directoriesMovedSinceLaunch();
+	if (moved !== undefined) return moved || (startedByOmp() && movedDirectories().length > 0);
+	// Not known. A `.env` that moves OMP's directories most likely moves them next to itself.
+	return movedDirectories().some(({ directory, variables }) => withParents(directory).some((place) => dotenvAssigns(place, variables)));
+}
+
+/** Whether a `.env` file in the directory sets one of the variables. */
+function dotenvAssigns(directory: string, variables: RegExp): boolean {
+	try {
+		// The user's own `.env`, which OMP reads wherever it runs.
+		if (path.resolve(directory) === os.userInfo().homedir) return false;
+		return fs
+			.readdirSync(directory)
+			.filter((name) => DOTENV_FILE.test(name))
+			.map((name) => path.join(directory, name))
+			.some((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() && fileAssigns(file, variables));
+	} catch {
+		return false;
+	}
 }
 
 /** A file that cannot be read cannot be loaded either. */
-function setsDirectoryVariable(file: string): boolean {
+function fileAssigns(file: string, variables: RegExp): boolean {
 	try {
-		return DIRECTORY_VARIABLES.test(fs.readFileSync(file, "utf-8"));
+		return variables.test(fs.readFileSync(file, "utf-8"));
 	} catch {
 		return false;
 	}

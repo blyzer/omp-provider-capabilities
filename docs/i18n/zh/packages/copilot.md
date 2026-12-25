@@ -19,7 +19,7 @@
 
 ## 注意事项
 
-- **这些工具会拒绝 Copilot 的权限请求**，因为没有人可以答复；`copilot_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。如果项目的 `.env` 文件设置了决定 OMP 文件位置的变量（例如 `HOME` 或 `XDG_DATA_HOME`），该项目中的请求一律会被拒绝。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {copilot: {permissions: approve}}`。
+- **这些工具会拒绝 Copilot 的权限请求**，因为没有人可以答复；`copilot_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。如果项目的 `.env` 文件设置了决定 OMP 文件位置的变量（例如 `HOME` 或 `XDG_DATA_HOME`），该项目中的请求一律会被拒绝。在 Linux 上，如果 OMP 的文件不在 `~/.omp` 下，执行 `/fork` 或 `/restart` 之后也会拒绝；在任何系统上，只要 `PI_CODING_AGENT_DIR` 或 `XDG_DATA_HOME` 是相对路径，也会拒绝。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {copilot: {permissions: approve}}`。
 - 在自己的代码中，`createCopilotAdapter()` 会等待你的答复：读取 `status().pendingApprovals` 并用 `approve()` 答复，或传入 `permissions: "decline"` 或 `"approve"`。
 - 不支持持久会话和会话恢复。
 - 用 `model` 指定模型，使用 Copilot 的标识符；不指定时使用 Copilot 的默认模型。
