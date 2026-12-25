@@ -7,7 +7,7 @@ Permite ao OMPv1 controlar o OpenCode como agente de programação externo, atra
 | Ferramenta | Para que serve |
 |---|---|
 | `opencode_spawn` | Inicia uma sessão do OpenCode. Recebe `task` e, opcionalmente, `workspacePath` |
-| `opencode_status` | Consulta o estado de uma sessão, a partir do `sessionId` |
+| `opencode_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `opencode_cancel` | Cancela uma sessão em curso |
 
 ## Requisitos
@@ -37,7 +37,7 @@ O pacote declara esta definição, mas o seu código não a consulta: alterá-la
 
 - As ferramentas OMP não respondem aos pedidos de permissão do OpenCode. Configure as permissões no próprio OpenCode.
 - O modelo usado é o que estiver configurado no OpenCode.
-- `opencode_status` devolve o estado e a duração da sessão, não o texto da resposta. Para ler as mensagens no seu código, use `events()` do adaptador.
+- `opencode_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.
 
 ## Outros modos da CLI

@@ -7,7 +7,7 @@
 | 工具 | 用途 |
 |---|---|
 | `muse_code_spawn` | 启动新的 Muse Code 会话。参数：`task`，以及可选的 `workspacePath` |
-| `muse_code_status` | 查看会话状态和用量 |
+| `muse_code_status` | 查看状态；会话结束后返回回答或错误 |
 | `muse_code_cancel` | 取消正在运行的会话 |
 
 ## 前提条件与配置
@@ -19,7 +19,7 @@
 ## 注意事项
 
 - 收到批准请求时，适配器会**自动选择第一个选项**，不会询问你。请只在你信任的工作目录中使用。
-- `muse_code_status` 不返回代理的回复文本；请在工作目录中查看代理所做的更改。
+- 会话结束后，`muse_code_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 
 ## 安装
 

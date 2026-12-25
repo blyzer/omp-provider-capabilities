@@ -52,7 +52,7 @@ export default function codexExtension(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "codex_status",
 		label: "OpenAI Codex Status",
-		description: "Get the status of a Codex session.",
+		description: "Get the status of a Codex session. Once it has ended, output holds the answer or error says what went wrong.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			if (!adapter) return { content: [{ type: "text", text: "Codex adapter not initialized." }], isError: true };

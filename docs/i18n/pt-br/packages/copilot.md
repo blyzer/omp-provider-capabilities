@@ -19,7 +19,7 @@ O SDK é uma dependência peer opcional, mas sem ele nenhuma sessão roda.
 | Ferramenta | O que faz |
 |---|---|
 | `copilot_spawn` | Inicia uma sessão do Copilot. Recebe `task` e, opcionalmente, `workspacePath` |
-| `copilot_status` | Informa o estado da sessão, se há um turno ativo e a duração (os tokens aparecem sempre como 0) |
+| `copilot_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `copilot_cancel` | Cancela uma sessão em execução |
 
 A opção `copilot.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
@@ -46,6 +46,6 @@ Use `adapter.cancel(session)` para cancelar e `adapter.dispose()` para liberar o
 
 - O adaptador **aprova automaticamente todos os pedidos de permissão** do agente. Use-o em um diretório de trabalho em que isso seja aceitável.
 - Aceita sessões simultâneas, mas não sessões persistentes nem retomada. A ferramenta `copilot_spawn` não permite escolher o modelo.
-- `copilot_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- `copilot_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O adaptador não mede os tokens, que aparecem sempre como 0.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/copilot/)

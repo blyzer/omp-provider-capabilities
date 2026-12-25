@@ -17,7 +17,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 | Ferramenta | O que faz |
 |---|---|
 | `opencode_spawn` | Inicia uma sessão do OpenCode. Recebe `task` e, opcionalmente, `workspacePath` |
-| `opencode_status` | Informa o estado da sessão, se há um turno ativo e a duração (os tokens aparecem sempre como 0) |
+| `opencode_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `opencode_cancel` | Cancela uma sessão em execução |
 
 ## Pré-requisitos
@@ -31,7 +31,7 @@ A opção `opencodeHarness.enabled` aparece nas configurações do plugin, mas o
 
 - As ferramentas OMP não respondem aos pedidos de permissão do OpenCode. Configure as permissões no próprio OpenCode.
 - O modelo usado é o que estiver configurado no OpenCode.
-- `opencode_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- `opencode_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O adaptador não mede os tokens, que aparecem sempre como 0.
 
 ## Outros modos
 

@@ -39,6 +39,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
         const session = await adapter.start({
           task: p.task,
           workspacePath: p.workspacePath,
+          model: p.model,
         });
         return {
           content: [{ type: "text", text: `Claude Code session started: ${session.id}` }],
@@ -54,7 +55,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "claude_code_status",
     label: "Claude Code Status",
-    description: "Get the status of a Claude Code session.",
+    description: "Get the status of a Claude Code session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({
       sessionId: pi.zod.string().describe("Session ID"),
     }),

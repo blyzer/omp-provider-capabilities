@@ -34,7 +34,7 @@ Cada adaptador de harness pode ser instalado separadamente e registra suas ferra
 
 Todo pacote de harness promovido registra três ferramentas OMP:
 - **`*_spawn`** — Inicia uma nova sessão
-- **`*_status`** — Consulta o estado da sessão
+- **`*_status`** — Consulta o estado da sessão e devolve a resposta do agente quando termina
 - **`*_cancel`** — Cancela uma sessão em execução
 
 | Pacote | SDK/Protocolo | Ferramentas OMP |

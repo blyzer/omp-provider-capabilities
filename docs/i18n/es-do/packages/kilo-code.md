@@ -13,7 +13,7 @@ omp plugin install @omp-provider-capabilities/kilo-code
 | Herramienta | Qué hace |
 |---|---|
 | `kilo_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `kilo_code_status` | Devuelve el estado y la duración de la sesión |
+| `kilo_code_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `kilo_code_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -32,9 +32,9 @@ El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el códig
 ## Límites y advertencias
 
 - El agente depende de una conexión stdio activa: si cierras OMP, también se detiene. Para tareas de fondo o CI/CD, mira las [alternativas a ACP](harness.md#acp-necesita-una-conexión-activa).
-- Ninguna herramienta de OMP responde las solicitudes de permiso del agente. Configura los permisos en la propia CLI.
-- `kilo_code_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
-- El adaptador no cuenta los tokens: en `kilo_code_status` siempre salen en 0.
+- Las herramientas rechazan automáticamente los permisos que pida el agente, porque nadie puede responderlos, y `kilo_code_status` los lista en `declinedPermissions`. Si el agente los necesita, dáselos antes en la propia CLI.
+- `kilo_code_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
+- Los tokens solo salen si el agente los informa; si no, verás 0.
 
 Kilo Code también tiene modo servidor (`kilo serve`), conexión a un servidor en marcha (`kilo attach`) y relay remoto (`kilo remote`). Para usar el gateway de Kilo desde tu propio código, mira [kilo](kilo.md).
 

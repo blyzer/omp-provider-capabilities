@@ -17,7 +17,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 | Ferramenta | O que faz |
 |---|---|
 | `codex_spawn` | Inicia uma sessão do Codex. Recebe `task` e, opcionalmente, `workspacePath` e `model` |
-| `codex_status` | Informa o estado da sessão, se há um turno ativo e o uso de tokens |
+| `codex_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `codex_cancel` | Cancela uma sessão em execução |
 
 ## Autenticação
@@ -30,7 +30,7 @@ A opção `codex.enabled` aparece nas configurações do plugin, mas o código a
 
 - As ferramentas OMP não respondem a pedidos de aprovação do Codex, e o adaptador não define nenhuma política: vale a configuração do próprio Codex.
 - O adaptador desativa a verificação de repositório Git do Codex, então a sessão também roda em diretórios sem controle de versão.
-- `codex_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- `codex_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto.
 
 Para batch e ferramentas hospedadas da OpenAI, veja [openai](openai.md).
 

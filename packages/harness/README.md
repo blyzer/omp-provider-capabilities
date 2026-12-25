@@ -10,11 +10,13 @@ Shared harness infrastructure — driver contract, normalized event types, sessi
 - **`HarnessCapabilities`** — Capability model for feature detection
 - **`HarnessSession`** — Session lifecycle and state management
 - **`HarnessEvent`** — Normalized event types across all protocols
+- **`HarnessAdapterBase`** — Event log behind every adapter: `events()` can be read at any time and always ends; `status()` gets the answer from it
 - **`SessionManager`** — Session tracking, state transitions, usage accumulation
 
 ### Protocol Layer
 
-- **`AcpClient`** — Shared ACP (Agent Client Protocol) client for JSON-RPC 2.0 over stdio
+- **`AcpClient`** — Client for ACP (Agent Client Protocol) version 1 over stdio
+- **`AcpHarnessAdapter`** — A complete adapter for any agent with an ACP command; the ACP packages below only name the command
 - **`JsonRpcTransport`** — JSON-RPC 2.0 transport layer for stdio communication
 
 ### Individual Harness Adapter Packages
@@ -51,7 +53,7 @@ Each harness package registers 3 OMP tools automatically: `*_spawn`, `*_status`,
 **When to use ACP adapters:**
 - ✅ IDE integration (editor drives the agent)
 - ✅ Tool integration (another tool orchestrates the agent)
-- ✅ Real-time streaming with live steering
+- ✅ Real-time streaming
 - ✅ Multi-turn interactive sessions
 
 **When NOT to use ACP stdio adapters:**

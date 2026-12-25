@@ -17,7 +17,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 | Ferramenta | O que faz |
 |---|---|
 | `muse_code_spawn` | Inicia uma sessão do Muse Code. Recebe `task` e, opcionalmente, `workspacePath` |
-| `muse_code_status` | Informa o estado da sessão, se há um turno ativo e o uso de tokens |
+| `muse_code_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `muse_code_cancel` | Cancela uma sessão em execução |
 
 ## Pré-requisitos
@@ -30,7 +30,7 @@ A opção `museCodeHarness.enabled` aparece nas configurações do plugin, mas o
 ## Limites e avisos
 
 - Quando o agente pede aprovação, o adaptador **escolhe automaticamente a primeira opção oferecida**. Use-o em um diretório de trabalho em que isso seja aceitável.
-- `muse_code_status` não traz o texto da resposta. As mensagens do agente saem pelos eventos do adaptador (`events()`), acessíveis no seu código.
+- `muse_code_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto.
 
 Para um loop de agente com modelos Muse no seu código, veja [meta](meta.md).
 

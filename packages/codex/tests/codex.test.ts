@@ -57,6 +57,7 @@ describe("CodexAdapter", () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+    adapter._sessionState.set(session.id, "running");
     await adapter.cancel(session);
     expect(receivedEvent).not.toBeNull();
     expect(receivedEvent.sessionId).toBe("test-cancel");
@@ -72,6 +73,8 @@ describe("CodexAdapter", () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+    await expect(adapter.status(session)).rejects.toThrow("not found");
+    adapter._sessionState.set(session.id, "created");
     const status = await adapter.status(session);
     expect(status.state).toBe("created");
     expect(status.turnActive).toBe(false);

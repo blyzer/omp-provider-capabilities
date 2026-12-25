@@ -30,7 +30,7 @@ npm install @omp-provider-capabilities/harness
 
 Nos adaptadores ACP, o agente roda como processo filho do OMP e os eventos chegam por stdio em tempo real. Se o OMP encerrar, o agente também para. Isso funciona bem para integração com IDEs, uso por outras ferramentas e sessões interativas.
 
-As ferramentas OMP não respondem aos pedidos de permissão dos agentes ACP: configure as permissões em cada CLI.
+As ferramentas OMP recusam automaticamente os pedidos de permissão dos agentes ACP: conceda antes as permissões em cada CLI.
 
 Para CI/CD, tarefas em segundo plano ou agentes que precisam sobreviver ao OMP, use diretamente a CLI do fabricante:
 

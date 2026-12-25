@@ -14,7 +14,8 @@ let adapter: KiloCodeAdapter | null = null;
 export default function kiloCodeExtension(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kilo Code harness extension loaded");
-    adapter = createKiloCodeAdapter();
+    // These tools cannot answer a permission request or send a follow-up.
+    adapter = createKiloCodeAdapter({ unattended: true });
   });
 
   pi.registerTool({
@@ -43,7 +44,7 @@ export default function kiloCodeExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "kilo_code_status",
     label: "Kilo Code Status",
-    description: "Get the status of a Kilo Code session.",
+    description: "Get the status of a Kilo Code session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "Kilo Code adapter not initialized." }], isError: true };
