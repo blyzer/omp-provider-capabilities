@@ -1,22 +1,29 @@
-# Auto-publish to npm on merge to main.
-# Only runs after the CI check job passes on push to main.
+# Auto-publish to npm on merge to main, after the checks below pass.
 # Requires NPM_TOKEN secret to be set in repository settings.
+#
+# On pull requests the same job runs with a dry run as its last step, so that a
+# change to this workflow is tried before it is merged. It never gets the token.
 
 name: Publish to npm
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
-# Prevent concurrent publishes
-concurrency: npm-publish
+# Prevent concurrent publishes. Dry runs have groups of their own: in the same one,
+# they could replace a publish that is waiting.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'npm-publish' || format('npm-publish-dry-run-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   publish:
-    name: Publish to npm
+    name: ${{ github.event_name == 'push' && 'Publish to npm' || 'Publish dry run' }}
     timeout-minutes: 15
     runs-on: ubuntu-24.04
     if: github.repository == 'blyzer/omp-provider-capabilities'
@@ -38,7 +45,12 @@ jobs:
       - name: Run tests
         run: bun test
 
+      - name: Dry run
+        if: github.event_name != 'push'
+        run: bash scripts/publish.sh dry-run
+
       - name: Publish to npm
+        if: github.event_name == 'push'
         run: bash scripts/publish.sh publish
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
