@@ -13,7 +13,7 @@
 # Usage:
 #   bash scripts/publish.sh          # Dry run — shows what would be published
 #   bash scripts/publish.sh publish  # Publish all packages to npm
-#   bash scripts/publish.sh harness  # Publish only the harness package
+#   bash scripts/publish.sh publish harness  # Publish only the harness package
 #
 
 set -euo pipefail
@@ -165,7 +165,20 @@ dry_run_package() {
   local latest
   latest=$(npm view "$pkg_name" version 2>/dev/null || echo "not published")
 
-  echo -e "  ${BLUE}@omp-provider-capabilities/$pkg${NC} — v$pkg_version (latest: $latest)"
+  echo -e "  ${BLUE}$pkg_name${NC} — v$pkg_version (latest: $latest)"
+
+  # Like publish_package, skip what is on npm already
+  if [ "$(npm view "$pkg_name@$pkg_version" version 2>/dev/null || true)" = "$pkg_version" ]; then
+    return 0
+  fi
+
+  # npm checks and packs the package, and uploads nothing. This needs no login.
+  if (cd "$pkg_dir" && npm publish --dry-run --access public 2>&1 | sed 's/^/    /'); then
+    echo -e "  ${GREEN}✓${NC} Would publish $pkg_name@$pkg_version"
+  else
+    echo -e "  ${RED}✗${NC} npm would not publish $pkg_name@$pkg_version"
+    return 1
+  fi
 }
 
 main() {

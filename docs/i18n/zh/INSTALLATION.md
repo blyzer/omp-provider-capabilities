@@ -62,7 +62,7 @@ bash scripts/publish.sh publish
 bash scripts/publish.sh publish anthropic
 ```
 
-设置了 `NPM_TOKEN` 时，推送到 `main` 也会触发 CI 发布（`.github/workflows/publish.yml`）。
+设置了 `NPM_TOKEN` 时，推送到 `main` 也会触发 CI 发布（`.github/workflows/publish.yml`）。拉取请求会以试运行方式执行同一工作流，不使用令牌。
 
 ### omppackages.com 如何发现你的包
 

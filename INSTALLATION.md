@@ -62,7 +62,7 @@ bash scripts/publish.sh publish
 bash scripts/publish.sh publish anthropic
 ```
 
-CI also publishes on push to `main` (`.github/workflows/publish.yml`) when `NPM_TOKEN` is set.
+CI also publishes on push to `main` (`.github/workflows/publish.yml`) when `NPM_TOKEN` is set. Pull requests run the same workflow as a dry run, without the token.
 
 ### How omppackages.com discovers your package
 
