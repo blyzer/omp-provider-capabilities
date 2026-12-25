@@ -7,7 +7,7 @@ Permite ao OMPv1 controlar o Grok Build, da xAI, como agente de programação ex
 | Ferramenta | Para que serve |
 |---|---|
 | `grok_build_spawn` | Inicia uma sessão do Grok Build. Recebe `task` e, opcionalmente, `workspacePath` |
-| `grok_build_status` | Consulta o estado de uma sessão, a partir do `sessionId` |
+| `grok_build_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `grok_build_cancel` | Cancela uma sessão em curso |
 
 ## Requisitos
@@ -31,9 +31,9 @@ O pacote declara esta definição, mas o seu código não a consulta: alterá-la
 
 ## A ter em conta
 
-- As ferramentas OMP não respondem aos pedidos de permissão do agente. Configure as permissões na própria CLI.
-- `grok_build_status` devolve o estado e a duração da sessão, não o texto da resposta. Para ler as mensagens no seu código, use `events()` do adaptador.
-- Os tokens aparecem sempre como 0: o adaptador não os contabiliza.
+- As ferramentas recusam automaticamente os pedidos de permissão do agente, porque ninguém lhes pode responder, e `grok_build_status` mostra-os em `declinedPermissions`. Se o agente precisar dessas permissões, conceda-as antes na própria CLI.
+- `grok_build_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
+- Os tokens só aparecem se o agente os comunicar; caso contrário, o valor é 0.
 - O agente depende da ligação stdio ao OMP e termina com ele. Não serve para trabalho autónomo em segundo plano.
 - O adaptador sabe retomar sessões, mas as ferramentas OMP não expõem essa função.
 - Para execução autónoma, a CLI oferece o modo headless (`grok -p`), um servidor WebSocket (`grok agent serve`) e um relay. Os comandos estão na página do [harness](harness.md).

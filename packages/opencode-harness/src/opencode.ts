@@ -7,7 +7,7 @@
  * @see https://github.com/anomalyco/opencode
  */
 
-import { EventEmitter } from "node:events";
+import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -33,7 +33,7 @@ import type {
 // OpenCode Harness Adapter
 // ============================================================================
 
-export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
+export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "opencode";
   readonly name = "OpenCode";
 
@@ -53,7 +53,7 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       cancellation: true,
       resumption: true,
       permissionHandling: true,
-      usageReporting: true,
+      usageReporting: false,
       modelSelection: true,
       workspaceIsolation: true,
       concurrentSessions: true,
@@ -113,43 +113,9 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
     // The SDK manages conversation internally via session.prompt().
   }
 
-  async *events(session: HarnessSession): AsyncIterable<HarnessEvent> {
-    const ended = new Promise<void>((resolve) => {
-      const check = (e: HarnessEvent) => {
-        if (e.sessionId === session.id) {
-          if (e.type === "turn_completed" || e.type === "turn_failed" || e.type === "session_cancelled") {
-            this.off("event", check);
-            resolve();
-          }
-        }
-      };
-      this.on("event", check);
-    });
-
-    const queue: HarnessEvent[] = [];
-    const drain = (e: HarnessEvent) => {
-      if (e.sessionId === session.id) queue.push(e);
-    };
-    this.on("event", drain);
-
-    try {
-      while (true) {
-        if (queue.length > 0) {
-          yield queue.shift()!;
-          continue;
-        }
-        await Promise.race([
-          ended,
-          new Promise((resolve) => setTimeout(resolve, 100)),
-        ]);
-      }
-    } finally {
-      this.off("event", drain);
-    }
-  }
-
   async status(session: HarnessSession): Promise<HarnessStatus> {
-    const state = this._sessionState.get(session.id) || "created";
+    const state = this._sessionState.get(session.id);
+    if (!state) throw new Error(`Session ${session.id} not found`);
     const usage = this._usageStore.get(session.id);
 
     return {
@@ -157,10 +123,16 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       turnNumber: this._turnCounters.get(session.id) || 0,
       turnActive: state === "running",
       usage,
+      ...this._result(session.id),
     };
   }
 
+  /** Stop a session. One that has already finished keeps its state and answer. */
   async cancel(session: HarnessSession): Promise<void> {
+    const state = this._sessionState.get(session.id);
+    if (!state) throw new Error(`Session ${session.id} not found`);
+    if (state === "completed" || state === "failed" || state === "cancelled") return;
+
     const abortController = this._abortControllers.get(session.id);
     if (abortController) {
       abortController.abort();
@@ -169,8 +141,11 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
 
     const now = new Date().toISOString();
     this._sessionState.set(session.id, "cancelled");
-    session.state = "cancelled";
-    session.updatedAt = now;
+    for (const target of [session, this._sessions.get(session.id)]) {
+      if (!target) continue;
+      target.state = "cancelled";
+      target.updatedAt = now;
+    }
 
     const cancelledEvent: SessionCancelledEvent = {
       type: "session_cancelled",
@@ -189,12 +164,13 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
     request: HarnessTaskRequest,
     abortController: AbortController,
   ): Promise<void> {
+    if (abortController.signal.aborted) return;
+
     const now = new Date().toISOString();
     this._sessionState.set(session.id, "running");
     session.state = "running";
     session.updatedAt = now;
 
-    let toolCallCount = 0;
     const turnId = `turn_${Date.now()}`;
 
     try {
@@ -202,6 +178,7 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       if (!sdk?.OpenCode?.create) {
         throw new Error("@opencode/sdk not installed. Run: npm install @opencode/sdk");
       }
+      if (abortController.signal.aborted) return;
 
       this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
       const turnEvent: TurnStartedEvent = {
@@ -217,6 +194,7 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
       const client = await sdk.OpenCode.create();
 
       try {
+        if (abortController.signal.aborted) return;
         const ocSession = await client.sessions.create({
           ...(request.workspacePath
             ? { location: { directory: request.workspacePath } }
@@ -228,33 +206,35 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
 
         this._opencodeSessionIds.set(session.id, ocSession.id);
 
+        if (abortController.signal.aborted) return;
+        abortController.signal.addEventListener("abort", () => {
+          void client.sessions.interrupt({ sessionID: ocSession.id }).catch(() => {});
+        }, { once: true });
+
         await client.sessions.prompt({
           sessionID: ocSession.id,
           text: request.task,
         });
 
+        if (abortController.signal.aborted) {
+          // The first interrupt can have come before the turn had started.
+          await client.sessions.interrupt({ sessionID: ocSession.id });
+          return;
+        }
+
         if (typeof client.sessions.wait === "function") {
           await client.sessions.wait({ sessionID: ocSession.id });
         }
 
-        // Best-effort final assistant text from session context
-        let finalText = "";
-        try {
-          const messages = await client.sessions.context({ sessionID: ocSession.id });
-          for (const message of messages || []) {
-            if (
-              message &&
-              typeof message === "object" &&
-              "role" in message &&
-              (message as { role?: string }).role === "assistant" &&
-              "text" in message
-            ) {
-              finalText = String((message as { text?: string }).text || "");
-            }
-          }
-        } catch {
-          /* context shape varies; ignore */
-        }
+        if (abortController.signal.aborted) return;
+
+        const messages = await client.sessions.context({ sessionID: ocSession.id });
+        if (abortController.signal.aborted) return;
+        const replies = messages.filter((message) => message.type === "assistant");
+        const last = replies.at(-1);
+        const finalText = (last?.content ?? [])
+          .flatMap((part) => (part.type === "text" ? [part.text] : []))
+          .join("");
 
         if (finalText) {
           this.emit("event", {
@@ -267,7 +247,13 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
           } as MessageEvent);
         }
 
-        void toolCallCount;
+        if (abortController.signal.aborted) return;
+
+        if (last?.error) throw new Error(last.error.message);
+        if (last?.finish === "length" || last?.finish === "content-filter" || last?.finish === "error") {
+          throw new Error(`OpenCode stopped early: ${last.finish}`);
+        }
+        if (!last) throw new Error("OpenCode ended the turn without an answer");
 
         const usage: HarnessUsage = {
           inputTokens: 0,
@@ -292,21 +278,15 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
           usage,
         };
         this.emit("event", turnDone);
-
-        await client.close();
-      } catch (error) {
+      } finally {
         try {
           await client.close();
         } catch {
           /* ignore */
         }
-        if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
-          return;
-        }
-        throw error;
       }
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
         return;
       }
       this._handleError(session, error instanceof Error ? error.message : String(error));
@@ -330,12 +310,23 @@ export class OpenCodeAdapter extends EventEmitter implements HarnessDriver {
     this.emit("event", failedEvent);
   }
 
+  protected _forget(sessionId: string): void {
+    this._sessions.delete(sessionId);
+    this._abortControllers.delete(sessionId);
+    this._turnCounters.delete(sessionId);
+    this._usageStore.delete(sessionId);
+    this._sessionState.delete(sessionId);
+    this._startTime.delete(sessionId);
+    this._opencodeSessionIds.delete(sessionId);
+  }
+
   async dispose(): Promise<void> {
     for (const [, session] of this._sessions) {
       if (session.state === "running") {
         this.cancel(session).catch(() => {});
       }
     }
+    this._clearLogs();
     this._sessions.clear();
     this._abortControllers.clear();
     this._turnCounters.clear();

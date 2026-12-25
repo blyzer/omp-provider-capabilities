@@ -7,7 +7,7 @@
 | 工具 | 用途 |
 |---|---|
 | `copilot_spawn` | 启动新的 Copilot 会话。参数：`task`，以及可选的 `workspacePath` |
-| `copilot_status` | 查看会话状态 |
+| `copilot_status` | 查看状态；会话结束后返回回答或错误 |
 | `copilot_cancel` | 取消正在运行的会话 |
 
 也可以在自己的代码中使用导出的 `createCopilotAdapter()`，它提供 `start`、`events`、`cancel` 和 `dispose` 等方法。
@@ -22,7 +22,7 @@
 - 会话会使用 SDK 的 `approveAll` **自动批准所有权限请求**。请只在你信任的工作目录中使用。
 - 不支持持久会话和会话恢复，也不能通过 `copilot_spawn` 选择模型。
 - 目前不统计 token 用量，状态中的 token 数始终为 0。
-- `copilot_status` 不返回代理的回复文本；请在工作目录中查看代理所做的更改。
+- 会话结束后，`copilot_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 
 ## 安装
 

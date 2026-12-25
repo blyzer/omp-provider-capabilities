@@ -7,7 +7,7 @@
 | 工具 | 用途 |
 |---|---|
 | `opencode_spawn` | 启动新的 OpenCode 会话。参数：`task`，以及可选的 `workspacePath` |
-| `opencode_status` | 查看会话状态 |
+| `opencode_status` | 查看状态；会话结束后返回回答或错误 |
 | `opencode_cancel` | 取消正在运行的会话 |
 
 ## 前提条件与配置
@@ -20,7 +20,7 @@
 
 - 本包没有用于答复代理权限请求的工具。如果代理需要批准才能继续，请先在 OpenCode 自己的配置中设置权限。
 - 目前不统计 token 用量，状态中的 token 数始终为 0。
-- `opencode_status` 不返回代理的回复文本；请在工作目录中查看代理所做的更改。
+- 会话结束后，`opencode_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 - OpenCode 自身还提供服务器模式（`opencode serve`）和 Web 界面（`opencode web`），本包不管理它们。
 
 ## 安装

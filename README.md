@@ -34,7 +34,7 @@ Each harness adapter is independently installable and registers OMP tools automa
 
 Every promoted harness package registers three OMP tools:
 - **`*_spawn`** — Start a new session
-- **`*_status`** — Check session status
+- **`*_status`** — Check session status and get the agent's answer when it is done
 - **`*_cancel`** — Cancel a running session
 
 | Package | SDK/Protocol | OMP Tools |

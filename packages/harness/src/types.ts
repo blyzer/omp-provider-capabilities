@@ -151,6 +151,10 @@ export interface HarnessStatus {
 	usage?: HarnessUsage;
 	/** Last error message, if any. */
 	error?: string;
+	/** The agent's answer in the latest turn. After a failure it can be incomplete. */
+	output?: string;
+	/** Permission requests that were declined because nobody could answer them. */
+	declinedPermissions?: string[];
 }
 
 /** Usage statistics from a harness. */

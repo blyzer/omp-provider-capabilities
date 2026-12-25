@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/claude-code",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Claude Code harness adapter using @anthropic-ai/claude-agent-sdk",
   "type": "module",
   "main": "src/index.ts",
@@ -34,7 +34,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.3.2"
+    "@omp-provider-capabilities/harness": "^0.4.0"
   },
   "peerDependencies": {
     "@anthropic-ai/claude-agent-sdk": ">=0.3.0"

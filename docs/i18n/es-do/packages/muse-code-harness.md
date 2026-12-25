@@ -17,7 +17,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | Herramienta | Qué hace |
 |---|---|
 | `muse_code_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `muse_code_status` | Devuelve el estado y el consumo de la sesión |
+| `muse_code_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `muse_code_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -36,7 +36,7 @@ El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el códig
 ## Límites y advertencias
 
 - Cuando Muse Code pide una aprobación, el adaptador **elige automáticamente la primera opción**, sin consultarte. Úsalo solo en proyectos donde eso no sea un problema.
-- `muse_code_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
+- `muse_code_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 
 Para usar los modelos Muse desde tu propio código, mira [meta](meta.md).

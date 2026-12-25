@@ -7,7 +7,6 @@ GitHub Copilot harness adapter using the official `@microsoft/copilot-sdk`.
 - **HarnessDriver implementation** — Full `HarnessDriver` using `@microsoft/copilot-sdk` for native session management, tool calling, and streaming
 - **Event normalization** — All Copilot events normalized to `HarnessEvent` types
 - **Cancellation** — AbortController-based cancellation support
-- **Usage tracking** — Token and request usage reporting
 - **Optional peer dependency** — SDK is optional; adapter throws clear error if not installed
 
 ## Installation
@@ -54,11 +53,17 @@ await adapter.dispose();
 | Structured events | ✅ |
 | Cancellation | ✅ |
 | Permission handling | ✅ |
-| Usage reporting | ✅ |
+| Usage reporting | ❌ |
 | Concurrent sessions | ✅ |
 | Persistent sessions | ❌ |
 | Session resumption | ❌ |
 | Model selection | ❌ |
+
+## Results
+
+`copilot_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+Token counts are not measured and are always 0.
 
 ## License
 

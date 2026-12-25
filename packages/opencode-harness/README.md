@@ -9,7 +9,6 @@ This package controls OpenCode as a coding agent via HTTP client — creating se
 - **HarnessDriver Implementation**: Full session lifecycle via `@opencode/sdk`
 - **Event Normalization**: All events normalized to `HarnessEvent` types
 - **Cancellation**: AbortController-based cancellation
-- **Usage Tracking**: Token usage and session metrics
 
 ## Installation
 
@@ -26,7 +25,7 @@ This package registers 3 OMP tools automatically:
 | Tool | Description |
 |---|---|
 | `opencode_spawn` | Start a new OpenCode session |
-| `opencode_status` | Check session status |
+| `opencode_status` | Check a session; once it has ended, get the agent's answer or error |
 | `opencode_cancel` | Cancel a running session |
 
 ## Prerequisites
@@ -37,6 +36,12 @@ This package registers 3 OMP tools automatically:
 ## Additional Modes
 
 OpenCode also supports server mode (`opencode serve`), Web UI (`opencode web`), and attach to running server. See the [harness README](../harness/README.md) for details.
+
+## Results
+
+`opencode_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
+
+Token counts are not measured and are always 0.
 
 ## License
 

@@ -7,7 +7,7 @@ Usa OpenAI Codex como agente de programación externo desde OMPv1, mediante el `
 | Herramienta | Función |
 |---|---|
 | `codex_spawn` | Inicia una sesión de Codex con la tarea indicada en `task`; `workspacePath` y `model` son opcionales |
-| `codex_status` | Consulta el estado de la sesión |
+| `codex_status` | Consulta el estado; cuando la sesión termina, incluye la respuesta o el error |
 | `codex_cancel` | Cancela una sesión en curso |
 
 El adaptador transmite los eventos con `thread.runStreamed()` y toma el consumo de los eventos `turn.completed`.
@@ -33,7 +33,7 @@ El manifiesto declara el ajuste `codex.enabled` (activado por defecto), pero la 
 
 ## Limitaciones
 
-- `codex_status` devuelve el estado y el consumo de la sesión, no el texto de la respuesta. Para leer los mensajes desde tu código, usa `events()` del adaptador.
+- `codex_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - Las herramientas de OMP no permiten responder a las solicitudes de permiso del agente. Configura los permisos en Codex.
 - Codex se inicia sin comprobar que el directorio sea un repositorio Git, así que revisa bien el `workspacePath` que indiques.
 

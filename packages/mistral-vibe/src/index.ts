@@ -14,7 +14,8 @@ let adapter: MistralVibeAdapter | null = null;
 export default function mistralVibeExtension(pi: ExtensionAPI) {
 	pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
 		pi.logger.debug("Mistral Vibe ACP harness extension loaded");
-		adapter = createMistralVibeAdapter();
+		// These tools cannot answer a permission request or send a follow-up.
+		adapter = createMistralVibeAdapter({ unattended: true });
 	});
 
 	pi.registerTool({
@@ -56,7 +57,7 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "mistral_vibe_status",
 		label: "Mistral Vibe Status",
-		description: "Get the status of a Mistral Vibe session.",
+		description: "Get the status of a Mistral Vibe session. Once it has ended, output holds the answer or error says what went wrong.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			if (!adapter) {

@@ -43,7 +43,7 @@ export default function opencodeHarnessExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "opencode_status",
     label: "OpenCode Status",
-    description: "Get the status of an OpenCode session.",
+    description: "Get the status of a OpenCode session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "OpenCode adapter not initialized." }], isError: true };

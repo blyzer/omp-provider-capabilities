@@ -7,7 +7,7 @@
  * @see https://github.com/openai/codex/tree/main/sdk/typescript
  */
 
-import { EventEmitter } from "node:events";
+import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
 import type {
 	HarnessDriver,
 	HarnessCapabilities,
@@ -29,7 +29,7 @@ import type {
 	SessionCancelledEvent,
 } from "@omp-provider-capabilities/harness";
 
-export class CodexAdapter extends EventEmitter implements HarnessDriver {
+export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 	readonly id = "codex";
 	readonly name = "OpenAI Codex";
 
@@ -114,43 +114,9 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 		// Follow-up turns: call run() again on the same Thread in a later wave.
 	}
 
-	async *events(session: HarnessSession): AsyncIterable<HarnessEvent> {
-		const ended = new Promise<void>((resolve) => {
-			const check = (e: HarnessEvent) => {
-				if (e.sessionId === session.id) {
-					if (e.type === "turn_completed" || e.type === "turn_failed" || e.type === "session_cancelled") {
-						this.off("event", check);
-						resolve();
-					}
-				}
-			};
-			this.on("event", check);
-		});
-
-		const queue: HarnessEvent[] = [];
-		const drain = (e: HarnessEvent) => {
-			if (e.sessionId === session.id) queue.push(e);
-		};
-		this.on("event", drain);
-
-		try {
-			while (true) {
-				if (queue.length > 0) {
-					yield queue.shift()!;
-					continue;
-				}
-				await Promise.race([
-					ended,
-					new Promise((resolve) => setTimeout(resolve, 100)),
-				]);
-			}
-		} finally {
-			this.off("event", drain);
-		}
-	}
-
 	async status(session: HarnessSession): Promise<HarnessStatus> {
-		const state = this._sessionState.get(session.id) || "created";
+		const state = this._sessionState.get(session.id);
+		if (!state) throw new Error(`Session ${session.id} not found`);
 		const usage = this._usageStore.get(session.id);
 
 		return {
@@ -158,10 +124,16 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 			turnNumber: this._turnCounters.get(session.id) || 0,
 			turnActive: state === "running",
 			usage,
+			...this._result(session.id),
 		};
 	}
 
+	/** Stop a session. One that has already finished keeps its state and answer. */
 	async cancel(session: HarnessSession): Promise<void> {
+		const state = this._sessionState.get(session.id);
+		if (!state) throw new Error(`Session ${session.id} not found`);
+		if (state === "completed" || state === "failed" || state === "cancelled") return;
+
 		const abortController = this._abortControllers.get(session.id);
 		if (abortController) {
 			abortController.abort();
@@ -170,8 +142,11 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 
 		const now = new Date().toISOString();
 		this._sessionState.set(session.id, "cancelled");
-		session.state = "cancelled";
-		session.updatedAt = now;
+		for (const target of [session, this._sessions.get(session.id)]) {
+			if (!target) continue;
+			target.state = "cancelled";
+			target.updatedAt = now;
+		}
 
 		const cancelledEvent: SessionCancelledEvent = {
 			type: "session_cancelled",
@@ -190,6 +165,8 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 		request: HarnessTaskRequest,
 		abortController: AbortController,
 	): Promise<void> {
+		if (abortController.signal.aborted) return;
+
 		const now = new Date().toISOString();
 		this._sessionState.set(session.id, "running");
 		session.state = "running";
@@ -198,11 +175,15 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 		let toolCallCount = 0;
 		const turnId = `turn_${Date.now()}`;
 
+		let streamError = "";
+
 		try {
 			const sdk = await import("@openai/codex-sdk").catch(() => null);
 			if (!sdk?.Codex) {
 				throw new Error("@openai/codex-sdk not installed. Run: npm install @openai/codex-sdk");
 			}
+
+			if (abortController.signal.aborted) return;
 
 			const { Codex } = sdk;
 			const codex = new Codex({
@@ -233,6 +214,7 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 			let finalResponse = "";
 			let inputTokens = 0;
 			let outputTokens = 0;
+			let completed = false;
 
 			for await (const event of events) {
 				if (abortController.signal.aborted) break;
@@ -316,13 +298,20 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 							durationMs: 0,
 						} as ToolCompletedEvent);
 					}
-				} else if (event.type === "turn.completed" && event.usage) {
-					inputTokens = event.usage.input_tokens ?? 0;
-					outputTokens = event.usage.output_tokens ?? 0;
+				} else if (event.type === "turn.completed") {
+					completed = true;
+					inputTokens = event.usage?.input_tokens ?? 0;
+					outputTokens = event.usage?.output_tokens ?? 0;
 				} else if (event.type === "turn.failed") {
+					streamError = "";
 					throw new Error(event.error?.message || "Codex turn failed");
+				} else if (event.type === "error") {
+					// Also sent while Codex reconnects, so it only counts if the turn never completes.
+					streamError = event.message;
 				}
 			}
+
+			if (abortController.signal.aborted) return;
 
 			if (finalResponse) {
 				this.emit("event", {
@@ -334,6 +323,10 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 					isFinal: true,
 				} as MessageEvent);
 			}
+
+			if (abortController.signal.aborted) return;
+
+			if (!completed) throw new Error(streamError || "Codex ended before the turn was complete");
 
 			const usage: HarnessUsage = {
 				inputTokens,
@@ -362,7 +355,9 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 			if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
 				return;
 			}
-			this._handleError(session, error instanceof Error ? error.message : String(error));
+			const reason = error instanceof Error ? error.message : String(error);
+			// The CLI's exit error does not say what went wrong; the event before it does.
+			this._handleError(session, streamError && streamError !== reason ? `${streamError} (${reason})` : reason);
 		}
 	}
 
@@ -383,12 +378,22 @@ export class CodexAdapter extends EventEmitter implements HarnessDriver {
 		this.emit("event", failedEvent);
 	}
 
+	protected _forget(sessionId: string): void {
+		this._sessions.delete(sessionId);
+		this._abortControllers.delete(sessionId);
+		this._turnCounters.delete(sessionId);
+		this._usageStore.delete(sessionId);
+		this._sessionState.delete(sessionId);
+		this._startTime.delete(sessionId);
+	}
+
 	async dispose(): Promise<void> {
 		for (const [, session] of this._sessions) {
 			if (session.state === "running") {
 				this.cancel(session).catch(() => {});
 			}
 		}
+		this._clearLogs();
 		this._sessions.clear();
 		this._abortControllers.clear();
 		this._turnCounters.clear();

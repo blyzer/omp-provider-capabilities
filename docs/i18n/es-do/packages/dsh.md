@@ -13,7 +13,7 @@ omp plugin install @omp-provider-capabilities/dsh
 | Herramienta | Qué hace |
 |---|---|
 | `dsh_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `dsh_status` | Devuelve el estado y la duración de la sesión |
+| `dsh_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `dsh_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -32,9 +32,9 @@ El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el códig
 ## Límites y advertencias
 
 - El agente depende de una conexión stdio activa: si cierras OMP, también se detiene. Para tareas de fondo o CI/CD, mira las [alternativas a ACP](harness.md#acp-necesita-una-conexión-activa).
-- Ninguna herramienta de OMP responde las solicitudes de permiso del agente. Configura los permisos en la propia CLI.
-- `dsh_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
-- El adaptador no cuenta los tokens: en `dsh_status` siempre salen en 0.
+- Las herramientas rechazan automáticamente los permisos que pida el agente, porque nadie puede responderlos, y `dsh_status` los lista en `declinedPermissions`. Si el agente los necesita, dáselos antes en la propia CLI.
+- `dsh_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
+- Los tokens solo salen si el agente los informa; si no, verás 0.
 
 DSH también tiene un modo headless: `dsh --profile headless "job" --json`. Para usar los modelos de DeepSeek desde tu propio código, mira [deepseek](deepseek.md).
 

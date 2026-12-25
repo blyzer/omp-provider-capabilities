@@ -14,7 +14,8 @@ let adapter: KiroAdapter | null = null;
 export default function kiroHarnessExtension(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kiro harness extension loaded");
-    adapter = createKiroAdapter();
+    // These tools cannot answer a permission request or send a follow-up.
+    adapter = createKiroAdapter({ unattended: true });
   });
 
   pi.registerTool({
@@ -43,7 +44,7 @@ export default function kiroHarnessExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "kiro_status",
     label: "Kiro Status",
-    description: "Get the status of a Kiro session.",
+    description: "Get the status of a Kiro session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "Kiro adapter not initialized." }], isError: true };

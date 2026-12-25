@@ -7,7 +7,7 @@
 | 工具 | 用途 |
 |---|---|
 | `kimi_code_spawn` | 启动新的 Kimi Code 会话。参数：`task`，以及可选的 `workspacePath` |
-| `kimi_code_status` | 查看会话状态 |
+| `kimi_code_status` | 查看状态；会话结束后返回回答或错误 |
 | `kimi_code_cancel` | 取消正在运行的会话 |
 
 ## 前提条件与配置
@@ -19,9 +19,9 @@
 ## 注意事项
 
 - 代理是 OMP 的子进程，需要保持 stdio 连接，OMP 退出后它也会终止。详见 [harness](harness.md)。
-- 本包没有用于答复代理权限请求的工具。如果代理需要批准才能继续，请先在它自己的 CLI 中配置权限。
-- 目前不统计 token 用量，状态中的 token 数始终为 0。
-- `kimi_code_status` 不返回代理的回复文本；请在工作目录中查看代理所做的更改。
+- 由于无人可以答复，这些工具会自动拒绝代理的权限请求，并在 `kimi_code_status` 的 `declinedPermissions` 中列出。如果代理需要这些权限，请先在它自己的 CLI 中授予。
+- 只有代理上报时才会显示 token 用量，否则为 0。
+- 会话结束后，`kimi_code_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 - Kimi Code 自身还提供 Web 服务器模式（`kimi web`，含 REST 和 WebSocket API）和无界面模式（`kimi -p`）。
 
 ## 安装

@@ -17,7 +17,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | Herramienta | Qué hace |
 |---|---|
 | `copilot_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `copilot_status` | Devuelve el estado y la duración de la sesión |
+| `copilot_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `copilot_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -54,7 +54,7 @@ await adapter.dispose();
 
 - El adaptador **aprueba automáticamente** todos los permisos que pide Copilot. Úsalo solo en proyectos donde eso no sea un problema.
 - Puedes tener varias sesiones a la vez, pero no retomarlas después ni elegir el modelo desde la herramienta.
-- `copilot_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
+- `copilot_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - El adaptador no cuenta los tokens: en `copilot_status` siempre salen en 0.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 

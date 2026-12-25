@@ -7,7 +7,7 @@ Usa OpenCode como agente de programación externo desde OMPv1, mediante el `@ope
 | Herramienta | Función |
 |---|---|
 | `opencode_spawn` | Inicia una sesión de OpenCode con la tarea indicada en `task`; `workspacePath` es opcional |
-| `opencode_status` | Consulta el estado de la sesión |
+| `opencode_status` | Consulta el estado; cuando la sesión termina, incluye la respuesta o el error |
 | `opencode_cancel` | Cancela una sesión en curso |
 
 OpenCode también ofrece, fuera de este adaptador, un modo servidor (`opencode serve`) y una interfaz web (`opencode web`).
@@ -33,7 +33,7 @@ El manifiesto declara el ajuste `opencodeHarness.enabled` (activado por defecto)
 
 ## Limitaciones
 
-- `opencode_status` devuelve el estado y la duración de la sesión, no el texto de la respuesta. Para leer los mensajes desde tu código, usa `events()` del adaptador.
+- `opencode_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - El adaptador no mide los tokens: siempre aparecen como 0.
 - OpenCode gestiona internamente las aprobaciones de herramientas. El adaptador no las muestra en OMP y sus herramientas no permiten responderlas: configura los permisos en OpenCode.
 - El modelo se elige en la configuración de OpenCode; `opencode_spawn` no lo recibe.

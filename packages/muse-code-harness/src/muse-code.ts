@@ -7,8 +7,8 @@
  * @see https://github.com/meta-models/muse-code-sdk
  */
 
-import { EventEmitter } from "node:events";
 import { resolve } from "node:path";
+import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -34,7 +34,7 @@ import type {
 // Muse Code Harness Adapter
 // ============================================================================
 
-export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
+export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "muse-code";
   readonly name = "Meta Muse Code";
 
@@ -115,43 +115,9 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
     // The SDK manages conversation internally via runTurn().
   }
 
-  async *events(session: HarnessSession): AsyncIterable<HarnessEvent> {
-    const ended = new Promise<void>((resolve) => {
-      const check = (e: HarnessEvent) => {
-        if (e.sessionId === session.id) {
-          if (e.type === "turn_completed" || e.type === "turn_failed" || e.type === "session_cancelled") {
-            this.off("event", check);
-            resolve();
-          }
-        }
-      };
-      this.on("event", check);
-    });
-
-    const queue: HarnessEvent[] = [];
-    const drain = (e: HarnessEvent) => {
-      if (e.sessionId === session.id) queue.push(e);
-    };
-    this.on("event", drain);
-
-    try {
-      while (true) {
-        if (queue.length > 0) {
-          yield queue.shift()!;
-          continue;
-        }
-        await Promise.race([
-          ended,
-          new Promise((resolve) => setTimeout(resolve, 100)),
-        ]);
-      }
-    } finally {
-      this.off("event", drain);
-    }
-  }
-
   async status(session: HarnessSession): Promise<HarnessStatus> {
-    const state = this._sessionState.get(session.id) || "created";
+    const state = this._sessionState.get(session.id);
+    if (!state) throw new Error(`Session ${session.id} not found`);
     const usage = this._usageStore.get(session.id);
 
     return {
@@ -159,10 +125,16 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       turnNumber: this._turnCounters.get(session.id) || 0,
       turnActive: state === "running",
       usage,
+      ...this._result(session.id),
     };
   }
 
+  /** Stop a session. One that has already finished keeps its state and answer. */
   async cancel(session: HarnessSession): Promise<void> {
+    const state = this._sessionState.get(session.id);
+    if (!state) throw new Error(`Session ${session.id} not found`);
+    if (state === "completed" || state === "failed" || state === "cancelled") return;
+
     const abortController = this._abortControllers.get(session.id);
     if (abortController) {
       abortController.abort();
@@ -171,8 +143,11 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
 
     const now = new Date().toISOString();
     this._sessionState.set(session.id, "cancelled");
-    session.state = "cancelled";
-    session.updatedAt = now;
+    for (const target of [session, this._sessions.get(session.id)]) {
+      if (!target) continue;
+      target.state = "cancelled";
+      target.updatedAt = now;
+    }
 
     const cancelledEvent: SessionCancelledEvent = {
       type: "session_cancelled",
@@ -191,6 +166,8 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
     request: HarnessTaskRequest,
     abortController: AbortController,
   ): Promise<void> {
+    if (abortController.signal.aborted) return;
+
     const now = new Date().toISOString();
     this._sessionState.set(session.id, "running");
     session.state = "running";
@@ -204,6 +181,7 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       if (!sdk?.MuseClient) {
         throw new Error("@muse-code/sdk not installed. Run: npm install @muse-code/sdk");
       }
+      if (abortController.signal.aborted) return;
 
       this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
       const turnEvent: TurnStartedEvent = {
@@ -218,10 +196,11 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
       // Official MSP client: MuseClient.spawn → startSession → session.run
       const client = await sdk.MuseClient.spawn({
         args: ["serve"],
-        clientInfo: { name: "omp_muse_code_harness", version: "0.1.2" },
+        clientInfo: { name: "omp_muse_code_harness", version: "0.2.0" },
       });
 
       try {
+        if (abortController.signal.aborted) return;
         const museSession = await client.startSession({
           workspaceRoot: resolve(request.workspacePath || process.cwd()),
         });
@@ -293,6 +272,15 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
           } as MessageEvent);
         }
 
+        if (abortController.signal.aborted) return;
+        // A failed turn resolves too; its outcome says how it ended.
+        const { outcome } = result;
+        if (outcome.kind !== "completed") throw new Error("Muse Code ended without running the task");
+        if (outcome.params.terminal !== "completed") {
+          const { error, reason, terminal } = outcome.params;
+          throw new Error(error?.message || reason || `Muse Code ended the turn as ${terminal}`);
+        }
+
         const usage: HarnessUsage = {
           inputTokens: result.usage?.inputTokens || 0,
           outputTokens: result.usage?.outputTokens || 0,
@@ -316,21 +304,15 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
           usage,
         };
         this.emit("event", turnDone);
-
-        await client.close();
-      } catch (error) {
+      } finally {
         try {
           await client.close();
         } catch {
           /* ignore */
         }
-        if (error instanceof Error && error.name === "AbortError") {
-          return;
-        }
-        throw error;
       }
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
         return;
       }
       this._handleError(session, error instanceof Error ? error.message : String(error));
@@ -354,12 +336,22 @@ export class MuseCodeAdapter extends EventEmitter implements HarnessDriver {
     this.emit("event", failedEvent);
   }
 
+  protected _forget(sessionId: string): void {
+    this._sessions.delete(sessionId);
+    this._abortControllers.delete(sessionId);
+    this._turnCounters.delete(sessionId);
+    this._usageStore.delete(sessionId);
+    this._sessionState.delete(sessionId);
+    this._startTime.delete(sessionId);
+  }
+
   async dispose(): Promise<void> {
     for (const [, session] of this._sessions) {
       if (session.state === "running") {
         this.cancel(session).catch(() => {});
       }
     }
+    this._clearLogs();
     this._sessions.clear();
     this._abortControllers.clear();
     this._turnCounters.clear();

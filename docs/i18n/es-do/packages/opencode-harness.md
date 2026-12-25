@@ -17,7 +17,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | Herramienta | Qué hace |
 |---|---|
 | `opencode_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
-| `opencode_status` | Devuelve el estado y la duración de la sesión |
+| `opencode_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `opencode_cancel` | Cancela una sesión en curso |
 
 ## Requisitos
@@ -38,7 +38,7 @@ El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el códig
 - El modelo se elige en la configuración de OpenCode; la herramienta no lo recibe.
 - El adaptador no cuenta los tokens: en `opencode_status` siempre salen en 0.
 - Ninguna herramienta de OMP responde las solicitudes de permiso del agente. Configura los permisos en OpenCode.
-- `opencode_status` no devuelve el texto de la respuesta del agente. Los cambios los verás en el directorio de trabajo.
+- `opencode_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 
 OpenCode también tiene modo servidor (`opencode serve`) e interfaz web (`opencode web`), que se usan aparte de este paquete.

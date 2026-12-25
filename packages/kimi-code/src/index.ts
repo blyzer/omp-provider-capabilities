@@ -14,7 +14,8 @@ let adapter: KimiCodeAdapter | null = null;
 export default function kimiCodeExtension(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kimi Code harness extension loaded");
-    adapter = createKimiCodeAdapter();
+    // These tools cannot answer a permission request or send a follow-up.
+    adapter = createKimiCodeAdapter({ unattended: true });
   });
 
   pi.registerTool({
@@ -43,7 +44,7 @@ export default function kimiCodeExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "kimi_code_status",
     label: "Kimi Code Status",
-    description: "Get the status of a Kimi Code session.",
+    description: "Get the status of a Kimi Code session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) return { content: [{ type: "text", text: "Kimi Code adapter not initialized." }], isError: true };

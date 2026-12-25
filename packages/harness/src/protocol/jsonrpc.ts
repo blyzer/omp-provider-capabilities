@@ -9,6 +9,7 @@
 
 import type { Readable, Writable } from "node:stream";
 import { EventEmitter } from "node:events";
+import { StringDecoder } from "node:string_decoder";
 
 // ============================================================================
 // JSON-RPC 2.0 Types
@@ -49,13 +50,26 @@ export const JsonRpcErrorCode = {
   InternalError: -32603,
 } as const;
 
+/** A request that failed. `code` is the JSON-RPC error code. */
+export class JsonRpcRequestError extends Error {
+  readonly code: number;
+  readonly data?: unknown;
+
+  constructor({ code, message, data }: JsonRpcError) {
+    super(message);
+    this.name = "JsonRpcRequestError";
+    this.code = code;
+    this.data = data;
+  }
+}
+
 // ============================================================================
 // Pending Request Tracker
 // ============================================================================
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
-  reject: (error: JsonRpcError) => void;
+  reject: (error: Error) => void;
   timeout?: NodeJS.Timeout;
 }
 
@@ -73,10 +87,10 @@ export class JsonRpcTransport extends EventEmitter {
   private _requests = new Map<number | string, PendingRequest>();
   private _requestId = 0;
   private _readBuffer = "";
+  private _decoder = new StringDecoder("utf8");
   private _closed = false;
   private _readStream: Readable;
   private _writeStream: Writable;
-  private _dataListener: () => void;
   private _dataListenerWithChunk: (chunk: Buffer) => void;
   private _endListener: () => void;
   private _errorListener: (err: Error) => void;
@@ -100,7 +114,6 @@ export class JsonRpcTransport extends EventEmitter {
     this.maxMessageSize = options.maxMessageSize ?? 10 * 1024 * 1024; // 10MB
 
     // Set up listeners
-    this._dataListener = () => this._onData();
     this._dataListenerWithChunk = (chunk: Buffer) => this._onDataChunk(chunk);
     this._endListener = () => this._onEnd();
     this._errorListener = (err) => this._onError(err);
@@ -108,15 +121,20 @@ export class JsonRpcTransport extends EventEmitter {
     this._readStream.on("data", this._dataListenerWithChunk);
     this._readStream.on("end", this._endListener);
     this._readStream.on("error", this._errorListener);
+    // Kept after close(): writing to a process that has exited fails later.
+    this._writeStream.on("error", (err) => {
+      if (!this._closed) this._onError(err);
+    });
   }
 
   /**
    * Send a request and wait for the response.
    * @param method The JSON-RPC method name
    * @param params Optional parameters
+   * @param timeout Maximum wait in ms, instead of `requestTimeout`. 0 = no timeout.
    * @returns Promise resolving to the response result
    */
-  async request(method: string, params?: unknown): Promise<unknown> {
+  async request(method: string, params?: unknown, timeout = this.requestTimeout): Promise<unknown> {
     if (this._closed) {
       throw new Error("Transport is closed");
     }
@@ -132,14 +150,14 @@ export class JsonRpcTransport extends EventEmitter {
     return new Promise((resolve, reject) => {
       const pending: PendingRequest = { resolve, reject };
 
-      if (this.requestTimeout > 0) {
+      if (timeout > 0) {
         pending.timeout = setTimeout(() => {
           this._requests.delete(id);
-          reject({
+          reject(new JsonRpcRequestError({
             code: JsonRpcErrorCode.InternalError,
-            message: `Request timeout after ${this.requestTimeout}ms`,
-          });
-        }, this.requestTimeout);
+            message: `Request timeout after ${timeout}ms`,
+          }));
+        }, timeout);
       }
 
       this._requests.set(id, pending);
@@ -216,10 +234,10 @@ export class JsonRpcTransport extends EventEmitter {
     // Reject all pending requests
     for (const [id, pending] of this._requests) {
       if (pending.timeout) clearTimeout(pending.timeout);
-      pending.reject({
+      pending.reject(new JsonRpcRequestError({
         code: JsonRpcErrorCode.InternalError,
         message: "Transport closed",
-      });
+      }));
       this._requests.delete(id);
     }
 
@@ -253,22 +271,9 @@ export class JsonRpcTransport extends EventEmitter {
     });
   }
 
-  private _onData(): void {
-    // In Node.js flowing mode, the data event passes the chunk as an argument.
-    // In Bun, read() may return null even when data is available.
-    // We handle both: first try read(), then fall back to the event chunk.
-    let chunk: Buffer | null | undefined;
-    while ((chunk = this._readStream.read()) !== null && chunk !== undefined) {
-      const data = chunk.toString();
-      this._readBuffer += data;
-      this._processBuffer();
-    }
-  }
-
   private _onDataChunk(chunk: Buffer): void {
-    // Handle the chunk passed by the data event (Bun compatibility)
-    const data = chunk.toString();
-    this._readBuffer += data;
+    // A character can be split between two chunks.
+    this._readBuffer += this._decoder.write(chunk);
     this._processBuffer();
   }
 
@@ -321,7 +326,7 @@ export class JsonRpcTransport extends EventEmitter {
         this._requests.delete(id);
 
         if ("error" in msg && msg.error) {
-          pending.reject(msg.error as JsonRpcError);
+          pending.reject(new JsonRpcRequestError(msg.error as JsonRpcError));
         } else {
           pending.resolve(msg.result);
         }

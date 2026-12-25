@@ -7,7 +7,7 @@ Usa Muse Code, de Meta, como agente de programación externo desde OMPv1, median
 | Herramienta | Función |
 |---|---|
 | `muse_code_spawn` | Inicia una sesión de Muse Code con la tarea indicada en `task`; `workspacePath` es opcional |
-| `muse_code_status` | Consulta el estado de la sesión |
+| `muse_code_status` | Consulta el estado; cuando la sesión termina, incluye la respuesta o el error |
 | `muse_code_cancel` | Cancela una sesión en curso |
 
 Para usar los modelos Muse en un bucle de agente propio, consulta [meta](meta.md).
@@ -33,7 +33,7 @@ El manifiesto declara el ajuste `museCodeHarness.enabled` (activado por defecto)
 
 ## Limitaciones
 
-- `muse_code_status` devuelve el estado y el consumo de la sesión, no el texto de la respuesta. Para leer los mensajes desde tu código, usa `events()` del adaptador.
+- `muse_code_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - **El adaptador responde a las solicitudes de aprobación eligiendo siempre la primera opción disponible**, sin consultarte. Úsalo solo en espacios de trabajo donde eso sea aceptable.
 
 ## Más información

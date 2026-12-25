@@ -12,7 +12,7 @@ describe("GrokBuildAdapter", () => {
     const adapter = new GrokBuildAdapter();
     const caps = adapter.capabilities();
     expect(caps.persistentSessions).toBe(true);
-    expect(caps.liveSteering).toBe(true);
+    expect(caps.liveSteering).toBe(false);
     expect(caps.structuredEvents).toBe(true);
     expect(caps.cancellation).toBe(true);
     expect(caps.resumption).toBe(true);

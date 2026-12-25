@@ -25,8 +25,12 @@ Authenticate via Codex CLI / ChatGPT login, or set `OPENAI_API_KEY`.
 | Tool | Description |
 |---|---|
 | `codex_spawn` | Start a new Codex session |
-| `codex_status` | Check session status |
+| `codex_status` | Check a session; once it has ended, get the agent's answer or error |
 | `codex_cancel` | Cancel a running session |
+
+## Results
+
+`codex_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
 
 ## License
 
