@@ -361,6 +361,24 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // As a live Llama 3.3 batch answered on 2026-12-25: an answer that is valid JSON arrives parsed.
+    name: "cloudflare",
+    extension: cloudflare,
+    model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    handler: (phase) => (c) => {
+      if (c.json?.requests) return { json: { result: { status: "queued", request_id: "r1" }, success: true } };
+      if (phase() === "running") return { json: { result: { status: "running" }, success: true } };
+      const choices = [{ index: 0, text: "ONE", finish_reason: "stop" }];
+      const usage = { prompt_tokens: 3, completion_tokens: 2 };
+      const results = [
+        { index: 1, success: false, note: "too late" },
+        { index: 0, success: true, result: { object: "text_completion", choices, usage, response: 1 }, external_reference: "a" },
+      ];
+      return { json: { result: { results }, success: true } };
+    },
+    verify: (calls) => expect(calls[0].json.requests[0].prompt).toContain("one<|eot_id|>"),
+  },
+  {
     name: "anthropic",
     extension: anthropic,
     model: "claude-haiku-5-5",

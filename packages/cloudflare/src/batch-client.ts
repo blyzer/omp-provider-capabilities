@@ -102,7 +102,10 @@ function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult
   const position = item.id ?? item.index;
   const requestId = item.external_reference ?? requests[position]?.id ?? String(position);
   if (item.success) {
-    return { requestId, success: true, response: item.result, usage: parseUsage(item.result?.usage) };
+    // An answer that is valid JSON, such as "9", arrives parsed in `response`. The text itself is in `choices`.
+    const text = item.result?.choices?.[0]?.text;
+    const response = typeof text === "string" ? { ...item.result, response: text } : item.result;
+    return { requestId, success: true, response, usage: parseUsage(item.result?.usage) };
   }
   // The shape of a failed item is undocumented, so keep all of it.
   return { requestId, success: false, response: item, error: `Request failed: ${JSON.stringify(item).slice(0, 500)}` };
