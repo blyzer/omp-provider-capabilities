@@ -22,6 +22,8 @@ Al instalar el paquete también se instala `@google/adk`, que corre en un proces
 
 Si no indicas un modelo, se usa `gemini-flash-latest`.
 
+Con `googleAdk.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/google-adk googleAdk.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {google-adk: {enabled: false}}` en `~/.omp/agent/config.yml`.
+
 ## Límites y advertencias
 
 - **Solo maneja texto.** El agente no tiene herramientas: no puede leer archivos, cambiar código ni ejecutar comandos. Pon en la tarea todo lo que necesite saber.

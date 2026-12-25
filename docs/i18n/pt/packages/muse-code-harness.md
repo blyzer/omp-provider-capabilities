@@ -32,11 +32,11 @@ Execute o `npm install` dentro de `~/.omp/plugins`; noutro diretório, o plugin 
 | `museCodeHarness.enabled` | booleano | `true` |
 | `museCodeHarness.permissions` | `decline` / `approve` | `decline` |
 
-Com `museCodeHarness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `museCodeHarness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {muse-code-harness: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 
-- **As ferramentas recusam os pedidos de permissão do Muse Code**, porque ninguém lhes pode responder, e `muse_code_status` mostra-os em `declinedPermissions`. Para os aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` e reinicie o OMP; faça-o apenas se isso for aceitável em todos os seus projetos. Os ficheiros de um projeto e as variáveis de ambiente não podem alterar esta definição.
+- **As ferramentas recusam os pedidos de permissão do Muse Code**, porque ninguém lhes pode responder, e `muse_code_status` mostra-os em `declinedPermissions`. Para os aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` e reinicie o OMP; faça-o apenas se isso for aceitável em todos os seus projetos. Os ficheiros de um projeto e as variáveis de ambiente não podem alterar esta definição. Se o `.env` de um projeto mudar os diretórios do OMP, os pedidos são sempre recusados nesse projeto. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}` em `~/.omp/agent/config.yml`.
 - No seu código, `createMuseCodeAdapter()` espera pela sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - `muse_code_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - O adaptador consegue retomar sessões existentes, mas só a partir do seu próprio código: nenhuma das três ferramentas o faz.

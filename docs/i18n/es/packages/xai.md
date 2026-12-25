@@ -22,7 +22,7 @@ El paquete también incluye `xAIAgentSDK`, un bucle con llamadas a herramientas 
 |---|---|
 | `XAI_API_KEY` | Obligatoria para todas las herramientas |
 
-`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/xai batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/xai batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {xai: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

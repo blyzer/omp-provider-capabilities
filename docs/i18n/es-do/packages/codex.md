@@ -31,7 +31,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 |---|---|---|
 | `codex.enabled` | `true` | Activar el adaptador de Codex |
 
-Con `codex.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `codex.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {codex: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

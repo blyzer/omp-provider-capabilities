@@ -18,7 +18,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { readConfigNamespace, updateConfigNamespace } from "./config-file.js";
-import { getPluginSetting } from "./plugin-settings.js";
+import { getPluginSetting, isPluginSettingEnabled } from "./plugin-settings.js";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types matching OMPv1's PluginSettingSchema
@@ -241,7 +241,12 @@ function loadPackageValues(namespace: string, settings: Record<string, PluginSet
 	return Object.fromEntries(
 		Object.entries(settings).map(([key, schema]) => {
 			if (schema.type === "number") return [key, saved?.[key] ?? schema.default];
-			return [key, getPluginSetting<boolean | string>(namespace, key, schema.default ?? (schema.type === "boolean" ? false : ""))];
+			// Each kind of package has a switch for all of them; see plugin-settings.ts.
+			if (key === "batch.enabled") return [key, isPluginSettingEnabled(namespace, key, "batch")];
+			if (key.endsWith(".enabled") && key !== "tools.enabled") return [key, isPluginSettingEnabled(namespace, key, "harness")];
+			// Only the user can grant access.
+			const options = { userOnly: key.endsWith(".permissions") };
+			return [key, getPluginSetting<boolean | string>(namespace, key, schema.default ?? (schema.type === "boolean" ? false : ""), options)];
 		}),
 	);
 }

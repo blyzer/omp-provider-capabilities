@@ -25,7 +25,7 @@ El paquete también exporta `OpenRouterAgentSDK`, un bucle con llamadas a herram
 |---|---|
 | `OPENROUTER_API_KEY` | Obligatoria para todas las herramientas |
 
-`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/openrouter batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para desactivarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/openrouter batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {openrouter: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

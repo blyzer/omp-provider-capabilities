@@ -29,7 +29,7 @@ Define `MISTRAL_API_KEY` antes de iniciar OMP.
 | `batch.enabled` | `true` | Activar la API de batch |
 | `tools.enabled` | `true` | Activar la Agents API |
 
-`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para apagarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/mistral batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para apagarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/mistral batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {mistral: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Uso desde código
 

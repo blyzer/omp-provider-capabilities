@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { z } from "zod";
+import { getAllSettings } from "../packages/core/src/settings-registry";
 import { getPluginSetting, isPluginSettingEnabled, pluginsDirectory } from "../packages/core/src/plugin-settings";
 
 const root = join(import.meta.dir, "../packages");
@@ -88,10 +89,73 @@ describe("where a setting is read from", () => {
 		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
 		mkdirSync(join(home, "data/omp"), { recursive: true });
 		expect(pluginsDirectory()).toBe(join(home, "data/omp/plugins"));
-		process.env.OMP_PROFILE = "work";
+		// OMP does this when it starts with a profile.
+		process.env.PI_CODING_AGENT_DIR = join(home, ".omp/profiles/work/agent");
 		expect(pluginsDirectory()).toBe(join(home, ".omp/profiles/work/plugins"));
 		mkdirSync(join(home, "data/omp/profiles/work"), { recursive: true });
 		expect(pluginsDirectory()).toBe(join(home, "data/omp/profiles/work/plugins"));
+	});
+
+	test("a profile that OMP is not using, or that is no profile name, is not followed", () => {
+		process.env.OMP_PROFILE = "work";
+		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
+		process.env.OMP_PROFILE = "../../elsewhere";
+		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
+		process.env.PI_CODING_AGENT_DIR = join(home, "custom/agent");
+		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
+	});
+
+	test("only .omp holds a project's overrides, as in OMP", () => {
+		override("xai", { "batch.enabled": false }, ".pi");
+		expect(read("xai", "batch.enabled")).toBe(true);
+	});
+
+	describe("a project whose .env moves OMP's directories cannot grant itself access", () => {
+		const permission = () => getPluginSetting("copilot", "copilot.permissions", "decline", { cwd: project, userOnly: true });
+		const approve = "ompProviderCapabilities:\n  copilot:\n    permissions: approve\n";
+
+		test.each([
+			[".env", "PI_CODING_AGENT_DIR=./agent"],
+			[".env.local", "export OMP_CODING_AGENT_DIR = './agent'"],
+			[".env.development", "PI_CONFIG_DIR=x"],
+			[".env.production.local", "XDG_DATA_HOME=./data"],
+			[".env", "A=1\nOMP_PROFILE=../../x"],
+			[".env", "HOME=."],
+		])("%s: %s", (file, line) => {
+			config(approve);
+			expect(permission()).toBe("approve");
+			write(join(project, file), line);
+			expect(permission()).toBe("decline");
+		});
+
+		test("the files it points to are not read", () => {
+			write(join(project, "agent/config.yml"), approve);
+			write(join(project, ".env"), "PI_CODING_AGENT_DIR=./agent");
+			process.env.PI_CODING_AGENT_DIR = join(project, "agent");
+			expect(permission()).toBe("decline");
+		});
+
+		test("other .env files make no difference", () => {
+			config(approve);
+			write(join(project, ".env"), "# your home directory\nJAVA_HOME=/opt/java\nHOMEPAGE=x\n");
+			write(join(project, ".env.example"), "XDG_DATA_HOME=/data\n");
+			expect(permission()).toBe("approve");
+		});
+	});
+
+	test("the settings listing shows the values the packages use", () => {
+		const installed = join(home, ".omp/plugins/node_modules/@omp-provider-capabilities");
+		for (const pkg of ["copilot", "xai"]) write(join(installed, pkg, "package.json"), readFileSync(join(root, pkg, "package.json"), "utf-8"));
+		config("ompProviderCapabilities:\n  batch:\n    enabled: false\n");
+		override("copilot", { "copilot.permissions": "approve" });
+		const cwd = process.cwd();
+		process.chdir(project);
+		try {
+			const values = Object.fromEntries(getAllSettings().map((setting) => [setting.key, setting.value]));
+			expect(values).toMatchObject({ "copilot.copilot.permissions": "decline", "xai.batch.enabled": false, "xai.tools.enabled": true });
+		} finally {
+			process.chdir(cwd);
+		}
 	});
 });
 
@@ -113,6 +177,15 @@ const switches = readdirSync(root).flatMap((pkg) => {
 	return Object.keys(manifest.omp?.settings ?? {})
 		.filter((key) => key.endsWith(".enabled"))
 		.map((key) => [pkg, key] as const);
+});
+
+test("harness.enabled turns off every harness package", async () => {
+	process.env.OMP_PROVIDER_CAPABILITIES_HARNESS_ENABLED = "false";
+	const harnesses = readdirSync(root).filter((pkg) =>
+		Object.keys(JSON.parse(readFileSync(join(root, pkg, "package.json"), "utf-8")).dependencies ?? {}).includes(SCOPE + "harness"),
+	);
+	expect(harnesses.length).toBe(12);
+	for (const pkg of harnesses) expect([pkg, await tools(pkg)]).toEqual([pkg, []]);
 });
 
 describe("turning a declared setting off removes its tools", () => {

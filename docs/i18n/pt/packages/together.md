@@ -25,7 +25,7 @@ Defina `TOGETHER_API_KEY`.
 |---|---|---|
 | `batch.enabled` | booleano | `true` |
 
-`batch.enabled` controla as ferramentas de batch. Para a desativar, use `omp plugin config set @omp-provider-capabilities/together batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+`batch.enabled` controla as ferramentas de batch. Para a desativar, use `omp plugin config set @omp-provider-capabilities/together batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {together: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

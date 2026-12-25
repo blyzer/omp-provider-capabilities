@@ -33,7 +33,7 @@ omp plugin install @omp-provider-capabilities/mistral-vibe
 |---|---|---|
 | `mistral-vibe.enabled` | booleano | `true` |
 
-Com `mistral-vibe.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `mistral-vibe.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {mistral-vibe: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

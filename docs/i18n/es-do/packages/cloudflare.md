@@ -28,7 +28,7 @@ omp plugin install @omp-provider-capabilities/cloudflare
 |---|---|---|
 | `batch.enabled` | `true` | Activar el batch asíncrono |
 
-`batch.enabled` controla las herramientas de batch. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {cloudflare: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Uso desde código
 

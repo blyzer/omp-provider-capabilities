@@ -156,10 +156,10 @@
     },
     "packages/google-adk": {
       "name": "@omp-provider-capabilities/google-adk",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
         "@google/adk": "^2.5.0",
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/grok-build": {

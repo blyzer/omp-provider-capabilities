@@ -26,7 +26,7 @@ Las claves son regionales. Por defecto se usa el endpoint de Pekín; si tu clave
 export DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode
 ```
 
-`batch.enabled` controla las herramientas de batch. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {qwen: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

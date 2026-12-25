@@ -36,7 +36,7 @@ omp -e /path/to/omp-provider-capabilities/packages/cloudflare/src/index.ts
 
 ## Settings
 
-`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` or the plugin settings screen, and restart OMP.
+`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {cloudflare: {batch.enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

@@ -29,7 +29,7 @@ Defina `OPENROUTER_API_KEY`.
 | `batch.enabled` | booleano | `true` |
 | `tools.enabled` | booleano | `true` |
 
-`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as restantes. Para as desativar, use por exemplo `omp plugin config set @omp-provider-capabilities/openrouter batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as restantes. Para as desativar, use por exemplo `omp plugin config set @omp-provider-capabilities/openrouter batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {openrouter: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

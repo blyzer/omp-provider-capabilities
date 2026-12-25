@@ -41,7 +41,7 @@ This package registers 3 OMP tools automatically:
 
 ## Settings
 
-With `claudeCode.enabled` set to `false`, the package registers no tools. `claudeCode.model` is the model used when `claude_code_spawn` gets no `model`. To turn it off, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` or the plugin settings screen, and restart OMP.
+With `claudeCode.enabled` set to `false`, the package registers no tools. `claudeCode.model` is the model used when `claude_code_spawn` gets no `model`. To turn it off, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {claude-code: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

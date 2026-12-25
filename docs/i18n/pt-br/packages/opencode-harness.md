@@ -25,7 +25,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 - `@opencode/sdk`, dependência peer opcional.
 - CLI do OpenCode instalada e autenticada.
 
-Com `opencodeHarness.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+Com `opencodeHarness.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {opencode-harness: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

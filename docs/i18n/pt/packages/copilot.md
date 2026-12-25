@@ -47,11 +47,11 @@ await adapter.dispose();
 | `copilot.enabled` | booleano | `true` |
 | `copilot.permissions` | `decline` / `approve` | `decline` |
 
-Com `copilot.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `copilot.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {copilot: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 
-- **As ferramentas recusam os pedidos de permissão do Copilot**, porque ninguém lhes pode responder, e `copilot_status` mostra-os em `declinedPermissions`. Para os aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` e reinicie o OMP; faça-o apenas se isso for aceitável em todos os seus projetos. Os ficheiros de um projeto e as variáveis de ambiente não podem alterar esta definição.
+- **As ferramentas recusam os pedidos de permissão do Copilot**, porque ninguém lhes pode responder, e `copilot_status` mostra-os em `declinedPermissions`. Para os aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` e reinicie o OMP; faça-o apenas se isso for aceitável em todos os seus projetos. Os ficheiros de um projeto e as variáveis de ambiente não podem alterar esta definição. Se o `.env` de um projeto mudar os diretórios do OMP, os pedidos são sempre recusados nesse projeto. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {copilot: {permissions: approve}}` em `~/.omp/agent/config.yml`.
 - No seu código, `createCopilotAdapter()` espera pela sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - `copilot_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.

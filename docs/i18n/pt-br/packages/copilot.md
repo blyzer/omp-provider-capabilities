@@ -22,7 +22,7 @@ O SDK é uma dependência peer opcional, mas sem ele nenhuma sessão roda.
 | `copilot_status` | Informa o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `copilot_cancel` | Cancela uma sessão em execução |
 
-Com `copilot.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+Com `copilot.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {copilot: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Uso no seu código
 
@@ -44,7 +44,7 @@ Use `adapter.cancel(session)` para cancelar e `adapter.dispose()` para liberar o
 
 ## Limites e avisos
 
-- **As ferramentas recusam os pedidos de permissão do Copilot**, porque ninguém pode respondê-los, e `copilot_status` os mostra em `declinedPermissions`. Para aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` e reinicie o OMP; faça isso apenas se for aceitável em todos os seus projetos. Os arquivos de um projeto e as variáveis de ambiente não podem mudar essa opção.
+- **As ferramentas recusam os pedidos de permissão do Copilot**, porque ninguém pode respondê-los, e `copilot_status` os mostra em `declinedPermissions`. Para aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` e reinicie o OMP; faça isso apenas se for aceitável em todos os seus projetos. Os arquivos de um projeto e as variáveis de ambiente não podem mudar essa opção. Se o `.env` de um projeto mudar os diretórios do OMP, os pedidos são sempre recusados nesse projeto. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {copilot: {permissions: approve}}` em `~/.omp/agent/config.yml`.
 - No seu código, `createCopilotAdapter()` espera a sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - Aceita sessões simultâneas, mas não sessões persistentes nem retomada. A ferramenta `copilot_spawn` não permite escolher o modelo.
 - `copilot_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto. O adaptador não mede os tokens, que aparecem sempre como 0.

@@ -20,7 +20,7 @@
 
 - **环境变量**：`ANTHROPIC_API_KEY`
 - **默认值**：advisor 模型为 `claude-opus-5-6`（执行模型为 Fable/Mythos 5.1+ 时为 `claude-fable-5-2`），代理模型为 `claude-opus-5-6`，`maxTokens` 为 16000。可选参数 `effort` 对应 `output_config.effort`
-- **设置**：`batch.enabled` 控制批处理工具，`tools.enabled` 控制其余工具。停用方法：运行（例如） `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false`，或使用插件设置界面，然后重启 OMP。
+- **设置**：`batch.enabled` 控制批处理工具，`tools.enabled` 控制其余工具。停用方法：运行（例如） `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {anthropic: {batch.enabled: false}}`。
 
 ## 注意事项
 

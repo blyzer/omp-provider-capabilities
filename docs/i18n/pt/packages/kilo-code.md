@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/kilo-code
 |---|---|---|
 | `kilo-code.enabled` | booleano | `true` |
 
-Com `kilo-code.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/kilo-code kilo-code.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `kilo-code.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/kilo-code kilo-code.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {kilo-code: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

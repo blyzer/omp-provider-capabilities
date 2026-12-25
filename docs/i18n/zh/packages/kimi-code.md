@@ -14,7 +14,7 @@
 
 - 安装 Kimi Code CLI，并确保 `kimi acp` 可以运行
 - 如果可执行文件不在 PATH 中，请用环境变量 `KIMI_CODE_PATH` 指定其路径
-- 将 `kimi-code.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false`，或使用插件设置界面，然后重启 OMP。
+- 将 `kimi-code.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {kimi-code: {enabled: false}}`。
 
 ## 注意事项
 

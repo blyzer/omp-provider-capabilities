@@ -25,7 +25,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 - `@anthropic-ai/claude-agent-sdk`, dependência peer opcional.
 - `ANTHROPIC_API_KEY` definida no ambiente. É obrigatória: estar autenticado na CLI do Claude Code não basta.
 
-Com `claudeCode.enabled` em `false`, as ferramentas do pacote não são registradas. `claudeCode.model` é o modelo usado quando `claude_code_spawn` não recebe `model`. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+Com `claudeCode.enabled` em `false`, as ferramentas do pacote não são registradas. `claudeCode.model` é o modelo usado quando `claude_code_spawn` não recebe `model`. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {claude-code: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

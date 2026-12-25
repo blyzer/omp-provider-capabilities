@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/kimi-code
 |---|---|---|
 | `kimi-code.enabled` | `true` | Activar el adaptador de Kimi Code |
 
-Con `kimi-code.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `kimi-code.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {kimi-code: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

@@ -16,9 +16,15 @@ export interface HarnessPermissionOptions {
 	permissions?: PermissionMode;
 }
 
+interface PermissionAnswer {
+	approved: boolean;
+	reason?: string;
+}
+
 interface Waiting {
 	approval: ApprovalRequest;
-	answer: (decision: { approved: boolean; reason?: string }) => void;
+	/** `outcome` is what to report when it differs from the answer. */
+	settle: (answer: PermissionAnswer, outcome?: boolean) => void;
 }
 
 /** Answers permission requests, and keeps what `status()` reports about them. */
@@ -33,45 +39,63 @@ export class PermissionDesk {
 
 	/**
 	 * Get an answer to a request. `needsPerson` marks one that a policy reserves
-	 * for a person: it is never approved automatically.
+	 * for a person: it is never approved automatically. `cannotApprove` marks one
+	 * that offers no acceptable way to say yes: it is declined in every mode.
 	 */
 	async request(
 		sessionId: string,
 		approval: ApprovalRequest,
-		options: { needsPerson?: boolean; signal?: AbortSignal } = {},
-	): Promise<{ approved: boolean; reason?: string }> {
+		options: { needsPerson?: boolean; cannotApprove?: boolean; signal?: AbortSignal } = {},
+	): Promise<PermissionAnswer> {
 		const { signal } = options;
 		if (signal?.aborted) return { approved: false };
-		const event = (body: object) => this._emit({ timestamp: new Date().toISOString(), sessionId, ...body } as HarnessEvent);
-
-		let decision: { approved: boolean; reason?: string };
-		if (this._mode === "ask") {
-			const waiting = this._waiting.get(sessionId) ?? new Map<string, Waiting>();
-			this._waiting.set(sessionId, waiting);
-			const answered = new Promise<{ approved: boolean; reason?: string }>((resolve) => {
-				waiting.set(approval.id, { approval, answer: resolve });
-				signal?.addEventListener("abort", () => resolve({ approved: false }), { once: true });
+		if (this._mode === "ask" && !options.cannotApprove) {
+			return new Promise((resolve) => {
+				const waiting = this._waiting.get(sessionId) ?? new Map<string, Waiting>();
+				this._waiting.set(sessionId, waiting);
+				const settle: Waiting["settle"] = (answer, outcome = answer.approved) => {
+					if (waiting.get(approval.id)?.settle !== settle) return;
+					waiting.delete(approval.id);
+					signal?.removeEventListener("abort", onAbort);
+					this._resolved(sessionId, approval.id, outcome);
+					resolve(answer);
+				};
+				const onAbort = () => settle({ approved: false });
+				// The same request asked again replaces the earlier one.
+				waiting.get(approval.id)?.settle({ approved: false });
+				waiting.set(approval.id, { approval, settle });
+				signal?.addEventListener("abort", onAbort, { once: true });
+				// A listener can call approve() at once, so the request has to be in place first.
+				this._requested(sessionId, approval);
 			});
-			// A listener can call approve() at once, so the request has to be in place first.
-			event({ type: "permission_requested", approval });
-			decision = await answered;
-			waiting.delete(approval.id);
-		} else {
-			event({ type: "permission_requested", approval });
-			decision = { approved: this._mode === "approve" && !options.needsPerson };
-			if (!decision.approved) {
-				this._declined.set(sessionId, [...(this._declined.get(sessionId) ?? []), approval.description]);
-			}
 		}
-		event({ type: "permission_resolved", requestId: approval.id, approved: decision.approved });
-		return decision;
+		this._requested(sessionId, approval);
+		const approved = this._mode === "approve" && !options.needsPerson && !options.cannotApprove;
+		if (!approved) this._declined.set(sessionId, [...(this._declined.get(sessionId) ?? []), approval.description]);
+		this._resolved(sessionId, approval.id, approved);
+		return { approved };
+	}
+
+	private _requested(sessionId: string, approval: ApprovalRequest): void {
+		this._emit({ type: "permission_requested", timestamp: new Date().toISOString(), sessionId, approval } as HarnessEvent);
+	}
+
+	private _resolved(sessionId: string, requestId: string, approved: boolean): void {
+		this._emit({ type: "permission_resolved", timestamp: new Date().toISOString(), sessionId, requestId, approved } as HarnessEvent);
+	}
+
+	/** The agent's side decided these requests itself, so nobody has to answer them any more. */
+	withdraw(sessionId: string, matches: (requestId: string) => boolean, approved: boolean): void {
+		for (const [id, { settle }] of [...(this._waiting.get(sessionId) ?? [])]) {
+			if (matches(id)) settle({ approved: false }, approved);
+		}
 	}
 
 	/** Answer a waiting request. */
 	answer(sessionId: string, decision: ApprovalDecision): void {
 		const waiting = this._waiting.get(sessionId)?.get(decision.requestId);
 		if (!waiting) throw new Error(`Permission request ${decision.requestId} is not waiting for an answer`);
-		waiting.answer({ approved: decision.approved, reason: decision.reason });
+		waiting.settle({ approved: decision.approved, reason: decision.reason });
 	}
 
 	status(sessionId: string): Pick<HarnessStatus, "pendingApprovals" | "declinedPermissions"> {

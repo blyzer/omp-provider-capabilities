@@ -31,7 +31,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; noutro diretório, o plugin 
 |---|---|---|
 | `opencodeHarness.enabled` | booleano | `true` |
 
-Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {opencode-harness: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

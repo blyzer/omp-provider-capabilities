@@ -44,13 +44,13 @@ Instala el SDK dentro de `~/.omp/plugins`: desde otro directorio, el plugin no l
 
 ## Ajustes
 
-Con `copilot.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `copilot.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {copilot: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 
 - `copilot_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
 - El adaptador no mide los tokens: siempre aparecen como 0.
-- **Las herramientas rechazan las solicitudes de permiso de Copilot**, porque nadie puede responderlas, y `copilot_status` las muestra en `declinedPermissions`. Para aprobarlas todas sin preguntar, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` y reinicia OMP; hazlo solo si te parece aceptable en todos tus proyectos. Los archivos de un proyecto y las variables de entorno no pueden cambiar este ajuste.
+- **Las herramientas rechazan las solicitudes de permiso de Copilot**, porque nadie puede responderlas, y `copilot_status` las muestra en `declinedPermissions`. Para aprobarlas todas sin preguntar, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` y reinicia OMP; hazlo solo si te parece aceptable en todos tus proyectos. Los archivos de un proyecto y las variables de entorno no pueden cambiar este ajuste. Si el `.env` de un proyecto mueve los directorios de OMP, allí siempre se rechazan. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {copilot: {permissions: approve}}` en `~/.omp/agent/config.yml`.
 - Desde código, `createCopilotAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
 - Admite varias sesiones a la vez, pero no sesiones persistentes, reanudación ni selección de modelo.
 

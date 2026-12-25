@@ -22,7 +22,7 @@ A execução de código vem ligada em `xai_agentic_call`. X Search (`xSearch`), 
 
 Defina `XAI_API_KEY` no ambiente antes de iniciar o OMP. O login feito no OMP não basta para estas ferramentas.
 
-`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as demais. Para desativá-las, use por exemplo `omp plugin config set @omp-provider-capabilities/xai batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as demais. Para desativá-las, use por exemplo `omp plugin config set @omp-provider-capabilities/xai batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {xai: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

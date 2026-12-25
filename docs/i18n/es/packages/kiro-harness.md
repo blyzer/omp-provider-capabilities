@@ -26,7 +26,7 @@ omp plugin install @omp-provider-capabilities/kiro-harness
 |---|---|
 | `KIRO_PATH` | Ruta del ejecutable, si `kiro-cli` no está en el PATH |
 
-Con `kiro-harness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `kiro-harness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {kiro-harness: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

@@ -37,7 +37,7 @@ omp -e /path/to/omp-provider-capabilities/packages/qwen/src/index.ts
 
 ## Settings
 
-`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` or the plugin settings screen, and restart OMP.
+`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {qwen: {batch.enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

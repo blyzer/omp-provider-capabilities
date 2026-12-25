@@ -40,11 +40,11 @@ This package registers 3 OMP tools automatically:
 
 ## Settings
 
-With `museCodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` or the plugin settings screen, and restart OMP.
+With `museCodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {muse-code-harness: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## Permissions
 
-The tools decline Muse Code's permission requests, because nobody can answer them, and `muse_code_status` lists them in `declinedPermissions`. To approve every request without being asked, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` and restart OMP. It applies to all your projects, so only do this if that is acceptable everywhere. A project's files and environment variables cannot change this setting. Requests that a policy reserves for a person are still declined.
+The tools decline Muse Code's permission requests, because nobody can answer them, and `muse_code_status` lists them in `declinedPermissions`. To approve every request without being asked, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` and restart OMP. It applies to all your projects, so only do this if that is acceptable everywhere. A project's files and environment variables cannot change this setting. In a project whose `.env` moves OMP's own directories, requests are always declined. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}` in `~/.omp/agent/config.yml` instead. Requests that a policy reserves for a person are still declined.
 
 From code, `createMuseCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`.
 

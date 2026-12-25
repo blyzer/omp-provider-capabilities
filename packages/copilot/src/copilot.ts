@@ -198,6 +198,8 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 		session.updatedAt = now;
 
 		let toolCallCount = 0;
+		/** Aborted when the turn is over, so that nothing waits for an answer any more. */
+		const ended = new AbortController();
 		const turnId = `turn_${Date.now()}`;
 		type CopilotSdk = typeof import("@microsoft/copilot-sdk");
 		let client: InstanceType<CopilotSdk["CopilotClient"]> | null = null;
@@ -241,7 +243,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 							(invocation.promptRequest as { managedApprovalRequired?: boolean } | undefined)?.managedApprovalRequired === true;
 						const { approved, reason } = await this._permissions.request(session.id, describe(permission), {
 							needsPerson,
-							signal: abortController.signal,
+							signal: AbortSignal.any([abortController.signal, ended.signal]),
 						});
 						if (approved) return { kind: "approve-once" };
 						return this._attended ? { kind: "reject", ...(reason ? { feedback: reason } : {}) } : { kind: "user-not-available" };
@@ -325,6 +327,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 
 			// Both at once: an error can arrive before send() has finished.
 			await Promise.all([copilotSession.send({ prompt: request.task }), done]);
+			ended.abort();
 
 			if (output) {
 				this.emit("event", {
@@ -363,6 +366,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			};
 			this.emit("event", turnDone);
 		} catch (error) {
+			ended.abort();
 			if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
 				return;
 			}

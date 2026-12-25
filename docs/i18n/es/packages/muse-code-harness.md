@@ -29,12 +29,12 @@ Instala el SDK dentro de `~/.omp/plugins`: desde otro directorio, el plugin no l
 
 ## Ajustes
 
-Con `museCodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `museCodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {muse-code-harness: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 
 - `muse_code_status` devuelve el estado, la duración y, cuando la sesión termina, la respuesta del agente en `output` o el error en `error`. Si la ejecución falla a medias, `output` puede estar incompleto.
-- **Las herramientas rechazan las solicitudes de permiso de Muse Code**, porque nadie puede responderlas, y `muse_code_status` las muestra en `declinedPermissions`. Para aprobarlas todas sin preguntar, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` y reinicia OMP; hazlo solo si te parece aceptable en todos tus proyectos. Los archivos de un proyecto y las variables de entorno no pueden cambiar este ajuste.
+- **Las herramientas rechazan las solicitudes de permiso de Muse Code**, porque nadie puede responderlas, y `muse_code_status` las muestra en `declinedPermissions`. Para aprobarlas todas sin preguntar, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` y reinicia OMP; hazlo solo si te parece aceptable en todos tus proyectos. Los archivos de un proyecto y las variables de entorno no pueden cambiar este ajuste. Si el `.env` de un proyecto mueve los directorios de OMP, allí siempre se rechazan. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}` en `~/.omp/agent/config.yml`.
 - Desde código, `createMuseCodeAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
 
 ## Más información

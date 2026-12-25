@@ -24,7 +24,7 @@ Defina as duas variáveis no ambiente antes de iniciar o OMP:
 | `CLOUDFLARE_API_TOKEN` | Token da API |
 | `CLOUDFLARE_ACCOUNT_ID` | Id da conta |
 
-`batch.enabled` controla as ferramentas de batch. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+`batch.enabled` controla as ferramentas de batch. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {cloudflare: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

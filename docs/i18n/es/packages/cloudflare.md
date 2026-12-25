@@ -18,7 +18,7 @@ El paquete también exporta `CloudflareAgentSDK`, un bucle con llamadas a herram
 | `CLOUDFLARE_API_TOKEN` | Obligatoria |
 | `CLOUDFLARE_ACCOUNT_ID` | Obligatoria |
 
-`batch.enabled` controla las herramientas de batch. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+`batch.enabled` controla las herramientas de batch. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {cloudflare: {batch.enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

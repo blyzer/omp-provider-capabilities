@@ -48,7 +48,7 @@ Token counts are 0 when the agent does not report them.
 
 ## Settings
 
-With `kiro-harness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` or the plugin settings screen, and restart OMP.
+With `kiro-harness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {kiro-harness: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

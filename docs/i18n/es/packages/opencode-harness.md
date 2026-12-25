@@ -29,7 +29,7 @@ Instala el SDK dentro de `~/.omp/plugins`: desde otro directorio, el plugin no l
 
 ## Ajustes
 
-Con `opencodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `opencodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {opencode-harness: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

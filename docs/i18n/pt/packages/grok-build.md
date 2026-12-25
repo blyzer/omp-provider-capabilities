@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/grok-build
 |---|---|---|
 | `grok-build.enabled` | booleano | `true` |
 
-Com `grok-build.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `grok-build.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {grok-build: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

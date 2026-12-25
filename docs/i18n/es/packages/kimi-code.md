@@ -26,7 +26,7 @@ omp plugin install @omp-provider-capabilities/kimi-code
 |---|---|
 | `KIMI_CODE_PATH` | Ruta del ejecutable, si `kimi` no está en el PATH |
 
-Con `kimi-code.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `kimi-code.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {kimi-code: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

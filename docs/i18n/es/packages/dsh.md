@@ -26,7 +26,7 @@ omp plugin install @omp-provider-capabilities/dsh
 |---|---|
 | `DSH_PATH` | Ruta del ejecutable, si `dsh` no está en el PATH |
 
-Con `dsh.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/dsh dsh.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `dsh.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/dsh dsh.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {dsh: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

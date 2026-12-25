@@ -43,7 +43,7 @@ Token counts are 0 when the agent does not report them.
 
 ## Settings
 
-With `mistral-vibe.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` or the plugin settings screen, and restart OMP.
+With `mistral-vibe.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {mistral-vibe: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

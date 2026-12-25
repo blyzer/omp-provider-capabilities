@@ -34,7 +34,7 @@ Authenticate via Codex CLI / ChatGPT login, or set `OPENAI_API_KEY`.
 
 ## Settings
 
-With `codex.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` or the plugin settings screen, and restart OMP.
+With `codex.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {codex: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## License
 

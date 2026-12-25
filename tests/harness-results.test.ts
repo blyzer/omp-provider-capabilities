@@ -28,6 +28,8 @@ let opencode: any;
 /** What the SDK stand-ins ask permission for when the task is "permission", and the answers they got. */
 let asks: any[] = [];
 let answers: any[] = [];
+/** Sends an event of the running Muse Code session. */
+let museEvent: (frame: object) => void;
 
 /** Tasks: "answer" succeeds, "fail" fails the way the SDK reports it, "hang" waits. */
 beforeAll(() => {
@@ -92,6 +94,10 @@ beforeAll(() => {
 						handlers["assistant.message"]({ data: { content: "Looking" } });
 						if (prompt === "fail") return handlers["session.error"]({ data: { message: "boom" } });
 						if (prompt === "hang") return;
+						if (prompt === "ask-fail") {
+							void permissions.onRequest(asks[0], { sessionId: "s" });
+							return void setTimeout(() => handlers["session.error"]({ data: { message: "boom" } }), 30);
+						}
 						if (prompt === "permission") for (const ask of asks) answers.push(await permissions.onRequest(ask, { sessionId: "s", ...ask.invocation }));
 						handlers["session.error"]({ agentId: "sub", data: { message: "sub-agent failed" } });
 						handlers["session.idle"]({ agentId: "sub", data: {} });
@@ -118,9 +124,27 @@ beforeAll(() => {
 					setModel: async (model: any) => void (muse = { ...options, ...model }),
 					onApproval: (h: any) => void (handler = h),
 					onApprovalError: (h: any) => void (failed = h),
+					async *events() {
+						const frames: object[] = [];
+						museEvent = (frame) => void frames.push(frame);
+						for (let i = 0; i < 200; i++) {
+							for (const frame of frames.splice(0)) yield { frame };
+							await Bun.sleep(5);
+						}
+					},
 					run: async (task: string, { signal }: any) => {
 						if (task === "hang") await untilAborted(signal);
 						if (task === "not-run") return { items: [], outcome: { kind: "other" } };
+						if (task === "ask-fail") {
+							void handler(asks[0]).catch(() => {});
+							await Bun.sleep(30);
+							throw new Error("boom");
+						}
+						if (task === "too-late" || task === "refused") {
+							answers.push(await handler(asks[0]));
+							failed({ kind: "submitFailed", error: { kind: task === "refused" ? "approvalBrokerUnavailable" : "approvalAlreadyResolved" } });
+							if (task === "refused") await untilAborted(signal);
+						}
 						if (task === "permission") {
 							for (const ask of asks) {
 								const answer = await handler(ask).catch(() => undefined);
@@ -519,6 +543,61 @@ describe.each(Object.entries(PERMISSIONS))("%s permissions", (pkg, expected) => 
 		await Bun.sleep(10);
 		expect((await adapter.status(cancelled)).pendingApprovals).toBeUndefined();
 		await adapter.dispose();
+	});
+
+	test("a turn that fails takes its unanswered requests with it", async () => {
+		asks = expected.asks();
+		const adapter = await ADAPTERS[pkg]();
+		const session = await adapter.start({ task: "ask-fail" });
+		const events: any[] = [];
+		for await (const event of adapter.events(session)) events.push(event);
+		const status = await adapter.status(session);
+		expect(status).toMatchObject({ state: "failed", error: "boom" });
+		expect(status.pendingApprovals).toBeUndefined();
+		const [{ approval }] = events.filter((e) => e.type === "permission_requested");
+		expect(events.at(-2)).toMatchObject({ type: "permission_resolved", approved: false });
+		await expect(adapter.approve(session, { requestId: approval.id, approved: true }).catch((e: Error) => e.message)).resolves.toContain("not waiting");
+	});
+});
+
+describe("muse-code: requests that Muse settles itself", () => {
+	const start = async (task: string, choices = [choice("approved"), choice("denied")]) => {
+		asks = [museAsk({ kind: "shell", command: "ls" }, choices)];
+		answers = [];
+		const adapter = await ADAPTERS["muse-code-harness"]();
+		const session = await adapter.start({ task });
+		const events: any[] = [];
+		const done = (async () => {
+			for await (const event of adapter.events(session)) events.push(event);
+			return adapter.status(session);
+		})();
+		await Bun.sleep(20);
+		return { adapter, session, events, done };
+	};
+
+	test("one settled there stops waiting here, and the turn goes on", async () => {
+		const { adapter, session, events, done } = await start("too-late");
+		expect((await adapter.status(session)).pendingApprovals).toHaveLength(1);
+		museEvent({ method: "approval/resolved", params: { approvalId: "other", policyResult: "deny" } });
+		await Bun.sleep(20);
+		expect((await adapter.status(session)).pendingApprovals).toHaveLength(1);
+		museEvent({ method: "approval/resolved", params: { approvalId: "a", policyResult: "allow" } });
+		expect(await done).toMatchObject({ state: "completed", output: "The answer" });
+		expect(events.filter((e) => e.type === "permission_resolved")).toMatchObject([{ requestId: "a:0", approved: true }]);
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
+	});
+
+	test("an answer that is refused for another reason still ends the turn", async () => {
+		const { adapter, session, done } = await start("refused");
+		await adapter.approve(session, { requestId: "a:0", approved: true });
+		expect(await done).toMatchObject({ state: "failed", error: expect.stringContaining("did not take the answer") });
+	});
+
+	test("one without a one-time yes is declined at once, and reported so", async () => {
+		const { events, done } = await start("permission", [choice("approvedForSession", "session"), choice("denied")]);
+		expect(await done).toMatchObject({ state: "completed", declinedPermissions: ["ls"] });
+		expect(events.find((e) => e.type === "permission_resolved")).toMatchObject({ approved: false });
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
 	});
 });
 

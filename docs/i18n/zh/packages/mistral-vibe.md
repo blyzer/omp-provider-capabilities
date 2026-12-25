@@ -24,7 +24,7 @@ command -v vibe-acp
 - 运行一次 `vibe` 完成认证（通过浏览器或 API 密钥，凭据位于 `~/.vibe/`）
 - 如果 `vibe-acp` 不在 PATH 中，请用环境变量 `MISTRAL_VIBE_ACP_PATH` 或 `VIBE_ACP_PATH` 指定其路径
 - 官方文档：[在其他 IDE 中使用 Vibe](https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides)、[ACP 设置](https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md)
-- 将 `mistral-vibe.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false`，或使用插件设置界面，然后重启 OMP。
+- 将 `mistral-vibe.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {mistral-vibe: {enabled: false}}`。
 
 ## 注意事项
 

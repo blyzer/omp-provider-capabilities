@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/grok-build
 |---|---|---|
 | `grok-build.enabled` | `true` | Activar el adaptador de Grok Build |
 
-Con `grok-build.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `grok-build.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {grok-build: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

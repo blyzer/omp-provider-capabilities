@@ -9,6 +9,11 @@ import { readConfigNamespace } from "./config-file.js";
 
 const SCOPE = "@omp-provider-capabilities/";
 const ENV_PREFIX = "OMP_PROVIDER_CAPABILITIES_";
+const PROFILE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+/** The files the runtime loads by itself. */
+const DOTENV_FILE = /^\.env(\.(development|production|test))?(\.local)?$/i;
+/** Assigns a variable that decides where OMP's files are. OMP also reads `OMP_X` in a `.env` as `PI_X`. */
+const DIRECTORY_VARIABLES = /(?<![a-z0-9_])((OMP|PI)_(CODING_AGENT_DIR|CONFIG_DIR|PROFILE)|XDG_DATA_HOME|HOME|USERPROFILE)["']?\s*[=:]/i;
 
 export interface PluginSettingOptions {
 	/** Project whose `.omp/plugin-overrides.json` applies. Defaults to the working directory. */
@@ -16,6 +21,7 @@ export interface PluginSettingOptions {
 	/**
 	 * Only read what the user set for themselves. Use it for settings that grant
 	 * access: a cloned repository can bring its own overrides file and `.env`.
+	 * When its `.env` moves OMP's directories, the fallback is returned.
 	 */
 	userOnly?: boolean;
 }
@@ -24,11 +30,14 @@ export interface PluginSettingOptions {
 export function pluginsDirectory(): string {
 	const home = process.env.HOME || os.homedir();
 	const base = path.join(home, process.env.PI_CONFIG_DIR || ".omp");
-	const name = (process.env.OMP_PROFILE ?? process.env.PI_PROFILE)?.trim();
-	const profile = name && name !== "default" ? path.join("profiles", name) : "";
+	const agentDir = process.env.PI_CODING_AGENT_DIR;
+	// OMP points PI_CODING_AGENT_DIR at the profile in use. OMP_PROFILE is no
+	// guide: a `.env` can set it after OMP has chosen the profile.
+	const [name = "", ...rest] = agentDir ? path.relative(path.join(base, "profiles"), path.resolve(agentDir)).split(path.sep) : [];
+	const isProfile = PROFILE_NAME.test(name) && rest.length === 1 && rest[0] === "agent";
+	const profile = isProfile ? path.join("profiles", name) : "";
 	const root = path.join(base, profile);
 
-	const agentDir = process.env.PI_CODING_AGENT_DIR;
 	const usesDefaultAgentDir = profile !== "" || !agentDir || path.resolve(agentDir) === path.join(root, "agent");
 	if (process.env.XDG_DATA_HOME && process.platform !== "win32" && usesDefaultAgentDir) {
 		const xdg = path.join(process.env.XDG_DATA_HOME, "omp", profile);
@@ -41,13 +50,13 @@ function asObject(value: unknown): Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
-/** A package's section in one of OMP's JSON files, or undefined when the file cannot be read. */
-function readSection(file: string, namespace: string): Record<string, unknown> | undefined {
+/** A package's section in one of OMP's JSON files, empty when the file cannot be read. */
+function readSection(file: string, namespace: string): Record<string, unknown> {
 	try {
 		const { settings } = asObject(JSON.parse(fs.readFileSync(file, "utf-8")));
 		return asObject(asObject(settings)[SCOPE + namespace]);
 	} catch {
-		return undefined;
+		return {};
 	}
 }
 
@@ -69,23 +78,48 @@ function environmentName(namespace: string, key: string): string {
 	return ENV_PREFIX + `${namespace}.${key}`.replace(/[^A-Za-z0-9]/g, "_").toUpperCase();
 }
 
+/**
+ * Whether the project's `.env` files set a variable that moves OMP's
+ * directories. The runtime loads them, so "the user's" files could then be the
+ * project's own.
+ */
+function projectMovesDirectories(cwd: string): boolean {
+	// OMP can work in another directory than the one it was started in.
+	return [...new Set([cwd, process.cwd(), process.env.PWD || cwd])].some((directory) => {
+		try {
+			return fs
+				.readdirSync(directory)
+				.filter((name) => DOTENV_FILE.test(name))
+				.map((name) => path.join(directory, name))
+				.some((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() && setsDirectoryVariable(file));
+		} catch {
+			return false;
+		}
+	});
+}
+
+/** A file that cannot be read cannot be loaded either. */
+function setsDirectoryVariable(file: string): boolean {
+	try {
+		return DIRECTORY_VARIABLES.test(fs.readFileSync(file, "utf-8"));
+	} catch {
+		return false;
+	}
+}
+
 /** Every value set for a setting, the one that wins first. */
 function candidates(namespace: string, key: string, options: PluginSettingOptions): unknown[] {
 	const keys = spellings(namespace, key);
 	const sections: Record<string, unknown>[] = [];
 	const values: unknown[] = [];
-	if (!options.userOnly) {
+	const cwd = options.cwd ?? process.cwd();
+	if (options.userOnly) {
+		if (projectMovesDirectories(cwd)) return [];
+	} else {
 		values.push(...keys.map((spelling) => process.env[environmentName(namespace, spelling)]));
-		// Like OMP, use the first file that can be read.
-		const cwd = options.cwd ?? process.cwd();
-		for (const directory of [".omp", ".pi"]) {
-			const section = readSection(path.join(cwd, directory, "plugin-overrides.json"), namespace);
-			if (!section) continue;
-			sections.push(section);
-			break;
-		}
+		sections.push(readSection(path.join(cwd, ".omp", "plugin-overrides.json"), namespace));
 	}
-	sections.push(readSection(path.join(pluginsDirectory(), "omp-plugins.lock.json"), namespace) ?? {});
+	sections.push(readSection(path.join(pluginsDirectory(), "omp-plugins.lock.json"), namespace));
 	sections.push(asObject(readConfigNamespace()[namespace]));
 	for (const section of sections) values.push(...keys.map((spelling) => lookup(section, spelling)));
 	return values;

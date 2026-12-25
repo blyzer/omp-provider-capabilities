@@ -45,7 +45,7 @@ Token counts are not measured and are always 0.
 
 ## Settings
 
-With `opencodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` or the plugin settings screen, and restart OMP.
+With `opencodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {opencode-harness: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
 ## Model
 

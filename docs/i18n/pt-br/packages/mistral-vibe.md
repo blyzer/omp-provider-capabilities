@@ -27,7 +27,7 @@ command -v vibe-acp
 
 Depois, execute `vibe` uma vez para se autenticar, pelo navegador ou com uma chave de API. Se o executável não estiver no PATH, informe o caminho em `MISTRAL_VIBE_ACP_PATH` ou `VIBE_ACP_PATH`.
 
-Com `mistral-vibe.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+Com `mistral-vibe.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {mistral-vibe: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

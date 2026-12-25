@@ -15,11 +15,11 @@
 ## 前提条件与配置
 
 - 安装 `@microsoft/copilot-sdk`；如果缺少它，会话会失败并给出安装提示
-- 将 `copilot.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false`，或使用插件设置界面，然后重启 OMP。
+- 将 `copilot.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {copilot: {enabled: false}}`。
 
 ## 注意事项
 
-- **这些工具会拒绝 Copilot 的权限请求**，因为没有人可以答复；`copilot_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。
+- **这些工具会拒绝 Copilot 的权限请求**，因为没有人可以答复；`copilot_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。如果项目的 `.env` 更改了 OMP 的目录，该项目中的请求一律会被拒绝。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {copilot: {permissions: approve}}`。
 - 在自己的代码中，`createCopilotAdapter()` 会等待你的答复：读取 `status().pendingApprovals` 并用 `approve()` 答复，或传入 `permissions: "decline"` 或 `"approve"`。
 - 不支持持久会话和会话恢复，也不能通过 `copilot_spawn` 选择模型。
 - 目前不统计 token 用量，状态中的 token 数始终为 0。

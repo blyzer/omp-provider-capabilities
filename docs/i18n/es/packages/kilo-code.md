@@ -26,7 +26,7 @@ omp plugin install @omp-provider-capabilities/kilo-code
 |---|---|
 | `KILO_CODE_PATH` | Ruta del ejecutable, si `kilo` no está en el PATH |
 
-Con `kilo-code.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kilo-code kilo-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
+Con `kilo-code.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/kilo-code kilo-code.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {kilo-code: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Limitaciones
 

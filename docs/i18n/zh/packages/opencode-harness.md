@@ -14,7 +14,7 @@
 
 - 安装 `@opencode/sdk`（可选的 peer 依赖）
 - 安装 OpenCode CLI 并完成认证
-- 将 `opencodeHarness.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false`，或使用插件设置界面，然后重启 OMP。
+- 将 `opencodeHarness.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {opencode-harness: {enabled: false}}`。
 
 ## 注意事项
 

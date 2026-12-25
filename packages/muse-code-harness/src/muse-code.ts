@@ -37,6 +37,9 @@ import type {
 // Muse Code Harness Adapter
 // ============================================================================
 
+/** Refusals of an answer that came too late: the approval has moved on without it. */
+const SETTLED_ELSEWHERE = new Set(["approvalAlreadyResolved", "approvalResolving", "approvalRequirementStale"]);
+
 const KNOWN_SUBJECTS = new Set(["shell", "fileAccess", "network", "unixSocket", "process", "tool"]);
 
 /** Show a Muse Code approval the way `ApprovalRequest` does. */
@@ -214,6 +217,8 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     let toolCallCount = 0;
     /** Ends the turn when a permission request cannot be answered. */
     const stuck = new AbortController();
+    /** Aborted when the turn is over, so that nothing waits for an answer any more. */
+    const ended = new AbortController();
     const turnId = `turn_${Date.now()}`;
 
     try {
@@ -252,8 +257,9 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           const once = offered("approved").find((choice) => choice.scope === "once");
           const { approved, reason } = await this._permissions.request(session.id, describe(permission), {
             // Muse asks clients not to approve a kind of request they do not know.
-            needsPerson: !once || !KNOWN_SUBJECTS.has(permission.subject.kind),
-            signal: abortController.signal,
+            needsPerson: !KNOWN_SUBJECTS.has(permission.subject.kind),
+            cannotApprove: !once,
+            signal: AbortSignal.any([abortController.signal, stuck.signal, ended.signal]),
           });
           if (approved && once) return { choiceId: once.choiceId };
           const refusal = offered("denied")[0] ?? offered("abort")[0];
@@ -265,8 +271,19 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         });
         // An answer that did not get through leaves the agent waiting for good.
         museSession.onApprovalError((failure) => {
+          const kind = failure.kind === "submitFailed" ? (failure.error as { kind?: string } | undefined)?.kind : undefined;
+          if (kind && SETTLED_ELSEWHERE.has(kind)) return;
           stuck.abort(new Error(`Muse Code did not take the answer to a permission request: ${failure.kind}`));
         });
+
+        // Muse can settle a request itself, for example when it times out. Ends with client.close().
+        void (async () => {
+          for await (const { frame } of museSession.events()) {
+            if (frame.method !== "approval/resolved") continue;
+            const { approvalId, policyResult } = frame.params as { approvalId: string; policyResult: string };
+            this._permissions.withdraw(session.id, (id) => id.startsWith(`${approvalId}:`), policyResult === "allow");
+          }
+        })().catch(() => {});
 
         if (request.model) {
           await museSession.setModel({ modelId: request.model });
@@ -277,6 +294,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           .catch((error) => {
             throw stuck.signal.aborted && !abortController.signal.aborted ? stuck.signal.reason : error;
           });
+        ended.abort();
         if (stuck.signal.aborted && !abortController.signal.aborted) throw stuck.signal.reason;
 
         for (const item of result.items || []) {
@@ -374,6 +392,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         }
       }
     } catch (error) {
+      ended.abort();
       if (error instanceof Error && (error.name === "AbortError" || abortController.signal.aborted)) {
         return;
       }

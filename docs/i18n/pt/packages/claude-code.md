@@ -33,7 +33,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; noutro diretório, o plugin 
 | `claudeCode.enabled` | booleano | `true` |
 | `claudeCode.model` | texto | vazio |
 
-Com `claudeCode.enabled` a `false`, as ferramentas do pacote não são registadas. `claudeCode.model` é o modelo usado quando `claude_code_spawn` não recebe `model`. Para a desativar, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
+Com `claudeCode.enabled` a `false`, as ferramentas do pacote não são registadas. `claudeCode.model` é o modelo usado quando `claude_code_spawn` não recebe `model`. Para a desativar, use `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {claude-code: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

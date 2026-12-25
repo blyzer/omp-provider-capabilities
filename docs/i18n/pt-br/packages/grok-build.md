@@ -21,7 +21,7 @@ omp plugin install @omp-provider-capabilities/grok-build
 - CLI do Grok Build instalada e autenticada, com `grok agent stdio` disponível.
 - Se o executável não estiver no PATH, informe o caminho em `GROK_BUILD_PATH`.
 
-Com `grok-build.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
+Com `grok-build.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/grok-build grok-build.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {grok-build: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 
