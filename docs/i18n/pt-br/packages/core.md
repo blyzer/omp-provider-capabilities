@@ -26,8 +26,6 @@ npm install @omp-provider-capabilities/core
 
 `getSettings()` combina os valores padrão, a seção `ompProviderCapabilities` de `~/.omp/agent/config.yml` e as variáveis de ambiente com o prefixo `OMP_PROVIDER_CAPABILITIES_`. As variáveis têm prioridade sobre o arquivo.
 
-A opção `ui.language` (`en`, `es`, `zh` ou `pt`; padrão `en`) só muda o valor mostrado no resumo das configurações; o texto continua em inglês. Ela é lida apenas do `config.yml`: variáveis de ambiente não a alteram.
-
 ## Limites e avisos
 
 - `BatchStore` grava os jobs, com prompts e resultados, em `.batch-store.json` no diretório de trabalho. Não versione esse arquivo.

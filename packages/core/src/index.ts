@@ -118,9 +118,6 @@ export type {
   OmpProviderCapabilitiesSettings,
   BatchSettings,
   HarnessSettings,
-  HarnessDaemonSettings,
-  SandboxSettings,
-  CredentialsSettings,
   ProviderBatchSettings,
   ProviderToolSettings,
 } from "./settings.js";

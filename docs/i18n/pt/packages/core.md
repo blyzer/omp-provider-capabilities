@@ -17,8 +17,6 @@ Biblioteca partilhada pelos restantes pacotes. Reúne o que o OMPv1 não oferece
 
 `getSettings` lê a chave `ompProviderCapabilities` de `~/.omp/agent/config.yml`. As variáveis de ambiente com o prefixo `OMP_PROVIDER_CAPABILITIES_` têm prioridade sobre o ficheiro. Se `PI_CODING_AGENT_DIR` estiver definida, o `config.yml` é procurado nesse diretório.
 
-`ui.language` (`en` por omissão, `es`, `zh` ou `pt`) só altera o valor mostrado no resumo das definições; o texto continua em inglês. É lida apenas do `config.yml`: as variáveis de ambiente não a alteram.
-
 ## Instalação
 
 Os pacotes que precisam desta biblioteca já a instalam. Para a usar no seu próprio código:

@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/core",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Shared infrastructure for OMP provider capabilities: batch execution state machine, capability registry, Agent SDK registry, MCP SDK re-exports, and settings auto-discovery. Library dependency — not an OMPv1 extension entry point.",
   "type": "module",
   "main": "src/index.ts",
@@ -15,21 +15,6 @@
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
-  },
-  "omp": {
-    "settings": {
-      "ui.language": {
-        "type": "enum",
-        "values": [
-          "en",
-          "es",
-          "zh",
-          "pt"
-        ],
-        "default": "en",
-        "description": "UI language for settings output"
-      }
-    }
   },
   "files": [
     "LICENSE",

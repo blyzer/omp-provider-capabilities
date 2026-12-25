@@ -98,6 +98,11 @@ beforeAll(() => {
 					disconnect: async () => {},
 					send: async ({ prompt }: any) => {
 						handlers["assistant.message"]({ data: { content: "Looking" } });
+						const used = { inputTokens: 100, outputTokens: 10, cacheReadTokens: 40 };
+						handlers["assistant.usage"]({ data: used });
+						handlers["assistant.usage"]({ agentId: "sub", data: { ...used, cacheWriteTokens: 5 } });
+						handlers["session.compaction_complete"]({ data: { success: true, compactionTokensUsed: { ...used, requestCount: 2 } } });
+						handlers["session.compaction_complete"]({ data: { success: false } });
 						if (prompt === "fail") return handlers["session.error"]({ data: { message: "boom" } });
 						if (prompt === "hang") return;
 						if (prompt === "ask-fail") {
@@ -214,7 +219,7 @@ beforeAll(() => {
 							signal.addEventListener("abort", closeEvents);
 							while (open) {
 								yield* events.splice(0);
-								await new Promise<void>((resolve) => (wake = resolve));
+								if (open && events.length === 0) await new Promise<void>((resolve) => (wake = resolve));
 							}
 						})(),
 					},
@@ -243,6 +248,15 @@ beforeAll(() => {
 						},
 						prompt: async ({ text }: any) => {
 							task = text;
+							const used = (sessionID: string, input: number) => {
+								emit({ type: "session.step.ended", data: { sessionID } });
+								emit({ type: "session.usage.updated", data: { sessionID, cost: input / 1000, tokens: { input, output: 4, reasoning: 1, cache: { read: 20, write: 0 } } } });
+							};
+							// Totals of a session, not of a step.
+							used("oc", 50);
+							used("oc", 100);
+							used("sub-agent", 100);
+							await Bun.sleep(1);
 							if (text === "slow-prompt") await Bun.sleep(60);
 						},
 						// The sub-agent asks, ends, and wakes the agent a moment later.
@@ -831,6 +845,25 @@ describe("opencode: what the agent asks", () => {
 		expect((await adapter.status(cancelled)).pendingApprovals).toBeUndefined();
 		await adapter.dispose();
 	});
+});
+
+test("copilot and opencode: the tokens of every model call are counted, after a failure or cancel too", async () => {
+	const expected = {
+		copilot: { inputTokens: 300, outputTokens: 30, cacheReadTokens: 120, cacheWriteTokens: 5, requests: 4 },
+		"opencode-harness": { inputTokens: 200, outputTokens: 10, cacheReadTokens: 40, cacheWriteTokens: 0, costUsd: 0.2, requests: 3 },
+	};
+	for (const [pkg, usage] of Object.entries(expected)) {
+		const harness = await load(pkg);
+		for (const [task, state] of [["answer", "completed"], ["fail", "failed"], ["hang", "cancelled"]]) {
+			const sessionId = await harness.spawn(task);
+			if (task === "hang") {
+				await Bun.sleep(40);
+				await harness.call("_cancel", { sessionId });
+			}
+			expect(await harness.finished(sessionId)).toMatchObject({ state, usage });
+		}
+		await harness.shutdown();
+	}
 });
 
 test("copilot and muse-code: the tools pass the model on", async () => {

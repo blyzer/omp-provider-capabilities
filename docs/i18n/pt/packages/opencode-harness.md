@@ -1,6 +1,6 @@
 # @omp-provider-capabilities/opencode-harness
 
-Permite ao OMPv1 controlar o OpenCode como agente de programação externo, através do cliente HTTP do `@opencode/sdk` oficial. Regista a duração de cada sessão, mas não o consumo de tokens.
+Permite ao OMPv1 controlar o OpenCode como agente de programação externo, através do cliente HTTP do `@opencode/sdk` oficial. Regista a duração e o consumo de tokens de cada sessão.
 
 ## Ferramentas OMP
 
@@ -40,7 +40,7 @@ Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são regi
 - A sessão dura até terminarem também os seus subagentes e os comandos em segundo plano. Se só restarem comandos, espera até 10 minutos, porque um servidor nunca termina; depois o OpenCode para-os. A partir de código, isso muda-se com `shellWaitMs`.
 - Indique o modelo em `model` como `fornecedor/modelo`, com os identificadores do OpenCode. Se não o indicar, é usado o que estiver configurado no OpenCode.
 - `opencode_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
-- Os tokens aparecem sempre como 0: o adaptador não os contabiliza.
+- `usage` soma os tokens de todas as chamadas ao modelo, incluindo as dos subagentes, e em `requests` os passos dos agentes. Soma também o custo em dólares estimado pelo OpenCode. `inputTokens` não inclui os tokens em cache.
 
 ## Outros modos da CLI
 

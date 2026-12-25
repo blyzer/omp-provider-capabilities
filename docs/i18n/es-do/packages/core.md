@@ -25,7 +25,6 @@ npm install @omp-provider-capabilities/core
 
 - Los ajustes del proyecto van en `~/.omp/agent/config.yml`, bajo `ompProviderCapabilities`. Si OMP define `PI_CODING_AGENT_DIR`, se usa ese directorio.
 - En `getSettings`, las variables `OMP_PROVIDER_CAPABILITIES_*` tienen prioridad sobre el archivo.
-- `ui.language` (`en` por defecto, `es`, `zh` o `pt`) solo cambia el valor que sale en el resumen de ajustes; los textos siguen en inglés. Se lee únicamente de `config.yml`, no de las variables de entorno.
 
 ## Ten en cuenta
 
