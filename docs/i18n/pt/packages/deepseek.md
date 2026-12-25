@@ -18,7 +18,6 @@ omp plugin install @omp-provider-capabilities/deepseek
 
 - Não regista ferramentas OMP nem acrescenta modelos ao catálogo.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 - Para controlar o DeepSeek Harness a partir do OMP, instale o [dsh](dsh.md).
 
 [README do pacote (em inglês)](../../../../packages/deepseek/README.md) · [Índice](../INDEX.md)

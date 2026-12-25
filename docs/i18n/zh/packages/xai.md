@@ -17,7 +17,7 @@
 ## 配置
 
 - **环境变量**：`XAI_API_KEY`
-- **设置**：`package.json` 声明了设置 `batch.enabled`、`tools.enabled`，默认值均为 `true`。目前包内代码不读取它们，因此改为 `false` 不会停用相应功能。
+- **设置**：`batch.enabled` 控制批处理工具，`tools.enabled` 控制其余工具。停用方法：运行（例如） `omp plugin config set @omp-provider-capabilities/xai batch.enabled false`，或使用插件设置界面，然后重启 OMP。
 
 ## 注意事项
 

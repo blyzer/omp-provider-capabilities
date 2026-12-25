@@ -34,6 +34,10 @@ Load the extension source for one invocation:
 omp -e /path/to/omp-provider-capabilities/packages/cloudflare/src/index.ts
 ```
 
+## Settings
+
+`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/cloudflare batch.enabled false` or the plugin settings screen, and restart OMP.
+
 ## License
 
 MIT

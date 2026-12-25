@@ -25,14 +25,6 @@ omp plugin install @omp-provider-capabilities/junie
 
 Con BYOK, Junie trabaja con tus propias claves de Anthropic, OpenAI, Google, xAI, OpenRouter y GitHub Copilot, o con LiteLLM, Ollama y LM Studio.
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - Junie no tiene una API pública de chat, así que `JunieAgentSDK` no está disponible y devuelve un error que lo explica.

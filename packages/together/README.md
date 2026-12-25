@@ -33,6 +33,10 @@ Load the extension source for one invocation:
 omp -e /path/to/omp-provider-capabilities/packages/together/src/index.ts
 ```
 
+## Settings
+
+`batch.enabled` controls the batch tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/together batch.enabled false` or the plugin settings screen, and restart OMP.
+
 ## License
 
 MIT

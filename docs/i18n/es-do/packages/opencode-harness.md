@@ -16,7 +16,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 
 | Herramienta | Qué hace |
 |---|---|
-| `opencode_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) |
+| `opencode_spawn` | Inicia una sesión con una tarea (`task`) y, si quieres, un directorio de trabajo (`workspacePath`) y un modelo (`model`) |
 | `opencode_status` | Devuelve el estado y, cuando la sesión termina, la respuesta o el error |
 | `opencode_cancel` | Cancela una sesión en curso |
 
@@ -31,11 +31,11 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 |---|---|---|
 | `opencodeHarness.enabled` | `true` | Activar el adaptador de OpenCode |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `opencodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
 
 ## Límites y advertencias
 
-- El modelo se elige en la configuración de OpenCode; la herramienta no lo recibe.
+- Pasa el modelo en `model` como `proveedor/modelo`, con los identificadores de OpenCode. Si no lo pasas, se usa el de la configuración de OpenCode.
 - El adaptador no cuenta los tokens: en `opencode_status` siempre salen en 0.
 - Ninguna herramienta de OMP responde las solicitudes de permiso del agente. Configura los permisos en OpenCode.
 - `opencode_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.

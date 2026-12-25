@@ -22,7 +22,7 @@ O Code Interpreter (`codeExecution`) vem ligado em `mistral_agent_call`. São op
 
 Defina `MISTRAL_API_KEY` no ambiente antes de iniciar o OMP. O login feito no OMP não basta para estas ferramentas.
 
-As opções `batch.enabled` e `tools.enabled` aparecem nas configurações do plugin, mas o código atual não as consulta: mudá-las não desativa as ferramentas.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as demais. Para desativá-las, use por exemplo `omp plugin config set @omp-provider-capabilities/mistral batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

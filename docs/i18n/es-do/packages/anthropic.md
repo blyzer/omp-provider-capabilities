@@ -31,7 +31,7 @@ Define `ANTHROPIC_API_KEY` antes de iniciar OMP.
 | `batch.enabled` | `true` | Activar la API de batch |
 | `tools.enabled` | `true` | Activar las herramientas de servidor |
 
-El paquete declara estos ajustes y OMPv1 los muestra en su interfaz, pero el código todavía no los lee: cambiarlos no tiene efecto.
+`batch.enabled` controla las herramientas de batch y `tools.enabled` controla las demás. Para apagarlos, usa por ejemplo `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
 
 ## Uso desde código
 

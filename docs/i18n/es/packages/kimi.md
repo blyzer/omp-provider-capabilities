@@ -25,7 +25,7 @@ omp plugin install @omp-provider-capabilities/kimi
 
 ## Configuración
 
-La clase recibe la clave de API en el constructor; no lee variables de entorno. El manifiesto declara el ajuste `agentSdk.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada.
+La clase recibe la clave de API en el constructor; no lee variables de entorno.
 
 ## Paquetes relacionados
 

@@ -5,6 +5,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { TogetherBatchClient } from "./batch-client.js";
@@ -29,14 +30,17 @@ export default function togetherExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "together",
-    label: "Together AI",
-    description: "Submit a batch job to Together AI (async). One model per batch.",
-    unavailable: "Together AI batch client not available. Set TOGETHER_API_KEY.",
-    store,
-    getClient: () => batchClient,
-  });
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("together", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "together",
+      label: "Together AI",
+      description: "Submit a batch job to Together AI (async). One model per batch.",
+      unavailable: "Together AI batch client not available. Set TOGETHER_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
 
   pi.on("session_shutdown", async () => {
     await store.save();

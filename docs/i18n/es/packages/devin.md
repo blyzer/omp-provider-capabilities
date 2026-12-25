@@ -15,7 +15,7 @@ omp plugin install @omp-provider-capabilities/devin
 
 ## Configuración
 
-No necesita claves ni variables de entorno. El manifiesto declara el ajuste `agentSdk.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada.
+No necesita claves ni variables de entorno.
 
 ## Qué usar en su lugar
 

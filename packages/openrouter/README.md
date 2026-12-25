@@ -34,6 +34,10 @@ Load the extension source for one invocation:
 omp -e /path/to/omp-provider-capabilities/packages/openrouter/src/index.ts
 ```
 
+## Settings
+
+`batch.enabled` controls the batch tools and `tools.enabled` the others. To turn them off, use for example `omp plugin config set @omp-provider-capabilities/openrouter batch.enabled false` or the plugin settings screen, and restart OMP.
+
 ## License
 
 MIT

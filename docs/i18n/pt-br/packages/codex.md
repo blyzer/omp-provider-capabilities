@@ -24,7 +24,7 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 
 Entre pela CLI do Codex com a sua conta do ChatGPT ou defina `OPENAI_API_KEY` ou `CODEX_API_KEY`. Se as duas existirem, vale `OPENAI_API_KEY`.
 
-A opção `codex.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
+Com `codex.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

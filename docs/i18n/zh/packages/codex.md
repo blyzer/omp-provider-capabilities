@@ -14,7 +14,7 @@
 
 - 安装 `@openai/codex-sdk`
 - 通过 Codex CLI 或 ChatGPT 登录，也可以设置 `OPENAI_API_KEY` 或 `CODEX_API_KEY`
-- `package.json` 声明了设置 `codex.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
+- 将 `codex.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/codex codex.enabled false`，或使用插件设置界面，然后重启 OMP。
 
 ## 注意事项
 

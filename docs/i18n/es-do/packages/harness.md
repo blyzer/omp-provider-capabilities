@@ -40,8 +40,4 @@ En esos casos, usa directamente el modo headless o de servidor de la CLI:
 | DeepSeek | Headless (NDJSON) | `dsh --profile headless "job" --json` |
 | DeepSeek | Retomar una sesión headless | `dsh --profile headless "job" --session-id <id>` |
 
-## Ajustes
-
-El paquete declara `daemon.enabled` (`false`), `daemon.timeout` (`300` segundos; `0` = nunca) y `daemon.maxSessions` (`10`). Hoy ningún código de este paquete los lee.
-
 [Índice](../INDEX.md) · [Guía de instalación](../INSTALLATION.md) · [Código del paquete](../../../../packages/harness/)

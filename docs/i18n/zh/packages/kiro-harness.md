@@ -14,7 +14,7 @@
 
 - 安装 Kiro CLI，并确保 `kiro-cli acp` 可以运行
 - 如果可执行文件不在 PATH 中，请用环境变量 `KIRO_PATH` 指定其路径
-- `package.json` 声明了设置 `kiro-harness.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
+- 将 `kiro-harness.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false`，或使用插件设置界面，然后重启 OMP。
 
 ## 注意事项
 

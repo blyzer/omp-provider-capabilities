@@ -28,7 +28,7 @@ As chaves são regionais. Com uma chave de Singapura, defina:
 export DASHSCOPE_BATCH_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode
 ```
 
-A opção `batch.enabled` aparece nas configurações do plugin, mas o código atual não a consulta: mudá-la não desativa as ferramentas.
+`batch.enabled` controla as ferramentas de batch. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/qwen batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

@@ -21,7 +21,7 @@ omp plugin install @omp-provider-capabilities/kiro-harness
 - CLI do Kiro instalada e autenticada, com `kiro-cli acp` disponível.
 - Se o executável não estiver no PATH, informe o caminho em `KIRO_PATH`.
 
-A opção `kiro-harness.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
+Com `kiro-harness.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

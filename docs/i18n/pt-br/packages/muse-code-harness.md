@@ -25,11 +25,12 @@ Execute o `npm install` dentro de `~/.omp/plugins`; em outro diretório, o plugi
 - `@muse-code/sdk`, dependência peer opcional.
 - CLI `muse` instalada e autenticada.
 
-A opção `museCodeHarness.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
+Com `museCodeHarness.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 
-- Quando o agente pede aprovação, o adaptador **escolhe automaticamente a primeira opção oferecida**. Use-o em um diretório de trabalho em que isso seja aceitável.
+- **As ferramentas recusam os pedidos de permissão do Muse Code**, porque ninguém pode respondê-los, e `muse_code_status` os mostra em `declinedPermissions`. Para aprovar todos sem perguntar, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` e reinicie o OMP; faça isso apenas se for aceitável em todos os seus projetos. Os arquivos de um projeto e as variáveis de ambiente não podem mudar essa opção.
+- No seu código, `createMuseCodeAdapter()` espera a sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - `muse_code_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto.
 
 Para um loop de agente com modelos Muse no seu código, veja [meta](meta.md).

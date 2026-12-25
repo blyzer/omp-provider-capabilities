@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Grok Build sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { GrokBuildAdapter, createGrokBuildAdapter } from "./grok-build";
 
 export { GrokBuildAdapter, createGrokBuildAdapter };
@@ -12,6 +13,9 @@ export { GrokBuildAdapter, createGrokBuildAdapter };
 let adapter: GrokBuildAdapter | null = null;
 
 export default function grokBuildExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("grok-build", "grok-build.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("xAI Grok Build harness extension loaded");
     // These tools cannot answer a permission request or send a follow-up.

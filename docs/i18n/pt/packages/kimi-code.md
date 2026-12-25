@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/kimi-code
 |---|---|---|
 | `kimi-code.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+Com `kimi-code.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/kimi-code kimi-code.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
 
 ## A ter em conta
 

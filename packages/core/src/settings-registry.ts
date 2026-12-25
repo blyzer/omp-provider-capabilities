@@ -18,6 +18,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { readConfigNamespace, updateConfigNamespace } from "./config-file.js";
+import { getPluginSetting } from "./plugin-settings.js";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types matching OMPv1's PluginSettingSchema
@@ -234,45 +235,15 @@ function tryLoadPackage(pkgPath: string, pkgName: string, pkgDir: string): Disco
 	}
 }
 
-/** Load current values for a package's settings from config */
+/** Load the values in effect for a package's settings, from the same places the packages read them. */
 function loadPackageValues(namespace: string, settings: Record<string, PluginSettingSchema>): Record<string, unknown> {
-	const values: Record<string, unknown> = {};
-
-	// Defaults from schema
-	for (const [key, schema] of Object.entries(settings)) {
-		values[key] = schema.default;
-	}
-
-	// Override from global config
-	const saved = readConfigNamespace()[namespace];
-	if (typeof saved === "object" && saved !== null) {
-		for (const [key, value] of Object.entries(saved)) {
-			if (settings[key]) values[key] = value;
-		}
-	}
-
-	// Override from env vars
-	for (const [key, schema] of Object.entries(settings)) {
-		if (schema.env) {
-			const envValue = process.env[schema.env];
-			if (envValue !== undefined) {
-				values[key] = parseEnvValueByType(envValue, schema.type);
-			}
-		}
-	}
-
-	return values;
-}
-
-function parseEnvValueByType(value: string, type: string): unknown {
-	switch (type) {
-		case "boolean":
-			return value === "true" || value === "1";
-		case "number":
-			return Number(value);
-		default:
-			return value;
-	}
+	const saved = readConfigNamespace()[namespace] as Record<string, unknown> | undefined;
+	return Object.fromEntries(
+		Object.entries(settings).map(([key, schema]) => {
+			if (schema.type === "number") return [key, saved?.[key] ?? schema.default];
+			return [key, getPluginSetting<boolean | string>(namespace, key, schema.default ?? (schema.type === "boolean" ? false : ""))];
+		}),
+	);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -30,12 +30,14 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | Ajuste | Valor por defecto | Para qué es |
 |---|---|---|
 | `museCodeHarness.enabled` | `true` | Activar el adaptador de Muse Code |
+| `museCodeHarness.permissions` | `decline` | Qué hacer cuando el agente pide permiso: `decline` (rechazar) o `approve` (aprobar todo) |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `museCodeHarness.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
 
 ## Límites y advertencias
 
-- Cuando Muse Code pide una aprobación, el adaptador **elige automáticamente la primera opción**, sin consultarte. Úsalo solo en proyectos donde eso no sea un problema.
+- **Las herramientas rechazan los permisos que pide Muse Code**, porque nadie puede contestarlos, y `muse_code_status` los muestra en `declinedPermissions`. Para aprobarlos todos sin preguntar, usa `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` y reinicia OMP; hazlo solo si no te preocupa en ninguno de tus proyectos. Ni los archivos de un proyecto ni las variables de entorno pueden cambiar este ajuste.
+- Desde código, `createMuseCodeAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
 - `muse_code_status` te devuelve la respuesta del agente en `output` cuando termina, o el error en `error`. Si falla a medio camino, `output` puede estar incompleto.
 - Las sesiones viven en la memoria de OMP: cuando lo cierras, se terminan.
 

@@ -38,6 +38,16 @@ This package registers 3 OMP tools automatically:
 
 `muse_code_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
 
+## Settings
+
+With `museCodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.enabled false` or the plugin settings screen, and restart OMP.
+
+## Permissions
+
+The tools decline Muse Code's permission requests, because nobody can answer them, and `muse_code_status` lists them in `declinedPermissions`. To approve every request without being asked, use `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` and restart OMP. It applies to all your projects, so only do this if that is acceptable everywhere. A project's files and environment variables cannot change this setting. Requests that a policy reserves for a person are still declined.
+
+From code, `createMuseCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`.
+
 ## License
 
 MIT

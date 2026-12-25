@@ -22,10 +22,6 @@
 | DeepSeek | 无界面，NDJSON 事件 | `dsh --profile headless "job" --json` |
 | DeepSeek | 恢复无界面会话 | `dsh --profile headless "job" --session-id <id>` |
 
-## 设置
-
-`package.json` 声明了 `daemon.enabled`（默认 `false`）、`daemon.timeout`（默认 `300` 秒，`0` 表示永不超时）和 `daemon.maxSessions`（默认 `10`，范围 1 到 100）。目前包内代码不读取这些值。
-
 ## 安装
 
 ```sh

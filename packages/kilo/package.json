@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/kilo",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Kilo provider extension: Agent SDK wrapper for Kilo gateway (500+ models). For Kilo Code harness, install @omp-provider-capabilities/kilo-code.",
   "type": "module",
   "main": "src/index.ts",
@@ -13,14 +13,7 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "settings": {
-      "agentSdk.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable Kilo Agent SDK wrapper"
-      }
-    }
+    ]
   },
   "publishConfig": {
     "access": "public"

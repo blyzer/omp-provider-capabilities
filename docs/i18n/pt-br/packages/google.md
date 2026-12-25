@@ -26,7 +26,6 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 
 - A classe sempre chama a API do Gemini por HTTP, com a chave passada ao construtor. Não precisa de nenhuma dependência opcional.
 - O pacote não faz parte do marketplace nem é incluído por `scripts/install.sh`.
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas o código atual não a consulta.
 
 ## O que usar em cada caso
 

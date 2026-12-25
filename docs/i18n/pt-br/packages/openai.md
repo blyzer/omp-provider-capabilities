@@ -22,7 +22,7 @@ O Code Interpreter vem ligado em `openai_server_side_call`. File Search (`fileSe
 
 Defina `OPENAI_API_KEY` no ambiente antes de iniciar o OMP. O login feito no OMP não basta para estas ferramentas.
 
-As opções `batch.enabled` e `tools.enabled` aparecem nas configurações do plugin, mas o código atual não as consulta: mudá-las não desativa as ferramentas.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as demais. Para desativá-las, use por exemplo `omp plugin config set @omp-provider-capabilities/openai batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

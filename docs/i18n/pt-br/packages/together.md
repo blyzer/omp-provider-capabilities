@@ -19,7 +19,7 @@ omp plugin install @omp-provider-capabilities/together
 
 Defina `TOGETHER_API_KEY` no ambiente antes de iniciar o OMP. O login feito no OMP não basta para estas ferramentas.
 
-A opção `batch.enabled` aparece nas configurações do plugin, mas o código atual não a consulta: mudá-la não desativa as ferramentas.
+`batch.enabled` controla as ferramentas de batch. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/together batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 

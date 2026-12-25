@@ -6,7 +6,6 @@ Devin 的提供商扩展，导出 `DevinAgentSDK` 和 `DEVIN_PROVIDER_ID`。OMPv
 
 - Devin 没有公开的聊天 API，因此 `DevinAgentSDK` **不可用**：`isAvailable()` 返回 `false`，`run()` 返回说明原因的错误，不会发送任何请求。
 - 本包不注册任何 OMP 工具。
-- `package.json` 声明了设置 `agentSdk.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
 
 ## 安装
 

@@ -16,14 +16,6 @@ omp plugin install @omp-provider-capabilities/kimi
 import { KimiAgentSDK } from "@omp-provider-capabilities/kimi";
 ```
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - Se conecta a `https://api.moonshot.cn`, así que la clave tiene que servir para ese endpoint.

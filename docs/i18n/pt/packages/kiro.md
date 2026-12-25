@@ -19,6 +19,5 @@ omp plugin install @omp-provider-capabilities/kiro
 - Para controlar o Kiro a partir do OMP, instale o [kiro-harness](kiro-harness.md), que usa a CLI.
 - Não regista ferramentas OMP nem acrescenta modelos ao catálogo.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 
 [README do pacote (em inglês)](../../../../packages/kiro/README.md) · [Índice](../INDEX.md)

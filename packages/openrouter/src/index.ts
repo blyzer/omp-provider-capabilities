@@ -12,6 +12,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { OpenRouterBatchClient } from "./batch-client.js";
@@ -135,14 +136,23 @@ export default function openrouterExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "openrouter",
-    label: "OpenRouter",
-    description: "Submit a batch job to OpenRouter (async; the model needs a batch variant). One model per batch.",
-    unavailable: "OpenRouter batch client not available. Set OPENROUTER_API_KEY.",
-    store,
-    getClient: () => batchClient,
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("openrouter", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "openrouter",
+      label: "OpenRouter",
+      description: "Submit a batch job to OpenRouter (async; the model needs a batch variant). One model per batch.",
+      unavailable: "OpenRouter batch client not available. Set OPENROUTER_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
+
+  pi.on("session_shutdown", async () => {
+    await store.save();
   });
+
+  if (!isPluginSettingEnabled("openrouter", "tools.enabled")) return;
 
   pi.registerTool({
     name: "openrouter_server_side_call",
@@ -221,10 +231,6 @@ export default function openrouterExtension(pi: ExtensionAPI) {
         };
       }
     },
-  });
-
-  pi.on("session_shutdown", async () => {
-    await store.save();
   });
 }
 

@@ -27,8 +27,6 @@ omp plugin install @omp-provider-capabilities/google
 
 La clase recibe la clave de API en el constructor; no lee variables de entorno. Siempre llama a la API HTTP de Gemini con esa clave: no usa `@google/adk` ni necesita dependencias opcionales.
 
-El manifiesto declara el ajuste `agentSdk.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada.
-
 ## Paquetes relacionados
 
 - Para consultar Gemini en segundo plano desde OMP con Google ADK, usa [google-adk](google-adk.md).

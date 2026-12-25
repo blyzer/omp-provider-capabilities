@@ -26,14 +26,6 @@ Siempre llama a la API HTTP de Gemini con esa clave. No usa `@google/adk` ni nec
 | Google ADK como harness externo | [google-adk](google-adk.md) |
 | La CLI de Google Antigravity | El soporte nativo de OMPv1 |
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - `isAvailable()` devuelve `true` con solo pasar la clave; no comprueba si es válida.

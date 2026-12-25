@@ -43,6 +43,14 @@ OpenCode also supports server mode (`opencode serve`), Web UI (`opencode web`), 
 
 Token counts are not measured and are always 0.
 
+## Settings
+
+With `opencodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` or the plugin settings screen, and restart OMP.
+
+## Model
+
+Pass `model` to `opencode_spawn` as `provider/model`, using OpenCode's ids, for example `anthropic/claude-sonnet-5-6`. Without it, OpenCode uses the model in its own settings.
+
 ## License
 
 MIT

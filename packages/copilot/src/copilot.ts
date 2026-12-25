@@ -7,7 +7,9 @@
  * @see https://www.npmjs.com/package/@microsoft/copilot-sdk
  */
 
-import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
+import { randomUUID } from "node:crypto";
+import type { PermissionRequest } from "@microsoft/copilot-sdk";
+import { HarnessAdapterBase, PermissionDesk } from "@omp-provider-capabilities/harness";
 import type {
 	HarnessDriver,
 	HarnessCapabilities,
@@ -18,7 +20,9 @@ import type {
 	HarnessStatus,
 	HarnessUsage,
 	HarnessSessionState,
+	HarnessPermissionOptions,
 	ApprovalDecision,
+	ApprovalRequest,
 	SessionCreatedEvent,
 	TurnStartedEvent,
 	MessageEvent,
@@ -28,6 +32,33 @@ import type {
 	TurnFailedEvent,
 	SessionCancelledEvent,
 } from "@omp-provider-capabilities/harness";
+
+/** Show a Copilot permission request the way `ApprovalRequest` does. */
+function describe(permission: PermissionRequest): ApprovalRequest {
+	const base = { id: `permission_${randomUUID()}`, parameters: permission as unknown as Record<string, unknown> };
+	switch (permission.kind) {
+		case "shell":
+			return { ...base, type: "command_execution", description: permission.fullCommandText };
+		case "write":
+			return { ...base, type: "file_write", description: `Write ${permission.fileName}` };
+		case "read":
+			return { ...base, type: "custom", description: `Read ${permission.path}` };
+		case "url":
+			return { ...base, type: "network_access", description: `Open ${permission.url}` };
+		case "mcp":
+			return {
+				...base,
+				type: "tool_execution",
+				name: permission.toolName,
+				description: `Run the tool ${permission.toolName} of ${permission.serverName}`,
+			};
+		case "custom-tool":
+		case "hook":
+			return { ...base, type: "tool_execution", name: permission.toolName, description: `Run the tool ${permission.toolName}` };
+		default:
+			return { ...base, type: "custom", description: `Permission: ${permission.kind}` };
+	}
+}
 
 export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver {
 	readonly id = "copilot";
@@ -39,6 +70,15 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 	private _usageStore = new Map<string, HarnessUsage>();
 	private _sessionState = new Map<string, HarnessSessionState>();
 	private _startTime = new Map<string, number>();
+	private _permissions: PermissionDesk;
+	/** Somebody answers with `approve()`, so a refusal is theirs. */
+	private _attended: boolean;
+
+	constructor(options: HarnessPermissionOptions = {}) {
+		super();
+		this._attended = (options.permissions ?? "ask") === "ask";
+		this._permissions = new PermissionDesk(options.permissions ?? "ask", (event) => this.emit("event", event));
+	}
 
 	capabilities(): HarnessCapabilities {
 		return {
@@ -107,6 +147,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			turnNumber: this._turnCounters.get(session.id) || 0,
 			turnActive: state === "running",
 			usage,
+			...this._permissions.status(session.id),
 			...this._result(session.id),
 		};
 	}
@@ -139,7 +180,10 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 		this.emit("event", cancelledEvent);
 	}
 
-	async approve(_session: HarnessSession, _decision: ApprovalDecision): Promise<void> {}
+	/** Answer a request in `status().pendingApprovals`. */
+	async approve(session: HarnessSession, decision: ApprovalDecision): Promise<void> {
+		this._permissions.answer(session.id, decision);
+	}
 
 	private async _runAgent(
 		session: HarnessSession,
@@ -169,7 +213,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 
 			if (abortController.signal.aborted) return;
 
-			const { CopilotClient, approveAll } = sdk;
+			const { CopilotClient } = sdk;
 
 			this._turnCounters.set(session.id, (this._turnCounters.get(session.id) || 0) + 1);
 			const turnEvent: TurnStartedEvent = {
@@ -188,7 +232,21 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			copilotSession = await client.createSession({
 				...(request.model ? { model: request.model } : {}),
 				...(request.workspacePath ? { workingDirectory: request.workspacePath } : {}),
-				...(approveAll ? { permissions: { onRequest: approveAll } } : {}),
+				permissions: {
+					onRequest: async (permission, invocation) => {
+						// A managed policy can reserve a request for a person. The SDK's own approveAll respects that too.
+						const needsPerson =
+							invocation.managedSettingsEnabled === true ||
+							permission.managedApprovalRequired === true ||
+							(invocation.promptRequest as { managedApprovalRequired?: boolean } | undefined)?.managedApprovalRequired === true;
+						const { approved, reason } = await this._permissions.request(session.id, describe(permission), {
+							needsPerson,
+							signal: abortController.signal,
+						});
+						if (approved) return { kind: "approve-once" };
+						return this._attended ? { kind: "reject", ...(reason ? { feedback: reason } : {}) } : { kind: "user-not-available" };
+					},
+				},
 			});
 
 			if (abortController.signal.aborted) return;
@@ -347,6 +405,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 		this._usageStore.delete(sessionId);
 		this._sessionState.delete(sessionId);
 		this._startTime.delete(sessionId);
+		this._permissions.forget(sessionId);
 	}
 
 	async dispose(): Promise<void> {
@@ -362,9 +421,10 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 		this._usageStore.clear();
 		this._sessionState.clear();
 		this._startTime.clear();
+		this._permissions.clear();
 	}
 }
 
-export function createCopilotAdapter(): CopilotAdapter {
-	return new CopilotAdapter();
+export function createCopilotAdapter(options?: HarnessPermissionOptions): CopilotAdapter {
+	return new CopilotAdapter(options);
 }

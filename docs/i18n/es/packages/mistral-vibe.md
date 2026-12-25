@@ -36,7 +36,7 @@ omp plugin install @omp-provider-capabilities/mistral-vibe
 | `MISTRAL_VIBE_ACP_PATH` | Ruta del ejecutable, si `vibe-acp` no está en el PATH |
 | `VIBE_ACP_PATH` | Alternativa; se usa si la anterior no está definida |
 
-El manifiesto declara el ajuste `mistral-vibe.enabled` (activado por defecto), pero la extensión todavía no lo consulta: cambiarlo no desactiva nada. Si no quieres usar el paquete, desinstálalo.
+Con `mistral-vibe.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP.
 
 ## Limitaciones
 

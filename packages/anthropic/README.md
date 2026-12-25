@@ -33,6 +33,10 @@ retention pass `advisorModel: "claude-opus-5-5"`. Optional `effort` maps to `out
 omp plugin install @omp-provider-capabilities/anthropic
 ```
 
+## Settings
+
+`batch.enabled` controls the batch tools and `tools.enabled` the others. To turn them off, use for example `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false` or the plugin settings screen, and restart OMP.
+
 ## License
 
 MIT

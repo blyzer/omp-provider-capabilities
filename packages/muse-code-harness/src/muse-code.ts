@@ -8,7 +8,8 @@
  */
 
 import { resolve } from "node:path";
-import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
+import type { ApprovalHandler } from "@muse-code/sdk";
+import { HarnessAdapterBase, PermissionDesk } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -19,7 +20,9 @@ import type {
   HarnessStatus,
   HarnessUsage,
   HarnessSessionState,
+  HarnessPermissionOptions,
   ApprovalDecision,
+  ApprovalRequest,
   SessionCreatedEvent,
   TurnStartedEvent,
   MessageEvent,
@@ -34,6 +37,33 @@ import type {
 // Muse Code Harness Adapter
 // ============================================================================
 
+const KNOWN_SUBJECTS = new Set(["shell", "fileAccess", "network", "unixSocket", "process", "tool"]);
+
+/** Show a Muse Code approval the way `ApprovalRequest` does. */
+function describe(permission: Parameters<ApprovalHandler>[0]): ApprovalRequest {
+  const { subject, toolName } = permission;
+  // A shell command is approved one stage at a time, under the same approval id.
+  const base = {
+    id: `${permission.approvalId}:${permission.currentRequirementId.sourceIndex}`,
+    name: toolName,
+    parameters: { subject, args: permission.rawArgs },
+  };
+  switch (subject.kind) {
+    case "shell":
+      return { ...base, type: "command_execution", description: subject.command ?? toolName };
+    case "fileAccess":
+      return {
+        ...base,
+        type: subject.access === "write" ? "file_write" : "custom",
+        description: `${subject.access === "write" ? "Write" : "Read"} ${subject.path}`,
+      };
+    case "network":
+      return { ...base, type: "network_access", description: `Connect to ${subject.host}` };
+    default:
+      return { ...base, type: "tool_execution", description: `Run the tool ${toolName} (${subject.kind})` };
+  }
+}
+
 export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "muse-code";
   readonly name = "Meta Muse Code";
@@ -44,6 +74,12 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
   private _usageStore = new Map<string, HarnessUsage>();
   private _sessionState = new Map<string, HarnessSessionState>();
   private _startTime = new Map<string, number>();
+  private _permissions: PermissionDesk;
+
+  constructor(options: HarnessPermissionOptions = {}) {
+    super();
+    this._permissions = new PermissionDesk(options.permissions ?? "ask", (event) => this.emit("event", event));
+  }
 
   capabilities(): HarnessCapabilities {
     return {
@@ -125,6 +161,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       turnNumber: this._turnCounters.get(session.id) || 0,
       turnActive: state === "running",
       usage,
+      ...this._permissions.status(session.id),
       ...this._result(session.id),
     };
   }
@@ -157,8 +194,9 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this.emit("event", cancelledEvent);
   }
 
-  async approve(_session: HarnessSession, _decision: ApprovalDecision): Promise<void> {
-    // The Muse Code SDK handles tool approvals internally via onApproval().
+  /** Answer a request in `status().pendingApprovals`. */
+  async approve(session: HarnessSession, decision: ApprovalDecision): Promise<void> {
+    this._permissions.answer(session.id, decision);
   }
 
   private async _runAgent(
@@ -174,6 +212,8 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     session.updatedAt = now;
 
     let toolCallCount = 0;
+    /** Ends the turn when a permission request cannot be answered. */
+    const stuck = new AbortController();
     const turnId = `turn_${Date.now()}`;
 
     try {
@@ -196,7 +236,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       // Official MSP client: MuseClient.spawn → startSession → session.run
       const client = await sdk.MuseClient.spawn({
         args: ["serve"],
-        clientInfo: { name: "omp_muse_code_harness", version: "0.2.0" },
+        clientInfo: { name: "omp_muse_code_harness", version: "0.3.0" },
       });
 
       try {
@@ -205,17 +245,39 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           workspaceRoot: resolve(request.workspacePath || process.cwd()),
         });
 
-        museSession.onApproval(async (approvalRequest) => ({
-          choiceId: approvalRequest.availableChoices[0]?.choiceId,
-        }));
+        museSession.onApproval(async (permission) => {
+          const offered = (decision: string) =>
+            permission.availableChoices.filter((choice) => choice.decision === decision);
+          // Grant this one request only, never the rest of the session or a saved rule.
+          const once = offered("approved").find((choice) => choice.scope === "once");
+          const { approved, reason } = await this._permissions.request(session.id, describe(permission), {
+            // Muse asks clients not to approve a kind of request they do not know.
+            needsPerson: !once || !KNOWN_SUBJECTS.has(permission.subject.kind),
+            signal: abortController.signal,
+          });
+          if (approved && once) return { choiceId: once.choiceId };
+          const refusal = offered("denied")[0] ?? offered("abort")[0];
+          if (!refusal) {
+            stuck.abort(new Error(`Muse Code offers no way to decline: ${describe(permission).description}`));
+            throw stuck.signal.reason;
+          }
+          return { choiceId: refusal.choiceId, ...(reason && refusal.acceptsFeedback ? { feedback: reason } : {}) };
+        });
+        // An answer that did not get through leaves the agent waiting for good.
+        museSession.onApprovalError((failure) => {
+          stuck.abort(new Error(`Muse Code did not take the answer to a permission request: ${failure.kind}`));
+        });
 
         if (request.model) {
           await museSession.setModel({ modelId: request.model });
         }
 
-        const result = await museSession.run(request.task, {
-          signal: abortController.signal,
-        });
+        const result = await museSession
+          .run(request.task, { signal: AbortSignal.any([abortController.signal, stuck.signal]) })
+          .catch((error) => {
+            throw stuck.signal.aborted && !abortController.signal.aborted ? stuck.signal.reason : error;
+          });
+        if (stuck.signal.aborted && !abortController.signal.aborted) throw stuck.signal.reason;
 
         for (const item of result.items || []) {
           if (item.kind === "toolCall") {
@@ -343,6 +405,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._usageStore.delete(sessionId);
     this._sessionState.delete(sessionId);
     this._startTime.delete(sessionId);
+    this._permissions.forget(sessionId);
   }
 
   async dispose(): Promise<void> {
@@ -358,9 +421,10 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._usageStore.clear();
     this._sessionState.clear();
     this._startTime.clear();
+    this._permissions.clear();
   }
 }
 
-export function createMuseCodeAdapter(): MuseCodeAdapter {
-  return new MuseCodeAdapter();
+export function createMuseCodeAdapter(options?: HarnessPermissionOptions): MuseCodeAdapter {
+  return new MuseCodeAdapter(options);
 }

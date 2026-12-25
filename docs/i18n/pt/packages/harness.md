@@ -43,10 +43,4 @@ Um agente ACP é um processo filho do OMP e depende de uma ligação stdio abert
 | DeepSeek | Headless | `dsh --profile headless "job" --json` |
 | DeepSeek | Retomar em modo headless | `dsh --profile headless "job" --session-id <id>` |
 
-## Definições
-
-O pacote declara `daemon.enabled` (`false`), `daemon.timeout` (`300` segundos; `0` significa sem limite) e `daemon.maxSessions` (`10`, entre 1 e 100).
-
-O código desta biblioteca não consulta estas definições, por isso alterá-las não tem efeito nos adaptadores.
-
 [README do pacote (em inglês)](../../../../packages/harness/README.md) · [Índice](../INDEX.md)

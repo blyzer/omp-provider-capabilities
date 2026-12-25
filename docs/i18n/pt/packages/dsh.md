@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/dsh
 |---|---|---|
 | `dsh.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+Com `dsh.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/dsh dsh.enabled false` ou o ecrã de definições de plugins e reinicie o OMP.
 
 ## A ter em conta
 

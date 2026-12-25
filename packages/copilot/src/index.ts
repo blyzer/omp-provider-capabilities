@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Copilot sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { getPluginSetting, isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { CopilotAdapter, createCopilotAdapter } from "./copilot";
 
 export { CopilotAdapter, createCopilotAdapter };
@@ -12,9 +13,15 @@ export { CopilotAdapter, createCopilotAdapter };
 let adapter: CopilotAdapter | null = null;
 
 export default function copilotExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("copilot", "copilot.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("GitHub Copilot harness extension loaded");
-    adapter = createCopilotAdapter();
+    // Nobody can answer a permission request here. Approving everything is the user's own
+    // choice, so a project's files cannot turn it on.
+    const approve = getPluginSetting("copilot", "copilot.permissions", "decline", { userOnly: true }) === "approve";
+    adapter = createCopilotAdapter({ permissions: approve ? "approve" : "decline" });
   });
 
   pi.registerTool({

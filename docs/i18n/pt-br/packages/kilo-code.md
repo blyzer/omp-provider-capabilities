@@ -21,7 +21,7 @@ omp plugin install @omp-provider-capabilities/kilo-code
 - CLI do Kilo Code instalada e autenticada, com `kilo acp` disponível.
 - Se o executável não estiver no PATH, informe o caminho em `KILO_CODE_PATH`.
 
-A opção `kilo-code.enabled` aparece nas configurações do plugin, mas o código atual não a consulta. Para remover as ferramentas, desinstale o pacote.
+Com `kilo-code.enabled` em `false`, as ferramentas do pacote não são registradas. Para desativá-la, use `omp plugin config set @omp-provider-capabilities/kilo-code kilo-code.enabled false` ou a tela de configurações de plugins e reinicie o OMP.
 
 ## Limites e avisos
 
