@@ -22,7 +22,7 @@ jobs:
     if: github.repository == 'blyzer/omp-provider-capabilities'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
