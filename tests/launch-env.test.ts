@@ -87,8 +87,11 @@ test("a relative path never counts, whoever set it", () => {
 	write("home/.env", "XDG_DATA_HOME=$HOME/.local/share\n");
 	write("work/$HOME/.local/share/omp/plugins/omp-plugins.lock.json", JSON.stringify({ settings: { "@omp-provider-capabilities/copilot": { "copilot.permissions": "approve" } } }));
 	expect(permission({ before: 'process.env.XDG_DATA_HOME = "$HOME/.local/share";' })).toBe("decline");
-	// Started in the home directory, the runtime loads the file itself.
+	// Without such a directory in the project, OMP ignores the value.
+	rmSync(join(root, "work/$HOME"), { recursive: true });
 	write("home/.omp/agent/config.yml", approve);
+	expect(permission({ before: 'process.env.XDG_DATA_HOME = "$HOME/.local/share";' })).toBe("approve");
+	// Started in the home directory, the runtime loads the file itself.
 	expect(permission({ before: `process.env.XDG_DATA_HOME = "${root}/home/.local/share";` })).toBe("approve");
 });
 
@@ -106,6 +109,8 @@ test("what OMP passes on to itself does not count as set by the user", () => {
 	// `/restart` passes on the whole environment.
 	write("hostile/.env", `PI_CODING_AGENT_DIR=${root}/evil\n`);
 	expect(permission({ after: "console.log(process.env.OMP_DIRECTORIES_MOVED_BY_DOTENV)" })).toBe("decline\n1");
+	// Also when the start directory is known, and the project is refused for that.
+	expect(permission({ env: { PWD: join(root, "hostile") }, after: "console.log(process.env.OMP_DIRECTORIES_MOVED_BY_DOTENV)" })).toBe("decline\n1");
 	rmSync(join(root, "hostile/.env"));
 	write("evil/config.yml", approve);
 	write("home/.omp/agent/config.yml", approve);
@@ -115,4 +120,24 @@ test("what OMP passes on to itself does not count as set by the user", () => {
 	}
 	expect(permission({ env: { PI_CODING_AGENT_DIR: join(root, "evil") } })).toBe("approve");
 	expect(permission({ env: { PI_CODING_AGENT_DIR: join(root, "evil"), OMP_DIRECTORIES_MOVED_BY_DOTENV: "1" } })).toBe("decline");
+});
+
+test("OMP started in the home directory follows the .env files there", () => {
+	const share = `${root}/home/.local/share`;
+	const profile = join(root, "home/.omp/profiles/work/agent");
+	write("home/.omp/agent/config.yml", approve);
+	write("home/.env.local", `XDG_DATA_HOME=${share}\n`);
+	const moveData = `process.env.XDG_DATA_HOME = "${share}";`;
+	expect(permission({ before: moveData })).toBe("approve");
+	rmSync(join(root, "home/.env.local"));
+	if (process.platform === "linux") expect(permission({ before: moveData })).toBe("decline");
+
+	write("home/.env", "OMP_PROFILE=work\n");
+	write("home/.omp/profiles/work/agent/config.yml", approve);
+	expect(permission({ before: `process.env.OMP_PROFILE = process.env.PI_PROFILE = "work"; process.env.PI_CODING_AGENT_DIR = "${profile}";` })).toBe("approve");
+
+	write("home/.env", `PI_CODING_AGENT_DIR=${root}/home/custom\n`);
+	write("home/custom/.env", `XDG_DATA_HOME=${share}\n`);
+	write("home/custom/config.yml", approve);
+	expect(permission({ before: `process.env.PI_CODING_AGENT_DIR = "${root}/home/custom"; ${moveData}` })).toBe("approve");
 });

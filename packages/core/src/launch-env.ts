@@ -26,6 +26,9 @@ function readLaunchEnvironment(): Environment | undefined {
 	}
 }
 
+/** The files the runtime loads by itself. */
+export const DOTENV_FILE = /^\.env(\.(development|production|test))?(\.local)?$/i;
+
 const launch = readLaunchEnvironment();
 /** `.env` files have been loaded by now. What changes later is the work of running code. */
 const loaded: Environment = Object.fromEntries(NAMES.map((name) => [name, process.env[name]]));
@@ -42,11 +45,11 @@ function readDotenv(file: string): Environment {
 }
 
 /** Every profile the user can have chosen: `omp --profile <name>`, or in the environment. */
-function chosenProfiles(started: Environment): string[] {
+function chosenProfiles(choices: Environment[]): string[] {
 	const end = process.argv.indexOf("--");
 	const args = end < 0 ? process.argv : process.argv.slice(0, end);
 	const named = args.flatMap((arg, i) => (arg === "--profile" ? [args[i + 1]] : arg.startsWith("--profile=") ? [arg.slice("--profile=".length)] : []));
-	return [...named, started.OMP_PROFILE, started.PI_PROFILE].flatMap((name) => name?.trim() || []);
+	return [...named, ...choices.flatMap((choice) => [choice.OMP_PROFILE, choice.PI_PROFILE])].flatMap((name) => name?.trim() || []);
 }
 
 /** The user's home directory. `os.homedir()` would follow a HOME from a `.env`. */
@@ -66,6 +69,21 @@ function expand(values: Environment, started: Environment): Environment {
 	return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, value && replace(value)]));
 }
 
+/** What a `.env` file sets, as OMP reads it and as the runtime does. */
+function readBothWays(file: string, started: Environment): Environment[] {
+	const values = readDotenv(file);
+	return [values, expand(values, started)];
+}
+
+/** What the `.env` files in the home directory set. The runtime loads all of them when OMP is started there. */
+function readHomeDotenv(home: string, started: Environment): Environment[] {
+	try {
+		return fs.readdirSync(home).filter((name) => DOTENV_FILE.test(name)).flatMap((name) => readBothWays(path.join(home, name), started));
+	} catch {
+		return [];
+	}
+}
+
 /**
  * OMP was started by itself, for `/fork` or `/restart`. It passes its variables
  * on, so the environment at the start can hold what a `.env` had added before.
@@ -82,18 +100,21 @@ export function directoriesMovedSinceLaunch(): boolean | undefined {
 	if (!launch) return undefined;
 	const started = launch;
 	const home = homeDirectory(started);
-	const base = home && path.join(home, started.PI_CONFIG_DIR || ".omp");
 	const sources: Environment[] = [started];
-	if (home && base) {
-		const profiles = chosenProfiles(started).map((name) => ({ name, directory: path.join(base, "profiles", name) }));
+	if (home) {
+		// The user can choose directories in the environment or in the home directory's `.env`.
+		const choices = [started, ...readHomeDotenv(home, started)];
+		const bases = [...new Set([".omp", ...choices.flatMap((choice) => choice.PI_CONFIG_DIR || [])])].map((name) => path.join(home, name));
+		const profiles = bases.flatMap((base) => chosenProfiles(choices).map((name) => ({ name, directory: path.join(base, "profiles", name) })));
 		// OMP sets these three itself when the user chooses a profile.
 		for (const { name, directory } of profiles) sources.push({ OMP_PROFILE: name, PI_PROFILE: name, PI_CODING_AGENT_DIR: path.join(directory, "agent") });
 		// OMP also loads the `.env` files among the user's own files.
-		const own = [home, base, started.PI_CODING_AGENT_DIR || path.join(base, "agent"), ...profiles.flatMap(({ directory }) => [directory, path.join(directory, "agent")])];
-		for (const directory of own) {
-			const values = readDotenv(path.join(directory, ".env"));
-			sources.push(values, expand(values, started));
-		}
+		const own = [
+			...bases.flatMap((base) => [base, path.join(base, "agent")]),
+			...choices.flatMap((choice) => choice.PI_CODING_AGENT_DIR || []).filter((directory) => path.isAbsolute(directory)),
+			...profiles.flatMap(({ directory }) => [directory, path.join(directory, "agent")]),
+		];
+		sources.push(...choices, ...own.flatMap((directory) => readBothWays(path.join(directory, ".env"), started)));
 	}
 	const moved = !!started[MOVED] || NAMES.some((name) => loaded[name] !== undefined && !sources.some((source) => source[name] === loaded[name]));
 	if (moved) process.env[MOVED] = "1";

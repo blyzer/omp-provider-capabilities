@@ -6,13 +6,11 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { agentDirectory, readConfigNamespace } from "./config-file.js";
-import { directoriesMovedSinceLaunch, startedByOmp } from "./launch-env.js";
+import { directoriesMovedSinceLaunch, DOTENV_FILE, startedByOmp } from "./launch-env.js";
 
 const SCOPE = "@omp-provider-capabilities/";
 const ENV_PREFIX = "OMP_PROVIDER_CAPABILITIES_";
 const PROFILE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-/** The files the runtime loads by itself. */
-const DOTENV_FILE = /^\.env(\.(development|production|test))?(\.local)?$/i;
 /** Finds a line that assigns one of the variables. */
 const assigns = (names: string) => new RegExp(`^\\s*(export\\s+)?["']?(${names})["']?\\s*[=:]`, "im");
 /** The variables that decide where OMP's files are. OMP also reads `OMP_X` in a `.env` as `PI_X`. */
@@ -109,11 +107,14 @@ function movedDirectories(): { directory: string; variables: RegExp }[] {
  * project's own.
  */
 function projectMovesDirectories(cwd: string): boolean {
-	// A relative path means another place in every directory.
-	if ([process.env.PI_CODING_AGENT_DIR, process.env.XDG_DATA_HOME].some((value) => value && !path.isAbsolute(value))) return true;
+	// First, because it also leaves a note for the processes started from this one.
+	const moved = directoriesMovedSinceLaunch();
+	// A relative path means another place in every directory. OMP ignores a data directory without its files.
+	const { PI_CODING_AGENT_DIR: agent, XDG_DATA_HOME: data } = process.env;
+	if (agent && !path.isAbsolute(agent)) return true;
+	if (data && !path.isAbsolute(data) && fs.existsSync(path.join(data, "omp"))) return true;
 	// OMP can work in another directory than the one it was started in.
 	if ([...new Set([cwd, process.cwd(), process.env.PWD || cwd])].some((directory) => dotenvAssigns(directory, DIRECTORY_VARIABLES))) return true;
-	const moved = directoriesMovedSinceLaunch();
 	if (moved !== undefined) return moved || (startedByOmp() && movedDirectories().length > 0);
 	// Not known. A `.env` that moves OMP's directories most likely moves them next to itself.
 	return movedDirectories().some(({ directory, variables }) => withParents(directory).some((place) => dotenvAssigns(place, variables)));
