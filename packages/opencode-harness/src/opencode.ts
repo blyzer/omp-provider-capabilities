@@ -70,23 +70,32 @@ function describe(permission: PermissionAsked): ApprovalRequest {
   }
 }
 
-/**
- * Wait until the agent and its sub-agents are done. Sub-agents run in the
- * background, and the agent is woken with their results after it went idle.
- */
-async function finished(client: OpenCodeClient, sessionID: string, signal: AbortSignal): Promise<void> {
-  await client.sessions.wait({ sessionID });
-  let busy = Object.keys(await client.sessions.active());
-  // Shortly after a sub-agent ends, nothing is active until the agent is woken.
-  for (let quiet = busy.length > 0 ? 0 : QUIET_CHECKS; quiet < QUIET_CHECKS && !signal.aborted; ) {
-    await Promise.all(busy.map((id) => client.sessions.wait({ sessionID: id })));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    busy = Object.keys(await client.sessions.active());
-    quiet = busy.length > 0 ? 0 : quiet + 1;
-  }
+export interface OpenCodeOptions extends HarnessPermissionOptions {
+  /** How long to wait for shell commands in the background once the agent has nothing else to do. Defaults to 10 minutes. */
+  shellWaitMs?: number;
 }
 
-const QUIET_CHECKS = 6;
+/**
+ * Wait until the agent and its work in the background are done: sub-agents, and
+ * commands that OpenCode moves there when they take long. The agent goes idle
+ * meanwhile, and is woken with their results. A server that it started never
+ * ends, so only shell commands have a time limit.
+ */
+async function finished(client: OpenCodeClient, sessionID: string, shellWaitMs: number, signal: AbortSignal): Promise<void> {
+  await client.sessions.wait({ sessionID });
+  let idleSince = Date.now();
+  // Shortly after such work ends, nothing is running until the agent is woken.
+  for (let quiet = 0; quiet < 6 && !signal.aborted; quiet++) {
+    const active = Object.keys(await client.sessions.active());
+    // Experimental in OpenCode: without it, only sub-agents are waited for.
+    const jobs = await (async () => client.experimental.job.list({ sessionID, descendants: true, status: "running" }))().catch(() => []);
+    await Promise.all(active.map((id) => client.sessions.wait({ sessionID: id })));
+    const others = active.length > 0 || jobs.some(({ kind }) => kind !== "shell");
+    if (others) idleSince = Date.now();
+    if (others || (jobs.length > 0 && Date.now() - idleSince < shellWaitMs)) quiet = -1;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 
 export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "opencode";
@@ -102,13 +111,17 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
   private _permissions: PermissionDesk;
   /** The step that each waiting request belongs to. */
   private _steps = new Map<string, string>();
+  private _declinedSteps = new Set<string>();
   /** Requests declined along with another one of their step. */
   private _declinedAlong = new Set<string>();
   /** Somebody answers with `approve()`, so a refusal is theirs. */
   private _attended: boolean;
 
-  constructor(options: HarnessPermissionOptions = {}) {
+  private _shellWaitMs: number;
+
+  constructor(options: OpenCodeOptions = {}) {
     super();
+    this._shellWaitMs = options.shellWaitMs ?? 10 * 60_000;
     this._attended = (options.permissions ?? "ask") === "ask";
     this._permissions = new PermissionDesk(options.permissions ?? "ask", (event) => this.emit("event", event));
   }
@@ -234,6 +247,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._permissions.answer(session.id, decision);
     // OpenCode declines the other requests of the same step along with this one.
     if (decision.approved || !step) return;
+    this._declinedSteps.add(step);
     this._permissions.withdraw(session.id, (id) => {
       const along = this._steps.get(id) === step;
       if (along) this._declinedAlong.add(id);
@@ -259,8 +273,12 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     if ((await events.next()).done && !signal.aborted) throw new Error("OpenCode closed its event stream");
 
     const permission = async (asked: PermissionAsked) => {
-      this._steps.set(asked.id, `${asked.sessionID}:${asked.source?.messageID}`);
-      const { approved, reason } = await this._permissions.request(session.id, describe(asked), { signal });
+      const step = `${session.id}:${asked.sessionID}:${asked.source?.messageID ?? asked.id}`;
+      this._steps.set(asked.id, step);
+      // Another request of this step was declined just before this one arrived.
+      const cannotApprove = this._declinedSteps.has(step);
+      if (cannotApprove) this._declinedAlong.add(asked.id);
+      const { approved, reason } = await this._permissions.request(session.id, describe(asked), { cannotApprove, signal });
       this._steps.delete(asked.id);
       if (signal.aborted) return;
       const request = { sessionID: asked.sessionID, requestID: asked.id };
@@ -375,7 +393,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           return;
         }
 
-        await Promise.race([finished(client, ocSession.id, AbortSignal.any([stop, ended.signal])), stopped]);
+        await Promise.race([finished(client, ocSession.id, this._shellWaitMs, AbortSignal.any([stop, ended.signal])), stopped]);
         ended.abort();
 
         if (abortController.signal.aborted) return;
@@ -493,10 +511,11 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._opencodeSessionIds.clear();
     this._permissions.clear();
     this._steps.clear();
+    this._declinedSteps.clear();
     this._declinedAlong.clear();
   }
 }
 
-export function createOpenCodeAdapter(options?: HarnessPermissionOptions): OpenCodeAdapter {
+export function createOpenCodeAdapter(options?: OpenCodeOptions): OpenCodeAdapter {
   return new OpenCodeAdapter(options);
 }

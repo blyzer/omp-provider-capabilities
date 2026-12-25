@@ -37,7 +37,7 @@ Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são regi
 
 - Se a configuração do OpenCode fizer o agente pedir permissão, **as ferramentas recusam**, porque ninguém pode responder, e `opencode_status` mostra o pedido em `declinedPermissions`. O agente continua sem essa permissão. Para permitir algo, defina-o como `allow` na configuração do OpenCode. As perguntas ao utilizador também são dispensadas.
 - A partir de código, `createOpenCodeAdapter()` espera pela sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`. Aprovar vale só para esse pedido; recusar um recusa também os outros do mesmo passo.
-- A sessão termina quando os seus subagentes também tiverem terminado.
+- A sessão dura até terminarem também os seus subagentes e os comandos em segundo plano. Se só restarem comandos, espera até 10 minutos, porque um servidor nunca termina; depois o OpenCode para-os. A partir de código, isso muda-se com `shellWaitMs`.
 - Indique o modelo em `model` como `fornecedor/modelo`, com os identificadores do OpenCode. Se não o indicar, é usado o que estiver configurado no OpenCode.
 - `opencode_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.

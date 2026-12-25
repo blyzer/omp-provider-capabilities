@@ -53,7 +53,7 @@ When OpenCode's own settings make the agent ask for permission, the tools declin
 
 From code, `createOpenCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`. An approval is for that one request; declining one also declines the others of the same step.
 
-A session ends once its sub-agents have finished too.
+A session lasts until its sub-agents and the commands it runs in the background have finished too. Once only commands are left, it waits up to 10 minutes for them, because a server never ends; OpenCode then stops them. From code, change that with `shellWaitMs`.
 
 ## Model
 

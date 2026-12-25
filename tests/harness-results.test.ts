@@ -188,6 +188,7 @@ beforeAll(() => {
 		let stop = () => {};
 		let phase = 0;
 		let delivered = false;
+		let jobChecks = 0;
 		let emit: (event: object) => void;
 		let closeEvents = () => {};
 		const waiting = new Map<string, (reply: any) => void>();
@@ -200,6 +201,9 @@ beforeAll(() => {
 			OpenCode: {
 				create: async () => ({
 					close: async () => void openHosts--,
+					experimental: {
+						job: { list: async () => ((task === "build" && jobChecks++ < 3) || task === "server" ? [{ kind: "shell" }] : []) },
+					},
 					events: {
 						subscribe: ({ signal }: any) => (async function* () {
 							const events: object[] = [{ type: "server.connected" }];
@@ -256,7 +260,7 @@ beforeAll(() => {
 							interrupted = true;
 							stop();
 						},
-						context: async () => task === "delegate" ? [{ type: "assistant", content: [{ type: "text", text: delivered ? "With the result" : "Too early" }], finish: "stop" }] : (task === "slow-context" && (await Bun.sleep(80)), [
+						context: async () => task === "build" ? [{ type: "assistant", content: [{ type: "text", text: `Checked ${jobChecks} times` }], finish: "stop" }] : task === "delegate" ? [{ type: "assistant", content: [{ type: "text", text: delivered ? "With the result" : "Too early" }], finish: "stop" }] : (task === "slow-context" && (await Bun.sleep(80)), [
 							{ type: "user", text: task },
 							{ type: "assistant", content: [{ type: "text", text: "Looking" }, { type: "tool" }], finish: "tool-calls" },
 							task === "fail"
@@ -748,6 +752,35 @@ describe("opencode: what the agent asks", () => {
 
 	test("the session lasts until its sub-agents have reported back", async () => {
 		expect(await run("delegate")).toMatchObject({ state: "completed", output: "With the result", declinedPermissions: ["rm -rf build"] });
+	});
+
+	test("the session waits for commands in the background, but not for ever", async () => {
+		// Three checks see the command, and six more find nothing left.
+		expect(await run("build")).toMatchObject({ state: "completed", output: "Checked 9 times" });
+		const adapter = (await import("../packages/opencode-harness/src")).createOpenCodeAdapter({ shellWaitMs: 400 });
+		const started = Date.now();
+		const session = await adapter.start({ task: "server" });
+		for await (const _ of adapter.events(session));
+		expect(Date.now() - started).toBeGreaterThan(400);
+		expect(await adapter.status(session)).toMatchObject({ state: "completed", output: "The answer" });
+		await adapter.dispose();
+	});
+
+	test("a request that arrives after its step was declined is declined too", async () => {
+		const adapter = await ADAPTERS["opencode-harness"]();
+		answers = [];
+		const errors: string[] = [];
+		adapter.on("event", (event: any) => {
+			if (event.type !== "permission_requested") return;
+			const { id } = event.approval;
+			adapter.approve({ id: event.sessionId }, { requestId: id, approved: id !== "p1" }).catch((e: Error) => errors.push(e.message));
+		});
+		const session = await adapter.start({ task: "two-permissions" });
+		const resolved: any[] = [];
+		for await (const event of adapter.events(session)) if (event.type === "permission_resolved") resolved.push(event.approved);
+		expect(resolved).toEqual([false, false]);
+		expect(errors).toEqual([expect.stringContaining("not waiting")]);
+		await adapter.dispose();
 	});
 
 	test("declining one request of a step declines the others, and says so", async () => {
