@@ -35,7 +35,8 @@ Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são regi
 
 ## A ter em conta
 
-- As ferramentas OMP não respondem aos pedidos de permissão do OpenCode. Configure as permissões no próprio OpenCode.
+- Se a configuração do OpenCode fizer o agente pedir permissão, **as ferramentas recusam**, porque ninguém pode responder, e `opencode_status` mostra o pedido em `declinedPermissions`. O agente continua sem essa permissão. Para permitir algo, defina-o como `allow` na configuração do OpenCode. As perguntas ao utilizador também são dispensadas.
+- A partir de código, `createOpenCodeAdapter()` espera pela sua resposta: leia `status().pendingApprovals` e responda com `approve()`, ou passe `permissions: "decline"` ou `"approve"`.
 - Indique o modelo em `model` como `fornecedor/modelo`, com os identificadores do OpenCode. Se não o indicar, é usado o que estiver configurado no OpenCode.
 - `opencode_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.

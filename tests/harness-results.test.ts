@@ -24,7 +24,11 @@ let claudeOptions: any;
 let interrupted = false;
 let openHosts = 0;
 let muse: any;
+let museClient: any;
 let opencode: any;
+let copilot: any;
+/** Questions that the OpenCode adapter dismissed. */
+let dismissed: any[] = [];
 /** What the SDK stand-ins ask permission for when the task is "permission", and the answers they got. */
 let asks: any[] = [];
 let answers: any[] = [];
@@ -85,7 +89,9 @@ beforeAll(() => {
 		CopilotClient: class {
 			async start() {}
 			async stop() {}
-			async createSession({ permissions }: any) {
+			async createSession(options: any) {
+				copilot = options;
+				const { permissions } = options;
 				const handlers: Record<string, (event: any) => void> = {};
 				return {
 					on: (type: string, handler: any) => void (handlers[type] = handler),
@@ -115,7 +121,7 @@ beforeAll(() => {
 
 	mock.module(sdk("muse-code-harness", "@muse-code/sdk"), () => ({
 		MuseClient: {
-			spawn: async () => ({
+			spawn: async (options: any) => (museClient = options, {
 				close: async () => {},
 				startSession: async (options: any) => {
 					let handler: any;
@@ -180,11 +186,50 @@ beforeAll(() => {
 	mock.module(sdk("opencode-harness", "@opencode/sdk"), () => {
 		let task = "";
 		let stop = () => {};
+		let emit: (event: object) => void;
+		let closeEvents = () => {};
+		const waiting = new Map<string, (reply: any) => void>();
+		const ask = (id: string) => {
+			const reply = new Promise((resolve) => waiting.set(id, resolve));
+			emit({ type: "permission.asked", data: { id, sessionID: "sub-agent", action: "shell", resources: ["rm -rf build"] } });
+			return reply;
+		};
 		return {
 			OpenCode: {
 				create: async () => ({
 					close: async () => void openHosts--,
+					events: {
+						subscribe: ({ signal }: any) => (async function* () {
+							const events: object[] = [{ type: "server.connected" }];
+							let wake = () => {};
+							let open = true;
+							emit = (event) => (events.push(event), wake());
+							closeEvents = () => ((open = false), wake());
+							signal.addEventListener("abort", closeEvents);
+							while (open) {
+								yield* events.splice(0);
+								await new Promise<void>((resolve) => (wake = resolve));
+							}
+						})(),
+					},
+					permission: {
+						reply: async (reply: any) => {
+							if (task === "ask-broken") throw new Error("no connection");
+							const settle = waiting.get(reply.requestID);
+							if (!settle) throw new Error("PermissionNotFoundError");
+							// Like OpenCode: declining one settles the others of the same step.
+							for (const [id, other] of reply.decision === "reject" ? [...waiting] : [[reply.requestID, settle] as const]) {
+								waiting.delete(id);
+								emit({ type: "permission.replied", data: { sessionID: reply.sessionID, requestID: id, reply: reply.decision } });
+								other(reply);
+							}
+						},
+						list: async () => [...waiting.keys()].map((id) => ({ id })),
+					},
 					sessions: {
+						form: {
+							cancel: async (input: any) => (dismissed.push(input), stop()),
+						},
 						create: async (input: any) => {
 							opencode = input;
 							openHosts++;
@@ -194,7 +239,14 @@ beforeAll(() => {
 							task = text;
 							if (text === "slow-prompt") await Bun.sleep(60);
 						},
-						wait: () => (task === "hang" || task === "slow-prompt" ? new Promise<void>((resolve) => (stop = resolve)) : Promise.resolve()),
+						wait: async () => {
+							if (task === "permission") answers.push(await ask("p1"));
+							if (task === "two-permissions") answers.push(...(await Promise.all([ask("p1"), ask("p2")])));
+							if (task === "ask-broken") await ask("p1");
+							if (task === "stream-lost") closeEvents();
+							if (task === "question") emit({ type: "form.created", data: { form: { id: "f", sessionID: "sub-agent" } } });
+							if (["hang", "slow-prompt", "stream-lost", "question"].includes(task)) await new Promise<void>((resolve) => (stop = resolve));
+						},
 						interrupt: async () => {
 							interrupted = true;
 							stop();
@@ -668,6 +720,78 @@ test("approving everything still leaves what is reserved for a person", async ()
 	// Nothing to decline with: the run fails instead of waiting for ever.
 	const status = await run("muse-code-harness", [museAsk({ kind: "new" }, [choice("approved")])]);
 	expect(status).toMatchObject({ state: "failed", error: expect.stringContaining("no way to decline") });
+});
+
+describe("opencode: what the agent asks", () => {
+	const run = async (task: string) => {
+		answers = [];
+		dismissed = [];
+		const harness = await load("opencode-harness");
+		const status = await harness.finished(await harness.spawn(task));
+		await harness.shutdown();
+		return status;
+	};
+
+	test("the tools decline permissions, a sub-agent's too, and the agent goes on", async () => {
+		expect(await run("permission")).toMatchObject({ state: "completed", output: "The answer", declinedPermissions: ["rm -rf build"] });
+		expect(answers).toMatchObject([{ sessionID: "sub-agent", requestID: "p1", decision: "reject", message: expect.stringContaining("Nobody") }]);
+	});
+
+	test("two at once are both settled", async () => {
+		expect(await run("two-permissions")).toMatchObject({ state: "completed", declinedPermissions: ["rm -rf build", "rm -rf build"] });
+	});
+
+	test("a question is dismissed", async () => {
+		expect(await run("question")).toMatchObject({ state: "completed", output: "The answer" });
+		expect(dismissed).toMatchObject([{ sessionID: "sub-agent", formID: "f" }]);
+	});
+
+	test("the turn fails, instead of waiting, when an answer cannot get through", async () => {
+		expect(await run("ask-broken")).toMatchObject({ state: "failed", error: expect.stringContaining("no connection") });
+		expect(await run("stream-lost")).toMatchObject({ state: "failed", error: expect.stringContaining("event stream") });
+	});
+
+	test("a program answers with approve(), and cancel ends the wait", async () => {
+		answers = [];
+		const adapter = await ADAPTERS["opencode-harness"]();
+		const ask = async () => {
+			const session = await adapter.start({ task: "permission" });
+			for (let i = 0; i < 100 && !(await adapter.status(session)).pendingApprovals; i++) await Bun.sleep(5);
+			expect((await adapter.status(session)).pendingApprovals).toMatchObject([{ id: "p1", type: "command_execution", description: "rm -rf build" }]);
+			return session;
+		};
+		for (const decision of [{ approved: true }, { approved: false, reason: "use trash" }]) {
+			const session = await ask();
+			await adapter.approve(session, { requestId: "p1", ...decision });
+			for await (const _ of adapter.events(session));
+			expect(await adapter.status(session)).toMatchObject({ state: "completed" });
+		}
+		expect(answers).toMatchObject([{ decision: "once" }, { decision: "reject", message: "use trash" }]);
+		const cancelled = await ask();
+		await adapter.cancel(cancelled);
+		await Bun.sleep(10);
+		expect((await adapter.status(cancelled)).pendingApprovals).toBeUndefined();
+		await adapter.dispose();
+	});
+});
+
+test("copilot and muse-code: the tools pass the model on", async () => {
+	for (const [pkg, seen] of [["copilot", () => copilot.model], ["muse-code-harness", () => muse?.modelId]] as const) {
+		const harness = await load(pkg);
+		muse = undefined;
+		await harness.finished(await harness.spawn("answer"));
+		expect(seen()).toBeUndefined();
+		await harness.finished(await harness.spawn("answer", { model: "chosen" }));
+		expect(seen()).toBe("chosen");
+		await harness.shutdown();
+	}
+});
+
+test("muse-code: says that nobody can answer questions", async () => {
+	const harness = await load("muse-code-harness");
+	await harness.finished(await harness.spawn("answer"));
+	expect(museClient.capabilities).toEqual({ userInputDialogs: false });
+	await harness.shutdown();
 });
 
 test("opencode: passes the model on, and refuses one without a provider", async () => {

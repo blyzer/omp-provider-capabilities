@@ -7,7 +7,7 @@
  * @see https://github.com/anomalyco/opencode
  */
 
-import { HarnessAdapterBase } from "@omp-provider-capabilities/harness";
+import { HarnessAdapterBase, PermissionDesk } from "@omp-provider-capabilities/harness";
 import type {
   HarnessDriver,
   HarnessCapabilities,
@@ -18,7 +18,9 @@ import type {
   HarnessStatus,
   HarnessUsage,
   HarnessSessionState,
+  HarnessPermissionOptions,
   ApprovalDecision,
+  ApprovalRequest,
   SessionCreatedEvent,
   TurnStartedEvent,
   MessageEvent,
@@ -47,6 +49,27 @@ function parseModel(model: string): ModelRef {
   return { providerID: model.slice(0, slash), id: model.slice(slash + 1) };
 }
 
+type OpenCodeClient = Awaited<ReturnType<(typeof import("@opencode/sdk"))["OpenCode"]["create"]>>;
+type PermissionAsked = Awaited<ReturnType<OpenCodeClient["permission"]["list"]>>[number];
+
+/** Show an OpenCode permission request the way `ApprovalRequest` does. */
+function describe(permission: PermissionAsked): ApprovalRequest {
+  const { action, resources } = permission;
+  const what = resources.join(", ");
+  const base = { id: permission.id, name: action, parameters: { action, resources, ...permission.metadata } };
+  switch (action) {
+    case "shell":
+      return { ...base, type: "command_execution", description: what || action };
+    case "edit":
+      return { ...base, type: "file_write", description: `Write ${what}` };
+    case "webfetch":
+    case "websearch":
+      return { ...base, type: "network_access", description: `${action}: ${what}` };
+    default:
+      return { ...base, type: "tool_execution", description: what ? `${action}: ${what}` : action };
+  }
+}
+
 export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "opencode";
   readonly name = "OpenCode";
@@ -58,6 +81,15 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
   private _sessionState = new Map<string, HarnessSessionState>();
   private _startTime = new Map<string, number>();
   private _opencodeSessionIds = new Map<string, string>();
+  private _permissions: PermissionDesk;
+  /** Somebody answers with `approve()`, so a refusal is theirs. */
+  private _attended: boolean;
+
+  constructor(options: HarnessPermissionOptions = {}) {
+    super();
+    this._attended = (options.permissions ?? "ask") === "ask";
+    this._permissions = new PermissionDesk(options.permissions ?? "ask", (event) => this.emit("event", event));
+  }
 
   capabilities(): HarnessCapabilities {
     return {
@@ -139,6 +171,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       turnNumber: this._turnCounters.get(session.id) || 0,
       turnActive: state === "running",
       usage,
+      ...this._permissions.status(session.id),
       ...this._result(session.id),
     };
   }
@@ -171,8 +204,65 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this.emit("event", cancelledEvent);
   }
 
-  async approve(_session: HarnessSession, _decision: ApprovalDecision): Promise<void> {
-    // OpenCode SDK handles tool approvals internally.
+  /** Answer a request in `status().pendingApprovals`. */
+  async approve(session: HarnessSession, decision: ApprovalDecision): Promise<void> {
+    this._permissions.answer(session.id, decision);
+  }
+
+  /**
+   * Answer what the agent asks, for as long as the turn lasts. Each run has its
+   * own host, so sub-agents' requests arrive here too. Resolves once it is
+   * listening; `fail` ends a turn that would otherwise wait for good.
+   */
+  private async _answerRequests(
+    client: OpenCodeClient,
+    session: HarnessSession,
+    signal: AbortSignal,
+    fail: (error: Error) => void,
+  ): Promise<void> {
+    const events = client.events
+      .subscribe({ types: ["permission.asked", "permission.replied", "form.created"], signal })
+      [Symbol.asyncIterator]();
+    // The first event says that the stream is open: nothing asked from now on is missed.
+    if ((await events.next()).done && !signal.aborted) throw new Error("OpenCode closed its event stream");
+
+    const permission = async (asked: PermissionAsked) => {
+      const { approved, reason } = await this._permissions.request(session.id, describe(asked), { signal });
+      if (signal.aborted) return;
+      const request = { sessionID: asked.sessionID, requestID: asked.id };
+      // Without a message OpenCode ends the turn; with one, the agent goes on without the permission.
+      const refusal = reason ?? (this._attended ? "The user declined this." : "Nobody is available to approve this. Go on without it.");
+      await client.permission
+        .reply({ ...request, ...(approved ? { decision: "once" } : { decision: "reject", message: refusal }) })
+        .catch(async (error) => {
+          // Declining one request also settles the others of the same step.
+          const waiting = await client.permission.list({ sessionID: asked.sessionID });
+          if (waiting.some(({ id }) => id === asked.id)) throw error;
+        });
+    };
+
+    void (async () => {
+      for (let next = await events.next(); !next.done; next = await events.next()) {
+        const event = next.value;
+        let answer: Promise<void> | undefined;
+        if (event.type === "permission.asked") {
+          answer = permission(event.data);
+        } else if (event.type === "permission.replied") {
+          const { requestID, reply } = event.data;
+          this._permissions.withdraw(session.id, (id) => id === requestID, reply !== "reject");
+        } else if (event.type === "form.created") {
+          // A question to the user. There is no way to pass it on, so the agent has to do without.
+          const { id: formID, sessionID } = event.data.form;
+          answer = client.sessions.form.cancel({ sessionID, formID, message: "Nobody is available to answer." });
+        }
+        answer?.catch((error) => {
+          if (!signal.aborted) fail(new Error(`OpenCode did not take the answer to a request: ${error instanceof Error ? error.message : error}`));
+        });
+      }
+      if (!signal.aborted) fail(new Error("OpenCode closed its event stream"));
+    })().catch((error) => {
+      if (!signal.aborted) fail(error instanceof Error ? error : new Error(String(error)));
+    });
   }
 
   private async _runAgent(
@@ -188,6 +278,10 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     session.state = "running";
     session.updatedAt = now;
 
+    /** Ends the turn when a request of the agent cannot be answered. */
+    const stuck = new AbortController();
+    /** Aborted when the turn is over, so that nothing waits for an answer any more. */
+    const ended = new AbortController();
     const turnId = `turn_${Date.now()}`;
 
     try {
@@ -222,9 +316,17 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         this._opencodeSessionIds.set(session.id, ocSession.id);
 
         if (abortController.signal.aborted) return;
-        abortController.signal.addEventListener("abort", () => {
+        const stop = AbortSignal.any([abortController.signal, stuck.signal]);
+        stop.addEventListener("abort", () => {
           void client.sessions.interrupt({ sessionID: ocSession.id }).catch(() => {});
         }, { once: true });
+        const failed = new Promise<never>((_, reject) => {
+          stuck.signal.addEventListener("abort", () => reject(stuck.signal.reason), { once: true });
+        });
+        failed.catch(() => {});
+
+        await this._answerRequests(client, session, AbortSignal.any([stop, ended.signal]), (error) => stuck.abort(error));
+        if (abortController.signal.aborted) return;
 
         await client.sessions.prompt({
           sessionID: ocSession.id,
@@ -238,8 +340,9 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         }
 
         if (typeof client.sessions.wait === "function") {
-          await client.sessions.wait({ sessionID: ocSession.id });
+          await Promise.race([client.sessions.wait({ sessionID: ocSession.id }), failed]);
         }
+        ended.abort();
 
         if (abortController.signal.aborted) return;
 
@@ -297,6 +400,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         };
         this.emit("event", turnDone);
       } finally {
+        ended.abort();
         try {
           await client.close();
         } catch {
@@ -336,6 +440,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._sessionState.delete(sessionId);
     this._startTime.delete(sessionId);
     this._opencodeSessionIds.delete(sessionId);
+    this._permissions.forget(sessionId);
   }
 
   async dispose(): Promise<void> {
@@ -352,9 +457,10 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this._sessionState.clear();
     this._startTime.clear();
     this._opencodeSessionIds.clear();
+    this._permissions.clear();
   }
 }
 
-export function createOpenCodeAdapter(): OpenCodeAdapter {
-  return new OpenCodeAdapter();
+export function createOpenCodeAdapter(options?: HarnessPermissionOptions): OpenCodeAdapter {
+  return new OpenCodeAdapter(options);
 }

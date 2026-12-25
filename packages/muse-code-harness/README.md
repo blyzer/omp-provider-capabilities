@@ -48,6 +48,14 @@ The tools decline Muse Code's permission requests, because nobody can answer the
 
 From code, `createMuseCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`.
 
+## Model
+
+Pass `model` to `muse_code_spawn`, using Muse Code's ids. Without it, Muse Code uses its default model.
+
+## Questions
+
+Muse Code is told that nobody can answer questions here, so the agent does not stop to ask one.
+
 ## License
 
 MIT

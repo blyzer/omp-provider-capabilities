@@ -47,6 +47,12 @@ Token counts are not measured and are always 0.
 
 With `opencodeHarness.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {opencode-harness: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
 
+## Permissions
+
+When OpenCode's own settings make the agent ask for permission, the tools decline, because nobody can answer, and `opencode_status` lists the requests in `declinedPermissions`. The agent goes on without them. To allow something, set its permission to `allow` in OpenCode's settings. Questions to the user are dismissed too.
+
+From code, `createOpenCodeAdapter()` waits for your answer: read `status().pendingApprovals` and call `approve()`, or pass `permissions: "decline"` or `"approve"`. An approval is for that one request.
+
 ## Model
 
 Pass `model` to `opencode_spawn` as `provider/model`, using OpenCode's ids, for example `anthropic/claude-sonnet-5-6`. Without it, OpenCode uses the model in its own settings.

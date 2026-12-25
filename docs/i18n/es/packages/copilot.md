@@ -6,7 +6,7 @@ Usa GitHub Copilot como agente de programación externo desde OMPv1, mediante el
 
 | Herramienta | Función |
 |---|---|
-| `copilot_spawn` | Inicia una sesión de GitHub Copilot con la tarea indicada en `task`; `workspacePath` es opcional |
+| `copilot_spawn` | Inicia una sesión de GitHub Copilot con la tarea indicada en `task`; `workspacePath` y `model` son opcionales |
 | `copilot_status` | Consulta el estado; cuando la sesión termina, incluye la respuesta o el error |
 | `copilot_cancel` | Cancela una sesión en curso |
 
@@ -52,7 +52,8 @@ Con `copilot.enabled` en `false` no se registran las herramientas del paquete. P
 - El adaptador no mide los tokens: siempre aparecen como 0.
 - **Las herramientas rechazan las solicitudes de permiso de Copilot**, porque nadie puede responderlas, y `copilot_status` las muestra en `declinedPermissions`. Para aprobarlas todas sin preguntar, usa `omp plugin config set @omp-provider-capabilities/copilot copilot.permissions approve` y reinicia OMP; hazlo solo si te parece aceptable en todos tus proyectos. Los archivos de un proyecto y las variables de entorno no pueden cambiar este ajuste. Si los archivos `.env` de un proyecto definen una variable que decide dónde están los archivos de OMP, como `HOME` o `XDG_DATA_HOME`, allí siempre se rechazan. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {copilot: {permissions: approve}}` en `~/.omp/agent/config.yml`.
 - Desde código, `createCopilotAdapter()` espera tu respuesta: lee `status().pendingApprovals` y contesta con `approve()`, o pasa `permissions: "decline"` o `"approve"`.
-- Admite varias sesiones a la vez, pero no sesiones persistentes, reanudación ni selección de modelo.
+- Admite varias sesiones a la vez, pero no sesiones persistentes ni reanudación.
+- Indica el modelo en `model`, con los identificadores de Copilot. Si no lo indicas, Copilot usa el suyo por defecto.
 
 ## Más información
 
