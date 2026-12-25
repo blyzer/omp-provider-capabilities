@@ -60,6 +60,8 @@ function describe(permission: PermissionRequest): ApprovalRequest {
 	}
 }
 
+type ModelUsage = Partial<Pick<HarnessUsage, "inputTokens" | "outputTokens" | "cacheReadTokens" | "cacheWriteTokens">>;
+
 export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver {
 	readonly id = "copilot";
 	readonly name = "GitHub Copilot";
@@ -88,7 +90,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			cancellation: true,
 			resumption: false,
 			permissionHandling: true,
-			usageReporting: false,
+			usageReporting: true,
 			modelSelection: true,
 			workspaceIsolation: true,
 			concurrentSessions: true,
@@ -318,6 +320,24 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 					} as ToolCompletedEvent);
 				});
 
+				const count = (used: ModelUsage, requests = 1) => {
+					const usage = this._usageStore.get(session.id);
+					if (!usage) return;
+					this._usageStore.set(session.id, {
+						inputTokens: usage.inputTokens + (used.inputTokens ?? 0),
+						outputTokens: usage.outputTokens + (used.outputTokens ?? 0),
+						cacheReadTokens: (usage.cacheReadTokens ?? 0) + (used.cacheReadTokens ?? 0),
+						cacheWriteTokens: (usage.cacheWriteTokens ?? 0) + (used.cacheWriteTokens ?? 0),
+						requests: usage.requests + requests,
+						durationMs: Date.now() - (this._startTime.get(session.id) ?? Date.now()),
+					});
+				};
+				// One event for every model call, sub-agents' included, except those that shorten the conversation.
+				copilotSession!.on("assistant.usage", ({ data }) => count(data));
+				copilotSession!.on("session.compaction_complete", ({ data: { compactionTokensUsed: used } }) => {
+					if (used) count(used, used.requestCount);
+				});
+
 				copilotSession!.on("session.idle", (event) => {
 					if (event.agentId) return;
 					abortController.signal.removeEventListener("abort", onAbort);
@@ -343,9 +363,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			if (abortController.signal.aborted) return;
 
 			const usage: HarnessUsage = {
-				inputTokens: 0,
-				outputTokens: 0,
-				requests: 1,
+				...(this._usageStore.get(session.id) ?? { inputTokens: 0, outputTokens: 0, requests: 0 }),
 				durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
 			};
 			this._usageStore.set(session.id, usage);

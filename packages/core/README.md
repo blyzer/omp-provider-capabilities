@@ -10,7 +10,7 @@ Shared infrastructure for OMP provider capabilities.
 - **Agent SDK**: Unified wrapper for provider-native agent frameworks
 - **MCP SDK**: Re-exports official `@modelcontextprotocol/sdk` with convenience functions
 - **Beta Features**: Provider beta configuration management
-- **Settings**: Auto-discovery settings registry with i18n support
+- **Settings**: Read the settings each package declares, wherever the user set them
 
 **Note**: OMPv1 already provides comprehensive auth (18,000+ lines), isolation, session management, and tool registration. This package only adds capabilities OMP doesn't have.
 

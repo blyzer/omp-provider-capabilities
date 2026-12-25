@@ -22,106 +22,40 @@
  * ```
  */
 
-import * as path from "node:path";
 import { readConfigNamespace, updateConfigNamespace } from "./config-file.js";
+import { toBoolean } from "./plugin-settings.js";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** Settings for the batch API feature */
+/** The switch for the batch tools of every provider */
 export interface BatchSettings {
-	/** Enable batch API execution */
 	enabled: boolean;
-	/** Maximum concurrent batch jobs */
-	maxConcurrency: number;
-	/** Batch job timeout in seconds */
-	timeout: number;
-	/** Polling interval for batch status checks in seconds */
-	pollInterval: number;
-	/** Directory for batch persistence files */
-	persistenceDir: string;
 }
 
-/** Settings for harness orchestration */
+/** The switch for the tools of every harness package */
 export interface HarnessSettings {
-	/** Enable harness orchestration */
 	enabled: boolean;
-	/** Comma-separated list of enabled harness IDs (empty = all) */
-	enabledHarnesses: string[];
-	/** Maximum concurrent harness sessions */
-	maxConcurrentSessions: number;
-	/** Default sandbox provider: "native" | "ovnfs" | "vercel" | "e2b" */
-	defaultSandbox: string;
-	/** Enable sandbox isolation for harness sessions */
-	useSandbox: boolean;
-	/** Daemon settings for persistent session management */
-	daemon: HarnessDaemonSettings;
 }
 
-/** Daemon settings for long-running harness sessions */
-export interface HarnessDaemonSettings {
-	/** Enable daemon process for session persistence */
-	enabled: boolean;
-	/** Daemon idle timeout in seconds (0 = never) */
-	timeout: number;
-	/** Maximum sessions managed by daemon */
-	maxSessions: number;
-	/** State store path for session persistence */
-	stateStorePath: string;
-}
-
-/** Settings for sandbox providers */
-export interface SandboxSettings {
-	/** OVNFS binary path (auto-detected if empty) */
-	ovnfsPath: string;
-	/** E2B/VibeMon API URL (empty = E2B cloud) */
-	e2bApiUrl: string;
-	/** E2B/VibeMon API key */
-	e2bApiKey: string;
-	/** Vercel sandbox template ID */
-	vercelTemplate: string;
-}
-
-/** Settings for credential management */
-export interface CredentialsSettings {
-	/** Enable macOS Keychain adapter */
-	keychainEnabled: boolean;
-	/** Environment variable prefix for API keys */
-	envPrefix: string;
-	/** Strip sensitive env vars in sandboxed processes */
-	sanitizeEnv: boolean;
-}
-
-/** Provider-specific batch settings */
+/** The switch for one provider's batch tools */
 export interface ProviderBatchSettings {
-	/** Enable batch API for this provider */
 	enabled: boolean;
-	/** Provider-specific base URL (empty = default) */
-	baseUrl: string;
-	/** Provider-specific timeout override */
-	timeout: number;
 }
 
-/** Provider-specific tool settings */
+/** The switch for one provider's server-side tools */
 export interface ProviderToolSettings {
-	/** Enable server-side tools for this provider */
 	enabled: boolean;
-	/** Comma-separated list of enabled tools (empty = all) */
-	enabledTools: string[];
 }
 
-/** Complete settings for all @omp-provider-capabilities packages */
+/**
+ * The switches in `config.yml` that several packages share. The settings of
+ * each package are in its manifest: see `getAllSettings()`.
+ */
 export interface OmpProviderCapabilitiesSettings {
-	/** Global batch API settings */
 	batch: BatchSettings;
-	/** Harness orchestration settings */
 	harness: HarnessSettings;
-	/** Sandbox provider settings */
-	sandbox: SandboxSettings;
-	/** Credential management settings */
-	credentials: CredentialsSettings;
-	/** Provider-specific settings */
 	anthropic: { batch: ProviderBatchSettings; tools: ProviderToolSettings };
 	openai: { batch: ProviderBatchSettings; tools: ProviderToolSettings };
 	xai: { batch: ProviderBatchSettings; tools: ProviderToolSettings };
@@ -134,66 +68,16 @@ export interface OmpProviderCapabilitiesSettings {
 
 /** Default settings values */
 export const DEFAULT_SETTINGS: OmpProviderCapabilitiesSettings = {
-	batch: {
-		enabled: true,
-		maxConcurrency: 5,
-		timeout: 3600,
-		pollInterval: 30,
-		persistenceDir: path.join(process.env.HOME || "", ".omp", "batch"),
-	},
-	harness: {
-		enabled: true,
-		enabledHarnesses: [],
-		maxConcurrentSessions: 3,
-		defaultSandbox: "native",
-		useSandbox: false,
-		daemon: {
-			enabled: false,
-			timeout: 300,
-			maxSessions: 10,
-			stateStorePath: path.join(process.env.HOME || "", ".omp", "harness-state.json"),
-		},
-	},
-	sandbox: {
-		ovnfsPath: "",
-		e2bApiUrl: "",
-		e2bApiKey: "",
-		vercelTemplate: "",
-	},
-	credentials: {
-		keychainEnabled: true,
-		envPrefix: "OMP_PROVIDER_CAPABILITIES",
-		sanitizeEnv: true,
-	},
-	anthropic: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-		tools: { enabled: true, enabledTools: [] },
-	},
-	openai: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-		tools: { enabled: true, enabledTools: [] },
-	},
-	xai: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-		tools: { enabled: true, enabledTools: [] },
-	},
-	openrouter: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-		tools: { enabled: true, enabledTools: [] },
-	},
-	qwen: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-	},
-	together: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-	},
-	mistral: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-		tools: { enabled: true, enabledTools: [] },
-	},
-	cloudflare: {
-		batch: { enabled: true, baseUrl: "", timeout: 0 },
-	},
+	batch: { enabled: true },
+	harness: { enabled: true },
+	anthropic: { batch: { enabled: true }, tools: { enabled: true } },
+	openai: { batch: { enabled: true }, tools: { enabled: true } },
+	xai: { batch: { enabled: true }, tools: { enabled: true } },
+	openrouter: { batch: { enabled: true }, tools: { enabled: true } },
+	qwen: { batch: { enabled: true } },
+	together: { batch: { enabled: true } },
+	mistral: { batch: { enabled: true }, tools: { enabled: true } },
+	cloudflare: { batch: { enabled: true } },
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -326,49 +210,8 @@ export function getSettingsSummary(): string {
 	lines.push("## @omp-provider-capabilities Settings");
 	lines.push("");
 
-	// Batch settings
-	lines.push("### Batch API");
-	lines.push(`- Enabled: ${settings.batch.enabled}`);
-	lines.push(`- Max Concurrency: ${settings.batch.maxConcurrency}`);
-	lines.push(`- Timeout: ${settings.batch.timeout}s`);
-	lines.push(`- Poll Interval: ${settings.batch.pollInterval}s`);
-	lines.push(`- Persistence: ${settings.batch.persistenceDir}`);
-	lines.push("");
-
-	// Harness settings
-	lines.push("### Harness Orchestration");
-	lines.push(`- Enabled: ${settings.harness.enabled}`);
-	lines.push(`- Max Sessions: ${settings.harness.maxConcurrentSessions}`);
-	lines.push(`- Default Sandbox: ${settings.harness.defaultSandbox}`);
-	lines.push(`- Use Sandbox: ${settings.harness.useSandbox}`);
-	if (settings.harness.enabledHarnesses.length > 0) {
-		lines.push(`- Enabled Harnesses: ${settings.harness.enabledHarnesses.join(", ")}`);
-	} else {
-		lines.push("- Enabled Harnesses: all");
-	}
-	lines.push("");
-
-	// Daemon settings
-	lines.push("### Daemon");
-	lines.push(`- Enabled: ${settings.harness.daemon.enabled}`);
-	lines.push(`- Timeout: ${settings.harness.daemon.timeout}s`);
-	lines.push(`- Max Sessions: ${settings.harness.daemon.maxSessions}`);
-	lines.push(`- State Store: ${settings.harness.daemon.stateStorePath}`);
-	lines.push("");
-
-	// Sandbox settings
-	lines.push("### Sandbox");
-	lines.push(`- OVNFS Path: ${settings.sandbox.ovnfsPath || "(auto-detected)"}`);
-	lines.push(`- E2B API URL: ${settings.sandbox.e2bApiUrl || "(E2B cloud)"}`);
-	lines.push(`- E2B API Key: ${settings.sandbox.e2bApiKey ? "(set)" : "(not set)"}`);
-	lines.push(`- Vercel Template: ${settings.sandbox.vercelTemplate || "(not set)"}`);
-	lines.push("");
-
-	// Credentials settings
-	lines.push("### Credentials");
-	lines.push(`- Keychain: ${settings.credentials.keychainEnabled ? "enabled" : "disabled"}`);
-	lines.push(`- Env Prefix: ${settings.credentials.envPrefix}`);
-	lines.push(`- Sanitize Env: ${settings.credentials.sanitizeEnv ? "yes" : "no"}`);
+	lines.push(`- Batch tools: ${toBoolean(settings.batch.enabled) === false ? "off" : "on"}`);
+	lines.push(`- Harness tools: ${toBoolean(settings.harness.enabled) === false ? "off" : "on"}`);
 	lines.push("");
 
 	// Provider-specific settings
@@ -377,7 +220,7 @@ export function getSettingsSummary(): string {
 	for (const provider of providers) {
 		const provSettings = (settings as any)[provider];
 		if (provSettings?.batch?.enabled !== undefined) {
-			lines.push(`- ${provider.charAt(0).toUpperCase() + provider.slice(1)}: batch=${provSettings.batch.enabled}`);
+			lines.push(`- ${provider.charAt(0).toUpperCase() + provider.slice(1)}: batch=${toBoolean(provSettings.batch.enabled) === false ? "off" : "on"}`);
 		}
 	}
 	lines.push("");

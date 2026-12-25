@@ -4,7 +4,7 @@ import { existsSync, lstatSync, mkdtempSync, readFileSync, statSync, symlinkSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import anonymousProviders from "../packages/anonymous-providers/src/index";
-import { agentFile, getSettings, setSettingValue, writeSettings } from "../packages/core/src/index";
+import { agentFile, getSettings, getSettingsSummary, setSettingValue, writeSettings } from "../packages/core/src/index";
 
 const saved = process.env.PI_CODING_AGENT_DIR;
 let file: string;
@@ -43,6 +43,11 @@ test("nested settings of any depth are read", () => {
   const settings = getSettings() as any;
   expect(settings.batch.maxConcurrency).toBe(7);
   expect(settings.anonymous.kilo.enabled).toBe(true);
+});
+
+test("the summary reads switches as the packages do", () => {
+  writeFileSync(file, "ompProviderCapabilities:\n  batch: { enabled: off }\n  harness: { enabled: 'no' }\n");
+  expect(getSettingsSummary()).toContain("- Batch tools: off\n- Harness tools: off");
 });
 
 test("writing settings keeps the user's other keys", () => {

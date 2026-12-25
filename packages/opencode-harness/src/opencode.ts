@@ -70,6 +70,12 @@ function describe(permission: PermissionAsked): ApprovalRequest {
   }
 }
 
+/** What one OpenCode session has used so far. */
+interface UsageTotal {
+  cost: number;
+  tokens: { input: number; output: number; reasoning: number; cache: { read: number; write: number } };
+}
+
 export interface OpenCodeOptions extends HarnessPermissionOptions {
   /** How long to wait for shell commands in the background once the agent has nothing else to do. Defaults to 10 minutes. */
   shellWaitMs?: number;
@@ -134,7 +140,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       cancellation: true,
       resumption: true,
       permissionHandling: true,
-      usageReporting: false,
+      usageReporting: true,
       modelSelection: true,
       workspaceIsolation: true,
       concurrentSessions: true,
@@ -255,9 +261,24 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     }, false);
   }
 
+  /** Update the counts of a run from the totals of its sessions: the agent's and its sub-agents'. */
+  private _countUsage(sessionId: string, totals: Map<string, UsageTotal>, requests: number): void {
+    const sum = (count: (total: UsageTotal) => number) => [...totals.values()].reduce((all, total) => all + count(total), 0);
+    this._usageStore.set(sessionId, {
+      inputTokens: sum(({ tokens }) => tokens.input),
+      outputTokens: sum(({ tokens }) => tokens.output + tokens.reasoning),
+      cacheReadTokens: sum(({ tokens }) => tokens.cache.read),
+      cacheWriteTokens: sum(({ tokens }) => tokens.cache.write),
+      costUsd: sum(({ cost }) => cost),
+      requests,
+      durationMs: Date.now() - (this._startTime.get(sessionId) ?? Date.now()),
+    });
+  }
+
   /**
    * Answer what the agent asks, for as long as the turn lasts. Each run has its
-   * own host, so sub-agents' requests arrive here too. Resolves once it is
+   * own host, so sub-agents' requests arrive here too, and so does what every
+   * session of the run uses. Resolves once it is
    * listening; `fail` ends a turn that would otherwise wait for good.
    */
   private async _answerRequests(
@@ -267,7 +288,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     fail: (error: Error) => void,
   ): Promise<void> {
     const events = client.events
-      .subscribe({ types: ["permission.asked", "permission.replied", "form.created"], signal })
+      .subscribe({ types: ["permission.asked", "permission.replied", "form.created", "session.step.ended", "session.step.failed", "session.usage.updated"], signal })
       [Symbol.asyncIterator]();
     // The first event says that the stream is open: nothing asked from now on is missed.
     if ((await events.next()).done && !signal.aborted) throw new Error("OpenCode closed its event stream");
@@ -293,6 +314,8 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         });
     };
 
+    const totals = new Map<string, UsageTotal>();
+    let requests = 0;
     void (async () => {
       for (let next = await events.next(); !next.done; next = await events.next()) {
         const event = next.value;
@@ -308,6 +331,11 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           // A form of an MCP server belongs to no session: OpenCode finds it by its directory.
           const headers = event.location && { "x-opencode-directory": encodeURIComponent(event.location.directory) };
           answer = client.sessions.form.cancel({ sessionID, formID, message: "Nobody is available to answer." }, { headers });
+        } else if (event.type === "session.usage.updated") {
+          totals.set(event.data.sessionID, event.data);
+          this._countUsage(session.id, totals, requests);
+        } else if (event.type === "session.step.ended" || event.type === "session.step.failed") {
+          this._countUsage(session.id, totals, ++requests);
         }
         answer?.catch((error) => {
           if (!signal.aborted) fail(new Error(`OpenCode did not take the answer to a request: ${error instanceof Error ? error.message : error}`));
@@ -429,9 +457,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         }
 
         const usage: HarnessUsage = {
-          inputTokens: 0,
-          outputTokens: 0,
-          requests: 1,
+          ...(this._usageStore.get(session.id) ?? { inputTokens: 0, outputTokens: 0, requests: 0 }),
           durationMs: Date.now() - (this._startTime.get(session.id) || Date.now()),
         };
         this._usageStore.set(session.id, usage);

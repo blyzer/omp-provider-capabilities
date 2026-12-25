@@ -14,7 +14,7 @@ describe("CopilotAdapter", () => {
     expect(caps.structuredEvents).toBe(true);
     expect(caps.cancellation).toBe(true);
     expect(caps.permissionHandling).toBe(true);
-    expect(caps.usageReporting).toBe(false);
+    expect(caps.usageReporting).toBe(true);
     expect(caps.concurrentSessions).toBe(true);
     expect(caps.protocol).toBe("sdk");
   });

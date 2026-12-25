@@ -16,12 +16,6 @@ Biblioteca con la infraestructura que comparten los demás paquetes. No es una e
 
 `getSettings` lee la sección `ompProviderCapabilities` de `~/.omp/agent/config.yml`. Las variables de entorno `OMP_PROVIDER_CAPABILITIES_*` tienen prioridad sobre el archivo. Si defines `PI_CODING_AGENT_DIR`, el archivo se busca en ese directorio.
 
-| Ajuste | Valores | Por defecto |
-|---|---|---|
-| `ui.language` | `en`, `es`, `zh`, `pt` | `en` |
-
-`ui.language` solo cambia el valor que aparece en el resumen de ajustes; los textos siguen en inglés. Se lee únicamente de `config.yml`, no de las variables de entorno.
-
 ## Instalación
 
 ```sh
