@@ -24,6 +24,5 @@ omp plugin install @omp-provider-capabilities/junie
 - O Junie não tem uma API pública de chat. `JunieAgentSDK` devolve sempre um erro que o explica e não envia nenhum pedido. Use a CLI do Junie ou o pacote do fornecedor cuja chave utiliza.
 - O pacote só indica os nomes das variáveis `JUNIE_*`; não lê os seus valores.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 
 [README do pacote (em inglês)](../../../../packages/junie/README.md) · [Índice](../INDEX.md)

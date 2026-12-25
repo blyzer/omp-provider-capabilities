@@ -30,7 +30,7 @@ Inicie sessão na CLI do Codex ou com a sua conta ChatGPT, ou defina `OPENAI_API
 |---|---|---|
 | `codex.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+Com `codex.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {codex: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

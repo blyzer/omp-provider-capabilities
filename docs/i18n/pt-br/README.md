@@ -169,7 +169,7 @@ O pacote `core` usa o `@modelcontextprotocol/sdk` oficial (v1.32.2) com transpor
 
 ### Descoberta automática de configurações
 
-A maioria dos pacotes declara `omp.settings` no `package.json`. A interface de configurações de plugins do OMPv1 (⌘,) exibe essas opções automaticamente. O `settings-registry.ts` do core oferece acesso programático para comandos de barra e configuração entre pacotes. Por enquanto, a maioria dessas configurações está apenas declarada: definir `*.enabled` como `false` não desativa nada. `anonymous.<name>.enabled` tem efeito, mas não aparece nessa interface: defina-a no `config.yml` ou com uma variável de ambiente.
+A maioria dos pacotes declara `omp.settings` no `package.json`. A interface de configurações de plugins do OMPv1 (⌘,) exibe essas opções automaticamente. O `settings-registry.ts` do core oferece acesso programático para comandos de barra e configuração entre pacotes. Definir `*.enabled` como `false` remove as ferramentas correspondentes na próxima vez que o OMP iniciar. A ordem de prioridade é: variáveis de ambiente `OMP_PROVIDER_CAPABILITIES_<PACOTE>_<OPÇÃO>`, o `.omp/plugin-overrides.json` do projeto, as configurações de plugins do OMP e `ompProviderCapabilities.<pacote>` no `config.yml`. `batch.enabled` e `harness.enabled`, diretamente sob `ompProviderCapabilities`, desativam todos os pacotes desse tipo. `anonymous.<name>.enabled` não aparece nessa interface: defina-a no `config.yml` ou com uma variável de ambiente.
 
 ### Loops de agente para o seu próprio código
 

@@ -15,6 +15,6 @@ Exporta `KiroAgentSDK`, a classe do Kiro na interface comum de agentes deste rep
 omp plugin install @omp-provider-capabilities/kiro
 ```
 
-Não há nada a configurar. A opção `agentSdk.enabled` aparece nas configurações do plugin, mas não altera esse comportamento.
+Não há nada a configurar.
 
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/kiro/)

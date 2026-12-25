@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/devin",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Devin provider extension: names for the SWE models. Devin has no public chat API, so the agent class is unavailable.",
   "type": "module",
   "main": "src/index.ts",
@@ -13,14 +13,7 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "settings": {
-      "agentSdk.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable Devin Agent SDK wrapper"
-      }
-    }
+    ]
   },
   "publishConfig": {
     "access": "public"

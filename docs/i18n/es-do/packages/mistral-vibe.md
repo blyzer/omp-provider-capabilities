@@ -34,7 +34,7 @@ command -v vibe-acp
 |---|---|---|
 | `mistral-vibe.enabled` | `true` | Activar el adaptador de Mistral Vibe |
 
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
+Con `mistral-vibe.enabled` en `false` no se registran las herramientas del paquete. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/mistral-vibe mistral-vibe.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {mistral-vibe: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

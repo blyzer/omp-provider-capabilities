@@ -31,6 +31,10 @@ This also installs `@google/adk`. Set `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` o
 | `google_adk_status` | Get the state, and the answer or the error once the session has ended |
 | `google_adk_cancel` | Cancel a running session |
 
+## Settings
+
+With `googleAdk.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/google-adk googleAdk.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {google-adk: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
+
 ## License
 
 MIT

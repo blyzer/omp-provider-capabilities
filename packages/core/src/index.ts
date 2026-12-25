@@ -125,6 +125,10 @@ export type {
   ProviderToolSettings,
 } from "./settings.js";
 
+// The settings each package declares in its manifest
+export { getPluginSetting, isPluginSettingEnabled, pluginsDirectory } from "./plugin-settings.js";
+export type { PluginSettingOptions } from "./plugin-settings.js";
+
 // Auto-discovery settings registry
 export {
   discoverPackages,

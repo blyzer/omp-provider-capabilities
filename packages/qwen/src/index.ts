@@ -11,6 +11,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
   OpenAICompatibleBatchClient,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 
@@ -39,14 +40,17 @@ export default function qwenExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "qwen",
-    label: "Qwen",
-    description: "Submit a batch job to Qwen/Alibaba via Dashscope (async, discounted). One model per batch.",
-    unavailable: "Qwen batch client not available. Set DASHSCOPE_API_KEY.",
-    store,
-    getClient: () => batchClient,
-  });
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("qwen", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "qwen",
+      label: "Qwen",
+      description: "Submit a batch job to Qwen/Alibaba via Dashscope (async, discounted). One model per batch.",
+      unavailable: "Qwen batch client not available. Set DASHSCOPE_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
 
   pi.on("session_shutdown", async () => {
     await store.save();

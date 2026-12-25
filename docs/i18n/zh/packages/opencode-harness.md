@@ -6,7 +6,7 @@
 
 | 工具 | 用途 |
 |---|---|
-| `opencode_spawn` | 启动新的 OpenCode 会话。参数：`task`，以及可选的 `workspacePath` |
+| `opencode_spawn` | 启动新的 OpenCode 会话。参数：`task`，以及可选的 `workspacePath` 和 `model` |
 | `opencode_status` | 查看状态；会话结束后返回回答或错误 |
 | `opencode_cancel` | 取消正在运行的会话 |
 
@@ -14,10 +14,11 @@
 
 - 安装 `@opencode/sdk`（可选的 peer 依赖）
 - 安装 OpenCode CLI 并完成认证
-- `package.json` 声明了设置 `opencodeHarness.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
+- 将 `opencodeHarness.enabled` 设为 `false` 后，本包不再注册工具。停用方法：运行 `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false`，或使用插件设置界面，然后重启 OMP。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {opencode-harness: {enabled: false}}`。
 
 ## 注意事项
 
+- 用 `model` 指定模型，格式为 `提供商/模型`，使用 OpenCode 的标识符；不指定时使用 OpenCode 自身配置中的模型。
 - 本包没有用于答复代理权限请求的工具。如果代理需要批准才能继续，请先在 OpenCode 自己的配置中设置权限。
 - 目前不统计 token 用量，状态中的 token 数始终为 0。
 - 会话结束后，`opencode_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。

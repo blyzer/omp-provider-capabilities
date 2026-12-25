@@ -24,6 +24,8 @@ Este comando también instala `@google/adk`, que se ejecuta en un proceso aparte
 
 Define una de estas variables: `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` o `GEMINI_API_KEY`.
 
+Con `googleAdk.enabled` en `false` no se registran las herramientas del paquete. Para desactivarlo, usa `omp plugin config set @omp-provider-capabilities/google-adk googleAdk.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, define `ompProviderCapabilities: {google-adk: {enabled: false}}` en `~/.omp/agent/config.yml`.
+
 ## Limitaciones
 
 - **Solo texto**: el agente no tiene herramientas. No puede leer archivos, modificar código ni ejecutar comandos.

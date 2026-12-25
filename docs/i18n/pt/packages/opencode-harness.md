@@ -6,7 +6,7 @@ Permite ao OMPv1 controlar o OpenCode como agente de programação externo, atra
 
 | Ferramenta | Para que serve |
 |---|---|
-| `opencode_spawn` | Inicia uma sessão do OpenCode. Recebe `task` e, opcionalmente, `workspacePath` |
+| `opencode_spawn` | Inicia uma sessão do OpenCode. Recebe `task` e, opcionalmente, `workspacePath` e `model` |
 | `opencode_status` | Consulta o estado; quando a sessão termina, inclui a resposta ou o erro |
 | `opencode_cancel` | Cancela uma sessão em curso |
 
@@ -31,12 +31,12 @@ Execute o `npm install` dentro de `~/.omp/plugins`; noutro diretório, o plugin 
 |---|---|---|
 | `opencodeHarness.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+Com `opencodeHarness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/opencode-harness opencodeHarness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {opencode-harness: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 
 - As ferramentas OMP não respondem aos pedidos de permissão do OpenCode. Configure as permissões no próprio OpenCode.
-- O modelo usado é o que estiver configurado no OpenCode.
+- Indique o modelo em `model` como `fornecedor/modelo`, com os identificadores do OpenCode. Se não o indicar, é usado o que estiver configurado no OpenCode.
 - `opencode_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
 - Os tokens aparecem sempre como 0: o adaptador não os contabiliza.
 

@@ -125,17 +125,11 @@ describe("MuseCodeAdapter", () => {
     await adapter.dispose();
   });
 
-  test("approve is a no-op", async () => {
+  test("approve rejects a request that is not waiting", async () => {
     const adapter = new MuseCodeAdapter();
-    const session = {
-      id: "test_session",
-      harnessId: "muse-code",
-      state: "running" as const,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    await adapter.approve(session, { toolName: "test", approved: true });
-    // Should not throw
+    const session = { id: "test", harnessId: "x", state: "running" as const, createdAt: "", updatedAt: "" };
+    const error = await adapter.approve(session, { requestId: "nope", approved: true }).catch((e) => e);
+    expect(error.message).toContain("not waiting");
   });
 
   test("send is a no-op", async () => {

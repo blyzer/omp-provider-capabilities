@@ -15,6 +15,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { OpenAIBatchClient } from "./batch-client.js";
@@ -140,14 +141,23 @@ export default function openaiExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "openai",
-    label: "OpenAI",
-    description: "Submit a batch job to OpenAI Batch API (async, discounted). One model per batch.",
-    unavailable: "OpenAI batch client not available. Set OPENAI_API_KEY.",
-    store,
-    getClient: () => batchClient,
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("openai", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "openai",
+      label: "OpenAI",
+      description: "Submit a batch job to OpenAI Batch API (async, discounted). One model per batch.",
+      unavailable: "OpenAI batch client not available. Set OPENAI_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
+
+  pi.on("session_shutdown", async () => {
+    await store.save();
   });
+
+  if (!isPluginSettingEnabled("openai", "tools.enabled")) return;
 
   pi.registerTool({
     name: "openai_server_side_call",
@@ -224,9 +234,5 @@ export default function openaiExtension(pi: ExtensionAPI) {
         return { content: [{ type: "text", text: `OpenAI server-side call failed: ${msg}` }], isError: true };
       }
     },
-  });
-
-  pi.on("session_shutdown", async () => {
-    await store.save();
   });
 }

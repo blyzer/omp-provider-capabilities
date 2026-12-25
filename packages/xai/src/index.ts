@@ -14,6 +14,7 @@ import {
   CredentialResolver,
   CapabilityRegistry,
   BatchEligibility,
+  isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
 import { XaiBatchClient } from "./batch-client.js";
@@ -135,14 +136,23 @@ export default function xaiExtension(pi: ExtensionAPI) {
     await store.restore();
   });
 
-  registerBatchTools(pi, {
-    provider: "xai",
-    label: "xAI",
-    description: "Submit a batch job to xAI Batch API (async, discounted).",
-    unavailable: "xAI batch client not available. Set XAI_API_KEY.",
-    store,
-    getClient: () => batchClient,
+  // Settings are read once: a change takes effect the next time OMP starts.
+  if (isPluginSettingEnabled("xai", "batch.enabled", "batch")) {
+    registerBatchTools(pi, {
+      provider: "xai",
+      label: "xAI",
+      description: "Submit a batch job to xAI Batch API (async, discounted).",
+      unavailable: "xAI batch client not available. Set XAI_API_KEY.",
+      store,
+      getClient: () => batchClient,
+    });
+  }
+
+  pi.on("session_shutdown", async () => {
+    await store.save();
   });
+
+  if (!isPluginSettingEnabled("xai", "tools.enabled")) return;
 
   pi.registerTool({
     name: "xai_agentic_call",
@@ -234,9 +244,5 @@ export default function xaiExtension(pi: ExtensionAPI) {
         return { content: [{ type: "text", text: `xAI agentic call failed: ${msg}` }], isError: true };
       }
     },
-  });
-
-  pi.on("session_shutdown", async () => {
-    await store.save();
   });
 }

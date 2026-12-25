@@ -26,7 +26,6 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 
 - O limite de saída é de 16.000 tokens por resposta, incluindo o raciocínio.
 - Se o histórico tiver respostas de outro provedor e houver ferramentas, o raciocínio é desativado, porque a DeepSeek rejeitaria a requisição.
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas o código atual não a consulta.
 
 Para controlar o DeepSeek Harness, instale [dsh](dsh.md).
 

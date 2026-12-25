@@ -33,7 +33,7 @@ El SDK tiene que quedar dentro de `~/.omp/plugins`; si lo instalas en otro direc
 | `claudeCode.enabled` | `true` | Activar el adaptador de Claude Code |
 | `claudeCode.model` | (vacío) | Modelo de Claude por defecto |
 
-El paquete declara estos ajustes y OMPv1 los muestra en su interfaz, pero el código todavía no los lee: cambiarlos no tiene efecto.
+Con `claudeCode.enabled` en `false` no se registran las herramientas del paquete. `claudeCode.model` es el modelo que se usa cuando `claude_code_spawn` no recibe `model`. Para apagarlo, usa `omp plugin config set @omp-provider-capabilities/claude-code claudeCode.enabled false` o la pantalla de ajustes de plugins, y reinicia OMP. Si instalaste con `scripts/install.sh`, pon `ompProviderCapabilities: {claude-code: {enabled: false}}` en `~/.omp/agent/config.yml`.
 
 ## Límites y advertencias
 

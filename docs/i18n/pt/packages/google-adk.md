@@ -20,6 +20,8 @@ omp plugin install @omp-provider-capabilities/google-adk
 
 O `@google/adk` é instalado em conjunto. Defina `GOOGLE_GENAI_API_KEY`, `GOOGLE_API_KEY` ou `GEMINI_API_KEY`.
 
+Com `googleAdk.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/google-adk googleAdk.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {google-adk: {enabled: false}}` em `~/.omp/agent/config.yml`.
+
 ## A ter em conta
 
 O `@google/adk` corre num processo separado, para que as outras extensões não interfiram.

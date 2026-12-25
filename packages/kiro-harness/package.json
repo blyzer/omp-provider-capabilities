@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/kiro-harness",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Kiro harness adapter using shared ACP protocol client.",
   "type": "module",
   "main": "src/index.ts",
@@ -33,7 +33,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.4.0"
+    "@omp-provider-capabilities/harness": "^0.4.1"
   },
   "omp": {
     "extensions": [

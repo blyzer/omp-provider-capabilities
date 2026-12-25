@@ -5,6 +5,7 @@
  * Separate from `@omp-provider-capabilities/mistral` (batch / Agents API).
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { MistralVibeAdapter, createMistralVibeAdapter } from "./mistral-vibe.js";
 
 export { MistralVibeAdapter, createMistralVibeAdapter };
@@ -12,6 +13,9 @@ export { MistralVibeAdapter, createMistralVibeAdapter };
 let adapter: MistralVibeAdapter | null = null;
 
 export default function mistralVibeExtension(pi: ExtensionAPI) {
+	// Read once: a change takes effect the next time OMP starts.
+	if (!isPluginSettingEnabled("mistral-vibe", "mistral-vibe.enabled", "harness")) return;
+
 	pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
 		pi.logger.debug("Mistral Vibe ACP harness extension loaded");
 		// These tools cannot answer a permission request or send a follow-up.

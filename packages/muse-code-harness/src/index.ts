@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Muse Code sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { getPluginSetting, isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { MuseCodeAdapter, createMuseCodeAdapter } from "./muse-code";
 
 export { MuseCodeAdapter, createMuseCodeAdapter };
@@ -12,9 +13,15 @@ export { MuseCodeAdapter, createMuseCodeAdapter };
 let adapter: MuseCodeAdapter | null = null;
 
 export default function museCodeHarnessExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("muse-code-harness", "museCodeHarness.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Meta Muse Code harness extension loaded");
-    adapter = createMuseCodeAdapter();
+    // Nobody can answer a permission request here. Approving everything is the user's own
+    // choice, so a project's files cannot turn it on.
+    const approve = getPluginSetting("muse-code-harness", "museCodeHarness.permissions", "decline", { userOnly: true }) === "approve";
+    adapter = createMuseCodeAdapter({ permissions: approve ? "approve" : "decline" });
   });
 
   pi.registerTool({

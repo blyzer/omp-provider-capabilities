@@ -29,7 +29,7 @@ Defina `MISTRAL_API_KEY`.
 | `batch.enabled` | booleano | `true` |
 | `tools.enabled` | booleano | `true` |
 
-O pacote declara estas definições, mas o seu código não as consulta: alterá-las não desativa as ferramentas. Para as desativar, desinstale o pacote.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as restantes. Para as desativar, use por exemplo `omp plugin config set @omp-provider-capabilities/mistral batch.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {mistral: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 

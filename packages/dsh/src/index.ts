@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing DSH sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { DshAdapter, createDshAdapter } from "./dsh";
 
 export { DshAdapter, createDshAdapter };
@@ -12,6 +13,9 @@ export { DshAdapter, createDshAdapter };
 let adapter: DshAdapter | null = null;
 
 export default function dshExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("dsh", "dsh.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("DeepSeek Harness extension loaded");
     // These tools cannot answer a permission request or send a follow-up.

@@ -32,6 +32,10 @@ Authenticate via Codex CLI / ChatGPT login, or set `OPENAI_API_KEY`.
 
 `codex_status` returns the agent's answer in `output` when the session has ended, or what went wrong in `error`. After a failure, `output` can be incomplete. A program can also read every event with the adapter's `events()`: it starts from the first event and ends with the turn, however late you call it.
 
+## Settings
+
+With `codex.enabled` set to `false`, the package registers no tools. To turn it off, use `omp plugin config set @omp-provider-capabilities/codex codex.enabled false` or the plugin settings screen, and restart OMP. If you installed with `scripts/install.sh`, set `ompProviderCapabilities: {codex: {enabled: false}}` in `~/.omp/agent/config.yml` instead.
+
 ## License
 
 MIT

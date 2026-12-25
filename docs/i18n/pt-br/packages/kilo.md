@@ -25,7 +25,6 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 ## Limites e avisos
 
 - A classe exige uma chave da Kilo. Para usar os modelos gratuitos sem conta, veja [anonymous-providers](anonymous-providers.md).
-- A opção `agentSdk.enabled` aparece nas configurações do plugin, mas o código atual não a consulta.
 
 Para controlar o Kilo Code, instale [kilo-code](kilo-code.md).
 

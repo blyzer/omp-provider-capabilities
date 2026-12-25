@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/harness",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Harness infrastructure for OMPv1 — HarnessDriver contract, normalized event types, session management, ACP protocol client, and JSON-RPC transport. Library dependency — install individual adapter packages (claude-code, codex, …) as extensions.",
   "type": "module",
   "main": "src/index.ts",
@@ -12,34 +12,13 @@
       "license": "MIT"
     }
   },
-  "omp": {
-    "settings": {
-      "daemon.enabled": {
-        "type": "boolean",
-        "default": false,
-        "description": "Enable daemon process for session persistence"
-      },
-      "daemon.timeout": {
-        "type": "number",
-        "default": 300,
-        "min": 0,
-        "description": "Daemon idle timeout in seconds (0 = never)"
-      },
-      "daemon.maxSessions": {
-        "type": "number",
-        "default": 10,
-        "min": 1,
-        "max": 100,
-        "description": "Maximum sessions managed by daemon"
-      }
-    }
-  },
+  "omp": {},
   "scripts": {
     "build": "tsc",
     "test": "bun test tests/"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.5.0"
+    "@omp-provider-capabilities/core": "^0.5.1"
   },
   "devDependencies": {
     "@opencode/sdk": ">=2.4.0",

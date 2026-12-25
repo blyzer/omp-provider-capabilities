@@ -169,7 +169,7 @@ ACP 需要保持活动的 stdio 连接：它用于 IDE 或工具集成，不适�
 
 ### 设置自动发现
 
-大多数包都在 `package.json` 中声明 `omp.settings`，OMPv1 的插件设置界面（⌘,）会自动显示这些设置。core 中的 `settings-registry.ts` 提供编程访问接口，供斜杠命令和跨包配置使用。目前这些设置大多只是声明：关闭 `*.enabled` 不会禁用任何功能。`anonymous.<name>.enabled` 已实际生效，但不会出现在该界面中，请在 `config.yml` 中或通过环境变量设置。
+大多数包都在 `package.json` 中声明 `omp.settings`，OMPv1 的插件设置界面（⌘,）会自动显示这些设置。core 中的 `settings-registry.ts` 提供编程访问接口，供斜杠命令和跨包配置使用。将 `*.enabled` 设为 `false` 后，下次启动 OMP 时相应的工具就不再注册。优先级从高到低为：环境变量 `OMP_PROVIDER_CAPABILITIES_<包>_<设置>`、项目的 `.omp/plugin-overrides.json`、OMP 的插件设置、`config.yml` 中的 `ompProviderCapabilities.<包>`。直接写在 `ompProviderCapabilities` 下的 `batch.enabled` 和 `harness.enabled` 可停用该类的所有包。`anonymous.<name>.enabled` 不会出现在该界面中，请在 `config.yml` 中或通过环境变量设置。
 
 ### 在自己的代码中使用代理循环
 

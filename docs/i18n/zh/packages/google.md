@@ -9,7 +9,6 @@ OMPv1 已在模型目录中收录 Gemini 并支持流式传输，在 OMP 中聊�
 - API 密钥通过构造函数传入：`new GoogleAgentSDK(apiKey)`。该类不读取环境变量。
 - 通过 `model` 指定模型；留空时使用 `gemini-flash-latest`。
 - 运行结果中的 `result.history` 可以传给下一次运行。
-- `package.json` 声明了设置 `agentSdk.enabled`，默认值为 `true`。目前包内代码不读取它，因此改为 `false` 不会停用相应功能。
 
 ## 限制
 

@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Claude Code sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { getPluginSetting, isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { ClaudeCodeAdapter, createClaudeCodeAdapter } from "./claude-code";
 
 export { ClaudeCodeAdapter, createClaudeCodeAdapter };
@@ -12,6 +13,9 @@ export { ClaudeCodeAdapter, createClaudeCodeAdapter };
 let adapter: ClaudeCodeAdapter | null = null;
 
 export default function claudeCodeExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("claude-code", "claudeCode.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, ctx: ExtensionContext) => {
     pi.logger.debug("Claude Code harness extension loaded");
     const apiKey = process.env.ANTHROPIC_API_KEY || "";
@@ -25,7 +29,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
     parameters: pi.zod.object({
       task: pi.zod.string().describe("The coding task or prompt"),
       workspacePath: pi.zod.string().optional().describe("Workspace directory"),
-      model: pi.zod.string().optional().describe("Claude model to use"),
+      model: pi.zod.string().optional().describe("Claude model to use. Leave out to use the user's default"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
@@ -39,7 +43,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
         const session = await adapter.start({
           task: p.task,
           workspacePath: p.workspacePath,
-          model: p.model,
+          model: p.model || getPluginSetting("claude-code", "claudeCode.model", "") || undefined,
         });
         return {
           content: [{ type: "text", text: `Claude Code session started: ${session.id}` }],

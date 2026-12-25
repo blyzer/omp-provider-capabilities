@@ -16,14 +16,6 @@ omp plugin install @omp-provider-capabilities/deepseek
 import { DeepSeekAgentSDK } from "@omp-provider-capabilities/deepseek";
 ```
 
-## Ajustes
-
-| Ajuste | Valor por defecto | Para qué es |
-|---|---|---|
-| `agentSdk.enabled` | `true` | Activar el wrapper de Agent SDK |
-
-El paquete declara este ajuste y OMPv1 lo muestra en su interfaz, pero el código todavía no lo lee: cambiarlo no apaga nada.
-
 ## Límites y advertencias
 
 - Si usas herramientas y el historial trae turnos de otro proveedor, el razonamiento se desactiva, porque DeepSeek rechaza esos turnos.

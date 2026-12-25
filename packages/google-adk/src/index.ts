@@ -6,12 +6,14 @@
  * Antigravity CLI remains OMPv1-native — do not use this package for Antigravity.
  */
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { createGoogleAdkAdapter, GoogleAdkAdapter } from "./google-adk";
 
 export { createGoogleAdkAdapter, GoogleAdkAdapter };
 export type { GoogleAdkStatus } from "./google-adk";
 
 export default function googleAdkExtension(pi: ExtensionAPI) {
+	if (!isPluginSettingEnabled("google-adk", "googleAdk.enabled", "harness")) return;
 	let adapter: GoogleAdkAdapter | undefined;
 
 	pi.on("session_start", async () => {

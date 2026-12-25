@@ -43,8 +43,4 @@ Para CI/CD, tarefas em segundo plano ou agentes que precisam sobreviver ao OMP, 
 | DeepSeek | Headless | `dsh --profile headless "job" --json` |
 | DeepSeek | Retomar sessão headless | `dsh --profile headless "job" --session-id <id>` |
 
-## Configuração
-
-As opções `daemon.enabled`, `daemon.timeout` e `daemon.maxSessions` aparecem nas configurações, mas o código atual não as utiliza.
-
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/harness/)

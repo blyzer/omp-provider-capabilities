@@ -37,9 +37,9 @@
     },
     "packages/anthropic": {
       "name": "@omp-provider-capabilities/anthropic",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "devDependencies": {
         "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
@@ -54,9 +54,9 @@
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
         "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
@@ -70,9 +70,9 @@
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -80,9 +80,9 @@
     },
     "packages/codex": {
       "name": "@omp-provider-capabilities/codex",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
         "@openai/codex-sdk": ">=0.172.0",
@@ -96,10 +96,10 @@
     },
     "packages/copilot": {
       "name": "@omp-provider-capabilities/copilot",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
         "@microsoft/copilot-sdk": ">=2.0.0",
@@ -114,7 +114,7 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
@@ -125,28 +125,28 @@
     },
     "packages/deepseek": {
       "name": "@omp-provider-capabilities/deepseek",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
     },
     "packages/devin": {
       "name": "@omp-provider-capabilities/devin",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
     },
     "packages/dsh": {
       "name": "@omp-provider-capabilities/dsh",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/google": {
       "name": "@omp-provider-capabilities/google",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
@@ -156,24 +156,24 @@
     },
     "packages/google-adk": {
       "name": "@omp-provider-capabilities/google-adk",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
         "@google/adk": "^2.5.0",
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/grok-build": {
       "name": "@omp-provider-capabilities/grok-build",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/harness": {
       "name": "@omp-provider-capabilities/harness",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "devDependencies": {
         "@opencode/sdk": ">=2.4.0",
@@ -189,7 +189,7 @@
     },
     "packages/junie": {
       "name": "@omp-provider-capabilities/junie",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
@@ -199,49 +199,49 @@
     },
     "packages/kilo": {
       "name": "@omp-provider-capabilities/kilo",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
     },
     "packages/kilo-code": {
       "name": "@omp-provider-capabilities/kilo-code",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/kimi": {
       "name": "@omp-provider-capabilities/kimi",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
     },
     "packages/kimi-code": {
       "name": "@omp-provider-capabilities/kimi-code",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/kiro": {
       "name": "@omp-provider-capabilities/kiro",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
     },
     "packages/kiro-harness": {
       "name": "@omp-provider-capabilities/kiro-harness",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/meta": {
       "name": "@omp-provider-capabilities/meta",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.0",
       },
@@ -251,9 +251,9 @@
     },
     "packages/mistral": {
       "name": "@omp-provider-capabilities/mistral",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -261,16 +261,16 @@
     },
     "packages/mistral-vibe": {
       "name": "@omp-provider-capabilities/mistral-vibe",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
     },
     "packages/muse-code-harness": {
       "name": "@omp-provider-capabilities/muse-code-harness",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
         "@muse-code/sdk": ">=1.4.0",
@@ -284,9 +284,9 @@
     },
     "packages/openai": {
       "name": "@omp-provider-capabilities/openai",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -294,9 +294,9 @@
     },
     "packages/opencode-harness": {
       "name": "@omp-provider-capabilities/opencode-harness",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
-        "@omp-provider-capabilities/harness": "^0.4.0",
+        "@omp-provider-capabilities/harness": "^0.4.1",
       },
       "devDependencies": {
         "@opencode/sdk": ">=2.4.0",
@@ -310,9 +310,9 @@
     },
     "packages/openrouter": {
       "name": "@omp-provider-capabilities/openrouter",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -320,9 +320,9 @@
     },
     "packages/qwen": {
       "name": "@omp-provider-capabilities/qwen",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -330,9 +330,9 @@
     },
     "packages/together": {
       "name": "@omp-provider-capabilities/together",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -340,9 +340,9 @@
     },
     "packages/xai": {
       "name": "@omp-provider-capabilities/xai",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.0",
+        "@omp-provider-capabilities/core": "^0.5.1",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",

@@ -18,7 +18,6 @@ omp plugin install @omp-provider-capabilities/google
 
 - Não regista ferramentas OMP nem acrescenta modelos ao catálogo.
 - O script `scripts/install.sh` e o marketplace não o incluem.
-- A definição `agentSdk.enabled` está declarada, mas o código não a consulta.
 - Para consultar o Gemini através do ADK como agente externo, instale o [google-adk](google-adk.md).
 - O Antigravity é suportado de forma nativa pelo OMPv1.
 

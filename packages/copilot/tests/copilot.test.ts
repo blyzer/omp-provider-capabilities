@@ -108,18 +108,10 @@ describe("CopilotAdapter", () => {
     // Should not throw
   });
 
-  test("approve is a no-op", async () => {
+  test("approve rejects a request that is not waiting", async () => {
     const adapter = new CopilotAdapter();
-    await adapter.approve(
-      {
-        id: "test",
-        harnessId: "copilot",
-        state: "running",
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-      { toolName: "test", approved: true }
-    );
-    // Should not throw
+    const session = { id: "test", harnessId: "x", state: "running" as const, createdAt: "", updatedAt: "" };
+    const error = await adapter.approve(session, { requestId: "nope", approved: true }).catch((e) => e);
+    expect(error.message).toContain("not waiting");
   });
 });

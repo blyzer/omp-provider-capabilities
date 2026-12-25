@@ -33,6 +33,20 @@ import type {
 // OpenCode Harness Adapter
 // ============================================================================
 
+interface ModelRef {
+  providerID: string;
+  id: string;
+}
+
+/** Split `provider/model`. The model's own id can contain slashes too. */
+function parseModel(model: string): ModelRef {
+  const slash = model.indexOf("/");
+  if (slash < 1 || slash === model.length - 1) {
+    throw new Error(`OpenCode needs the model as provider/model, for example anthropic/claude-sonnet-5-6; got "${model}"`);
+  }
+  return { providerID: model.slice(0, slash), id: model.slice(slash + 1) };
+}
+
 export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver {
   readonly id = "opencode";
   readonly name = "OpenCode";
@@ -78,6 +92,8 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
       ompTaskId: request.ompTaskId,
     };
 
+    const model = request.model ? parseModel(request.model) : undefined;
+
     this._sessions.set(sessionId, session);
     this._abortControllers.set(sessionId, abortController);
     this._turnCounters.set(sessionId, 0);
@@ -94,7 +110,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
     this.emit("event", createdEvent);
 
     // Start the agent run in the background
-    this._runAgent(session, request, abortController).catch((err) => {
+    this._runAgent(session, request, model, abortController).catch((err) => {
       this._handleError(session, err.message || "Agent run failed");
     });
 
@@ -162,6 +178,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
   private async _runAgent(
     session: HarnessSession,
     request: HarnessTaskRequest,
+    model: ModelRef | undefined,
     abortController: AbortController,
   ): Promise<void> {
     if (abortController.signal.aborted) return;
@@ -199,9 +216,7 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           ...(request.workspacePath
             ? { location: { directory: request.workspacePath } }
             : {}),
-          ...(request.model
-            ? { title: `omp:${request.model}` }
-            : {}),
+          ...(model ? { model } : {}),
         });
 
         this._opencodeSessionIds.set(session.id, ocSession.id);
@@ -253,7 +268,10 @@ export class OpenCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         if (last?.finish === "length" || last?.finish === "content-filter" || last?.finish === "error") {
           throw new Error(`OpenCode stopped early: ${last.finish}`);
         }
-        if (!last) throw new Error("OpenCode ended the turn without an answer");
+        if (!last) {
+          const hint = request.model ? `. Check that OpenCode knows the model ${request.model}` : "";
+          throw new Error(`OpenCode ended the turn without an answer${hint}`);
+        }
 
         const usage: HarnessUsage = {
           inputTokens: 0,

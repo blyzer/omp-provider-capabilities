@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/kimi",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Kimi provider extension: Agent SDK wrapper for Kimi models (K3.1 Pro by default). For Kimi Code harness, install @omp-provider-capabilities/kimi-code.",
   "type": "module",
   "main": "src/index.ts",
@@ -13,14 +13,7 @@
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "settings": {
-      "agentSdk.enabled": {
-        "type": "boolean",
-        "default": true,
-        "description": "Enable Kimi Agent SDK wrapper"
-      }
-    }
+    ]
   },
   "publishConfig": {
     "access": "public"

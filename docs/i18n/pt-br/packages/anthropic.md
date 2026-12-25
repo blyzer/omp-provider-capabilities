@@ -27,7 +27,7 @@ Defina `ANTHROPIC_API_KEY` no ambiente antes de iniciar o OMP. O login feito no 
 - O modelo consultor padrão é `claude-opus-5-6`, ou `claude-fable-5-2` quando o executor é Fable/Mythos 5.1 ou posterior.
 - `maxTokens` vale 16000 por padrão e inclui o raciocínio. `effort` é opcional.
 
-As opções `batch.enabled` e `tools.enabled` aparecem nas configurações do plugin, mas o código atual não as consulta: mudá-las não desativa as ferramentas.
+`batch.enabled` controla as ferramentas de batch e `tools.enabled` controla as demais. Para desativá-las, use por exemplo `omp plugin config set @omp-provider-capabilities/anthropic batch.enabled false` ou a tela de configurações de plugins e reinicie o OMP. Se você instalou com `scripts/install.sh`, defina `ompProviderCapabilities: {anthropic: {batch.enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## Limites e avisos
 

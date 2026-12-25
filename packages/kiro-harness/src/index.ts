@@ -5,6 +5,7 @@
  * Registers OMP tools for spawning and managing Kiro sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
 import { KiroAdapter, createKiroAdapter } from "./kiro";
 
 export { KiroAdapter, createKiroAdapter };
@@ -12,6 +13,9 @@ export { KiroAdapter, createKiroAdapter };
 let adapter: KiroAdapter | null = null;
 
 export default function kiroHarnessExtension(pi: ExtensionAPI) {
+  // Read once: a change takes effect the next time OMP starts.
+  if (!isPluginSettingEnabled("kiro-harness", "kiro-harness.enabled", "harness")) return;
+
   pi.on("session_start", async (_event, _ctx: ExtensionContext) => {
     pi.logger.debug("Kiro harness extension loaded");
     // These tools cannot answer a permission request or send a follow-up.

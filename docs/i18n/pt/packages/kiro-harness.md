@@ -27,7 +27,7 @@ omp plugin install @omp-provider-capabilities/kiro-harness
 |---|---|---|
 | `kiro-harness.enabled` | booleano | `true` |
 
-O pacote declara esta definição, mas o seu código não a consulta: alterá-la não desativa as ferramentas. Para as desativar, desinstale o pacote.
+Com `kiro-harness.enabled` a `false`, as ferramentas do pacote não são registadas. Para a desativar, use `omp plugin config set @omp-provider-capabilities/kiro-harness kiro-harness.enabled false` ou o ecrã de definições de plugins e reinicie o OMP. Se instalou com `scripts/install.sh`, defina antes `ompProviderCapabilities: {kiro-harness: {enabled: false}}` em `~/.omp/agent/config.yml`.
 
 ## A ter em conta
 
