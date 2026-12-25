@@ -241,6 +241,7 @@ function loadPackageValues(namespace: string, settings: Record<string, PluginSet
 	return Object.fromEntries(
 		Object.entries(settings).map(([key, schema]) => {
 			if (schema.type === "number") return [key, saved?.[key] ?? schema.default];
+			if (namespace === "core" && key === "ui.language") return [key, getUiLanguage()];
 			// Each kind of package has a switch for all of them; see plugin-settings.ts.
 			if (key === "batch.enabled") return [key, isPluginSettingEnabled(namespace, key, "batch")];
 			if (key.endsWith(".enabled") && key !== "tools.enabled") return [key, isPluginSettingEnabled(namespace, key, "harness")];

@@ -250,6 +250,9 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           workspaceRoot: resolve(request.workspacePath || process.cwd()),
         });
 
+        /** Requests that Muse has settled or moved past itself: nothing is left to answer. */
+        const settled = new Set<string>();
+
         museSession.onApproval(async (permission) => {
           const offered = (decision: string) =>
             permission.availableChoices.filter((choice) => choice.decision === decision);
@@ -264,6 +267,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
           if (approved && once) return { choiceId: once.choiceId };
           const refusal = offered("denied")[0] ?? offered("abort")[0];
           if (!refusal) {
+            if (settled.has(describe(permission).id)) throw new Error("Muse Code settled this request itself");
             stuck.abort(new Error(`Muse Code offers no way to decline: ${describe(permission).description}`));
             throw stuck.signal.reason;
           }
@@ -271,6 +275,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         });
         // An answer that did not get through leaves the agent waiting for good.
         museSession.onApprovalError((failure) => {
+          if ([...settled].some((id) => id.startsWith(`${failure.approvalId}:`)) && failure.kind === "handlerThrew") return;
           const kind = failure.kind === "submitFailed" ? (failure.error as { kind?: string } | undefined)?.kind : undefined;
           if (kind && SETTLED_ELSEWHERE.has(kind)) return;
           stuck.abort(new Error(`Muse Code did not take the answer to a permission request: ${failure.kind}`));
@@ -279,9 +284,17 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
         // Muse can settle a request itself, for example when it times out. Ends with client.close().
         void (async () => {
           for await (const { frame } of museSession.events()) {
-            if (frame.method !== "approval/resolved") continue;
-            const { approvalId, policyResult } = frame.params as { approvalId: string; policyResult: string };
-            this._permissions.withdraw(session.id, (id) => id.startsWith(`${approvalId}:`), policyResult === "allow");
+            if (frame.method !== "approval/resolved" && frame.method !== "approval/updated") continue;
+            const { approvalId, policyResult, currentRequirementId } = frame.params as {
+              approvalId: string;
+              policyResult?: string;
+              currentRequirementId?: { sourceIndex: number };
+            };
+            // An update moves on to the next stage, which is asked for separately.
+            const current = `${approvalId}:${currentRequirementId?.sourceIndex}`;
+            const over = (id: string) => id.startsWith(`${approvalId}:`) && id !== current;
+            for (const { id } of this._permissions.status(session.id).pendingApprovals ?? []) if (over(id)) settled.add(id);
+            this._permissions.withdraw(session.id, over, policyResult === "allow");
           }
         })().catch(() => {});
 

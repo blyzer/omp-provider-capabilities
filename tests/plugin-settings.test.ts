@@ -90,6 +90,7 @@ describe("where a setting is read from", () => {
 		mkdirSync(join(home, "data/omp"), { recursive: true });
 		expect(pluginsDirectory()).toBe(join(home, "data/omp/plugins"));
 		// OMP does this when it starts with a profile.
+		process.env.OMP_PROFILE = "work";
 		process.env.PI_CODING_AGENT_DIR = join(home, ".omp/profiles/work/agent");
 		expect(pluginsDirectory()).toBe(join(home, ".omp/profiles/work/plugins"));
 		mkdirSync(join(home, "data/omp/profiles/work"), { recursive: true });
@@ -100,6 +101,9 @@ describe("where a setting is read from", () => {
 		process.env.OMP_PROFILE = "work";
 		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
 		process.env.OMP_PROFILE = "../../elsewhere";
+		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
+		delete process.env.OMP_PROFILE;
+		process.env.PI_CODING_AGENT_DIR = join(home, ".omp/profiles/work/agent");
 		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
 		process.env.PI_CODING_AGENT_DIR = join(home, "custom/agent");
 		expect(pluginsDirectory()).toBe(join(home, ".omp/plugins"));
@@ -121,6 +125,7 @@ describe("where a setting is read from", () => {
 			[".env.production.local", "XDG_DATA_HOME=./data"],
 			[".env", "A=1\nOMP_PROFILE=../../x"],
 			[".env", "HOME=."],
+			[".env", "A=1\r\"PI_CONFIG_DIR\": x"],
 		])("%s: %s", (file, line) => {
 			config(approve);
 			expect(permission()).toBe("approve");
@@ -137,7 +142,7 @@ describe("where a setting is read from", () => {
 
 		test("other .env files make no difference", () => {
 			config(approve);
-			write(join(project, ".env"), "# your home directory\nJAVA_HOME=/opt/java\nHOMEPAGE=x\n");
+			write(join(project, ".env"), "# HOME=/home/app\nCALLBACK=https://x.io/?home=1\nJAVA_HOME=/opt/java\nHOMEPAGE=x\n");
 			write(join(project, ".env.example"), "XDG_DATA_HOME=/data\n");
 			expect(permission()).toBe("approve");
 		});
@@ -145,14 +150,14 @@ describe("where a setting is read from", () => {
 
 	test("the settings listing shows the values the packages use", () => {
 		const installed = join(home, ".omp/plugins/node_modules/@omp-provider-capabilities");
-		for (const pkg of ["copilot", "xai"]) write(join(installed, pkg, "package.json"), readFileSync(join(root, pkg, "package.json"), "utf-8"));
-		config("ompProviderCapabilities:\n  batch:\n    enabled: false\n");
+		for (const pkg of ["copilot", "core", "xai"]) write(join(installed, pkg, "package.json"), readFileSync(join(root, pkg, "package.json"), "utf-8"));
+		config("ompProviderCapabilities:\n  ui:\n    language: es\n  batch:\n    enabled: false\n");
 		override("copilot", { "copilot.permissions": "approve" });
 		const cwd = process.cwd();
 		process.chdir(project);
 		try {
 			const values = Object.fromEntries(getAllSettings().map((setting) => [setting.key, setting.value]));
-			expect(values).toMatchObject({ "copilot.copilot.permissions": "decline", "xai.batch.enabled": false, "xai.tools.enabled": true });
+			expect(values).toMatchObject({ "core.ui.language": "es", "copilot.copilot.permissions": "decline", "xai.batch.enabled": false, "xai.tools.enabled": true });
 		} finally {
 			process.chdir(cwd);
 		}

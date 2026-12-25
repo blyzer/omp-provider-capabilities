@@ -18,7 +18,7 @@
 
 ## 注意事项
 
-- **这些工具会拒绝 Muse Code 的权限请求**，因为没有人可以答复；`muse_code_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。如果项目的 `.env` 更改了 OMP 的目录，该项目中的请求一律会被拒绝。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}`。
+- **这些工具会拒绝 Muse Code 的权限请求**，因为没有人可以答复；`muse_code_status` 会在 `declinedPermissions` 中列出被拒绝的请求。如需不经询问全部批准，请运行 `omp plugin config set @omp-provider-capabilities/muse-code-harness museCodeHarness.permissions approve` 并重启 OMP；仅当你在所有项目中都能接受时才这样做。项目中的文件和环境变量无法更改此设置。如果项目的 `.env` 文件设置了决定 OMP 文件位置的变量（例如 `HOME` 或 `XDG_DATA_HOME`），该项目中的请求一律会被拒绝。如果是用 `scripts/install.sh` 安装的，请改为在 `~/.omp/agent/config.yml` 中设置 `ompProviderCapabilities: {muse-code-harness: {permissions: approve}}`。
 - 在自己的代码中，`createMuseCodeAdapter()` 会等待你的答复：读取 `status().pendingApprovals` 并用 `approve()` 答复，或传入 `permissions: "decline"` 或 `"approve"`。
 - 会话结束后，`muse_code_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 

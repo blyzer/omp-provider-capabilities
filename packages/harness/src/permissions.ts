@@ -70,6 +70,11 @@ export class PermissionDesk {
 			});
 		}
 		this._requested(sessionId, approval);
+		// A listener can cancel the session.
+		if (signal?.aborted) {
+			this._resolved(sessionId, approval.id, false);
+			return { approved: false };
+		}
 		const approved = this._mode === "approve" && !options.needsPerson && !options.cannotApprove;
 		if (!approved) this._declined.set(sessionId, [...(this._declined.get(sessionId) ?? []), approval.description]);
 		this._resolved(sessionId, approval.id, approved);

@@ -145,6 +145,13 @@ beforeAll(() => {
 							failed({ kind: "submitFailed", error: { kind: task === "refused" ? "approvalBrokerUnavailable" : "approvalAlreadyResolved" } });
 							if (task === "refused") await untilAborted(signal);
 						}
+						if (task === "stages") {
+							const first = asks[0];
+							void handler(first).then((a: any) => answers.push(a), () => failed({ kind: "handlerThrew", approvalId: first.approvalId }));
+							await Bun.sleep(60);
+							if (signal.aborted) throw new Error("aborted");
+							if (asks[1]) answers.push(await handler(asks[1]));
+						}
 						if (task === "permission") {
 							for (const ask of asks) {
 								const answer = await handler(ask).catch(() => undefined);
@@ -591,6 +598,36 @@ describe("muse-code: requests that Muse settles itself", () => {
 		const { adapter, session, done } = await start("refused");
 		await adapter.approve(session, { requestId: "a:0", approved: true });
 		expect(await done).toMatchObject({ state: "failed", error: expect.stringContaining("did not take the answer") });
+	});
+
+	test("one settled there that could not be declined does not end the turn", async () => {
+		const { events, done } = await start("stages", [choice("approved")]);
+		museEvent({ method: "approval/resolved", params: { approvalId: "a", policyResult: "allow" } });
+		expect(await done).toMatchObject({ state: "completed" });
+		expect(events.filter((e) => e.type === "permission_resolved")).toMatchObject([{ approved: true }]);
+	});
+
+	test("a stage that Muse has moved past stops waiting, and the next one is asked", async () => {
+		const { adapter, session, done } = await start("stages");
+		asks.push({ ...asks[0], currentRequirementId: { approvalId: "a", sourceIndex: 1 } });
+		museEvent({ method: "approval/updated", params: { approvalId: "a", currentRequirementId: { approvalId: "a", sourceIndex: 1 } } });
+		await Bun.sleep(60);
+		expect((await adapter.status(session)).pendingApprovals).toMatchObject([{ id: "a:1" }]);
+		await adapter.approve(session, { requestId: "a:1", approved: true });
+		expect(await done).toMatchObject({ state: "completed" });
+		expect(answers).toEqual([{ choiceId: "denied-once" }, { choiceId: "approved-once" }]);
+	});
+
+	test("cancelling when a request arrives stops it from being approved", async () => {
+		asks = [museAsk({ kind: "shell", command: "ls" }, [choice("approved"), choice("denied")])];
+		answers = [];
+		const adapter = (await import("../packages/muse-code-harness/src")).createMuseCodeAdapter({ permissions: "approve" });
+		(adapter as any).on("event", (event: any) => {
+			if (event.type === "permission_requested") void adapter.cancel({ id: event.sessionId } as any);
+		});
+		await adapter.start({ task: "permission" });
+		await Bun.sleep(30);
+		expect(answers).toEqual([{ choiceId: "denied-once" }]);
 	});
 
 	test("one without a one-time yes is declined at once, and reported so", async () => {

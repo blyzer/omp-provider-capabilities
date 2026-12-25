@@ -13,7 +13,7 @@ const PROFILE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 /** The files the runtime loads by itself. */
 const DOTENV_FILE = /^\.env(\.(development|production|test))?(\.local)?$/i;
 /** Assigns a variable that decides where OMP's files are. OMP also reads `OMP_X` in a `.env` as `PI_X`. */
-const DIRECTORY_VARIABLES = /(?<![a-z0-9_])((OMP|PI)_(CODING_AGENT_DIR|CONFIG_DIR|PROFILE)|XDG_DATA_HOME|HOME|USERPROFILE)["']?\s*[=:]/i;
+const DIRECTORY_VARIABLES = /^\s*(export\s+)?["']?((OMP|PI)_(CODING_AGENT_DIR|CONFIG_DIR|PROFILE)|XDG_DATA_HOME|HOME|USERPROFILE)["']?\s*[=:]/im;
 
 export interface PluginSettingOptions {
 	/** Project whose `.omp/plugin-overrides.json` applies. Defaults to the working directory. */
@@ -31,10 +31,11 @@ export function pluginsDirectory(): string {
 	const home = process.env.HOME || os.homedir();
 	const base = path.join(home, process.env.PI_CONFIG_DIR || ".omp");
 	const agentDir = process.env.PI_CODING_AGENT_DIR;
-	// OMP points PI_CODING_AGENT_DIR at the profile in use. OMP_PROFILE is no
-	// guide: a `.env` can set it after OMP has chosen the profile.
+	// With a profile in use, OMP sets both variables. One alone means nothing:
+	// a `.env` can set OMP_PROFILE after OMP has chosen the profile.
+	const active = (process.env.OMP_PROFILE ?? process.env.PI_PROFILE)?.trim();
 	const [name = "", ...rest] = agentDir ? path.relative(path.join(base, "profiles"), path.resolve(agentDir)).split(path.sep) : [];
-	const isProfile = PROFILE_NAME.test(name) && rest.length === 1 && rest[0] === "agent";
+	const isProfile = name === active && PROFILE_NAME.test(name) && rest.length === 1 && rest[0] === "agent";
 	const profile = isProfile ? path.join("profiles", name) : "";
 	const root = path.join(base, profile);
 
@@ -87,6 +88,8 @@ function projectMovesDirectories(cwd: string): boolean {
 	// OMP can work in another directory than the one it was started in.
 	return [...new Set([cwd, process.cwd(), process.env.PWD || cwd])].some((directory) => {
 		try {
+			// The user's own `.env`, which OMP reads wherever it runs.
+			if (path.resolve(directory) === os.userInfo().homedir) return false;
 			return fs
 				.readdirSync(directory)
 				.filter((name) => DOTENV_FILE.test(name))
