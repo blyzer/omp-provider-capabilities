@@ -80,12 +80,20 @@ function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string
   // Llama models stop after 256 tokens unless told otherwise.
   const max_tokens = maxTokens ?? (model.startsWith("@cf/meta/llama-") ? 4096 : 16000);
   if (model.startsWith("@cf/meta/llama-3.3-")) {
-    // Only takes a prompt. Label the turns when there is a conversation to follow.
-    const labelled = messages.some((message) => message.role === "assistant");
-    const prompt = messages.map((m) => (labelled ? `${m.role}: ${m.content}` : m.content)).join("\n\n");
-    return { prompt, max_tokens };
+    return { prompt: llamaPrompt(messages), max_tokens };
   }
   return { messages, max_tokens };
+}
+
+/**
+ * Llama 3.3 batches only take a prompt, and the model gets it as it is. Without
+ * the markers of its chat format it continues the text instead of answering.
+ */
+function llamaPrompt(messages: BatchRequest["messages"]): string {
+  const turn = (role: string, content: string) => `<|start_header_id|>${role}<|end_header_id|>\n\n${content}`;
+  // Markers inside a message could start a turn of their own.
+  const clean = (content: string) => content.replace(/<\|(begin_of_text|end_of_text|start_header_id|end_header_id|eot_id|eom_id)\|>/g, "");
+  return messages.map((m) => `${turn(m.role, clean(m.content).trim())}<|eot_id|>`).join("") + turn("assistant", "");
 }
 
 function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {
@@ -94,7 +102,10 @@ function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult
   const position = item.id ?? item.index;
   const requestId = item.external_reference ?? requests[position]?.id ?? String(position);
   if (item.success) {
-    return { requestId, success: true, response: item.result, usage: parseUsage(item.result?.usage) };
+    // An answer that is valid JSON, such as "9", arrives parsed in `response`. The text itself is in `choices`.
+    const text = item.result?.choices?.[0]?.text;
+    const response = typeof text === "string" ? { ...item.result, response: text } : item.result;
+    return { requestId, success: true, response, usage: parseUsage(item.result?.usage) };
   }
   // The shape of a failed item is undocumented, so keep all of it.
   return { requestId, success: false, response: item, error: `Request failed: ${JSON.stringify(item).slice(0, 500)}` };

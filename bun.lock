@@ -70,7 +70,7 @@
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.1",
       },
