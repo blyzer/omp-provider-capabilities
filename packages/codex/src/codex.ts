@@ -53,17 +53,17 @@ export class CodexAdapter extends HarnessAdapterBase implements HarnessDriver {
 
 	capabilities(): HarnessCapabilities {
 		return {
-			persistentSessions: true,
+			persistentSessions: false,
 			liveSteering: false,
 			structuredEvents: true,
 			cancellation: true,
-			resumption: true,
-			permissionHandling: true,
+			resumption: false,
+			permissionHandling: false,
 			usageReporting: true,
 			modelSelection: true,
-			workspaceIsolation: true,
+			workspaceIsolation: false,
 			concurrentSessions: true,
-			structuredOutput: true,
+			structuredOutput: false,
 			protocol: "sdk",
 		};
 	}

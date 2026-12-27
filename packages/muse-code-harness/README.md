@@ -9,7 +9,7 @@ This package controls Muse Code as a coding agent via Muse Session Protocol — 
 - **HarnessDriver Implementation**: Full session lifecycle via `@muse-code/sdk` MuseClient
 - **Event Normalization**: All events normalized to `HarnessEvent` types
 - **Cancellation**: AbortController-based cancellation
-- **Session Resumption**: Resume existing sessions
+- **Sessions in memory**: A session ends with the OMP process that started it and cannot be resumed later
 
 ## Installation
 

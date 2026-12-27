@@ -1,6 +1,6 @@
 # Verification Research 4: Contract Strategy, CI and Implementation Plan
 
-Date: 2026-12-27. WP1 and WP2 were implemented in #63 after this plan was written. Nothing else is. Each remaining work package needs the owner's approval. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
+Date: 2026-12-27. After this plan was written, WP1 and WP2 were implemented in #63, and then WP3 and the batch-limit part of WP7. Nothing else is. Each remaining work package needs the owner's approval. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
 
 ## 5. Provider contract strategy
 
@@ -70,7 +70,7 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 - Accept when: the three lost-reply cases pass for all eight clients, and a 401 or 429 is still `failed`.
 - Existing jobs are not changed.
 
-**WP3. Tell the truth about harness capabilities** (F2, ADR-014) — 1 day
+**WP3. Tell the truth about harness capabilities** (F2, ADR-014) — done. Published as patch releases, so that the ACP packages accept the new `harness` without a release of their own
 - Change, in `capabilities()`:
 
 | Adapter | Set to `false` |
@@ -110,7 +110,7 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 
 ### Test only
 
-**WP7. Contract tables** (F3, ADR-011) — 1 day
+**WP7. Contract tables** (F3, ADR-011) — 1 day; the batch limits are done, in `tests/batch-limits.test.ts`
 - New: `tests/contracts/batch-limits.test.ts`, `result-lines.test.ts` and `table-registration.test.ts`. The last starts from the 30 rows of `decision-table.harness.ts` that hold today.
 - Accept when: removing, or moving by one, any limit check fails a test, and so do the mutants on lines 84, 162, 195 and 272 of `batch/client.ts`.
 

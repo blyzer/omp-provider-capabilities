@@ -9,7 +9,7 @@
 // Harness Capabilities
 // ============================================================================
 
-/** Describes what a harness can and cannot do. */
+/** Describes what a harness can and cannot do. A flag is `true` only when a test shows the behaviour. */
 export interface HarnessCapabilities {
 	/** Whether the harness supports persistent sessions that survive process restarts. */
 	persistentSessions: boolean;
@@ -19,19 +19,19 @@ export interface HarnessCapabilities {
 	structuredEvents: boolean;
 	/** Whether the harness supports explicit cancellation. */
 	cancellation: boolean;
-	/** Whether the harness supports session resumption after OMP restart. */
+	/** Whether the harness supports session resumption after OMP restart: another adapter instance can continue the session. */
 	resumption: boolean;
-	/** Whether the harness supports permission/approval forwarding. */
+	/** Whether the harness supports permission/approval forwarding: `approve()` has an effect. */
 	permissionHandling: boolean;
 	/** Whether the harness supports usage reporting. */
 	usageReporting: boolean;
 	/** Whether the harness supports model selection per task. */
 	modelSelection: boolean;
-	/** Whether the harness supports workspace isolation. */
+	/** Whether the harness can work in its own copy of the workspace, as `isolated` asks. */
 	workspaceIsolation: boolean;
 	/** Whether the harness supports concurrent sessions. */
 	concurrentSessions: boolean;
-	/** Whether the harness supports structured output schemas. */
+	/** Whether the harness supports structured output schemas: `outputSchema` reaches the agent. */
 	structuredOutput: boolean;
 	/** The protocol used by this harness. */
 	protocol: HarnessProtocol;

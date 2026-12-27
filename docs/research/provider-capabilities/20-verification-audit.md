@@ -4,7 +4,7 @@ Date: 2026-12-27. Baseline: this repository at `ef2419b91f4621336bf31c7479ef8a20
 
 Parts: this file (deliverables 1, 2, 4, 10), [21](21-verification-options.md) (3, 6, 8, 9, 15), [22](22-verification-experiments.md) (7), [23](23-verification-implementation-plan.md) (5, 11, 13, 14). Proposed ADRs (12) are ADR-011 to ADR-018 in [14](14-architecture-decisions.md).
 
-> **Update, same day:** F1 and F9 are fixed in #63 (`cloudflare` 0.5.4, `core` 0.5.5). This audit describes the baseline before that fix.
+> **Update, same day:** F1 and F9 are fixed in #63 (`cloudflare` 0.5.4, `core` 0.5.5). F2 is fixed too: each adapter now declares only what it does. This audit describes the baseline before those fixes.
 
 ## Decision in short
 

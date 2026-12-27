@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/claude-code",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Claude Code harness adapter using @anthropic-ai/claude-agent-sdk",
   "type": "module",
   "main": "src/index.ts",
