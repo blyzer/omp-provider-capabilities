@@ -226,7 +226,7 @@ Testler gerçek API kimlik bilgileri olmadan çalışır (`bun test`).
 - [Yetenek matrisi](../../research/provider-capabilities/CAPABILITY_MATRIX.md): Sağlayıcı yeteneklerinin tam analizi (İngilizce)
 - [Modüler mimari](../../research/provider-capabilities/MODULAR_ARCHITECTURE.md): Paketlerin yapısı ve tasarımı (İngilizce)
 - [Kurulum kılavuzu](INSTALLATION.md): Ayrıntılı kurulum talimatları
-- [Çevrilmiş belgeler (i18n)](../README.md): İspanyolca (es, es-do), Portekizce (pt, pt-br), Çince (zh), Japonca (ja), Korece (ko), Almanca (de) ve Türkçe (tr). Paketler [mesajlarını da kendi dilinizde gösterebilir](INSTALLATION.md#dil). Diliniz listede yok mu? [Talep edin](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
+- [Çevrilmiş belgeler (i18n)](../README.md): İspanyolca (es, es-do), Portekizce (pt, pt-br), Çince (zh), Japonca (ja), Korece (ko), Almanca (de) ve Türkçe (tr). Paketler [mesajlarını da kendi dilinizde gösterebilir](INSTALLATION.md#dil). Diliniz listede yok mu? [Talep edin](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml)
 
 ## Katkıda bulunma
 

@@ -221,7 +221,7 @@ ompProviderCapabilities:
 
 `language` şu değerleri alabilir: `es`, `pt`, `pt-br`, `zh`, `ja`, `ko`, `de` veya `tr`. `auto`, terminalinizin dilini (`LC_ALL`, `LC_MESSAGES` veya `LANG`) kullanır. `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE` ortam değişkeni de aynı işi görür. OMP'nin kendi ekranları, ayar açıklamaları, modele verilen talimatlar, toplu iş sonuçları ve sağlayıcılardan gelen hatalar İngilizce kalır.
 
-Diliniz listede yok mu? [Talep edin](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request).
+Diliniz listede yok mu? [Talep edin](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml).
 
 ---
 

@@ -226,7 +226,7 @@ Die Tests laufen ohne echte API-Zugangsdaten (`bun test`).
 - [Capability-Matrix](../../research/provider-capabilities/CAPABILITY_MATRIX.md): vollständige Analyse der Provider-Funktionen (auf Englisch)
 - [Modulare Architektur](../../research/provider-capabilities/MODULAR_ARCHITECTURE.md): Aufbau und Design der Pakete (auf Englisch)
 - [Installationsanleitung](INSTALLATION.md): ausführliche Anweisungen zur Installation
-- [Übersetzte Dokumentation (i18n)](../README.md): Spanisch (es, es-do), Portugiesisch (pt, pt-br), Chinesisch (zh), Japanisch (ja), Koreanisch (ko), Deutsch (de) und Türkisch (tr). Die Pakete können auch [ihre Meldungen in deiner Sprache anzeigen](INSTALLATION.md#sprache). Deine fehlt? [Wünsch sie dir](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
+- [Übersetzte Dokumentation (i18n)](../README.md): Spanisch (es, es-do), Portugiesisch (pt, pt-br), Chinesisch (zh), Japanisch (ja), Koreanisch (ko), Deutsch (de) und Türkisch (tr). Die Pakete können auch [ihre Meldungen in deiner Sprache anzeigen](INSTALLATION.md#sprache). Deine fehlt? [Wünsch sie dir](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml)
 
 ## Mitwirken
 

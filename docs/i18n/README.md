@@ -19,7 +19,7 @@ Aligned with the native-first rule: official maker SDKs/ACP + batch APIs + maker
 | **Deutsch** | [INDEX](de/INDEX.md) |
 | **Türkçe** | [INDEX](tr/INDEX.md) |
 
-Is your language missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request). Corrections from native speakers are welcome too.
+Is your language missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml). Corrections from native speakers are welcome too.
 
 ## What each locale covers
 
