@@ -32,6 +32,16 @@ omp plugin install @omp-provider-capabilities/google
 - Google ADK를 사용해 OMP에서 백그라운드로 Gemini에 질의하려면 [google-adk](google-adk.md)를 사용하세요.
 - Google Antigravity는 OMPv1이 네이티브로 지원합니다.
 
+## Gemini API CLI
+
+Google의 [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)(`gemini-api`)를 사용하면 에이전트가 셸 명령으로 음악·동영상 생성, 파일 및 YouTube 동영상 분석, 음성 텍스트 변환, Deep Research를 실행할 수 있습니다. 이 패키지도 어댑터도 필요 없습니다. OMPv1은 Google의 스킬을 통해 이 CLI를 사용할 수 있습니다. CLI를 설치하고 `GEMINI_API_KEY`를 설정한 다음(`GOOGLE_API_KEY`는 읽지 않습니다) 스킬을 추가하고 OMP를 다시 시작하세요.
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
+```
+
+이 CLI는 베타 버전이며, 기본 모델 대부분은 유료 키가 필요합니다.
+
 ## 더 알아보기
 
 - [패키지 README(영어)](../../../../packages/google/README.md)

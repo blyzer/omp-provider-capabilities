@@ -26,6 +26,16 @@ Siempre llama a la API HTTP de Gemini con esa clave. No usa `@google/adk` ni nec
 | Google ADK como harness externo | [google-adk](google-adk.md) |
 | La CLI de Google Antigravity | El soporte nativo de OMPv1 |
 
+## Gemini API CLI
+
+La [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) de Google (`gemini-api`) le da a un agente comandos de shell para música, video, análisis de archivos y de videos de YouTube, transcripción y Deep Research. No te hace falta este paquete ni un adaptador: OMPv1 puede usarla con la skill de Google. Instala la CLI, define `GEMINI_API_KEY` (no lee `GOOGLE_API_KEY`), agrega la skill y reinicia OMP:
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
+```
+
+La CLI está en beta y la mayoría de sus modelos por defecto necesitan una clave de pago.
+
 ## Límites y advertencias
 
 - `isAvailable()` devuelve `true` con solo pasar la clave; no comprueba si es válida.
