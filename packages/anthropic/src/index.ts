@@ -22,6 +22,7 @@ import {
 	BetaFeatureRegistry,
 	isPluginSettingEnabled,
 	registerBatchTools,
+	t,
 } from "@omp-provider-capabilities/core";
 import { AnthropicBatchClient } from "./batch-client.js";
 import {
@@ -100,7 +101,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 	// Maker Advisor Tool (server-side) — not OMPv1 Watchdog Advisor.
 	pi.registerTool({
 		name: "anthropic_advisor_call",
-		label: "Anthropic Advisor Tool Call",
+		label: t("advisorCall", { name: "Anthropic" }),
 		description:
 			"Direct Anthropic Messages call with the maker Advisor Tool (advisor_20260301). Executor model consults a stronger advisor mid-turn on Anthropic’s servers. Distinct from OMPv1 Watchdog Advisor.",
 		parameters: pi.zod.object({
@@ -170,7 +171,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 
 	pi.registerTool({
 		name: "anthropic_tool_search_call",
-		label: "Anthropic Tool Search Call",
+		label: t("toolSearchCall", { name: "Anthropic" }),
 		description:
 			"Direct Anthropic Messages call with Tool Search: Claude searches your deferred tools and loads only the ones it needs.",
 		parameters: pi.zod.object({
@@ -240,7 +241,7 @@ export default function anthropicExtension(pi: ExtensionAPI) {
 
 	pi.registerTool({
 		name: "anthropic_programmatic_call",
-		label: "Anthropic Programmatic Tool Call",
+		label: t("programmaticCall", { name: "Anthropic" }),
 		description:
 			"Direct Anthropic Messages call with Programmatic Tool Calling: Claude calls your tools from code it runs in a hosted container. Not available on Haiku 4.5.",
 		parameters: pi.zod.object({

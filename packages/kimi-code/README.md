@@ -36,7 +36,7 @@ This package registers 3 OMP tools automatically:
 
 ## Additional Modes
 
-Kimi Code also supports web server mode (`kimi web`) with REST + WebSocket API, and headless mode (`kimi -p`). See the [harness README](../harness/README.md) for details.
+Kimi Code also supports web server mode (`kimi web`) with REST + WebSocket API, and headless mode (`kimi -p`). This package does not use them.
 
 ## Results
 

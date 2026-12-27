@@ -16,6 +16,7 @@ import {
   BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
+  t,
 } from "@omp-provider-capabilities/core";
 import { MistralBatchClient } from "./batch-client.js";
 
@@ -148,7 +149,7 @@ export default function mistralExtension(pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "mistral_agent_call",
-    label: "Mistral Agent Call",
+    label: t("agentCall", { name: "Mistral" }),
     description:
       "Direct Mistral Conversations call with built-in tools (code interpreter, image generation, document libraries, connectors; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({

@@ -5,7 +5,7 @@
  * Registers OMP tools for spawning and managing Claude Code sessions.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { getPluginSetting, isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
+import { getPluginSetting, isPluginSettingEnabled, t } from "@omp-provider-capabilities/harness";
 import { ClaudeCodeAdapter, createClaudeCodeAdapter } from "./claude-code";
 
 export { ClaudeCodeAdapter, createClaudeCodeAdapter };
@@ -24,7 +24,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "claude_code_spawn",
-    label: "Claude Code Spawn",
+    label: t("spawn", { name: "Claude Code" }),
     description: "Start a Claude Code session to execute a coding task.",
     parameters: pi.zod.object({
       task: pi.zod.string().describe("The coding task or prompt"),
@@ -34,7 +34,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
         return {
-          content: [{ type: "text", text: "Claude Code adapter not initialized. Ensure ANTHROPIC_API_KEY is set." }],
+          content: [{ type: "text", text: `${t("notReady", { name: "Claude Code" })} Ensure ANTHROPIC_API_KEY is set.` }],
           isError: true,
         };
       }
@@ -46,26 +46,26 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
           model: p.model || getPluginSetting("claude-code", "claudeCode.model", "") || undefined,
         });
         return {
-          content: [{ type: "text", text: `Claude Code session started: ${session.id}` }],
+          content: [{ type: "text", text: t("started", { name: "Claude Code", id: session.id }) }],
           details: { sessionId: session.id },
         };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Failed to start Claude Code: ${msg}` }], isError: true };
+        return { content: [{ type: "text", text: t("startFailed", { name: "Claude Code", error: msg }) }], isError: true };
       }
     },
   });
 
   pi.registerTool({
     name: "claude_code_status",
-    label: "Claude Code Status",
+    label: t("status", { name: "Claude Code" }),
     description: "Get the status of a Claude Code session. Once it has ended, output holds the answer or error says what went wrong.",
     parameters: pi.zod.object({
       sessionId: pi.zod.string().describe("Session ID"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
-        return { content: [{ type: "text", text: "Claude Code adapter not initialized." }], isError: true };
+        return { content: [{ type: "text", text: t("notReady", { name: "Claude Code" }) }], isError: true };
       }
       const p = params as { sessionId: string };
       try {
@@ -76,29 +76,29 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
         };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Status failed: ${msg}` }], isError: true };
+        return { content: [{ type: "text", text: t("statusFailed", { error: msg }) }], isError: true };
       }
     },
   });
 
   pi.registerTool({
     name: "claude_code_cancel",
-    label: "Claude Code Cancel",
+    label: t("cancel", { name: "Claude Code" }),
     description: "Cancel a running Claude Code session.",
     parameters: pi.zod.object({
       sessionId: pi.zod.string().describe("Session ID"),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
       if (!adapter) {
-        return { content: [{ type: "text", text: "Claude Code adapter not initialized." }], isError: true };
+        return { content: [{ type: "text", text: t("notReady", { name: "Claude Code" }) }], isError: true };
       }
       const p = params as { sessionId: string };
       try {
         await adapter.cancel({ id: p.sessionId, harnessId: "claude-code", state: "running", createdAt: "", updatedAt: "" });
-        return { content: [{ type: "text", text: `Session ${p.sessionId} cancelled` }] };
+        return { content: [{ type: "text", text: t("cancelled", { id: p.sessionId }) }] };
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        return { content: [{ type: "text", text: `Cancel failed: ${msg}` }], isError: true };
+        return { content: [{ type: "text", text: t("cancelFailed", { error: msg }) }], isError: true };
       }
     },
   });

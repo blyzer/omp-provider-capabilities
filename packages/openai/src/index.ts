@@ -17,6 +17,7 @@ import {
   BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
+  t,
 } from "@omp-provider-capabilities/core";
 import { OpenAIBatchClient } from "./batch-client.js";
 
@@ -161,7 +162,7 @@ export default function openaiExtension(pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "openai_server_side_call",
-    label: "OpenAI Server-Side Call",
+    label: t("serverSideCall", { name: "OpenAI" }),
     description:
       "Direct OpenAI Responses call with maker hosted tools. Enable code_interpreter / file_search / image_generation / remote MCP (and optional shell, web_search). Prefer OMPv1 bash and web_search.",
     parameters: pi.zod.object({

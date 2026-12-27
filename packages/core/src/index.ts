@@ -126,13 +126,16 @@ export type {
 export { getPluginSetting, isPluginSettingEnabled, pluginsDirectory } from "./plugin-settings.js";
 export type { PluginSettingOptions } from "./plugin-settings.js";
 
+// The language of what the packages show
+export { getUiLanguage, pickLanguage, t } from "./locale.js";
+export type { MessageKey } from "./locale.js";
+
 // Auto-discovery settings registry
 export {
   discoverPackages,
   getAllSettings,
   getPackageSettings,
   getUnifiedSettingsSummary,
-  getUiLanguage,
   setSettingValue,
   BUILTIN_SETTINGS,
 } from "./settings-registry.js";

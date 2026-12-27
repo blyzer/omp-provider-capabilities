@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/core",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Shared infrastructure for OMP provider capabilities: batch execution state machine, capability registry, Agent SDK registry, MCP SDK re-exports, and settings auto-discovery. Library dependency — not an OMPv1 extension entry point.",
   "type": "module",
   "main": "src/index.ts",

@@ -60,3 +60,7 @@ OMPv1 已原生支持这些提供商的聊天模型。这些包主要供你在�
 - [Español Dominicano](../es-do/INDEX.md)
 - [Português](../pt/INDEX.md)
 - [Português Brasileiro](../pt-br/INDEX.md)
+- [日本語](../ja/INDEX.md)
+- [한국어](../ko/INDEX.md)
+- [Deutsch](../de/INDEX.md)
+- [Türkçe](../tr/INDEX.md)

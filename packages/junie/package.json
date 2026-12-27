@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/junie",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "JetBrains Junie provider extension: Agent SDK wrapper with BYOK support (Anthropic, OpenAI, Google, xAI, OpenRouter). Mellum model hosting config.",
   "type": "module",
   "main": "src/index.ts",
@@ -19,7 +19,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.5.0"
+    "@omp-provider-capabilities/core": "^0.5.4"
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
