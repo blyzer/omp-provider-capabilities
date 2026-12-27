@@ -13,7 +13,7 @@ describe("CodexAdapter", () => {
     const caps = adapter.capabilities();
     expect(caps.structuredEvents).toBe(true);
     expect(caps.cancellation).toBe(true);
-    expect(caps.permissionHandling).toBe(true);
+    expect(caps.permissionHandling).toBe(false);
     expect(caps.usageReporting).toBe(true);
     expect(caps.modelSelection).toBe(true);
     expect(caps.concurrentSessions).toBe(true);

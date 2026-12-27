@@ -54,7 +54,7 @@
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.3",
       },
@@ -80,7 +80,7 @@
     },
     "packages/codex": {
       "name": "@omp-provider-capabilities/codex",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.3",
       },
@@ -96,7 +96,7 @@
     },
     "packages/copilot": {
       "name": "@omp-provider-capabilities/copilot",
-      "version": "0.7.3",
+      "version": "0.7.4",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
         "@omp-provider-capabilities/harness": "^0.4.3",
@@ -171,7 +171,7 @@
     },
     "packages/harness": {
       "name": "@omp-provider-capabilities/harness",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
       },
@@ -268,7 +268,7 @@
     },
     "packages/muse-code-harness": {
       "name": "@omp-provider-capabilities/muse-code-harness",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.3",
       },
@@ -294,7 +294,7 @@
     },
     "packages/opencode-harness": {
       "name": "@omp-provider-capabilities/opencode-harness",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.3",
       },

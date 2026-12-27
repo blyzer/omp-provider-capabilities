@@ -163,7 +163,7 @@ export class AcpHarnessAdapter extends HarnessAdapterBase implements HarnessDriv
 			permissionHandling: true,
 			usageReporting: true,
 			modelSelection: true,
-			workspaceIsolation: true,
+			workspaceIsolation: false,
 			concurrentSessions: true,
 			structuredOutput: false,
 			protocol: "acp",

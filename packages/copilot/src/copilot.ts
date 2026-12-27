@@ -92,7 +92,7 @@ export class CopilotAdapter extends HarnessAdapterBase implements HarnessDriver 
 			permissionHandling: true,
 			usageReporting: true,
 			modelSelection: true,
-			workspaceIsolation: true,
+			workspaceIsolation: false,
 			concurrentSessions: true,
 			structuredOutput: false,
 			protocol: "sdk",

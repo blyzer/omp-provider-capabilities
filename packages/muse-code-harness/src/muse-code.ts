@@ -86,15 +86,15 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
 
   capabilities(): HarnessCapabilities {
     return {
-      persistentSessions: true,
-      liveSteering: true,
+      persistentSessions: false,
+      liveSteering: false,
       structuredEvents: true,
       cancellation: true,
-      resumption: true,
+      resumption: false,
       permissionHandling: true,
       usageReporting: true,
       modelSelection: true,
-      workspaceIsolation: true,
+      workspaceIsolation: false,
       concurrentSessions: true,
       structuredOutput: false,
       protocol: "sdk",
@@ -141,8 +141,7 @@ export class MuseCodeAdapter extends HarnessAdapterBase implements HarnessDriver
   }
 
   async resume(session: HarnessSession): Promise<HarnessSession> {
-    // Muse Code SDK supports session resumption via MuseClient.resumeSession()
-    // The session ID from a previous run can be reused.
+    // Only sessions of this adapter: they live in memory and end with it.
     const existing = this._sessions.get(session.id);
     if (existing) {
       return existing;

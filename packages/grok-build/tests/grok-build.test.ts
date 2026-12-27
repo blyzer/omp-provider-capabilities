@@ -19,7 +19,7 @@ describe("GrokBuildAdapter", () => {
     expect(caps.permissionHandling).toBe(true);
     expect(caps.usageReporting).toBe(true);
     expect(caps.modelSelection).toBe(true);
-    expect(caps.workspaceIsolation).toBe(true);
+    expect(caps.workspaceIsolation).toBe(false);
     expect(caps.concurrentSessions).toBe(true);
     expect(caps.protocol).toBe("acp");
   });

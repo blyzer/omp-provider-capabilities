@@ -41,6 +41,6 @@ Com `museCodeHarness.enabled` a `false`, as ferramentas do pacote não são regi
 - Indique o modelo em `model`, com os identificadores do Muse Code. Se não o indicar, o Muse Code usa o seu modelo predefinido.
 - O agente não para para fazer perguntas, porque ninguém lhes pode responder.
 - `muse_code_status` devolve o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar a meio, `output` pode estar incompleto.
-- O adaptador consegue retomar sessões existentes, mas só a partir do seu próprio código: nenhuma das três ferramentas o faz.
+- As sessões vivem na memória do OMP: terminam quando o fecha e não podem ser retomadas depois.
 
 [README do pacote (em inglês)](../../../../packages/muse-code-harness/README.md) · [Índice](../INDEX.md)

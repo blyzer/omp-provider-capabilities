@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/copilot",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "GitHub Copilot harness adapter using @microsoft/copilot-sdk",
   "type": "module",
   "main": "src/index.ts",

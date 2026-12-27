@@ -7,7 +7,9 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
-const update = (body, sessionId = "remote-1") => send({ method: "session/update", params: { sessionId, update: body } });
+/** The session in use: a new one gets this id, a reopened one keeps its own. */
+let current = process.env.MOCK_ACP_SESSION ?? "remote-1";
+const update = (body, sessionId = current) => send({ method: "session/update", params: { sessionId, update: body } });
 const say = (text, messageId) =>
 	update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text }, ...(messageId ? { messageId } : {}) });
 
@@ -33,7 +35,7 @@ async function prompt(id, text) {
 			id: rpcId,
 			method: "session/request_permission",
 			params: {
-				sessionId: "remote-1",
+				sessionId: current,
 				toolCall: { toolCallId: "t2", title: "rm -rf build" },
 				options: [
 					{ optionId: "always", name: "Always", kind: "allow_always" },
@@ -113,12 +115,12 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
 				return send({ id, error: { code: -32602, message: "Invalid params" } });
 			}
 			if (process.env.MOCK_ACP_MODELS) {
-				return send({ id, result: { sessionId: "remote-1", models: { currentModelId: model, availableModels: [{ modelId: "vendor/large", name: "Large" }] } } });
+				return send({ id, result: { sessionId: current, models: { currentModelId: model, availableModels: [{ modelId: "vendor/large", name: "Large" }] } } });
 			}
 			return send({
 				id,
 				result: {
-					sessionId: "remote-1",
+					sessionId: current,
 					configOptions: [
 						{
 							id: "model",
@@ -138,11 +140,14 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
 			model = params.modelId;
 			return send({ id, result: {} });
 		case "session/load":
+			current = params.sessionId;
 			say("old answer");
 			return send({ id, result: {} });
 		case "session/resume":
+			current = params.sessionId;
 			return send({ id, result: {} });
 		case "session/prompt":
+			if (params.sessionId !== current) return send({ id, error: { code: -32602, message: "Unknown session" } });
 			return void prompt(id, params.prompt[0].text);
 		case "session/cancel":
 			return cancelTurn();

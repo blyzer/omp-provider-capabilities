@@ -55,7 +55,6 @@ type AnyHarnessEvent =
  * spawning the Claude Code CLI. This provides:
  * - Native session management
  * - Real-time streaming of tool calls and results
- * - Permission handling
  * - Cost tracking
  * - Model selection
  */
@@ -99,13 +98,13 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
       structuredEvents: true,
       cancellation: true,
       resumption: false,
-      permissionHandling: true,
+      permissionHandling: false,
       usageReporting: true,
       modelSelection: true,
-      workspaceIsolation: true,
+      workspaceIsolation: false,
       concurrentSessions: true,
       structuredOutput: false,
-      protocol: "acp",
+      protocol: "sdk",
     };
   }
 

@@ -20,12 +20,12 @@ test("ClaudeCodeAdapter > reports correct capabilities", () => {
 
   expect(caps.structuredEvents).toBe(true);
   expect(caps.cancellation).toBe(true);
-  expect(caps.permissionHandling).toBe(true);
+  expect(caps.permissionHandling).toBe(false);
   expect(caps.usageReporting).toBe(true);
   expect(caps.modelSelection).toBe(true);
-  expect(caps.workspaceIsolation).toBe(true);
+  expect(caps.workspaceIsolation).toBe(false);
   expect(caps.concurrentSessions).toBe(true);
-  expect(caps.protocol).toBe("acp");
+  expect(caps.protocol).toBe("sdk");
   expect(caps.persistentSessions).toBe(false);
   expect(caps.liveSteering).toBe(false);
   expect(caps.resumption).toBe(false);
