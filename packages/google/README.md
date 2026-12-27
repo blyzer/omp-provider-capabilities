@@ -12,7 +12,7 @@ This package is **not** listed in the marketplace or `scripts/install.sh`.
 
 ## Gemini API CLI
 
-Google's [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) (`gemini-api`) gives an agent shell commands for music, video, file and YouTube analysis, transcription and Deep Research. It needs neither this package nor an adapter: OMPv1 can use it through Google's skill. Install the CLI, set `GEMINI_API_KEY` (it does not read `GOOGLE_API_KEY`), add the skill and restart OMP:
+Google's [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) (`gemini-api`) gives an agent shell commands to generate music and video, analyze files and YouTube videos, transcribe recordings and run Deep Research. It needs neither this package nor an adapter: OMPv1 can use it through Google's skill. [Install the CLI](https://github.com/google-gemini/gemini-api-cli#installation), set `GEMINI_API_KEY` to a key from [Google AI Studio](https://aistudio.google.com/api-keys) (the CLI does not read `GOOGLE_API_KEY`), add the skill with this command and restart OMP:
 
 ```sh
 npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g

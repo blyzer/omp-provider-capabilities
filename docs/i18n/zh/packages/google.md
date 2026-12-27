@@ -25,7 +25,7 @@ omp plugin install @omp-provider-capabilities/google
 
 ## Gemini API CLI
 
-Google 的 [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)（`gemini-api`）为代理提供 shell 命令，可用于生成音乐和视频、分析文件和 YouTube 视频、转写音频以及运行 Deep Research。它不需要本包，也不需要适配器：OMPv1 可以通过 Google 提供的技能（skill）使用它。请安装该 CLI，设置 `GEMINI_API_KEY`（它不读取 `GOOGLE_API_KEY`），添加该技能，然后重启 OMP：
+Google 的 [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)（`gemini-api`）为代理提供 shell 命令，可用于生成音乐和视频、分析文件和 YouTube 视频、转写音频以及运行 Deep Research。它不需要本包，也不需要适配器：OMPv1 可以通过 Google 提供的技能（skill）使用它。请[安装该 CLI](https://github.com/google-gemini/gemini-api-cli#installation)，将 `GEMINI_API_KEY` 设置为从 [Google AI Studio](https://aistudio.google.com/api-keys) 获取的密钥（该 CLI 不读取 `GOOGLE_API_KEY`），用以下命令添加该技能，然后重启 OMP：
 
 ```sh
 npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g

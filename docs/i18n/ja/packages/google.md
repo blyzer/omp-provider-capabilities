@@ -34,7 +34,7 @@ API キーはクラスのコンストラクターに渡します。環境変数�
 
 ## Gemini API CLI
 
-Google の [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)（`gemini-api`）を使うと、エージェントはシェルコマンドで音楽や動画の生成、ファイルや YouTube 動画の分析、文字起こし、Deep Research を実行できます。このパッケージもアダプターも必要ありません。OMPv1 は Google のスキルを通じてこの CLI を利用できます。CLI をインストールし、`GEMINI_API_KEY` を設定して（`GOOGLE_API_KEY` は読み取りません）、スキルを追加し、OMP を再起動してください。
+Google の [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)（`gemini-api`）を使うと、エージェントはシェルコマンドで音楽や動画の生成、ファイルや YouTube 動画の分析、文字起こし、Deep Research を実行できます。このパッケージもアダプターも必要ありません。OMPv1 は Google のスキルを通じてこの CLI を利用できます。[CLI をインストール](https://github.com/google-gemini/gemini-api-cli#installation)し、[Google AI Studio](https://aistudio.google.com/api-keys) で取得したキーを `GEMINI_API_KEY` に設定して（`GOOGLE_API_KEY` は読み取りません）、次のコマンドでスキルを追加し、OMP を再起動してください。
 
 ```sh
 npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g

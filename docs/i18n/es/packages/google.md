@@ -34,7 +34,7 @@ La clase recibe la clave de API en el constructor; no lee variables de entorno. 
 
 ## Gemini API CLI
 
-La [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) de Google (`gemini-api`) da a un agente comandos de shell para música, vídeo, análisis de archivos y de vídeos de YouTube, transcripción y Deep Research. No necesita este paquete ni un adaptador: OMPv1 puede usarla mediante la skill de Google. Instala la CLI, define `GEMINI_API_KEY` (no lee `GOOGLE_API_KEY`), añade la skill y reinicia OMP:
+La [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) de Google (`gemini-api`) da a un agente comandos de shell para generar música y vídeo, analizar archivos y vídeos de YouTube, transcribir grabaciones y ejecutar Deep Research. No necesita este paquete ni un adaptador: OMPv1 puede usarla mediante la skill de Google. [Instala la CLI](https://github.com/google-gemini/gemini-api-cli#installation), define `GEMINI_API_KEY` con una clave de [Google AI Studio](https://aistudio.google.com/api-keys) (la CLI no lee `GOOGLE_API_KEY`), añade la skill con este comando y reinicia OMP:
 
 ```sh
 npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g

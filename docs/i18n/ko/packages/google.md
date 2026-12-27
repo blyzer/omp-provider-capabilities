@@ -34,7 +34,7 @@ omp plugin install @omp-provider-capabilities/google
 
 ## Gemini API CLI
 
-Google의 [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)(`gemini-api`)를 사용하면 에이전트가 셸 명령으로 음악·동영상 생성, 파일 및 YouTube 동영상 분석, 음성 텍스트 변환, Deep Research를 실행할 수 있습니다. 이 패키지도 어댑터도 필요 없습니다. OMPv1은 Google의 스킬을 통해 이 CLI를 사용할 수 있습니다. CLI를 설치하고 `GEMINI_API_KEY`를 설정한 다음(`GOOGLE_API_KEY`는 읽지 않습니다) 스킬을 추가하고 OMP를 다시 시작하세요.
+Google의 [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli)(`gemini-api`)를 사용하면 에이전트가 셸 명령으로 음악·동영상 생성, 파일 및 YouTube 동영상 분석, 음성 텍스트 변환, Deep Research를 실행할 수 있습니다. 이 패키지도 어댑터도 필요 없습니다. OMPv1은 Google의 스킬을 통해 이 CLI를 사용할 수 있습니다. [CLI를 설치](https://github.com/google-gemini/gemini-api-cli#installation)하고 [Google AI Studio](https://aistudio.google.com/api-keys)에서 발급받은 키를 `GEMINI_API_KEY`에 설정한 다음(`GOOGLE_API_KEY`는 읽지 않습니다) 아래 명령으로 스킬을 추가하고 OMP를 다시 시작하세요.
 
 ```sh
 npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
