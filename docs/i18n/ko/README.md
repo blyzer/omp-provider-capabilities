@@ -226,7 +226,7 @@ bun test
 - [기능 매트릭스](../../research/provider-capabilities/CAPABILITY_MATRIX.md) — 프로바이더별 기능 전체 분석(영어)
 - [모듈형 아키텍처](../../research/provider-capabilities/MODULAR_ARCHITECTURE.md) — 패키지 구조와 설계(영어)
 - [설치 가이드](INSTALLATION.md) — 자세한 설치 방법
-- [번역 문서(i18n)](../README.md) — 스페인어(es, es-do), 포르투갈어(pt, pt-br), 중국어(zh), 일본어(ja), 한국어(ko), 독일어(de), 튀르키예어(tr). 패키지의 [메시지도 원하는 언어로 표시](INSTALLATION.md#언어)할 수 있습니다. 찾는 언어가 없나요? [요청해 주세요](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
+- [번역 문서(i18n)](../README.md) — 스페인어(es, es-do), 포르투갈어(pt, pt-br), 중국어(zh), 일본어(ja), 한국어(ko), 독일어(de), 튀르키예어(tr). 패키지의 [메시지도 원하는 언어로 표시](INSTALLATION.md#언어)할 수 있습니다. 찾는 언어가 없나요? [요청해 주세요](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml)
 
 ## 기여하기
 

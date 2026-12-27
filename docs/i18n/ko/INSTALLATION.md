@@ -221,7 +221,7 @@ ompProviderCapabilities:
 
 `language`에는 `es`, `pt`, `pt-br`, `zh`, `ja`, `ko`, `de`, `tr` 중 하나를 지정할 수 있습니다. `auto`는 터미널 언어(`LC_ALL`, `LC_MESSAGES`, `LANG`)를 사용합니다. 환경 변수 `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE`로도 똑같이 설정할 수 있습니다. OMP 자체 화면, 설정 설명, 모델에 전달되는 지시문, 배치 결과, 프로바이더가 반환하는 오류는 영어로 유지됩니다.
 
-찾는 언어가 없나요? [요청해 주세요](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request).
+찾는 언어가 없나요? [요청해 주세요](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml).
 
 ---
 

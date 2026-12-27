@@ -221,7 +221,7 @@ ompProviderCapabilities:
 
 `language` 可以是 `es`、`pt`、`pt-br`、`zh`、`ja`、`ko`、`de` 或 `tr`。`auto` 使用终端的语言（`LC_ALL`、`LC_MESSAGES` 或 `LANG`）。环境变量 `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE` 作用相同。OMP 自身的界面、设置说明、给模型的指令、批处理结果以及提供商返回的错误仍为英语。
 
-没有你的语言？[提交请求](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)。
+没有你的语言？[提交请求](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml)。
 
 ---
 

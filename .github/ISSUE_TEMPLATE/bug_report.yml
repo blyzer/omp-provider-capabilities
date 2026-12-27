@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Remove API keys, prompts and results before you send it. Report security problems [privately](https://github.com/blyzer/omp-provider-capabilities/security/policy).
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      placeholder: "@omp-provider-capabilities/copilot 0.7.3"
+    validations:
+      required: true
+  - type: input
+    id: omp
+    attributes:
+      label: OMP version
+      placeholder: "19.8.14"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Linux, macOS, Windows, Windows with WSL]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: The steps to reproduce it, including the tool, the model and any settings you changed.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Full error message
+      render: text

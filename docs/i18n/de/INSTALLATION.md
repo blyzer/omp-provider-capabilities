@@ -221,7 +221,7 @@ ompProviderCapabilities:
 
 `language` kann `es`, `pt`, `pt-br`, `zh`, `ja`, `ko`, `de` oder `tr` sein. `auto` übernimmt die Sprache deines Terminals (`LC_ALL`, `LC_MESSAGES` oder `LANG`). Die Umgebungsvariable `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE` bewirkt dasselbe. Die Oberfläche von OMP selbst, die Beschreibungen der Einstellungen, die Anweisungen für das Modell, Batch-Ergebnisse und Fehlermeldungen eines Providers bleiben auf Englisch.
 
-Deine Sprache fehlt? [Wünsch sie dir](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request).
+Deine Sprache fehlt? [Wünsch sie dir](https://github.com/blyzer/omp-provider-capabilities/issues/new?template=language_request.yml).
 
 ---
 
