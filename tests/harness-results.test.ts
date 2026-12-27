@@ -8,6 +8,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+// Load it before HOME changes below: it takes a HOME that differs from the one at the start for a project's doing.
+import "../packages/core/src/index";
 
 const root = join(import.meta.dir, "..");
 const AGENT = join(root, "packages/harness/tests/protocol/mock-acp-agent.mjs");
