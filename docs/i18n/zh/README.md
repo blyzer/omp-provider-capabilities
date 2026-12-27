@@ -226,8 +226,12 @@ bun test
 - [能力矩阵](../../research/provider-capabilities/CAPABILITY_MATRIX.md)：完整的提供商能力分析
 - [模块化架构](../../research/provider-capabilities/MODULAR_ARCHITECTURE.md)：包结构与设计
 - [安装指南](INSTALLATION.md)：详细的安装说明
-- [多语言文档](../README.md)：西班牙语（es、es-do）、葡萄牙语（pt、pt-br）和中文（zh）译文
+- [多语言文档](../README.md)：西班牙语（es、es-do）、葡萄牙语（pt、pt-br）、中文（zh）、日语（ja）、韩语（ko）、德语（de）和土耳其语（tr）译文
+
+## 参与贡献
+
+请参阅 [CONTRIBUTING.md](../../../CONTRIBUTING.md)（英文）。安全问题请[私下报告](../../../SECURITY.md)，不要提交到 issue。
 
 ## 许可证
 
-MIT
+[MIT](../../../LICENSE)

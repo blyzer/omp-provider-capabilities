@@ -10,7 +10,9 @@ One directory per provider. In each:
 - `probe.log.txt`: the commands that were run and what came back.
 - `NN-name.cmd`, `.headers`, `.body`: one request, its response headers and its response body.
 - `models.*`, `catalog-*`: the model listings as the provider returned them.
-- `page-*`, `docs-*`, `source-*`: public pages, documentation and source files the claims were read from.
+- `PAGES.md` (Kilo and OVHcloud): the web pages and documents the claims were read from, as links with the SHA-256 of what
+  was received.
+- `source-*` and AI Horde's `40-*` to `43-*`: openly licensed source files and documents.
 
 ## What was removed
 
@@ -28,8 +30,8 @@ Nothing was edited except the following, so a file is otherwise byte-for-byte wh
   and `bogus-key` are deliberately wrong keys sent to see how each provider rejects them. Placeholders such
   as `$KILO_API_KEY` and `your_api_key` come from the providers' own documentation. No real credential was used.
 - **IP addresses.** `ip=` in the `# result:` lines of the `.cmd` files is curl's `remote_ip` (the provider's
-  server). `x-cdn-pop-ip` is OVHcloud's CDN. The address-like strings inside Kilo's minified HTML are not addresses.
-- **Provider contact addresses** (for example `support@kilo.ai`, `abuse@ovh.net`) published on the providers' own pages.
+  server). `x-cdn-pop-ip` is OVHcloud's CDN.
+- **Provider contact addresses** published on the providers' own pages.
 - **`cf-ray` headers**, which identify a Cloudflare request, not the client.
 
 ## Third-party content and licences
@@ -38,9 +40,10 @@ These are copies of public material kept as evidence of what a provider said on 
 They stay under their own terms.
 
 - AI Horde documents (`ai-horde-native/40-documents-*`): `AGPL-3.0-or-later` (SPDX header in each file).
-- `kilo-gateway/source-kilo-pi-provider.*`: MIT, with the upstream `LICENSE` alongside.
-- OVHcloud special conditions and documentation, and Kilo's web pages: proprietary text of the providers,
-  kept here only to support the findings. Do not redistribute this directory outside the repository.
+- `kilo-gateway/source-kilo-pi-provider.*`: Boost Software License 1.0, with the upstream `LICENSE` alongside.
+- `kilo-gateway/source-kilo-gateway-constants.ts`: MIT, Copyright (c) 2026 Kilo Code, from
+  <https://github.com/Kilo-Org/kilocode>; its `LICENSE` is alongside.
+- Kilo's web pages and OVHcloud's documentation and conditions are proprietary, so only links to them are kept.
 
 ## Checks run before this was committed
 

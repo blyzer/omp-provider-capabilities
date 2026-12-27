@@ -1,6 +1,5 @@
 # CI for omp-provider-capabilities (OMPv1 TypeScript extension).
-# Runs on push to main and on pull requests. Informational only:
-# never a required check that blocks merging.
+# Runs on push to main and on pull requests.
 
 name: CI
 
