@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/google-adk",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Google Agent Development Kit (ADK) harness: ask a Gemini model through @google/adk (text only). Not Antigravity, which OMPv1 supports natively.",
   "type": "module",
   "main": "src/index.ts",
@@ -37,7 +37,7 @@
   "license": "MIT",
   "dependencies": {
     "@google/adk": "^2.5.0",
-    "@omp-provider-capabilities/harness": "^0.4.1"
+    "@omp-provider-capabilities/harness": "^0.4.3"
   },
   "omp": {
     "extensions": [

@@ -52,7 +52,7 @@ export interface RegistrarHost {
 	existing(): readonly ExistingProvider[];
 	fetch: typeof fetch;
 	/** Show a visible message to the user. */
-	notify(message: string): void;
+	notify(message: string, id: string): void;
 }
 
 export type RowOutcome =
@@ -190,7 +190,7 @@ export function createTableRegistrar(
 				owned.set(id, key ?? "");
 				if (row.optIn && !noticed.has(id)) {
 					noticed.add(id);
-					host.notify(row.optIn.notice);
+					host.notify(row.optIn.notice, id);
 				}
 				return { id, status: "registered" };
 			});

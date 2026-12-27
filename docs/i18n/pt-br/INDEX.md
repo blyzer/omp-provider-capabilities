@@ -65,3 +65,7 @@ Servem para uso no seu próprio código. Para conversar com esses provedores no 
 - [Español dominicano](../es-do/INDEX.md)
 - [Português](../pt/INDEX.md)
 - [中文](../zh/INDEX.md)
+- [日本語](../ja/INDEX.md)
+- [한국어](../ko/INDEX.md)
+- [Deutsch](../de/INDEX.md)
+- [Türkçe](../tr/INDEX.md)

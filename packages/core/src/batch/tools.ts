@@ -3,6 +3,7 @@
  * `<provider>_batch_job` (list, status, results, cancel).
  */
 
+import { t } from "../locale.js";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type { BatchClient } from "./client.js";
 import type { BatchStore } from "./persistence.js";
@@ -128,7 +129,7 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
 
   pi.registerTool({
     name: `${provider}_batch_submit`,
-    label: `${label} Batch Submit`,
+    label: t("batchSubmit", { name: label }),
     description: `${options.description} Runs asynchronously: read the outcome later with ${provider}_batch_job.`,
     parameters: z.object({
       requests: z
@@ -166,7 +167,7 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
 
   pi.registerTool({
     name: `${provider}_batch_job`,
-    label: `${label} Batch Job`,
+    label: t("batchJob", { name: label }),
     description: `List ${label} batch jobs, check one, read its results, or cancel it. Batches can take up to 24 hours; do not poll in a tight loop.`,
     parameters: z.object({
       action: z.enum(["list", "status", "results", "cancel"]).describe("What to do"),

@@ -5,7 +5,7 @@
  * Separate from `@omp-provider-capabilities/mistral` (batch / Agents API).
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { isPluginSettingEnabled } from "@omp-provider-capabilities/harness";
+import { isPluginSettingEnabled, t } from "@omp-provider-capabilities/harness";
 import { MistralVibeAdapter, createMistralVibeAdapter } from "./mistral-vibe.js";
 
 export { MistralVibeAdapter, createMistralVibeAdapter };
@@ -24,7 +24,7 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 
 	pi.registerTool({
 		name: "mistral_vibe_spawn",
-		label: "Mistral Vibe Spawn",
+		label: t("spawn", { name: "Mistral Vibe" }),
 		description:
 			"Start a Mistral Vibe session via vibe-acp (maker ACP agent). Requires the Vibe CLI installed and authenticated.",
 		parameters: pi.zod.object({
@@ -34,7 +34,7 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			if (!adapter) {
 				return {
-					content: [{ type: "text", text: "Mistral Vibe adapter not initialized." }],
+					content: [{ type: "text", text: t("notReady", { name: "Mistral Vibe" }) }],
 					isError: true,
 				};
 			}
@@ -45,13 +45,13 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 					workspacePath: p.workspacePath,
 				});
 				return {
-					content: [{ type: "text", text: `Mistral Vibe session started: ${session.id}` }],
+					content: [{ type: "text", text: t("started", { name: "Mistral Vibe", id: session.id }) }],
 					details: { sessionId: session.id },
 				};
 			} catch (error) {
 				const msg = error instanceof Error ? error.message : String(error);
 				return {
-					content: [{ type: "text", text: `Failed to start Mistral Vibe: ${msg}` }],
+					content: [{ type: "text", text: t("startFailed", { name: "Mistral Vibe", error: msg }) }],
 					isError: true,
 				};
 			}
@@ -60,13 +60,13 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 
 	pi.registerTool({
 		name: "mistral_vibe_status",
-		label: "Mistral Vibe Status",
+		label: t("status", { name: "Mistral Vibe" }),
 		description: "Get the status of a Mistral Vibe session. Once it has ended, output holds the answer or error says what went wrong.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			if (!adapter) {
 				return {
-					content: [{ type: "text", text: "Mistral Vibe adapter not initialized." }],
+					content: [{ type: "text", text: t("notReady", { name: "Mistral Vibe" }) }],
 					isError: true,
 				};
 			}
@@ -85,20 +85,20 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 				};
 			} catch (error) {
 				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Status failed: ${msg}` }], isError: true };
+				return { content: [{ type: "text", text: t("statusFailed", { error: msg }) }], isError: true };
 			}
 		},
 	});
 
 	pi.registerTool({
 		name: "mistral_vibe_cancel",
-		label: "Mistral Vibe Cancel",
+		label: t("cancel", { name: "Mistral Vibe" }),
 		description: "Cancel a running Mistral Vibe session.",
 		parameters: pi.zod.object({ sessionId: pi.zod.string().describe("Session ID") }),
 		async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
 			if (!adapter) {
 				return {
-					content: [{ type: "text", text: "Mistral Vibe adapter not initialized." }],
+					content: [{ type: "text", text: t("notReady", { name: "Mistral Vibe" }) }],
 					isError: true,
 				};
 			}
@@ -111,10 +111,10 @@ export default function mistralVibeExtension(pi: ExtensionAPI) {
 					createdAt: "",
 					updatedAt: "",
 				});
-				return { content: [{ type: "text", text: `Session ${p.sessionId} cancelled` }] };
+				return { content: [{ type: "text", text: t("cancelled", { id: p.sessionId }) }] };
 			} catch (error) {
 				const msg = error instanceof Error ? error.message : String(error);
-				return { content: [{ type: "text", text: `Cancel failed: ${msg}` }], isError: true };
+				return { content: [{ type: "text", text: t("cancelFailed", { error: msg }) }], isError: true };
 			}
 		},
 	});

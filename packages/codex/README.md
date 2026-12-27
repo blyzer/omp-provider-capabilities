@@ -15,6 +15,9 @@ This package controls Codex as an **external** coding agent (spawn/status/cancel
 
 ```sh
 omp plugin install @omp-provider-capabilities/codex
+
+# The adapter only finds the SDK in OMP's plugin directory
+cd ~/.omp/plugins
 npm install @openai/codex-sdk
 ```
 

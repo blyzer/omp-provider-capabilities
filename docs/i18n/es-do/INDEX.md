@@ -59,3 +59,7 @@ OMPv1 ya trae estos proveedores. Los paquetes sirven para usarlos desde tu propi
 ## Otros idiomas
 
 - [English](../../../README.md) · [Español](../es/INDEX.md) · [Português](../pt/INDEX.md) · [Português brasileiro](../pt-br/INDEX.md) · [中文](../zh/INDEX.md)
+- [日本語](../ja/INDEX.md)
+- [한국어](../ko/INDEX.md)
+- [Deutsch](../de/INDEX.md)
+- [Türkçe](../tr/INDEX.md)

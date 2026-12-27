@@ -6,6 +6,8 @@ import { join } from "node:path";
 import anonymousProviders from "../packages/anonymous-providers/src/index";
 import { agentFile, getSettings, getSettingsSummary, setSettingValue, writeSettings } from "../packages/core/src/index";
 
+// These tests expect the English texts.
+delete process.env.OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE;
 const saved = process.env.PI_CODING_AGENT_DIR;
 let file: string;
 beforeEach(() => {

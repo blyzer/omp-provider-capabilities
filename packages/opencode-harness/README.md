@@ -35,7 +35,7 @@ This package registers 3 OMP tools automatically:
 
 ## Additional Modes
 
-OpenCode also supports server mode (`opencode serve`), Web UI (`opencode web`), and attach to running server. See the [harness README](../harness/README.md) for details.
+OpenCode also supports server mode (`opencode serve`), Web UI (`opencode web`), and attach to running server. This package does not use them.
 
 ## Results
 

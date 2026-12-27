@@ -28,7 +28,7 @@ ompProviderCapabilities:
 ```
 
 Any other value (including the string `"yes"`) leaves it off. A change applies the next time OMP starts.
-The privacy notice of each enabled provider is shown when a session starts.
+The privacy notice of each enabled provider is shown once, when the first session starts after you open OMP.
 
 ## Providers
 
