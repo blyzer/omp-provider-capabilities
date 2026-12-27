@@ -1,5 +1,7 @@
 # Verification Plan
 
+> Historical. The current baseline and the proposed plan are in [20](20-verification-audit.md) to [23](23-verification-implementation-plan.md).
+
 ## Deterministic Checks
 
 ### TypeScript Compilation
