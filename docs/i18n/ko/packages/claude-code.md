@@ -35,7 +35,7 @@ SDK는 `~/.omp/plugins` 안에 설치하세요. 다른 디렉터리에 설치하
 ## 제한 사항
 
 - `claude_code_status`는 상태와 소요 시간을 반환합니다. 세션이 끝나면 에이전트의 답변을 `output`에, 오류를 `error`에 담아 반환합니다. 실행 도중 실패하면 `output`이 불완전할 수 있습니다.
-- 세션은 `acceptEdits` 권한 모드를 사용합니다. **Claude Code는 확인을 요청하지 않고 작업 공간의 파일을 편집합니다.** 그 밖에 권한이 필요한 작업은 응답할 사람이 없으므로 거부되며, `npm test` 같은 대부분의 셸 명령도 여기에 해당합니다. `claude_code_status`는 거부된 작업을 `declinedPermissions`에 표시하지만, 그래도 세션은 `completed`로 끝날 수 있습니다. 모든 프로젝트에서 명령을 허용하려면 `~/.claude/settings.json`에 규칙을 추가하세요. 예: `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. 세션당 최대 턴 수는 50입니다.
+- 세션은 `acceptEdits` 권한 모드를 사용합니다. **Claude Code는 확인을 요청하지 않고 작업 공간의 파일을 편집합니다.** 단, `.git/hooks`에 있는 파일처럼 보호된 파일은 제외됩니다. 그 밖에 권한이 필요한 작업은 응답할 사람이 없으므로 거부되며, `npm test` 같은 대부분의 셸 명령도 여기에 해당합니다. `claude_code_status`는 거부된 작업을 `declinedPermissions`에 표시합니다. 에이전트는 그 단계를 건너뛰고 계속 진행하므로, 빠진 단계가 있어도 세션이 `completed`로 끝날 수 있습니다. 모든 프로젝트에서 명령을 허용하려면 `~/.claude/settings.json`에 규칙을 추가하세요. 예: `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. 이 규칙은 `npm test -- $(date)`처럼 명령 치환이 들어 있는 명령에는 적용되지 않습니다. 그런 명령에는 명령을 그대로 적은 규칙 `Bash(npm test -- $(date))`이 필요합니다. 세션당 최대 턴 수는 50입니다.
 
 ## 더 알아보기
 
