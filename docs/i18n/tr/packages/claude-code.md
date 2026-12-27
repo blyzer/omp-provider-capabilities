@@ -35,7 +35,7 @@ SDK'yı `~/.omp/plugins` içine kurun: başka bir dizine kurarsanız plugin onu 
 ## Sınırlamalar
 
 - `claude_code_status` durumu, süreyi ve oturum sona erdiğinde ajanın yanıtını `output` alanında veya hatayı `error` alanında döndürür. Çalıştırma yarıda başarısız olursa `output` eksik olabilir.
-- Oturumlar `acceptEdits` izin modunu kullanır: **Claude Code, çalışma alanındaki dosyaları onay istemeden düzenler**. OMP araçları diğer izin isteklerini yanıtlamanıza olanak vermez; izinleri Claude Code'da yapılandırın. Her oturum en fazla 50 tur sürer.
+- Oturumlar `acceptEdits` izin modunu kullanır: **Claude Code, çalışma alanındaki dosyaları onay istemeden düzenler**. İzin gerektiren diğer her şey, kimse yanıtlayamayacağı için reddedilir; `npm test` gibi çoğu kabuk komutu da buna dahildir. `claude_code_status` reddedilenleri `declinedPermissions` alanında gösterir; oturum yine de `completed` olarak bitebilir. Bir komuta tüm projelerinizde izin vermek için `~/.claude/settings.json` dosyasına bir kural ekleyin, örneğin `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. Her oturum en fazla 50 tur sürer.
 
 ## Daha fazla bilgi
 

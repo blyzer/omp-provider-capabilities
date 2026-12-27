@@ -19,7 +19,7 @@
 ## 注意事项
 
 - 会话以 `acceptEdits` 权限模式运行，即**自动接受文件修改**，每个会话最多 50 个回合。请只在你信任的工作目录中使用。
-- 本包没有用于答复权限请求的工具。如果 `acceptEdits` 未涵盖的操作需要批准，请先在 Claude Code 自己的设置中配置权限。
+- 其他需要权限的操作都会被拒绝，因为没有人可以答复，包括大多数 shell 命令，例如 `npm test`。`claude_code_status` 会在 `declinedPermissions` 中列出被拒绝的操作；即便如此，会话仍可能以 `completed` 结束。如需在你的所有项目中允许某个命令，请在 `~/.claude/settings.json` 中添加规则，例如 `{"permissions": {"allow": ["Bash(npm test:*)"]}}`。
 - 会话结束后，`claude_code_status` 在 `output` 中返回代理的回答，或在 `error` 中返回错误。如果运行中途失败，`output` 可能不完整。
 
 ## 安装

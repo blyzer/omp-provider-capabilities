@@ -59,7 +59,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: "claude_code_status",
     label: t("status", { name: "Claude Code" }),
-    description: "Get the status of a Claude Code session. Once it has ended, output holds the answer or error says what went wrong.",
+    description: "Get the status of a Claude Code session. Once it has ended, output holds the answer or error says what went wrong. declinedPermissions lists what the agent was not allowed to do.",
     parameters: pi.zod.object({
       sessionId: pi.zod.string().describe("Session ID"),
     }),
