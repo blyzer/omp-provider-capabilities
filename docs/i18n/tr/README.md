@@ -228,6 +228,10 @@ Testler gerçek API kimlik bilgileri olmadan çalışır (`bun test`).
 - [Kurulum kılavuzu](INSTALLATION.md): Ayrıntılı kurulum talimatları
 - [Çevrilmiş belgeler (i18n)](../README.md): İspanyolca (es, es-do), Portekizce (pt, pt-br), Çince (zh), Japonca (ja), Korece (ko), Almanca (de) ve Türkçe (tr). Paketler [mesajlarını da kendi dilinizde gösterebilir](INSTALLATION.md#dil). Diliniz listede yok mu? [Talep edin](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
 
+## Katkıda bulunma
+
+[CONTRIBUTING.md](../../../CONTRIBUTING.md) dosyasına bakın (İngilizce). Güvenlik sorunlarını issue açarak değil, [gizli olarak](../../../SECURITY.md) bildirin.
+
 ## Lisans
 
-MIT
+[MIT](../../../LICENSE)

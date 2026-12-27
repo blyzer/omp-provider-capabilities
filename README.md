@@ -228,6 +228,10 @@ Tests run without real API credentials (`bun test`).
 - [Installation Guide](INSTALLATION.md) — Detailed installation instructions
 - [i18n Documentation](docs/i18n/) — Translated docs in Spanish (es, es-do), Portuguese (pt, pt-br), Chinese (zh), Japanese (ja), Korean (ko), German (de), and Turkish (tr). The packages can also [show their messages in your language](INSTALLATION.md#language). Is yours missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems [privately](SECURITY.md), not in an issue.
+
 ## License
 
-MIT
+[MIT](LICENSE)

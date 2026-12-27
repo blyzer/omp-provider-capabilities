@@ -226,8 +226,12 @@ Os testes correm sem credenciais reais de API (`bun test`).
 - [Matriz de capacidades](../../research/provider-capabilities/CAPABILITY_MATRIX.md) — Análise completa das capacidades dos fornecedores
 - [Arquitetura modular](../../research/provider-capabilities/MODULAR_ARCHITECTURE.md) — Estrutura e conceção dos pacotes
 - [Guia de instalação](INSTALLATION.md) — Instruções de instalação detalhadas
-- [Documentação i18n](../README.md) — Documentação traduzida para espanhol (es, es-do), português (pt, pt-br) e chinês (zh)
+- [Documentação i18n](../README.md) — Documentação traduzida para espanhol (es, es-do), português (pt, pt-br), chinês (zh), japonês (ja), coreano (ko), alemão (de) e turco (tr)
+
+## Contribuir
+
+Consulte [CONTRIBUTING.md](../../../CONTRIBUTING.md) (em inglês). Comunique os problemas de segurança [em privado](../../../SECURITY.md), não numa issue.
 
 ## Licença
 
-MIT
+[MIT](../../../LICENSE)

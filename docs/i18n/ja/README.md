@@ -228,6 +228,10 @@ bun test
 - [インストールガイド](INSTALLATION.md) — 詳しいインストール手順
 - [多言語ドキュメント](../README.md) — スペイン語（es、es-do）、ポルトガル語（pt、pt-br）、中国語（zh）、日本語（ja）、韓国語（ko）、ドイツ語（de）、トルコ語（tr）の翻訳。パッケージの[メッセージも自分の言語で表示](INSTALLATION.md#言語)できます。使いたい言語がない場合は、[リクエストしてください](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
 
+## コントリビュート
+
+[CONTRIBUTING.md](../../../CONTRIBUTING.md)（英語）をご覧ください。セキュリティの問題は issue ではなく、[非公開で報告](../../../SECURITY.md)してください。
+
 ## ライセンス
 
-MIT
+[MIT](../../../LICENSE)
