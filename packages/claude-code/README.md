@@ -43,7 +43,7 @@ This package registers 3 OMP tools automatically:
 
 Claude Code edits files in the workspace without asking, except protected ones such as those in `.git/hooks`. Anything else that needs permission is refused, because nobody can answer. That includes most shell commands, such as `npm test`, unless you allow them. `claude_code_status` lists what was refused in `declinedPermissions`. The agent goes on without it, so a session can end as `completed` with a step missing.
 
-To allow a command, add a rule to your own `~/.claude/settings.json`, for example `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. It applies to all your projects; a rule in a project's own settings can be ignored. This rule does not cover a command with a substitution, such as `npm test -- $(date)`: that needs a rule with the exact command, `Bash(npm test -- $(date))`. The rule `Bash` allows every command.
+To allow a command, add a rule to your own `~/.claude/settings.json`, for example `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. It applies to all your projects; Claude Code may ignore a rule in a project's own settings. This rule does not cover a command with a substitution, such as `npm test -- $(date)`: that needs a rule with the exact command, `Bash(npm test -- $(date))`. The rule `Bash` allows every command.
 
 ## Settings
 
