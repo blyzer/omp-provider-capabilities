@@ -54,7 +54,7 @@
     },
     "packages/claude-code": {
       "name": "@omp-provider-capabilities/claude-code",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@omp-provider-capabilities/harness": "^0.4.3",
       },

@@ -55,9 +55,23 @@ beforeAll(() => {
 				yield { type: "assistant", parent_tool_use_id: null, message: { content: [{ type: "text", text: "Looking" }, { type: "tool_use", id: "t", name: "Read", input: {} }] } };
 				yield { type: "assistant", parent_tool_use_id: "t", message: { content: [{ type: "text", text: "sub-agent" }] } };
 				yield { type: "user", parent_tool_use_id: null, message: { content: [{ type: "tool_result", tool_use_id: "t" }] } };
-				if (prompt === "hang") await untilAborted(options.abortController.signal);
-				const result = { type: "result", usage, total_cost_usd: 0.5, num_turns: 2 };
-				if (prompt === "api-error") yield { ...result, subtype: "success", is_error: true, result: "boom" };
+				if (prompt.startsWith("refused")) {
+					// A command of the agent, one of a sub-agent, and one that only the result reports.
+					const refuse = (id: string, name: string) => ({ type: "system", subtype: "permission_denied", tool_name: name, tool_use_id: id, message: "no" });
+					yield { type: "assistant", parent_tool_use_id: null, message: { content: [{ type: "tool_use", id: "r1", name: "Bash", input: { command: "echo $(date)" } }] } };
+					yield refuse("r1", "Bash");
+					yield { type: "assistant", parent_tool_use_id: "t", message: { content: [{ type: "tool_use", id: "r2", name: "WebFetch", input: { url: "https://example.com" } }] } };
+					yield refuse("r2", "WebFetch");
+				}
+				if (prompt === "hang" || prompt === "refused-hang") await untilAborted(options.abortController.signal);
+				const permission_denials = [
+					{ tool_name: "Bash", tool_use_id: "r1", tool_input: { command: "echo $(date)" } },
+					{ tool_name: "Write", tool_use_id: "r3", tool_input: { file_path: "/etc/hosts", content: "x" } },
+					{ tool_name: "mcp__db__drop", tool_use_id: "r4", tool_input: {} },
+				];
+				const result = { type: "result", ...(prompt.startsWith("refused") ? { permission_denials } : {}), usage, total_cost_usd: 0.5, num_turns: 2 };
+				if (prompt === "refused-fail") yield { ...result, subtype: "error_max_turns", is_error: true, errors: ["boom"] };
+				else if (prompt === "api-error") yield { ...result, subtype: "success", is_error: true, result: "boom" };
 				else if (prompt === "fail") {
 					yield { ...result, subtype: "error_during_execution", is_error: true, errors: ["boom"] };
 					throw new Error("process exited with code 1");
@@ -455,6 +469,33 @@ test("claude-code: an API error reported as a success is a failure", async () =>
 	const harness = await load("claude-code");
 	expect(await harness.finished(await harness.spawn("api-error"))).toMatchObject({ state: "failed", error: "boom" });
 	await harness.shutdown();
+});
+
+describe("claude-code: refused tool calls are listed in the status", () => {
+	const all = ["echo $(date)", "Open https://example.com", "Write /etc/hosts", "Run the tool mcp__db__drop"];
+
+	for (const [task, state] of [["refused", "completed"], ["refused-fail", "failed"]]) {
+		test(`once each, when the session has ${state}`, async () => {
+			const harness = await load("claude-code");
+			expect(await harness.finished(await harness.spawn(task))).toMatchObject({ state, declinedPermissions: all });
+			await harness.shutdown();
+		});
+	}
+
+	test("while the session runs, and after it is cancelled", async () => {
+		const adapter = await ADAPTERS["claude-code"]();
+		const session = await adapter.start({ task: "refused-hang" });
+		await Bun.sleep(20);
+		expect(await adapter.status(session)).toMatchObject({ state: "running", declinedPermissions: all.slice(0, 2) });
+		await adapter.cancel(session);
+		expect(await adapter.status(session)).toMatchObject({ state: "cancelled", declinedPermissions: all.slice(0, 2) });
+	});
+
+	test("not at all when nothing was refused", async () => {
+		const harness = await load("claude-code");
+		expect("declinedPermissions" in (await harness.finished(await harness.spawn("answer")))).toBe(false);
+		await harness.shutdown();
+	});
 });
 
 test("claude-code: text of a subagent is not a message of the session", async () => {

@@ -30,7 +30,8 @@ Com `claudeCode.enabled` em `false`, as ferramentas do pacote não são registra
 ## Limites e avisos
 
 - As sessões usam o modo de permissão `acceptEdits`: **edições de arquivos são aceitas sem perguntar**. Indique em `workspacePath` um diretório em que isso seja aceitável.
-- As ferramentas OMP não respondem aos outros pedidos de permissão do Claude Code. Configure as permissões no próprio Claude Code.
+- Arquivos protegidos, como os de `.git/hooks`, não são editados. Todo o resto que precise de permissão, incluindo a maioria dos comandos de shell, como `npm test`, é recusado porque ninguém pode responder. `claude_code_status` mostra o que foi recusado em `declinedPermissions`. O agente continua sem essa etapa, então uma sessão pode terminar como `completed` mesmo que falte algo.
+- Para permitir um comando em todos os seus projetos, adicione uma regra em `~/.claude/settings.json`, por exemplo `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. Essa regra não cobre um comando com uma substituição, como `npm test -- $(date)`: para isso é preciso uma regra com o comando exato, `Bash(npm test -- $(date))`.
 - Cada sessão tem no máximo 50 turnos.
 - `claude_code_status` traz o estado, a duração e, quando a sessão termina, a resposta do agente em `output` ou o erro em `error`. Se a execução falhar no meio, `output` pode estar incompleto.
 

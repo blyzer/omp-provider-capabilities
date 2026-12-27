@@ -44,6 +44,15 @@ type AnyHarnessEvent =
   | TurnFailedEvent
   | SessionCancelledEvent;
 
+/** What a refused tool call would have done. */
+function describe(toolName: string, input: Record<string, unknown> = {}): string {
+  const target = input.file_path ?? input.notebook_path;
+  if (typeof input.command === "string") return input.command;
+  if (typeof target === "string") return `${toolName} ${target}`;
+  if (typeof input.url === "string") return `Open ${input.url}`;
+  return `Run the tool ${toolName}`;
+}
+
 // ============================================================================
 // Claude Code Harness Adapter
 // ============================================================================
@@ -68,6 +77,7 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
   private _sdkAvailable = false;
   private _turnCounters = new Map<string, number>();
   private _usageStore = new Map<string, HarnessUsage>();
+  private _declined = new Map<string, Map<string, string>>();
 
   /**
    * Initialize the adapter with an API key.
@@ -171,6 +181,10 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
     this._emit(session, { type: "turn_started", ...base(), turnId, turnNumber });
 
     const toolNames = new Map<string, string>();
+    const toolInputs = new Map<string, Record<string, unknown>>();
+    /** Refused tool calls by id: each one is reported when it happens and again in the result. */
+    const declined = new Map<string, string>();
+    this._declined.set(session.id, declined);
     try {
       const sdk = await this._loadSDK();
       if (!sdk?.query) {
@@ -197,6 +211,9 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
           if (signal.aborted) return;
 
           if (message.type === "assistant") {
+            for (const block of message.message.content) {
+              if (block.type === "tool_use") toolInputs.set(block.id, (block.input ?? {}) as Record<string, unknown>);
+            }
             // A message with a parent was written by a subagent.
             if (message.parent_tool_use_id) continue;
             for (const block of message.message.content) {
@@ -229,8 +246,13 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
                 durationMs: 0,
               });
             }
+          } else if (message.type === "system" && message.subtype === "permission_denied") {
+            declined.set(message.tool_use_id, describe(message.tool_name, toolInputs.get(message.tool_use_id)));
           } else if (message.type === "result") {
             result = message;
+            for (const denial of message.permission_denials ?? []) {
+              declined.set(denial.tool_use_id, describe(denial.tool_name, denial.tool_input));
+            }
           }
         }
       } catch (error) {
@@ -306,10 +328,12 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
       throw new Error(`Session ${session.id} not found`);
     }
 
+    const declined = this._declined.get(session.id);
     return {
       state: current.state,
       turnNumber: this._turnCounters.get(session.id) ?? 0,
       turnActive: current.state === "running",
+      ...(declined?.size ? { declinedPermissions: [...declined.values()] } : {}),
       usage: this._usageStore.get(session.id),
       ...this._result(session.id),
     };
@@ -358,6 +382,7 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
     this._abortControllers.clear();
     this._turnCounters.clear();
     this._usageStore.clear();
+    this._declined.clear();
   }
 
   // ============================================================================
@@ -369,6 +394,7 @@ export class ClaudeCodeAdapter extends HarnessAdapterBase implements HarnessDriv
     this._abortControllers.delete(sessionId);
     this._turnCounters.delete(sessionId);
     this._usageStore.delete(sessionId);
+    this._declined.delete(sessionId);
   }
 
   private _updateSessionState(

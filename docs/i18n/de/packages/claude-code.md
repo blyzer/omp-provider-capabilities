@@ -35,7 +35,7 @@ Steht `claudeCode.enabled` auf `false`, registriert das Paket keine Tools. `clau
 ## Einschränkungen
 
 - `claude_code_status` liefert den Status, die Dauer und nach dem Ende der Sitzung die Antwort des Agenten in `output` oder den Fehler in `error`. Scheitert die Ausführung mittendrin, kann `output` unvollständig sein.
-- Die Sitzungen laufen im Berechtigungsmodus `acceptEdits`: **Claude Code bearbeitet Dateien im Workspace ohne Rückfrage**. Andere Berechtigungsanfragen kannst du über die OMP-Tools nicht beantworten; konfiguriere die Berechtigungen in Claude Code. Jede Sitzung ist auf 50 Turns begrenzt.
+- Die Sitzungen laufen im Berechtigungsmodus `acceptEdits`: **Claude Code bearbeitet Dateien im Workspace ohne Rückfrage**. Ausgenommen sind geschützte Dateien, etwa in `.git/hooks`. Alles andere, was eine Berechtigung braucht, wird abgelehnt, auch die meisten Shell-Befehle wie `npm test`, denn niemand kann antworten. `claude_code_status` listet das Abgelehnte in `declinedPermissions` auf. Der Agent macht ohne diesen Schritt weiter, daher kann eine Sitzung mit `completed` enden, obwohl etwas fehlt. Um einen Befehl in allen deinen Projekten zu erlauben, trage eine Regel in `~/.claude/settings.json` ein, zum Beispiel `{"permissions": {"allow": ["Bash(npm test:*)"]}}`. Für einen Befehl mit einer Ersetzung wie `npm test -- $(date)` gilt diese Regel nicht: Dafür brauchst du eine Regel mit dem genauen Befehl, `Bash(npm test -- $(date))`. Jede Sitzung ist auf 50 Turns begrenzt.
 
 ## Weitere Informationen
 
