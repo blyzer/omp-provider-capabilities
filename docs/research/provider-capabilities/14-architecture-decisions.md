@@ -203,7 +203,7 @@ Reject all — they duplicate OMPv1's native capabilities (task DAG, async jobs,
 
 # Proposed decisions
 
-ADR-011 to ADR-018 come from the verification research of 2026-12-27 ([20](20-verification-audit.md) to [23](23-verification-implementation-plan.md)). They are **not accepted** as decisions. The code already follows ADR-013, ADR-014 and ADR-018, and the batch-limit tables of ADR-011; nothing else is implemented. Finding numbers (F1–F10) are defined in document 20.
+ADR-011 to ADR-018 come from the verification research of 2026-12-27 ([20](20-verification-audit.md) to [23](23-verification-implementation-plan.md)). They are **not accepted** as decisions. The code already follows ADR-013 and ADR-018, ADR-014 for the six flags that WP3 names, and ADR-011 for the batch limits; nothing else is implemented. Finding numbers (F1–F10) are defined in document 20.
 
 ## ADR-011: Contract Tables First, Properties Second
 

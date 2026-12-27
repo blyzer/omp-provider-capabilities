@@ -55,7 +55,6 @@ type AnyHarnessEvent =
  * spawning the Claude Code CLI. This provides:
  * - Native session management
  * - Real-time streaming of tool calls and results
- * - Permission handling
  * - Cost tracking
  * - Model selection
  */

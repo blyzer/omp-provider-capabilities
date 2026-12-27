@@ -9,7 +9,7 @@
 // Harness Capabilities
 // ============================================================================
 
-/** Describes what a harness can and cannot do. A flag is `true` only when a test shows the behaviour. */
+/** Describes what a harness can and cannot do. */
 export interface HarnessCapabilities {
 	/** Whether the harness supports persistent sessions that survive process restarts. */
 	persistentSessions: boolean;

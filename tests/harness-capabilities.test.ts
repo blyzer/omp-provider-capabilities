@@ -1,4 +1,4 @@
-/** What each harness adapter says it can do. A flag may be `true` only when its behaviour is tested. */
+/** What each harness adapter says it can do. The flags in `EVERY` are compared here; their behaviour is not tested for each adapter. */
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { ClaudeCodeAdapter } from "../packages/claude-code/src/claude-code";
@@ -18,7 +18,10 @@ import { OpenCodeAdapter } from "../packages/opencode-harness/src/opencode";
 type Flag = "persistentSessions" | "resumption" | "liveSteering" | "permissionHandling" | "workspaceIsolation" | "structuredOutput";
 const FLAGS: Flag[] = ["persistentSessions", "resumption", "liveSteering", "permissionHandling", "workspaceIsolation", "structuredOutput"];
 
-/** The flags that are `true`. ACP agents reopen a session by its remote id; see "resumption" below. */
+/** Every adapter has these. */
+const EVERY = { structuredEvents: true, cancellation: true, usageReporting: true, modelSelection: true, concurrentSessions: true };
+
+/** The flags of `FLAGS` that are `true`. ACP agents reopen a session by its remote id; see "resumption" below. */
 const ACP: Flag[] = ["persistentSessions", "resumption", "permissionHandling"];
 const ADAPTERS: Array<[new () => HarnessDriver, HarnessCapabilities["protocol"], Flag[]]> = [
   [ClaudeCodeAdapter, "sdk", []],
@@ -43,7 +46,7 @@ describe("harness capabilities", () => {
       const adapter = new Adapter();
       const capabilities = adapter.capabilities();
       expect(FLAGS.filter((flag) => capabilities[flag])).toEqual(FLAGS.filter((flag) => supported.includes(flag)));
-      expect(capabilities.protocol).toBe(protocol);
+      expect(capabilities).toMatchObject({ ...EVERY, protocol });
       // Without resumption, a session of another instance is refused, not silently accepted.
       if (!capabilities.resumption && adapter.resume) await expect(adapter.resume(elsewhere)).rejects.toThrow("not found");
       await adapter.dispose?.();
@@ -55,12 +58,13 @@ describe("harness capabilities", () => {
     const create = () => new AcpHarnessAdapter({ id: "mock", name: "Mock", command: "node", args: [agent], prefix: "mock" });
     const [first, second] = [create(), create()];
     try {
-      const session = await first.start({ task: "one" });
+      // A new session of the second agent would get another id.
+      const session = await first.start({ task: "one", env: { MOCK_ACP_SESSION: "first-session" } });
       for await (const _ of first.events(session));
       await first.dispose();
 
       const resumed = await second.resume(session);
-      expect(resumed.remoteId).toBe(session.remoteId!);
+      expect(resumed.remoteId).toBe("first-session");
       await second.send(resumed, { content: "two" });
       for await (const _ of second.events(resumed));
       expect(await second.status(resumed)).toMatchObject({ state: "completed", output: "two (small)" });
