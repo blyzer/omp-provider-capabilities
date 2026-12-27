@@ -5,7 +5,7 @@
 
 import { t } from "../locale.js";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import type { BatchClient } from "./client.js";
+import { type BatchClient, UnclearSubmissionError } from "./client.js";
 import type { BatchStore } from "./persistence.js";
 import { BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "./state-machine.js";
 
@@ -159,8 +159,11 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
         // Save now: the provider bills the batch even if this session ends abruptly.
         return reply(`Batch submitted: ${describeJob(job)}${await save()}`, { job });
       } catch (error) {
-        await store.save();
-        return fail(`Batch submit failed: ${error instanceof Error ? error.message : String(error)}`);
+        const saved = await store.save();
+        const message = error instanceof Error ? error.message : String(error);
+        if (!(error instanceof UnclearSubmissionError)) return fail(`Batch submit failed: ${message}`);
+        const lost = saved ? "" : `\nWarning: this could not be saved to ${store.path}, so later sessions will not know about it.`;
+        return fail(`Batch submit outcome unknown: ${message}${lost}`);
       }
     },
   });

@@ -47,6 +47,40 @@ const TERMINAL = new Set([
   BatchJobStatus.EXPIRED,
 ]);
 
+/**
+ * The request that creates a batch was sent, but its outcome is not known: the
+ * provider may have created the batch, and may bill it.
+ */
+export class UnclearSubmissionError extends Error {
+  constructor(provider: string, reason: string) {
+    super(
+      `${reason}. ${provider} may have created the batch anyway, and may bill it. ` +
+        `Check the ${provider} dashboard before submitting it again`,
+    );
+    this.name = "UnclearSubmissionError";
+  }
+}
+
+/** Failures before the request goes out, so no batch can exist. A reset connection is not one of them. */
+const NOT_SENT = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "ENETUNREACH",
+  "EHOSTUNREACH",
+  "EAFNOSUPPORT",
+  "ERR_PROXY_TUNNEL",
+  // The certificate is checked before anything is sent.
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "CERT_NOT_YET_VALID",
+  "CERT_HAS_EXPIRED",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+]);
+
 export abstract class BatchClient {
   constructor(
     protected readonly store: BatchStore,
@@ -63,7 +97,10 @@ export abstract class BatchClient {
   /** Ask the provider to stop the batch. */
   protected abstract requestCancel(job: BatchJob, batchId: string): Promise<void>;
 
-  /** Submit a batch. Throws when the input is invalid or the provider rejects it. */
+  /**
+   * Submit a batch. Throws when the input is invalid or the provider rejects it, and
+   * throws `UnclearSubmissionError` when the batch may exist although no id came back.
+   */
   async submit(requests: BatchRequest[]): Promise<BatchJob> {
     const { id } = this.store.createJob({
       provider: this.provider,
@@ -82,13 +119,16 @@ export abstract class BatchClient {
       await this.store.save();
       const { id: providerBatchId, warning } = await this.create(requests);
       if (!providerBatchId) {
-        throw new Error(`${this.provider} accepted the batch but returned no batch id`);
+        throw new UnclearSubmissionError(this.provider, `${this.provider} replied without a batch id`);
       }
       this.store.updateJob(id, { providerBatchId, warning, submittedAt: Date.now() });
       this.store.updateStatus(id, BatchJobStatus.SUBMITTED);
       return this.store.getJob(id)!;
     } catch (error) {
-      this.store.updateStatus(id, BatchJobStatus.FAILED, error instanceof Error ? error.message : String(error));
+      const message = error instanceof Error ? error.message : String(error);
+      // An unclear outcome is not a failure: the job stays SUBMITTING, without a batch id.
+      if (error instanceof UnclearSubmissionError) this.store.updateJob(id, { warning: message });
+      else this.store.updateStatus(id, BatchJobStatus.FAILED, message);
       throw error;
     }
   }
@@ -174,14 +214,43 @@ export abstract class BatchClient {
     }
   }
 
-  /** Authenticated request that throws with the provider's message on failure. */
+  /**
+   * Authenticated request that throws with the provider's message on failure.
+   * The action `submission` is the request that creates the batch.
+   */
   protected async http(action: string, url: string, init: RequestInit): Promise<Response> {
+    if (action === "submission") return this.httpSubmission(url, init);
     const response = await fetch(url, init);
     if (!response.ok) {
       const body = (await response.text()).slice(0, 1000);
       throw new Error(`${this.provider} batch ${action} failed: ${response.status} ${body}`);
     }
     return response;
+  }
+
+  /** Create the batch, separating a refusal from a reply that leaves the outcome open. */
+  private async httpSubmission(url: string, init: RequestInit): Promise<Response> {
+    const failed = `${this.provider} batch submission failed`;
+    new Headers(init.headers); // Throws on an invalid key, which is a plain failure: nothing is sent.
+    let response: Response;
+    let body: string;
+    try {
+      response = await fetch(url, init);
+      // A refusal stays a refusal when its message cannot be read.
+      body = isRefusal(response) ? await response.text().catch(() => "") : await response.text();
+    } catch (error) {
+      const reason = `${failed}: ${error instanceof Error ? error.message : String(error)}`;
+      if (NOT_SENT.has((error as { code?: string } | null)?.code ?? "")) throw new Error(reason);
+      throw new UnclearSubmissionError(this.provider, reason);
+    }
+    if (!response.ok) {
+      const reason = `${failed}: ${response.status} ${body.slice(0, 1000)}`;
+      throw isRefusal(response) ? new Error(reason) : new UnclearSubmissionError(this.provider, reason);
+    }
+    if (!isJsonObject(body)) {
+      throw new UnclearSubmissionError(this.provider, `${failed}: unreadable reply: ${body.slice(0, 1000)}`);
+    }
+    return new Response(body, { status: response.status, headers: { "Content-Type": "application/json" } });
   }
 
   private validate(requests: BatchRequest[]): void {
@@ -217,7 +286,7 @@ export abstract class BatchClient {
   private batchId(job: BatchJob): string {
     if (!job.providerBatchId) {
       throw new Error(
-        `Batch job ${job.id} has no ${this.provider} batch id: it is still being submitted, or the session ended first. ` +
+        `Batch job ${job.id} has no ${this.provider} batch id: it is still being submitted, or no reply with an id arrived. ` +
           `Check the ${this.provider} dashboard before submitting it again`,
       );
     }
@@ -253,6 +322,23 @@ export function parseUsage(usage: any): BatchResult["usage"] {
     inputTokens: usage.prompt_tokens ?? usage.input_tokens ?? 0,
     outputTokens: usage.completion_tokens ?? usage.output_tokens ?? 0,
   };
+}
+
+/**
+ * The provider read the request and turned it down. 408 only says that it stopped
+ * waiting, and after a redirect the status belongs to another request.
+ */
+function isRefusal({ status, redirected }: Response): boolean {
+  return status >= 400 && status < 500 && status !== 408 && !redirected;
+}
+
+function isJsonObject(text: string): boolean {
+  try {
+    const value = JSON.parse(text);
+    return typeof value === "object" && value !== null;
+  } catch {
+    return false;
+  }
 }
 
 function errorText(error: any): string | undefined {

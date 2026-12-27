@@ -70,9 +70,9 @@
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.1",
+        "@omp-provider-capabilities/core": "^0.5.5",
       },
       "peerDependencies": {
         "@oh-my-pi/pi-coding-agent": "*",
@@ -114,7 +114,7 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",

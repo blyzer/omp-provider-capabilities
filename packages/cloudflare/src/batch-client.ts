@@ -91,9 +91,29 @@ function modelInput({ model, messages, maxTokens }: BatchRequest): Record<string
  */
 function llamaPrompt(messages: BatchRequest["messages"]): string {
   const turn = (role: string, content: string) => `<|start_header_id|>${role}<|end_header_id|>\n\n${content}`;
-  // Markers inside a message could start a turn of their own.
-  const clean = (content: string) => content.replace(/<\|(begin_of_text|end_of_text|start_header_id|end_header_id|eot_id|eom_id)\|>/g, "");
-  return messages.map((m) => `${turn(m.role, clean(m.content).trim())}<|eot_id|>`).join("") + turn("assistant", "");
+  return messages.map((m) => `${turn(m.role, removeMarkers(m.content).trim())}<|eot_id|>`).join("") + turn("assistant", "");
+}
+
+const LLAMA_MARKERS = ["begin_of_text", "end_of_text", "start_header_id", "end_header_id", "eot_id", "eom_id"].map(
+  (name) => [...`<|${name}|>`],
+);
+
+/**
+ * Remove chat markers from a message, which could start a turn of their own.
+ * Taking one out can join the text around it into another, so this checks the
+ * text kept so far instead of replacing once. It reads the message only once,
+ * because repeating a replacement can take minutes on long nested input.
+ */
+function removeMarkers(content: string): string {
+  if (!content.includes("<|")) return content;
+  const kept: string[] = [];
+  for (const char of content) {
+    kept.push(char);
+    if (char !== ">" || kept.at(-2) !== "|") continue;
+    const marker = LLAMA_MARKERS.find((m) => m.every((c, i) => kept[kept.length - m.length + i] === c));
+    if (marker) kept.length -= marker.length;
+  }
+  return kept.join("");
 }
 
 function parseCloudflareResult(item: any, requests: BatchRequest[]): BatchResult {
