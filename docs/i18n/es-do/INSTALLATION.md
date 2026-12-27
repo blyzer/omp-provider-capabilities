@@ -208,6 +208,21 @@ extensions:
 omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
 
+### Idioma
+
+Los paquetes pueden mostrar los nombres de sus herramientas, los mensajes breves de estado y los avisos en tu idioma. Por defecto usan inglés. Reinicia OMP después de cambiarlo:
+
+```yaml
+# ~/.omp/agent/config.yml
+ompProviderCapabilities:
+  ui:
+    language: es
+```
+
+`language` puede ser `es`, `pt`, `pt-br`, `zh`, `ja`, `ko`, `de` o `tr`. `auto` usa el idioma de tu terminal (`LC_ALL`, `LC_MESSAGES` o `LANG`). La variable de entorno `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE` hace lo mismo. Las pantallas de OMP, las descripciones de los ajustes, las instrucciones para el modelo, los resultados de los lotes y los errores de un proveedor siguen en inglés.
+
+¿Falta tu idioma? [Pídelo](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request).
+
 ---
 
 ## Solución de problemas

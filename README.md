@@ -226,7 +226,7 @@ Tests run without real API credentials (`bun test`).
 - [Capability Matrix](docs/research/provider-capabilities/CAPABILITY_MATRIX.md) — Full provider capability analysis
 - [Modular Architecture](docs/research/provider-capabilities/MODULAR_ARCHITECTURE.md) — Package structure and design
 - [Installation Guide](INSTALLATION.md) — Detailed installation instructions
-- [i18n Documentation](docs/i18n/) — Translated docs in Spanish (es, es-do), Portuguese (pt, pt-br), and Chinese (zh)
+- [i18n Documentation](docs/i18n/) — Translated docs in Spanish (es, es-do), Portuguese (pt, pt-br), Chinese (zh), Japanese (ja), Korean (ko), German (de), and Turkish (tr). The packages can also [show their messages in your language](INSTALLATION.md#language). Is yours missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request)
 
 ## License
 

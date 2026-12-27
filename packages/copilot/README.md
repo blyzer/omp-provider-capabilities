@@ -16,6 +16,7 @@ GitHub Copilot harness adapter using the official `@microsoft/copilot-sdk`.
 omp plugin install @omp-provider-capabilities/copilot
 
 # Install the Microsoft Copilot SDK (required for the adapter to work)
+cd ~/.omp/plugins
 npm install @microsoft/copilot-sdk
 ```
 

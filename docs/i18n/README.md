@@ -14,6 +14,12 @@ Aligned with the native-first rule: official maker SDKs/ACP + batch APIs + maker
 | **Português** | [INDEX](pt/INDEX.md) |
 | **Português Brasileiro** | [INDEX](pt-br/INDEX.md) |
 | **中文** | [INDEX](zh/INDEX.md) |
+| **日本語** | [INDEX](ja/INDEX.md) |
+| **한국어** | [INDEX](ko/INDEX.md) |
+| **Deutsch** | [INDEX](de/INDEX.md) |
+| **Türkçe** | [INDEX](tr/INDEX.md) |
+
+Is your language missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request). Corrections from native speakers are welcome too.
 
 ## What each locale covers
 
@@ -21,6 +27,10 @@ Aligned with the native-first rule: official maker SDKs/ACP + batch APIs + maker
 - `INSTALLATION.md` — marketplace / npm / symlink
 - `INDEX.md` — navigation
 - `packages/*.md` — one page per package. They give no version numbers, because those go out of date; npm has the current ones
+
+## In the packages
+
+The packages can show their tool names, short status messages and notices in these languages; see [Language](../../INSTALLATION.md#language). The texts are in [`messages.ts`](../../packages/core/src/messages.ts) and [`notices.ts`](../../packages/anonymous-providers/src/notices.ts).
 
 ## Naming note
 

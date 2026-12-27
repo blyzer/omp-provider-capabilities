@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/kimi-code",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Kimi Code harness adapter using shared ACP protocol client.",
   "type": "module",
   "main": "src/index.ts",
@@ -33,7 +33,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/harness": "^0.4.1"
+    "@omp-provider-capabilities/harness": "^0.4.3"
   },
   "omp": {
     "extensions": [

@@ -8,7 +8,8 @@
  */
 import * as fs from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { agentFile, createTableRegistrar, getSettings } from "@omp-provider-capabilities/core";
+import { agentFile, createTableRegistrar, getSettings, pickLanguage } from "@omp-provider-capabilities/core";
+import { TRANSLATED_NOTICES } from "./notices";
 import { ANONYMOUS_ROWS, type AnonymousRow, isRowEnabled, parseExistingProviders } from "./rows";
 
 export { ANONYMOUS_ROWS, AIHORDE_ROW, KILO_ROW, LLM7_ROW } from "./rows";
@@ -35,7 +36,7 @@ export default function anonymousProvidersExtension(pi: ExtensionAPI) {
 		isEnabled: (row) => isRowEnabled(settings, (row as AnonymousRow).settingKey),
 		existing: readExistingProviders,
 		fetch,
-		notify: (message) => notices.push(message),
+		notify: (message, id) => notices.push(pickLanguage(TRANSLATED_NOTICES[id] ?? {}) ?? message),
 	}).sync();
 
 	pi.on("session_start", async (_event, ctx) => {

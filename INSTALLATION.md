@@ -208,6 +208,21 @@ extensions:
 omp -e /path/to/omp-provider-capabilities/packages/anthropic/src/index.ts
 ```
 
+### Language
+
+The packages can show their tool names, short status messages and notices in your language. English is the default. Restart OMP after a change:
+
+```yaml
+# ~/.omp/agent/config.yml
+ompProviderCapabilities:
+  ui:
+    language: ja
+```
+
+`language` can be `es`, `pt`, `pt-br`, `zh`, `ja`, `ko`, `de` or `tr`. `auto` uses your terminal's language (`LC_ALL`, `LC_MESSAGES` or `LANG`). The environment variable `OMP_PROVIDER_CAPABILITIES_UI_LANGUAGE` does the same. OMP's own screens, the setting descriptions, the instructions for the model, batch results and errors from a provider stay in English.
+
+Is your language missing? [Request it](https://github.com/blyzer/omp-provider-capabilities/issues/new?title=Language%20request).
+
 ---
 
 ## Troubleshooting

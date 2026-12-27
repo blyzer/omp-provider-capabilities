@@ -14,6 +14,7 @@ import {
   BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
+  t,
 } from "@omp-provider-capabilities/core";
 import { OpenRouterBatchClient } from "./batch-client.js";
 
@@ -156,7 +157,7 @@ export default function openrouterExtension(pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "openrouter_server_side_call",
-    label: "OpenRouter Server-Side Call",
+    label: t("serverSideCall", { name: "OpenRouter" }),
     description:
       "Direct OpenRouter call with maker server tools (advisor, subagent, fusion, web_fetch, image_generation; optional shell, web_search). Prefer OMPv1 bash + web_search; these remain available as maker paths.",
     parameters: pi.zod.object({

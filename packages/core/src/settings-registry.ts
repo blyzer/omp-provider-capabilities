@@ -355,16 +355,6 @@ export function getUnifiedSettingsSummary(): string {
 }
 
 /**
- * The `ui.language` in `config.yml`.
- *
- * @deprecated Nothing is translated, so it has no effect.
- */
-export function getUiLanguage(): string {
-	const ui = readConfigNamespace().ui as { language?: string } | undefined;
-	return ui?.language || "en";
-}
-
-/**
  * Set a setting value and write to config. Throws if config.yml is not valid YAML.
  */
 export function setSettingValue(namespace: string, key: string, value: unknown): boolean {

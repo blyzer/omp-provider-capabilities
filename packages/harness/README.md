@@ -26,7 +26,7 @@ Each harness adapter is now a separate independently installable package. Instal
 | Harness | Package | Protocol |
 |---|---|---|
 | **Claude Code** | `@omp-provider-capabilities/claude-code` | SDK (@anthropic-ai/claude-agent-sdk) |
-| **OpenAI Codex** | `@omp-provider-capabilities/codex` | Maker SDK `@openai/codex-sdk` (transitional `@openai/agents`) |
+| **OpenAI Codex** | `@omp-provider-capabilities/codex` | Maker SDK `@openai/codex-sdk` |
 | **Google ADK** | `@omp-provider-capabilities/google-adk` | SDK (`@google/adk`) |
 | **GitHub Copilot** | `@omp-provider-capabilities/copilot` | SDK (@microsoft/copilot-sdk) |
 | **Muse Code** | `@omp-provider-capabilities/muse-code-harness` | SDK (@muse-code/sdk) |
@@ -89,7 +89,7 @@ Our CLI wrappers were strictly less capable than OMP's native providers. The rem
 
 ## Installation
 
-This is a library: it holds the driver interface and the ACP and headless clients for the other packages, and it is not an OMP extension. The packages that need it install it themselves. To use it in your own code:
+This is a library: it holds the driver interface and the ACP client for the other packages, and it is not an OMP extension. The packages that need it install it themselves. To use it in your own code:
 
 ```sh
 npm install @omp-provider-capabilities/harness

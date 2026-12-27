@@ -8,7 +8,7 @@ const packages = readdirSync(join(root, "packages")).filter((d) => existsSync(jo
 const rows = (text: string) => text.split("\n").filter((line) => line.startsWith("|")).length;
 const code = (text: string) => [...text.matchAll(/^```\w*\n([\s\S]*?)^```/gm)].length;
 
-for (const locale of ["es", "es-do", "pt", "pt-br", "zh"]) {
+for (const locale of ["es", "es-do", "pt", "pt-br", "zh", "ja", "ko", "de", "tr"]) {
   const dir = join(root, "docs/i18n", locale);
   describe(locale, () => {
     test("has one page per package", () => {

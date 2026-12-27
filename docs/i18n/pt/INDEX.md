@@ -65,3 +65,7 @@ Classes e metadados para usar no seu próprio código. Para conversar com estes 
 - [Español dominicano](../es-do/INDEX.md)
 - [Português do Brasil](../pt-br/INDEX.md)
 - [中文](../zh/INDEX.md)
+- [日本語](../ja/INDEX.md)
+- [한국어](../ko/INDEX.md)
+- [Deutsch](../de/INDEX.md)
+- [Türkçe](../tr/INDEX.md)

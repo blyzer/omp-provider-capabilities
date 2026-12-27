@@ -16,6 +16,7 @@ import {
   BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
+  t,
 } from "@omp-provider-capabilities/core";
 import { XaiBatchClient } from "./batch-client.js";
 
@@ -156,7 +157,7 @@ export default function xaiExtension(pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "xai_agentic_call",
-    label: "xAI Agentic Call",
+    label: t("agenticCall", { name: "xAI" }),
     description:
       "Direct xAI Responses call with maker built-in tools (code execution, x_search, collections search, image generation, remote MCP; optional web_search). Prefer OMPv1 web_search for browse.",
     parameters: pi.zod.object({

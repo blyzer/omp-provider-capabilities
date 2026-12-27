@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/anonymous-providers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Authentication-free providers (Kilo free models, AI Horde) registered natively through registerProvider, opt-in per provider.",
   "type": "module",
   "main": "src/index.ts",
@@ -34,7 +34,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.5.0"
+    "@omp-provider-capabilities/core": "^0.5.4"
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"

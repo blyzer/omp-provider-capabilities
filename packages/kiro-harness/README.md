@@ -36,7 +36,7 @@ This package registers 3 OMP tools automatically:
 
 ## Additional Modes
 
-Kiro also supports headless mode (`kiro-cli chat --no-interactive`) for CI/CD. See the [harness README](../harness/README.md) for details.
+Kiro also supports headless mode (`kiro-cli chat --no-interactive`) for CI/CD. This package does not use it.
 
 ## Results
 

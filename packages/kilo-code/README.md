@@ -36,7 +36,7 @@ This package registers 3 OMP tools automatically:
 
 ## Additional Modes
 
-Kilo Code also supports server mode (`kilo serve`), attach mode (`kilo attach`), and remote relay (`kilo remote`). See the [harness README](../harness/README.md) for details.
+Kilo Code also supports server mode (`kilo serve`), attach mode (`kilo attach`), and remote relay (`kilo remote`). This package does not use them.
 
 ## Results
 
