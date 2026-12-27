@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/cloudflare",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Cloudflare Workers AI provider extension: async batch execution (queue-based).",
   "type": "module",
   "main": "src/index.ts",
@@ -9,7 +9,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.5.1"
+    "@omp-provider-capabilities/core": "^0.5.5"
   },
   "peerDependencies": {
     "@oh-my-pi/pi-coding-agent": "*"
