@@ -35,4 +35,14 @@ Passe a chave de API no construtor: a classe não lê variáveis de ambiente. Em
 | Google ADK como harness externo | [google-adk](google-adk.md) |
 | CLI do Google Antigravity | Suporte nativo do OMPv1 |
 
+## Gemini API CLI
+
+A [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) do Google (`gemini-api`) dá a um agente comandos de shell para gerar música e vídeo, analisar arquivos e vídeos do YouTube, transcrever gravações e executar o Deep Research. Ela não precisa deste pacote nem de um adaptador: o OMPv1 pode usá-la por meio da skill do Google. [Instale a CLI](https://github.com/google-gemini/gemini-api-cli#installation), defina `GEMINI_API_KEY` com uma chave do [Google AI Studio](https://aistudio.google.com/api-keys) (a CLI não lê `GOOGLE_API_KEY`), adicione a skill com este comando e reinicie o OMP:
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
+```
+
+A CLI está em beta, e a maioria dos modelos padrão precisa de uma chave paga.
+
 [Índice](../INDEX.md) · [Código do pacote](../../../../packages/google/)

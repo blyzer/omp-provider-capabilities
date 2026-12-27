@@ -32,6 +32,16 @@ Die Klasse bekommt den API-Schlüssel im Konstruktor; Umgebungsvariablen liest s
 - Um Gemini aus OMP heraus mit Google ADK im Hintergrund zu befragen, nimm [google-adk](google-adk.md).
 - Google Antigravity ist nativ in OMPv1.
 
+## Gemini API CLI
+
+Die [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) von Google (`gemini-api`) gibt einem Agenten Shell-Befehle, um Musik und Videos zu erzeugen, Dateien und YouTube-Videos zu analysieren, Aufnahmen zu transkribieren und Deep Research auszuführen. Dafür brauchst du weder dieses Paket noch einen Adapter: OMPv1 kann sie über den Skill von Google nutzen. [Installiere die CLI](https://github.com/google-gemini/gemini-api-cli#installation), setze `GEMINI_API_KEY` auf einen Schlüssel aus [Google AI Studio](https://aistudio.google.com/api-keys) (`GOOGLE_API_KEY` liest sie nicht), füge den Skill mit diesem Befehl hinzu und starte OMP neu:
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
+```
+
+Die CLI ist eine Beta-Version, und die meisten ihrer Standardmodelle brauchen einen kostenpflichtigen Schlüssel.
+
 ## Weitere Informationen
 
 - [README des Pakets (auf Englisch)](../../../../packages/google/README.md)

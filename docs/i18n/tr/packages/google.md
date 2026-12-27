@@ -32,6 +32,16 @@ Sınıf, API anahtarını kurucusunda (constructor) alır; ortam değişkenlerin
 - OMP'den Google ADK ile arka planda Gemini'ye danışmak için [google-adk](google-adk.md) paketini kullanın.
 - Google Antigravity, OMPv1'de yerleşiktir.
 
+## Gemini API CLI
+
+Google'ın [Gemini API CLI](https://github.com/google-gemini/gemini-api-cli) aracı (`gemini-api`), bir ajana müzik ve video oluşturma, dosya ve YouTube videosu analizi, ses kayıtlarını yazıya dökme ve Deep Research için kabuk komutları sağlar. Bunun için ne bu pakete ne de bir bağdaştırıcıya ihtiyacınız var: OMPv1 onu Google'ın becerisi (skill) üzerinden kullanabilir. [CLI'yi kurun](https://github.com/google-gemini/gemini-api-cli#installation), `GEMINI_API_KEY` değişkenine [Google AI Studio](https://aistudio.google.com/api-keys) üzerinden aldığınız anahtarı atayın (CLI `GOOGLE_API_KEY` değişkenini okumaz), beceriyi bu komutla ekleyin ve OMP'yi yeniden başlatın:
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli -g
+```
+
+CLI beta aşamasındadır ve varsayılan modellerinin çoğu ücretli bir anahtar gerektirir.
+
 ## Daha fazla bilgi
 
 - [Paketin README dosyası (İngilizce)](../../../../packages/google/README.md)
