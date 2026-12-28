@@ -103,7 +103,9 @@ test("two sessions: no order of four steps moves the saved job back", async () =
   const steps = [0, 1].flatMap((session) => Object.keys(OPERATIONS).map((name) => [session, name] as const));
   const file = newFile();
   let traces = 0;
-  for (const a of steps) for (const b of steps) for (const c of steps) for (const d of steps) {
+  // Only a save changes the file, so orders that end otherwise add nothing.
+  const last = steps.filter(([, name]) => name === "save");
+  for (const a of steps) for (const b of steps) for (const c of steps) for (const d of last) {
     rmSync(file, { force: true });
     const sessions = [new BatchStore(file), new BatchStore(file)];
     const { id } = sessions[0].createJob({ ...fields, status: S.SUBMITTED });
@@ -112,12 +114,12 @@ test("two sessions: no order of four steps moves the saved job back", async () =
     let furthest = 0;
     for (const [session, name] of [a, b, c, d]) {
       await OPERATIONS[name](sessions[session], id);
-      if (name !== "save") continue; // Only a save changes the file.
+      if (name !== "save") continue;
       const now = rank(read(file)[0].job);
       if (now < furthest) throw new Error(`${JSON.stringify([a, b, c, d])}: went back from ${furthest} to ${now}`);
       furthest = now;
     }
     traces++;
   }
-  expect(traces).toBe(12 ** 4);
+  expect(traces).toBe(12 ** 3 * 2);
 }, 30_000);
