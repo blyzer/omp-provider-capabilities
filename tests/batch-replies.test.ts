@@ -86,7 +86,7 @@ const PROVIDERS: Record<string, Expected> = {
       [["review-1", "positive"], ["review-2", "max_tokens is greater than the model limit", "failed"]],
     ],
     error: "Add credits",
-    cancel: "cancelling",
+    cancel: "running", // Until the provider confirms.
   },
   qwen: {
     make: (s) => new OpenAICompatibleBatchClient({ baseUrl: "https://q.example", apiKey: "k" }, s, "qwen"),
@@ -238,6 +238,14 @@ test.each(STATE_NAMES)("%s: %s is read from %j", async (provider, state, names) 
     if (state === "running" || state === "ended") {
       expect([status, read, Boolean(store.getJob(id)!.resultsReady)]).toEqual([status, S.PROCESSING, state === "ended"]);
     } else expect([status, read]).toEqual([status, S[state.toUpperCase() as keyof typeof S]]);
+  }
+});
+
+test("anthropic: a batch that ended after a cancel is cancelled, wherever it was cancelled", async () => {
+  const ended = { ...list(read("anthropic").cancel)[0].body, processing_status: "ended" };
+  for (const [cancel_initiated_at, wanted] of [[ended.cancel_initiated_at, S.CANCELLED], [null, S.PROCESSING]]) {
+    serve(() => ({ ...ended, cancel_initiated_at }));
+    expect(await PROVIDERS.anthropic.make(store).status(running("anthropic", ["a"]))).toBe(wanted);
   }
 });
 

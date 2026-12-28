@@ -209,7 +209,11 @@ async function newestCatalog(): Promise<Record<string, string[]>> {
   const dir = mkdtempSync(join(tmpdir(), "catalog-"));
   try {
     await Bun.write(join(dir, "package.json"), "{}");
-    await Bun.$`bun add --ignore-scripts @oh-my-pi/pi-catalog@latest`.cwd(dir).quiet();
+    // Three tries of this have to fit into the 5 minutes of the workflow.
+    const install = Bun.spawn(["bun", "add", "--ignore-scripts", "@oh-my-pi/pi-catalog@latest"], {
+      cwd: dir, stdout: "ignore", stderr: "ignore", timeout: 45_000,
+    });
+    if ((await install.exited) !== 0) throw new Error("the catalog could not be installed from npm");
     const { getBundledProviders, getBundledModels } = await import(join(dir, "node_modules/@oh-my-pi/pi-catalog/src/models.ts"));
     const ids = (provider: string) => getBundledModels(provider).map((m: { id: string }) => m.id);
     const catalog = Object.fromEntries(getBundledProviders().map((p: string) => [p, ids(p)]));
