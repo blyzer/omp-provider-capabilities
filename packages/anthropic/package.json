@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/anthropic",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Anthropic provider extension: Message Batches, Advisor Tool, Tool Search, Programmatic Tool Calling. Watchdog Advisor and chat prompt-cache stay OMPv1-native.",
   "type": "module",
   "main": "src/index.ts",
@@ -9,7 +9,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@omp-provider-capabilities/core": "^0.5.7"
+    "@omp-provider-capabilities/core": "^0.5.8"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": ">=0.3.0"
