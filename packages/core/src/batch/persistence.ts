@@ -30,6 +30,26 @@ function progress(job: BatchJob): number {
   }
 }
 
+type NewJob = Omit<BatchJob, "id" | "createdAt" | "retryCount">;
+
+function newJob(job: NewJob): BatchJob {
+  const now = Date.now();
+  return { ...job, id: `batch_${now}_${Math.random().toString(36).slice(2, 8)}`, createdAt: now, retryCount: 0 };
+}
+
+/** Make a rename in `path` durable. Windows cannot open a directory, and needs no such step. */
+function syncDirectory(fs: typeof import("fs"), path: string): void {
+  let directory: number | undefined;
+  try {
+    directory = fs.openSync(path, "r");
+    fs.fsyncSync(directory);
+  } catch {
+    // The store itself is already written.
+  } finally {
+    if (directory !== undefined) fs.closeSync(directory);
+  }
+}
+
 interface StoreEntry {
   id: string;
   job: BatchJob;
@@ -74,18 +94,24 @@ export class BatchStore {
   }
 
   /** Create a new batch job. */
-  createJob(job: Omit<BatchJob, "id" | "createdAt" | "retryCount">): BatchJob {
-    const id = `batch_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const now = Date.now();
-    const jobWithId: BatchJob = {
-      ...job,
-      id,
-      createdAt: now,
-      retryCount: 0,
-    };
-    this.jobs.set(id, jobWithId);
-    this.dirty.add(id);
-    return jobWithId;
+  createJob(job: NewJob): BatchJob {
+    const created = newJob(job);
+    this.jobs.set(created.id, created);
+    this.dirty.add(created.id);
+    return created;
+  }
+
+  /**
+   * Write a new job before the billable request that it records, unless a job
+   * that `conflicts` accepts is already there: that one is returned instead, and
+   * nothing is added. The check and the write happen under the file lock, so two
+   * sessions cannot both reserve one submission. Throws when the record cannot
+   * be written, and then the request must not be sent.
+   */
+  async reserve(job: NewJob, conflicts: (saved: BatchJob) => boolean): Promise<{ job: BatchJob; existing: boolean }> {
+    const created = newJob(job);
+    const found = await this.write(created, conflicts);
+    return found ? { job: found, existing: true } : { job: created, existing: false };
   }
 
   /** Get a job by ID. */
@@ -154,10 +180,21 @@ export class BatchStore {
    */
   async save(): Promise<boolean> {
     if (this.dirty.size === 0 && this.deleted.size === 0) return true;
-    let unlock: (() => void) | undefined;
     try {
-      const fs = await import("fs");
-      unlock = await this.lock();
+      await this.write();
+      return true;
+    } catch (e) {
+      console.error(`Failed to save batch store: ${e}`);
+      return false;
+    }
+  }
+
+  /** `save`, adding `added` unless a job conflicts with it. Returns that job, and then writes nothing. */
+  private async write(added?: BatchJob, conflicts?: (saved: BatchJob) => boolean): Promise<BatchJob | undefined> {
+    const fs = await import("fs");
+    const { dirname } = await import("path");
+    const unlock = await this.lock();
+    try {
       // Synchronous from here on, so stores in this process cannot interleave.
       const merged = new Map<string, BatchJob>();
       let damaged: unknown[] = [];
@@ -182,6 +219,15 @@ export class BatchStore {
       }
       for (const id of this.deleted) merged.delete(id);
 
+      if (added) {
+        const found = [...merged.values()].find(conflicts!);
+        if (found) {
+          this.jobs.set(found.id, found);
+          return found;
+        }
+        merged.set(added.id, added);
+      }
+
       const data = {
         version: 1,
         savedAt: Date.now(),
@@ -189,16 +235,22 @@ export class BatchStore {
         jobs: [...Array.from(merged.entries()).map(([id, job]) => ({ id, job })), ...damaged],
       };
       const temp = `${this.storePath}.${process.pid}.tmp`;
-      fs.writeFileSync(temp, JSON.stringify(data, null, 2), { encoding: "utf-8", mode: 0o600 });
+      const file = fs.openSync(temp, "w", 0o600);
+      try {
+        fs.writeFileSync(file, JSON.stringify(data, null, 2), "utf-8");
+        // On disk before the rename, so a power loss leaves the old store or the new one.
+        fs.fsyncSync(file);
+      } finally {
+        fs.closeSync(file);
+      }
       fs.renameSync(temp, this.storePath);
+      syncDirectory(fs, dirname(this.storePath));
+      if (added) this.jobs.set(added.id, added);
       this.dirty.clear();
       this.deleted.clear();
-      return true;
-    } catch (e) {
-      console.error(`Failed to save batch store: ${e}`);
-      return false;
+      return undefined;
     } finally {
-      unlock?.();
+      unlock();
     }
   }
 

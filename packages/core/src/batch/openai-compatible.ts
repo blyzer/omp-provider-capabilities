@@ -174,6 +174,10 @@ export class OpenAICompatibleBatchClient extends BatchClient {
     return parseJsonl(await response.text()).map(parseResultLine);
   }
 
+  protected override account(): string {
+    return `${this.config.baseUrl}\n${this.config.apiKey}`;
+  }
+
   private url(path: string): string {
     return `${this.config.baseUrl}${path}`;
   }

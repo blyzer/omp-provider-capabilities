@@ -149,21 +149,39 @@ export function registerBatchTools(pi: ExtensionAPI, options: BatchToolOptions):
           }),
         )
         .describe("Batch requests"),
+      submissionToken: z
+        .string()
+        .optional()
+        .describe(
+          "Names this submission. To retry one, pass the token it returned: nothing is billed twice. " +
+            "A new token sends a separate, separately billed batch",
+        ),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, _ctx) {
-      const { requests } = params as { requests: BatchRequest[] };
+      const { requests, submissionToken } = params as { requests: BatchRequest[]; submissionToken?: string };
       const client = options.getClient();
       if (!client) return fail(options.unavailable);
       try {
-        const job = await client.submit(requests);
+        await store.restore();
+        const known = new Set(store.listJobs().map((job) => job.id));
+        const job = await client.submit(requests, submissionToken);
         // Save now: the provider bills the batch even if this session ends abruptly.
-        return reply(`Batch submitted: ${describeJob(job)}${await save()}`, { job });
+        const verb = known.has(job.id) ? "Already submitted, nothing was sent" : "Batch submitted";
+        const token = `\nSubmission token: ${job.submissionToken}`;
+        return reply(`${verb}: ${describeJob(job)}${token}${await save()}`, { job });
       } catch (error) {
         const saved = await store.save();
         const message = error instanceof Error ? error.message : String(error);
         if (!(error instanceof UnclearSubmissionError)) return fail(`Batch submit failed: ${message}`);
         const lost = saved ? "" : `\nWarning: this could not be saved to ${store.path}, so later sessions will not know about it.`;
-        return fail(`Batch submit outcome unknown: ${message}${lost}`);
+        const { jobId, submissionToken: token } = error;
+        const retry =
+          `\nJob ${jobId}, submission token ${token}. Retrying with this token sends nothing. ` +
+          "Only if the dashboard shows no batch, submit again with a token not used before.";
+        return {
+          ...fail(`Batch submit outcome unknown: ${message}${retry}${lost}`),
+          details: { outcome: "outcome_unknown", jobId, submissionToken: token },
+        };
       }
     },
   });

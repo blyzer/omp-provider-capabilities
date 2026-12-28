@@ -5,6 +5,7 @@
  * this class owns validation, state transitions and result bookkeeping.
  */
 
+import { randomUUID, scrypt } from "node:crypto";
 import type { BatchStore } from "./persistence.js";
 import { BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "./state-machine.js";
 
@@ -57,6 +58,10 @@ const TERMINAL = new Set([
  * provider may have created the batch, and may bill it.
  */
 export class UnclearSubmissionError extends Error {
+  /** The local job that holds the submission open, and the token that names it. */
+  jobId?: string;
+  submissionToken?: string;
+
   constructor(provider: string, reason: string) {
     super(
       `${reason}. ${provider} may have created the batch anyway, and may bill it. ` +
@@ -93,6 +98,14 @@ export abstract class BatchClient {
     protected readonly limits: BatchLimits = {},
   ) {}
 
+  /**
+   * What tells this account from another one of the same provider, such as the
+   * key or account id. Only its fingerprint is stored.
+   */
+  protected account(): string {
+    return "";
+  }
+
   /** Send the batch and return the provider's batch id. */
   protected abstract create(requests: BatchRequest[]): Promise<CreatedBatch>;
   /** Read the current provider state. */
@@ -105,35 +118,74 @@ export abstract class BatchClient {
   /**
    * Submit a batch. Throws when the input is invalid or the provider rejects it, and
    * throws `UnclearSubmissionError` when the batch may exist although no id came back.
+   *
+   * `token` names this submission. Repeating it returns the job it made, or throws
+   * `UnclearSubmissionError` while that job's outcome is unknown; nothing is sent
+   * again. Without a token, requests identical to an unknown outcome are refused
+   * the same way. A new token sends them as a separate batch.
    */
-  async submit(requests: BatchRequest[]): Promise<BatchJob> {
-    const { id } = this.store.createJob({
+  async submit(requests: BatchRequest[], token?: string): Promise<BatchJob> {
+    const job = {
       provider: this.provider,
+      account: await fingerprint(this.provider, this.account()),
+      submissionToken: token || randomUUID(),
       status: BatchJobStatus.PENDING,
       requests,
       results: [],
       maxRetries: 3,
       inputHash: hashRequests(requests),
-    });
+    };
 
     try {
-      this.store.updateStatus(id, BatchJobStatus.VALIDATING);
       this.validate(requests);
-      this.store.updateStatus(id, BatchJobStatus.SUBMITTING);
-      // Keep a record in case the process ends before the provider answers.
-      await this.store.save();
-      const { id: providerBatchId, warning } = await this.create(requests);
-      if (!providerBatchId) {
+    } catch (error) {
+      const { id } = this.store.createJob(job);
+      this.store.updateStatus(id, BatchJobStatus.VALIDATING);
+      this.store.updateStatus(id, BatchJobStatus.FAILED, error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+
+    // On disk before anything is sent, or nothing is sent.
+    let reserved: { job: BatchJob; existing: boolean };
+    try {
+      reserved = await this.store.reserve({ ...job, status: BatchJobStatus.SUBMITTING }, (saved) => {
+        if (saved.provider !== job.provider || (saved.account ?? job.account) !== job.account) return false;
+        const unknown = saved.status === BatchJobStatus.SUBMITTING && !saved.providerBatchId;
+        if (!token) return unknown && saved.inputHash === job.inputHash;
+        // A refused submission created nothing, so its token is free again.
+        const refused = saved.status === BatchJobStatus.FAILED && !saved.providerBatchId;
+        return saved.submissionToken === token && !refused;
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`Nothing was sent: the submission could not be recorded in ${this.store.path} (${reason})`);
+    }
+
+    const { id, submissionToken, inputHash, status, providerBatchId } = reserved.job;
+    if (reserved.existing) {
+      if (inputHash !== job.inputHash) {
+        throw new Error(`Submission token ${submissionToken} was already used for different requests (job ${id})`);
+      }
+      if (status !== BatchJobStatus.SUBMITTING || providerBatchId) return reserved.job;
+      const unknown = new UnclearSubmissionError(this.provider, `Job ${id} already sent these requests and has no reply`);
+      throw Object.assign(unknown, { jobId: id, submissionToken });
+    }
+
+    try {
+      const { id: created, warning } = await this.create(requests);
+      if (!created) {
         throw new UnclearSubmissionError(this.provider, `${this.provider} replied without a batch id`);
       }
-      this.store.updateJob(id, { providerBatchId, warning, submittedAt: Date.now() });
+      this.store.updateJob(id, { providerBatchId: created, warning, submittedAt: Date.now() });
       this.store.updateStatus(id, BatchJobStatus.SUBMITTED);
       return this.store.getJob(id)!;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       // An unclear outcome is not a failure: the job stays SUBMITTING, without a batch id.
-      if (error instanceof UnclearSubmissionError) this.store.updateJob(id, { warning: message });
-      else this.store.updateStatus(id, BatchJobStatus.FAILED, message);
+      if (error instanceof UnclearSubmissionError) {
+        this.store.updateJob(id, { warning: message });
+        Object.assign(error, { jobId: id, submissionToken });
+      } else this.store.updateStatus(id, BatchJobStatus.FAILED, message);
       throw error;
     }
   }
@@ -397,6 +449,26 @@ export function parseJsonl(text: string): any[] {
     .filter((line) => line.trim() !== "")
     .map((line) => JSON.parse(line));
 }
+
+/**
+ * Tells one account from another in the store without holding its key. A slow
+ * derivation, so that the stored value is no shortcut to guessing the key.
+ */
+function fingerprint(provider: string, account: string): Promise<string> {
+  const salt = `omp-batch-account:${provider}`;
+  const cacheKey = `${salt}\n${account}`;
+  let cached = fingerprints.get(cacheKey);
+  if (!cached) {
+    cached = new Promise((resolve, reject) =>
+      scrypt(account, salt, 8, (error, key) => (error ? reject(error) : resolve(key.toString("hex")))),
+    );
+    fingerprints.set(cacheKey, cached);
+  }
+  return cached;
+}
+
+/** One derivation per account and process. */
+const fingerprints = new Map<string, Promise<string>>();
 
 /** Hash requests for deduplication. */
 function hashRequests(requests: BatchRequest[]): string {
