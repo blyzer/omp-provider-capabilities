@@ -2,6 +2,11 @@
 
 import { BatchStore, OpenAICompatibleBatchClient } from "@omp-provider-capabilities/core";
 
+/**
+ * The limits are the defaults of `OpenAICompatibleBatchClient`: 50,000 requests,
+ * 200 MB and one model. Documented, read 2026-12-28:
+ * https://developers.openai.com/api/docs/guides/batch
+ */
 export class OpenAIBatchClient extends OpenAICompatibleBatchClient {
   constructor(apiKey: string, store: BatchStore) {
     super(

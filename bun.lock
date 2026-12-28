@@ -38,9 +38,9 @@
     },
     "packages/anthropic": {
       "name": "@omp-provider-capabilities/anthropic",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
-        "@omp-provider-capabilities/core": "^0.5.4",
+        "@omp-provider-capabilities/core": "^0.5.7",
       },
       "devDependencies": {
         "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
@@ -71,7 +71,7 @@
     },
     "packages/cloudflare": {
       "name": "@omp-provider-capabilities/cloudflare",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.5",
       },
@@ -115,7 +115,7 @@
     },
     "packages/core": {
       "name": "@omp-provider-capabilities/core",
-      "version": "0.5.6",
+      "version": "0.5.7",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
@@ -252,7 +252,7 @@
     },
     "packages/mistral": {
       "name": "@omp-provider-capabilities/mistral",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
       },
@@ -285,7 +285,7 @@
     },
     "packages/openai": {
       "name": "@omp-provider-capabilities/openai",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
       },
@@ -311,7 +311,7 @@
     },
     "packages/openrouter": {
       "name": "@omp-provider-capabilities/openrouter",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
       },
@@ -331,7 +331,7 @@
     },
     "packages/together": {
       "name": "@omp-provider-capabilities/together",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.1",
       },
@@ -341,7 +341,7 @@
     },
     "packages/xai": {
       "name": "@omp-provider-capabilities/xai",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "@omp-provider-capabilities/core": "^0.5.4",
       },

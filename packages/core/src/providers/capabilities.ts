@@ -106,6 +106,10 @@ const OPENAI_MODELS = [
   "gpt-5.4-mini",
 ];
 
+/**
+ * @deprecated Nothing in these packages uses it, and it will be removed in a later release. Each provider's batch client
+ * holds the limits it enforces, and OMP's own catalog lists the models.
+ */
 export class CapabilityRegistry {
   private providers: Map<ProviderId, ProviderCapability> = new Map();
   private features: Map<string, FeatureDef> = new Map();

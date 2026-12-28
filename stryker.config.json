@@ -1,0 +1,24 @@
+{
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "bun test --bail --timeout 30000 -t '^(?!.*(mistral|anthropic) request count)' tests/batch-faults.test.ts tests/batch-store.test.ts tests/result-lines.test.ts tests/model-rows.test.ts tests/batch-limits.test.ts tests/batch-providers.test.ts tests/batch.test.ts tests/batch-replies.test.ts"
+  },
+  "mutate": [
+    "packages/core/src/batch/client.ts"
+  ],
+  "mutator": {
+    "excludedMutations": [
+      "StringLiteral"
+    ]
+  },
+  "concurrency": 4,
+  "reporters": [
+    "clear-text"
+  ],
+  "clearTextReporter": {
+    "allowColor": false,
+    "logTests": false
+  },
+  "allowEmpty": false,
+  "tempDirName": ".stryker-tmp"
+}

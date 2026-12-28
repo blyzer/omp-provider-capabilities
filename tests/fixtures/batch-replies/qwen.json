@@ -1,0 +1,170 @@
+{
+  "create": {
+    "origin": "documented",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai",
+    "date": "2026-12-28",
+    "body": {
+      "id": "batch_xxx",
+      "object": "batch",
+      "endpoint": "/v1/chat/completions",
+      "errors": null,
+      "input_file_id": "file-batch-xxx",
+      "completion_window": "24h",
+      "status": "validating",
+      "output_file_id": null,
+      "error_file_id": null,
+      "created_at": 1742367779,
+      "in_progress_at": null,
+      "expires_at": null,
+      "finalizing_at": null,
+      "completed_at": null,
+      "failed_at": null,
+      "expired_at": null,
+      "cancelling_at": null,
+      "cancelled_at": null,
+      "request_counts": {
+        "total": 0,
+        "completed": 0,
+        "failed": 0
+      },
+      "metadata": {
+        "ds_name": "Task name",
+        "ds_description": "Task description"
+      }
+    }
+  },
+  "status": {
+    "origin": "documented",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai",
+    "date": "2026-12-28",
+    "body": {
+      "id": "batch_abc123",
+      "object": "batch",
+      "endpoint": "/v1/chat/completions",
+      "errors": null,
+      "input_file_id": "file-abc123",
+      "completion_window": "24h",
+      "status": "completed",
+      "output_file_id": "file-batch_output-xyz789",
+      "error_file_id": "file-batch_error-xyz789",
+      "created_at": 1711402400,
+      "in_progress_at": 1711402450,
+      "expires_at": 1711488800,
+      "finalizing_at": 1711405000,
+      "completed_at": 1711406000,
+      "failed_at": null,
+      "expired_at": null,
+      "cancelling_at": null,
+      "cancelled_at": null,
+      "request_counts": {
+        "total": 100,
+        "completed": 95,
+        "failed": 5
+      },
+      "metadata": {
+        "customer_id": "user_123456789",
+        "batch_description": "Nightly eval job"
+      }
+    }
+  },
+  "results": {
+    "origin": "documented",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai",
+    "date": "2026-12-28",
+    "body": [
+      {
+        "id": "a2b1ae25-21f4-4d9a-8634-99a29926486c",
+        "custom_id": "1",
+        "response": {
+          "status_code": 200,
+          "request_id": "a2b1ae25-21f4-4d9a-8634-99a29926486c",
+          "body": {
+            "created": 1743562621,
+            "usage": {
+              "completion_tokens": 6,
+              "prompt_tokens": 20,
+              "total_tokens": 26
+            },
+            "model": "batch-test-model",
+            "id": "chatcmpl-bca7295b-67c3-4b1f-8239-d78323bb669f",
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "This is a test result."
+                }
+              }
+            ],
+            "object": "chat.completion"
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "39b74f09-a902-434f-b9ea-2aaaeebc59e0",
+        "custom_id": "2",
+        "response": {
+          "status_code": 200,
+          "request_id": "39b74f09-a902-434f-b9ea-2aaaeebc59e0",
+          "body": {
+            "created": 1743562621,
+            "usage": {
+              "completion_tokens": 6,
+              "prompt_tokens": 20,
+              "total_tokens": 26
+            },
+            "model": "batch-test-model",
+            "id": "chatcmpl-1e32a8ba-2b69-4dc4-be42-e2897eac9e84",
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "This is a test result."
+                }
+              }
+            ],
+            "object": "chat.completion"
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "error": {
+    "origin": "missing",
+    "note": "The page names `error_code` and `error_message` but shows no example."
+  },
+  "cancel": {
+    "origin": "documented",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai",
+    "date": "2026-12-28",
+    "body": {
+      "id": "batch_abc123",
+      "object": "batch",
+      "endpoint": "/v1/chat/completions",
+      "errors": null,
+      "input_file_id": "file-abc123",
+      "completion_window": "24h",
+      "status": "cancelling",
+      "output_file_id": null,
+      "error_file_id": null,
+      "created_at": 1711402400,
+      "in_progress_at": 1711402450,
+      "expires_at": 1711488800,
+      "finalizing_at": null,
+      "completed_at": null,
+      "failed_at": null,
+      "expired_at": null,
+      "cancelling_at": 1711403000,
+      "cancelled_at": null,
+      "request_counts": {
+        "total": 100,
+        "completed": 23,
+        "failed": 1
+      },
+      "metadata": null
+    }
+  }
+}

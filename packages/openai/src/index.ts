@@ -13,8 +13,6 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
   CredentialResolver,
-  CapabilityRegistry,
-  BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
   t,
@@ -121,12 +119,9 @@ export class OpenAIDirectHttpClient {
 export default function openaiExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
   const credentialResolver = new CredentialResolver();
-  const registry = new CapabilityRegistry();
-  const eligibility = new BatchEligibility(registry);
 
   let batchClient: OpenAIBatchClient | null = null;
   let apiKey = "";
-  void eligibility;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("OpenAI provider extension loaded");

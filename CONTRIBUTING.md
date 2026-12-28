@@ -24,7 +24,8 @@ Each folder in `packages/` is one npm package. `core` holds what all of them sha
 
 - Add a test that fails without your change. Tests use simulated replies and never call a live provider.
 - Test a rule about a provider with a table that has both sides of every limit, as `tests/batch-limits.test.ts` does. If `tests/properties.test.ts` finds a failing input, add that input to a table.
-- Follow the provider's own documentation and link it in the pull request. If you tried the change with a real account, say so; if not, say that too.
+- Follow the provider's own documentation. Link it in the pull request, and beside any limit you add, with the date you read it. If you tried the change with a real account, say so; if not, say that too.
+- Keep an example of each new kind of batch reply in `tests/fixtures/batch-replies/`, and say where it comes from.
 - Never commit API keys, `.env` files or `.batch-store.json`.
 - Link to other people's web pages and documents instead of copying them into the repository.
 - If users will notice the change, update the package's `README.md`.

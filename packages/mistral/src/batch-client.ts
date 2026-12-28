@@ -10,6 +10,10 @@ export class MistralBatchClient extends OpenAICompatibleBatchClient {
       {
         baseUrl: "https://api.mistral.ai",
         apiKey,
+        // Documented, read 2026-12-28. Size: https://docs.mistral.ai/resources/known-limitations
+        // One million requests per batch and one model: https://docs.mistral.ai/inference/batch-processing
+        // The first page has one million as the limit for all pending requests of a workspace, so
+        // Mistral can refuse a smaller batch while others wait.
         limits: { maxRequests: 1_000_000, maxBytes: 512 * 1024 * 1024 },
       },
       store,

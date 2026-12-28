@@ -31,6 +31,9 @@ export default function qwenExtension(pi: ExtensionAPI) {
           // Keys are regional: Singapore keys need https://dashscope-intl.aliyuncs.com/compatible-mode
           baseUrl: process.env.DASHSCOPE_BATCH_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode",
           apiKey,
+          // Documented, read 2026-12-28, with 50,000 requests and one model:
+          // https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai
+          // Id length: https://www.alibabacloud.com/help/en/model-studio/batch-inference
           limits: { maxBytes: 500 * 1024 * 1024, maxIdLength: 256 },
         },
         store,

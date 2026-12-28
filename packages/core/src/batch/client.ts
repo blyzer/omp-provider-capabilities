@@ -8,13 +8,18 @@
 import type { BatchStore } from "./persistence.js";
 import { BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "./state-machine.js";
 
-/** Limits checked before anything is sent. */
+/**
+ * Limits checked before anything is sent. Each client states where its limits
+ * come from: *documented* means the provider's own pages, with the date they were read.
+ */
 export interface BatchLimits {
   maxRequests?: number;
   /** Size of the serialized input. */
   maxBytes?: number;
   /** Longest request id the provider accepts. */
   maxIdLength?: number;
+  /** What the provider accepts as a request id. */
+  idPattern?: RegExp;
   /** The provider runs one model per batch. */
   singleModel?: boolean;
 }
@@ -254,7 +259,7 @@ export abstract class BatchClient {
   }
 
   private validate(requests: BatchRequest[]): void {
-    const { maxRequests, maxIdLength, singleModel } = this.limits;
+    const { maxRequests, maxIdLength, idPattern, singleModel } = this.limits;
     if (requests.length === 0) throw new Error("A batch needs at least one request");
     if (maxRequests && requests.length > maxRequests) {
       throw new Error(`${this.provider} batches are limited to ${maxRequests} requests, got ${requests.length}`);
@@ -265,6 +270,9 @@ export abstract class BatchClient {
       if (ids.has(id)) throw new Error(`Duplicate batch request id: ${id}`);
       if (maxIdLength && id.length > maxIdLength) {
         throw new Error(`${this.provider} request ids are limited to ${maxIdLength} characters: ${id}`);
+      }
+      if (idPattern && !idPattern.test(id)) {
+        throw new Error(`${this.provider} request ids must match ${idPattern}: ${id}`);
       }
       ids.add(id);
     }

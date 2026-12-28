@@ -12,8 +12,6 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
   CredentialResolver,
-  CapabilityRegistry,
-  BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
   t,
@@ -117,13 +115,9 @@ export class xAIDirectHttpClient {
 export default function xaiExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
   const credentialResolver = new CredentialResolver();
-  const registry = new CapabilityRegistry();
-  const eligibility = new BatchEligibility(registry);
 
   let batchClient: XaiBatchClient | null = null;
   let apiKey = "";
-  void eligibility;
-  void registry;
 
   pi.on("session_start", async (_event, ctx) => {
     pi.logger.debug("xAI provider extension loaded");

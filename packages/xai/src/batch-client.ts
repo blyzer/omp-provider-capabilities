@@ -23,7 +23,10 @@ export class XaiBatchClient extends BatchClient {
     private readonly apiKey: string,
     store: BatchStore,
   ) {
-    // The docs give 50, 200 and 512 MB for this file; the smallest is always safe.
+    // Documented, read 2026-12-28. The pages give 200, 50 and 512 MB for the file; the smallest is always safe.
+    // https://docs.x.ai/developers/advanced-api-usage/batch-api (also the 50,000 requests)
+    // https://docs.x.ai/developers/rest-api-reference/files/upload
+    // https://docs.x.ai/developers/files/managing-files
     super(store, "xai", { maxRequests: 50000, maxBytes: 50 * 1024 * 1024 });
   }
 
