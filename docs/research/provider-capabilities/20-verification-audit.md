@@ -126,7 +126,7 @@ Result: **Holds** and **Fails** were tested. **n/a** means the repository does n
 | F7 | A provider status named like a built-in object property (`constructor`) is read as a known state, in the clients that use `STATES` or a similar lookup | Fixed in `core` 0.5.6 and `openrouter` 0.5.3. Before them, only if a provider sent that name | Low |
 | F8 | Re-registering a provider leaves its removed features visible through `getFeature` | No (inert) | Low |
 | F9 | When the reply to creating a batch is lost (timeout, broken connection, 5xx, cut-off body), the job is marked `failed` with no batch id. The provider may have created it and may bill it. The user cannot follow or cancel it from here, is not warned, and may pay twice by submitting again | Fixed in `core` 0.5.5. Before it, **yes** | **High** |
-| F10 | A result line with status 200 and an error object in its body counts as a success | Fixed in `core` 0.5.6. Before it, only if a provider sent that; not seen | Low |
+| F10 | A result line with status 200 and an error object in its body counts as a success | Fixed in `core` 0.5.6, together with an error on the choice (`choices[0].error`), which OpenRouter documents. Before it, only if a provider sent that; not seen | Low |
 
 ## 10. OMP2 boundary
 

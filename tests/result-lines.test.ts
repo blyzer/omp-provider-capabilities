@@ -12,6 +12,8 @@ describe("OpenAI-style result lines", () => {
     ["no status", line({ body: answer })],
     ["error: null beside the answer", line({ status_code: 200, body: answer }, null)],
     ["error: null inside the answer", line({ status_code: 200, body: { ...answer, error: null } })],
+    ["error: null on the choice", line({ status_code: 200, body: { choices: [{ ...answer.choices[0], error: null }] } })],
+    ["no choices", line({ status_code: 200, body: { choices: [] } })],
     ["a body in plain text", line({ status_code: 200, body: "an error was found" })],
     ["a body that is JSON text", line({ status_code: 200, body: JSON.stringify(answer) })],
   ])("success: %s", (_name, input) => {
@@ -27,6 +29,11 @@ describe("OpenAI-style result lines", () => {
     ["status 200 without a body", line({ status_code: 200 }), "Request failed with status 200"],
     ["status 200 with an error body", line({ status_code: 200, body: { error: { message: "boom" } } }), "boom"],
     ["status 200 with an error body as text", line({ status_code: 200, body: '{"error":{"message":"boom"}}' }), "boom"],
+    [
+      "status 200 with an error on the choice",
+      line({ status_code: 200, body: { choices: [{ finish_reason: "error", error: { code: 502, message: "cut off" }, message: { content: "part" } }] } }),
+      "cut off",
+    ],
     ["no status and an error body", line({ body: { error: "boom" } }), "boom"],
     ["an error beside a 200 answer", line({ status_code: 200, body: answer }, { message: "expired" }), "expired"],
     ["an error without a response", line(null, { code: "batch_expired" }), "batch_expired"],

@@ -211,3 +211,26 @@ test("a failed batch with some results lists the missing requests too", async ()
   ]);
   expect(store.getJob(id)!.status).toBe(S.FAILED);
 });
+
+test("results come in request order, and one nobody asked for comes last", async () => {
+  const { id } = running("openai");
+  serve((url) => url.endsWith("/content")
+    ? new Response(["x", "2", "1"].map((r) => JSON.stringify(DOWNLOADS.openai.line(r))).join("\n"))
+    : Response.json(DOWNLOADS.openai.ended));
+  expect((await CLIENTS.openai(store).collect(id)).map((r) => r.requestId)).toEqual(["1", "2", "x"]);
+});
+
+test("a batch known to have ended is not asked about again", async () => {
+  const { id } = running("openai");
+  const urls = serve(json(DOWNLOADS.openai.ended));
+  const client = CLIENTS.openai(store);
+  expect([await client.status(id), await client.status(id)]).toEqual([S.PROCESSING, S.PROCESSING]);
+  expect(urls).toHaveLength(1);
+});
+
+test("an id that names no job is an error that says so", async () => {
+  const client = CLIENTS.openai(store);
+  for (const call of [client.status("nope"), client.collect("nope"), client.cancel("nope")]) {
+    expect((await failure(call)).message).toBe("Unknown batch job: nope");
+  }
+});
