@@ -1,6 +1,6 @@
 /**
  * Rules that must hold for all input, tried with generated input. The seed is
- * fixed, so a run is repeatable; the weekly check uses a new one (`PROPERTY_SEED`).
+ * fixed, so a run is repeatable; set `PROPERTY_SEED` to try another.
  * When one fails, add the counterexample to a table in the other tests.
  */
 import { afterAll, describe, expect, spyOn, test } from "bun:test";

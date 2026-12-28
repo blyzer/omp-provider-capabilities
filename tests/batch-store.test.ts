@@ -99,7 +99,7 @@ const OPERATIONS: Record<string, (store: BatchStore, id: string) => unknown> = {
   restore: (s) => s.restore(),
 };
 
-test("two sessions: no order of four steps moves the saved job back", async () => {
+test("two sessions: no order of four steps moves the job back, in the file or in a session", async () => {
   const steps = [0, 1].flatMap((session) => Object.keys(OPERATIONS).map((name) => [session, name] as const));
   const file = newFile();
   let traces = 0;
@@ -111,13 +111,18 @@ test("two sessions: no order of four steps moves the saved job back", async () =
     const { id } = sessions[0].createJob({ ...fields, status: S.SUBMITTED });
     await sessions[0].save();
     await sessions[1].restore();
-    let furthest = 0;
+    const furthest = { file: 0, 0: 0, 1: 0 };
+    const advance = (where: keyof typeof furthest, job: BatchJob) => {
+      const now = rank(job);
+      if (now < furthest[where]) {
+        throw new Error(`${JSON.stringify([a, b, c, d])}: ${where} went back from ${furthest[where]} to ${now}`);
+      }
+      furthest[where] = now;
+    };
     for (const [session, name] of [a, b, c, d]) {
       await OPERATIONS[name](sessions[session], id);
-      if (name !== "save") continue;
-      const now = rank(read(file)[0].job);
-      if (now < furthest) throw new Error(`${JSON.stringify([a, b, c, d])}: went back from ${furthest} to ${now}`);
-      furthest = now;
+      advance(session as 0 | 1, sessions[session].getJob(id)!); // Unsaved changes survive a restore.
+      if (name === "save") advance("file", read(file)[0].job);
     }
     traces++;
   }

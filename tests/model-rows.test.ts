@@ -100,7 +100,11 @@ describe("a provider row", () => {
 
   test.each(["https://e.com/v1", "http://localhost:1/v1", "http://127.0.0.1/v1", "http://[::1]/v1"])(
     "is registered: %s",
-    (baseUrl) => expect(sync({ baseUrl }).outcome).toEqual({ id: "x", status: "registered" }),
+    (baseUrl) => {
+      const { outcome, calls } = sync({ baseUrl });
+      expect(outcome).toEqual({ id: "x", status: "registered" });
+      expect(calls).toMatchObject([["x", { baseUrl, api: row.api, apiKey: row.apiKey, models: row.models }]]);
+    },
   );
 
   test("is a duplicate when another provider reaches the same address", () => {
@@ -114,6 +118,7 @@ describe("a provider row", () => {
   test("the connection key leaves out what does not change the address", () => {
     expect(connectionKey("https://E.com:443/v1//?a=1#b", "o")).toBe("o|https://e.com/v1");
     expect(connectionKey("https://e.com", undefined)).toBe("|https://e.com");
+    expect(connectionKey("http://localhost:1/v1", "o")).toBe("o|http://localhost:1/v1");
     expect(connectionKey("x", "o")).toBeUndefined();
     expect(connectionKey(undefined, "o")).toBeUndefined();
   });

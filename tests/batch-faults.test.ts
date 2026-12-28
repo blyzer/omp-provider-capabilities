@@ -128,6 +128,15 @@ for (const [name, make] of Object.entries(CLIENTS)) {
       expect(job.resultsReady).toBeFalsy();
     });
 
+    test("check: a job that has ended is not asked about, even one without a batch", async () => {
+      const urls = serve(json({}, 500));
+      for (const status of [S.COMPLETED, S.PARTIALLY_COMPLETED, S.FAILED, S.CANCELLED, S.EXPIRED]) {
+        const { id } = store.createJob({ provider: name, status, requests, results: [], maxRetries: 1, inputHash: "" });
+        expect(await make(store).status(id)).toBe(status);
+      }
+      expect(urls).toEqual([]);
+    });
+
     test("cancel: a finished job is refused without asking the provider", async () => {
       const urls = serve(json({}));
       for (const status of [S.COMPLETED, S.PARTIALLY_COMPLETED, S.FAILED, S.CANCELLED, S.EXPIRED]) {
@@ -198,6 +207,35 @@ test("a failed batch keeps the provider's reason and gets no invented results", 
   serve(json({ id: "b", status: "failed", errors: { data: [{ line: 2, message: "bad model" }] } }));
   expect(await CLIENTS.openai(store).collect(id)).toEqual([]);
   expect(store.getJob(id)).toMatchObject({ status: S.FAILED, error: "line 2: bad model" });
+});
+
+test.each([
+  [{ error: "no credit" }, "no credit"],
+  [{ errors: [{ message: "bad file" }] }, "bad file"],
+])("the reason of a failed batch is read from %j", async (reason, error) => {
+  const { id } = running("openai");
+  serve(json({ id: "b", status: "failed", ...reason }));
+  await CLIENTS.openai(store).status(id);
+  expect(store.getJob(id)).toMatchObject({ status: S.FAILED, error });
+});
+
+test("an error file that cannot be read is tried again when there are no other results", async () => {
+  const { id } = running("openai");
+  const ended = { id: "b", status: "completed", error_file_id: "e" };
+  serve((url) => (url.endsWith("/content") ? Response.json({}, { status: 500 }) : Response.json(ended)));
+  await failure(CLIENTS.openai(store).collect(id));
+  expect(store.getJob(id)).toMatchObject({ status: S.PROCESSING, results: [] });
+});
+
+test("an upload that returns no file id creates no batch", async () => {
+  const urls: string[] = [];
+  globalThis.fetch = (async (url: unknown) => {
+    urls.push(String(url));
+    return Response.json({});
+  }) as unknown as typeof fetch;
+  expect((await failure(CLIENTS.openai(store).submit(requests))).message).toContain("returned no file id");
+  expect(urls).toHaveLength(1);
+  expect(store.listJobs()[0].status).toBe(S.FAILED);
 });
 
 test("a failed batch with some results lists the missing requests too", async () => {

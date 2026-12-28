@@ -1,6 +1,6 @@
 # Verification Research 4: Contract Strategy, CI and Implementation Plan
 
-Date: 2026-12-27. After this plan was written, WP1 and WP2 were implemented in #63, and then WP3 and the batch-limit part of WP7. Nothing else is. Each remaining work package needs the owner's approval. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
+Date: 2026-12-27. After this plan was written, work packages were implemented one by one; each says in which pull request. The owner approved the rest on 2026-12-28, except WP6c, which is still open. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
 
 ## 5. Provider contract strategy
 
