@@ -26,6 +26,10 @@ export class CloudflareBatchClient extends BatchClient {
     super(store, "cloudflare", { maxBytes: 10 * 1024 * 1024, singleModel: true });
   }
 
+  protected override account(): string {
+    return this.accountId;
+  }
+
   protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {
     const body = JSON.stringify({
       requests: requests.map((request) => ({ ...modelInput(request), external_reference: request.id })),

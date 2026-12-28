@@ -126,6 +126,10 @@ export class AnthropicBatchClient extends BatchClient {
     await this.http("cancel", `${this.batchUrl(batchId)}/cancel`, { method: "POST", headers: this.auth() });
   }
 
+  protected override account(): string {
+    return this.apiKey;
+  }
+
   private batchUrl(batchId: string): string {
     return `${BATCHES_URL}/${encodeURIComponent(batchId)}`;
   }

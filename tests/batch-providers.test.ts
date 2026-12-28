@@ -85,6 +85,9 @@ function serve(handler: (call: Call) => Reply | undefined): Call[] {
   return calls;
 }
 
+/** Make every later save fail: the store is written through this temporary file. */
+const breakStore = () => mkdirSync(`.batch-store.json.${process.pid}.tmp`, { recursive: true });
+
 async function load(extension: (pi: any) => void) {
   const tools: Record<string, any> = {};
   const handlers: Record<string, any> = {};
@@ -98,7 +101,12 @@ async function load(extension: (pi: any) => void) {
   return async (name: string, params: unknown) => {
     const tool = tools[name];
     const result = await tool.execute("id", tool.parameters.parse(params), undefined, undefined, {});
-    return { text: result.content[0].text as string, isError: Boolean(result.isError), job: result.details?.job };
+    return {
+      text: result.content[0].text as string,
+      isError: Boolean(result.isError),
+      job: result.details?.job,
+      details: result.details,
+    };
   };
 }
 
@@ -772,16 +780,20 @@ describe("what the reader is told", () => {
   });
 
   test("a job that cannot be saved says so", async () => {
-    mkdirSync(".batch-store.json");
-    serve(() => ({ json: { id: "x" } }));
+    serve((c) => {
+      if (c.url.endsWith("/batches")) breakStore();
+      return { json: { id: "x" } };
+    });
     const run = await load(openai);
     const { text } = await run("openai_batch_submit", { requests: requests("gpt-6-luna") });
     expect(text).toContain("could not be saved");
   });
 
   test("an unclear outcome that cannot be saved says so", async () => {
-    mkdirSync(".batch-store.json");
-    serve(() => ({ status: 502, text: "bad gateway" }));
+    serve(() => {
+      breakStore();
+      return { status: 502, text: "bad gateway" };
+    });
     const { text } = await (await load(anthropic))("anthropic_batch_submit", { requests: requests("claude-haiku-5-5") });
     expect(text).toContain("outcome unknown");
     expect(text).toContain("could not be saved");
@@ -877,6 +889,122 @@ describe("cloudflare input follows the model's batch schema", () => {
     const start = performance.now();
     expect(await promptsFor([`${"<|eot_".repeat(depth)}${"id|>".repeat(depth)}`])).toEqual([wrap("")]);
     expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
+
+describe("a retried submission is billed once", () => {
+  const model = "gpt-6-luna";
+  /** OpenAI file API. `reply` answers the request that creates the batch, which is what is billed. */
+  const provider = (reply: () => Reply) =>
+    serve((c) => {
+      if (c.url.endsWith("/files")) return { json: { id: "file-1" } };
+      if (c.url.endsWith("/batches")) return reply();
+    });
+  const creates = (calls: Call[]) => calls.filter((c) => c.method === "POST" && c.url.endsWith("/batches")).length;
+  const lost = (): Reply => {
+    throw new Error("socket hang up");
+  };
+  const accepted = (): Reply => ({ json: { id: "batch_1", status: "validating" } });
+  const submit = async (params: object = {}) =>
+    (await load(openai))("openai_batch_submit", { requests: requests(model), ...params });
+
+  for (const token of [undefined, "monday-report"]) {
+    test(`after a lost reply and a restart, ${token ? "with the same token" : "without a token"}`, async () => {
+      const calls = provider(lost);
+      const first = await submit({ submissionToken: token });
+      expect(first.details.outcome).toBe("outcome_unknown");
+
+      // A new session: the extension is loaded again and only the file remains.
+      const retry = await submit({ submissionToken: token });
+      expect(creates(calls)).toBe(1);
+      expect(retry.isError).toBe(true);
+      expect(retry.details).toEqual({
+        outcome: "outcome_unknown",
+        jobId: first.details.jobId,
+        submissionToken: first.details.submissionToken,
+      });
+      expect(retry.text).toContain(first.details.jobId);
+    });
+  }
+
+  test("the token from an unknown outcome finds the same job", async () => {
+    const calls = provider(lost);
+    const first = await submit();
+    const retry = await submit({ submissionToken: first.details.submissionToken });
+    expect(creates(calls)).toBe(1);
+    expect(retry.details.jobId).toBe(first.details.jobId);
+  });
+
+  test("a new token submits the same requests as a separate batch", async () => {
+    let reply = lost;
+    const calls = provider(() => reply());
+    await submit({ submissionToken: "one" });
+    reply = accepted;
+    expect((await submit({ submissionToken: "two" })).isError).toBe(false);
+    expect(creates(calls)).toBe(2);
+  });
+
+  test("a repeated token returns the batch already submitted", async () => {
+    const calls = provider(accepted);
+    const first = await submit({ submissionToken: "one" });
+    const again = await submit({ submissionToken: "one" });
+    expect(creates(calls)).toBe(1);
+    expect(again.isError).toBe(false);
+    expect(again.job.id).toBe(first.job.id);
+    expect(again.text).toContain("Already submitted");
+    // The same requests again, without a token, are a second job.
+    await submit();
+    expect(creates(calls)).toBe(2);
+  });
+
+  test("a token cannot be reused for other requests", async () => {
+    const calls = provider(accepted);
+    await submit({ submissionToken: "one" });
+    const other = await (await load(openai))("openai_batch_submit", {
+      requests: requests("gpt-6-terra"),
+      submissionToken: "one",
+    });
+    expect(other.isError).toBe(true);
+    expect(other.text).toContain("different requests");
+    expect(creates(calls)).toBe(1);
+  });
+
+  test("a refused submission can be retried with its token", async () => {
+    let reply = (): Reply => ({ status: 429, text: "slow down" });
+    const calls = provider(() => reply());
+    await submit({ submissionToken: "one" });
+    reply = accepted;
+    expect((await submit({ submissionToken: "one" })).isError).toBe(false);
+    expect(creates(calls)).toBe(2);
+  });
+
+  test("another account is not held back by this one", async () => {
+    let reply = lost;
+    const calls = serve((c) => (c.url.endsWith("/files") ? { json: { id: "file-1" } } : reply()));
+    await submit({ submissionToken: "one" });
+    reply = accepted;
+    process.env.OPENAI_API_KEY = "other";
+    globalThis.fetch = ((original) => (url: any, init: any) =>
+      original(url, { ...init, headers: { ...init?.headers, Authorization: "Bearer k" } }))(globalThis.fetch) as any;
+    expect((await submit({ submissionToken: "one" })).isError).toBe(false);
+    expect(creates(calls)).toBe(2);
+  });
+
+  test("two sessions submitting one token at once create one batch", async () => {
+    const calls = provider(accepted);
+    const [a, b] = await Promise.all([await load(openai), await load(openai)]);
+    const params = { requests: requests(model), submissionToken: "one" };
+    await Promise.all([a("openai_batch_submit", params), b("openai_batch_submit", params)]);
+    expect(creates(calls)).toBe(1);
+  });
+
+  test("nothing is sent when the record cannot be written", async () => {
+    const calls = provider(accepted);
+    breakStore();
+    const result = await submit();
+    expect(creates(calls)).toBe(0);
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("Nothing was sent");
   });
 });
 

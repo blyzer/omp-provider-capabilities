@@ -98,6 +98,10 @@ export class XaiBatchClient extends BatchClient {
     await this.http("cancel", `${this.batchUrl(batchId)}:cancel`, { method: "POST", headers: this.auth() });
   }
 
+  protected override account(): string {
+    return this.apiKey;
+  }
+
   private batchUrl(batchId: string): string {
     return `${BASE_URL}/batches/${encodeURIComponent(batchId)}`;
   }

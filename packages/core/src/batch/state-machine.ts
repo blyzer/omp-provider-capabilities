@@ -56,6 +56,10 @@ export interface BatchJob {
   retryCount: number;
   maxRetries: number;
   inputHash: string;
+  /** Names one logical submission: repeating it never creates a second batch. */
+  submissionToken?: string;
+  /** Fingerprint of the provider account the batch was sent with. */
+  account?: string;
 }
 
 /** Valid state transitions. */
