@@ -132,7 +132,8 @@ export class OpenAICompatibleBatchClient extends BatchClient {
 
   protected async retrieve(_job: BatchJob, batchId: string): Promise<BatchSnapshot> {
     const batch = await this.getBatch(batchId);
-    const state = STATES[String(batch.status).toLowerCase()];
+    const status = String(batch.status).toLowerCase();
+    const state = Object.hasOwn(STATES, status) ? STATES[status] : undefined;
     if (!state) throw new Error(`${this.provider} returned an unknown batch status: ${batch.status}`);
     return { state, error: this.batchError(batch) };
   }

@@ -50,6 +50,39 @@ describe("where a setting is read from", () => {
 		expect(read("xai", "batch.enabled")).toBe(true);
 	});
 
+	test("every combination of places follows that order", () => {
+		const VALUES = [undefined, true, false, "maybe"]; // The last makes no sense and is passed over.
+		const first = (...values: unknown[]) => values.find((value) => typeof value === "boolean");
+		const variable = (name: string, value: unknown) => {
+			if (value === undefined) delete process.env[name];
+			else process.env[name] = String(value);
+		};
+		const set = (value: unknown) => (value === undefined ? {} : { "batch.enabled": value });
+		let combinations = 0;
+		for (const inProject of VALUES) {
+			override("xai", set(inProject));
+			for (const inPlugins of VALUES) {
+				user("xai", set(inPlugins));
+				for (const inConfig of VALUES) for (const allInConfig of VALUES) {
+					const all = allInConfig === undefined ? {} : { batch: { enabled: allInConfig } };
+					config(JSON.stringify({ ompProviderCapabilities: { xai: set(inConfig), ...all } }));
+					for (const inEnv of VALUES) for (const allInEnv of VALUES) {
+						variable("OMP_PROVIDER_CAPABILITIES_XAI_BATCH_ENABLED", inEnv);
+						variable("OMP_PROVIDER_CAPABILITIES_BATCH_ENABLED", allInEnv);
+						const own = first(inEnv, inProject, inPlugins, inConfig) ?? true;
+						const all = first(allInEnv, allInConfig) ?? true;
+						const actual = [read("xai", "batch.enabled"), isPluginSettingEnabled("xai", "batch.enabled", "batch", { cwd: project })];
+						if (actual[0] !== own || actual[1] !== (all && own)) {
+							throw new Error(JSON.stringify({ inEnv, inProject, inPlugins, inConfig, allInEnv, allInConfig, actual }));
+						}
+						combinations++;
+					}
+				}
+			}
+		}
+		expect(combinations).toBe(4 ** 6);
+	});
+
 	test("the package's name does not have to be repeated", () => {
 		config("ompProviderCapabilities:\n  claude-code:\n    enabled: false\n  codex:\n    codex.enabled: false\n");
 		expect(read("claude-code", "claudeCode.enabled")).toBe(false);

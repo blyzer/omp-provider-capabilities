@@ -1,6 +1,6 @@
 {
   "name": "@omp-provider-capabilities/anonymous-providers",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Authentication-free providers (Kilo free models, AI Horde) registered natively through registerProvider, opt-in per provider.",
   "type": "module",
   "main": "src/index.ts",

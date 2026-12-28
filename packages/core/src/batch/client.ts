@@ -350,22 +350,23 @@ function errorText(error: any): string | undefined {
 /**
  * Parse one OpenAI-style result: `{custom_id, response: {status_code, body}, error}`.
  * Failed requests report through `error`, or through an error body that some
- * providers send as a JSON string.
+ * providers send as a JSON string. An error body is a failure whatever its status.
  */
 export function parseResultLine(line: any): BatchResult {
   const status = line.response?.status_code;
   const body = line.response?.body;
-  const success = !line.error && body != null && (status === undefined || (status >= 200 && status < 300));
-  if (success) {
-    return { requestId: line.custom_id, success, response: body, usage: parseUsage(body.usage) };
-  }
   let detail = body;
   if (typeof body === "string") {
     try {
       detail = JSON.parse(body);
     } catch {
-      // Plain text error.
+      // Plain text.
     }
+  }
+  const success =
+    !line.error && body != null && !detail?.error && (status === undefined || (status >= 200 && status < 300));
+  if (success) {
+    return { requestId: line.custom_id, success, response: body, usage: parseUsage(body.usage) };
   }
   return {
     requestId: line.custom_id,
