@@ -10,6 +10,9 @@ export class TogetherBatchClient extends OpenAICompatibleBatchClient {
       {
         baseUrl: "https://api.together.ai",
         apiKey,
+        // Documented, read 2026-12-28. Size, 50,000 requests and one model:
+        // https://docs.together.ai/docs/batch-inference
+        // Id length: https://docs.together.ai/docs/inference/batch/tutorial
         limits: { maxBytes: 100 * 1024 * 1024, maxIdLength: 64 },
       },
       store,

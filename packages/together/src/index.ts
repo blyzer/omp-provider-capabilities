@@ -3,8 +3,6 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
   BatchStore,
   CredentialResolver,
-  CapabilityRegistry,
-  BatchEligibility,
   isPluginSettingEnabled,
   registerBatchTools,
 } from "@omp-provider-capabilities/core";
@@ -13,8 +11,6 @@ import { TogetherBatchClient } from "./batch-client.js";
 export default function togetherExtension(pi: ExtensionAPI) {
   const store = new BatchStore();
   const credentialResolver = new CredentialResolver();
-  const registry = new CapabilityRegistry();
-  const eligibility = new BatchEligibility(registry);
 
   let batchClient: TogetherBatchClient | null = null;
 

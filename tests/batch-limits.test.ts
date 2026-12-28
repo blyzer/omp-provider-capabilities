@@ -16,7 +16,7 @@ import xai from "../packages/xai/src/index";
 
 const MB = 1024 * 1024;
 const PROVIDERS: Array<[string, (pi: any) => void, BatchLimits]> = [
-  ["anthropic", anthropic, { maxRequests: 100_000, maxBytes: 256 * MB }],
+  ["anthropic", anthropic, { maxRequests: 100_000, maxBytes: 256 * MB, idPattern: /^[a-zA-Z0-9_-]{1,64}$/ }],
   ["openai", openai, { maxRequests: 50_000, maxBytes: 200 * MB, singleModel: true }],
   ["xai", xai, { maxRequests: 50_000, maxBytes: 50 * MB }],
   ["mistral", mistral, { maxRequests: 1_000_000, maxBytes: 512 * MB, singleModel: true }],
@@ -126,6 +126,16 @@ describe("batch limits", () => {
         await client.submit([request("i".repeat(maxIdLength))]);
         sent = [];
         await expect(client.submit([request("i".repeat(maxIdLength + 1))])).rejects.toThrow(`limited to ${maxIdLength} characters`);
+        expect(sent).toEqual([]);
+      });
+
+      if (name === "anthropic") test("id characters: letters, digits, - and _ pass, up to 64; others are refused", async () => {
+        const client = await clientOf(name, extension);
+        await client.submit([request("aZ09_-"), request("i".repeat(64))]);
+        sent = [];
+        for (const id of ["i".repeat(65), "a.b", "a b", "é", "a\n"]) {
+          await expect(client.submit([request(id)])).rejects.toThrow("request ids must match");
+        }
         expect(sent).toEqual([]);
       });
 

@@ -20,6 +20,10 @@ export interface EligibilityOptions {
   maxRequests?: number;
 }
 
+/**
+ * @deprecated Nothing in these packages uses it, and it will be removed in a later release. A batch client checks
+ * its provider's limits when it submits.
+ */
 export class BatchEligibility {
   constructor(private registry: CapabilityRegistry) {}
 

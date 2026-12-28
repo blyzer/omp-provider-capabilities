@@ -30,6 +30,8 @@ export class OpenRouterBatchClient extends BatchClient {
     private readonly apiKey: string,
     store: BatchStore,
   ) {
+    // Documented, read 2026-12-28: https://openrouter.ai/docs/guides/features/batch-api
+    // The number of requests is limited by whichever provider runs the batch, so it is not checked here.
     super(store, "openrouter", { maxBytes: 200 * 1024 * 1024, singleModel: true });
   }
 

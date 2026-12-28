@@ -21,6 +21,8 @@ export class CloudflareBatchClient extends BatchClient {
     private readonly accountId: string,
     store: BatchStore,
   ) {
+    // Size: documented, read 2026-12-28: https://developers.cloudflare.com/workers-ai/features/batch-api/
+    // One model: the model is part of the address that a batch is sent to.
     super(store, "cloudflare", { maxBytes: 10 * 1024 * 1024, singleModel: true });
   }
 

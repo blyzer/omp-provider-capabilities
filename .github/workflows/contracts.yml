@@ -1,0 +1,42 @@
+# Weekly check that the providers' public model lists and API specifications still say
+# what the packages assume. It needs no key, changes nothing and is not required for a
+# pull request. A failed run means that someone has to look: see its log.
+
+name: Provider contracts
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Provider contracts
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    if: github.repository == 'blyzer/omp-provider-capabilities'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Compare with the providers' public sources
+        run: bun scripts/check-provider-contracts.ts
+
+      # Pull requests use a fixed seed; this looks for new counterexamples.
+      - name: Property tests with a new seed
+        if: always()
+        run: |
+          export PROPERTY_SEED=$RANDOM
+          echo "PROPERTY_SEED=$PROPERTY_SEED"
+          bun test tests/properties.test.ts

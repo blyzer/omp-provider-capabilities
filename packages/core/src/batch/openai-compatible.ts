@@ -54,6 +54,8 @@ export class OpenAICompatibleBatchClient extends BatchClient {
     store: BatchStore,
     provider: string,
   ) {
+    // OpenAI's limits. A provider with others passes them in `config.limits`.
+    // Documented, read 2026-12-28: https://developers.openai.com/api/docs/guides/batch
     super(store, provider, { maxRequests: 50000, maxBytes: 200 * 1024 * 1024, singleModel: true, ...config.limits });
   }
 

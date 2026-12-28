@@ -24,6 +24,10 @@ export interface BetaFeatureConfig {
   docsUrl?: string;
 }
 
+/**
+ * @deprecated Nothing in these packages uses it, and it will be removed in a later release. See each package's README
+ * for what it supports.
+ */
 export class BetaFeatureRegistry {
   private features: Map<string, BetaFeatureConfig> = new Map();
 

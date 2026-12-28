@@ -68,7 +68,14 @@ export class AnthropicBatchClient extends BatchClient {
     private readonly apiKey: string,
     store: BatchStore,
   ) {
-    super(store, "anthropic", { maxRequests: 100000, maxBytes: 256 * 1024 * 1024 });
+    // Documented, read 2026-12-28.
+    // Requests and size: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+    // Ids: https://platform.claude.com/docs/en/api/messages/batches/create
+    super(store, "anthropic", {
+      maxRequests: 100000,
+      maxBytes: 256 * 1024 * 1024,
+      idPattern: /^[a-zA-Z0-9_-]{1,64}$/,
+    });
   }
 
   protected async create(requests: BatchRequest[]): Promise<CreatedBatch> {

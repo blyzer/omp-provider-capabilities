@@ -1,0 +1,31 @@
+# Mutation run, started by hand: changes the code in many small ways and lists the
+# changes that no test notices. Read the survivors; many do not matter.
+
+name: Mutation testing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutate:
+    name: Mutation testing
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install
+
+      # Fetched for this run only, so the repository does not depend on it.
+      - name: Run Stryker
+        run: bunx --package @stryker-mutator/core@10.3.0 stryker run

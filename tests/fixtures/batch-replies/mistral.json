@@ -1,0 +1,172 @@
+{
+  "create": {
+    "origin": "documented",
+    "source": "https://docs.mistral.ai/openapi.yaml",
+    "date": "2026-12-28",
+    "note": "No example is given: made from the schema `BatchJob` and the states in `BatchJobStatus`.",
+    "body": {
+      "id": "0197a5b2-0000-7000-8000-000000000001",
+      "object": "batch",
+      "input_files": [
+        "0197a5b2-0000-7000-8000-000000000002"
+      ],
+      "metadata": null,
+      "endpoint": "/v1/chat/completions",
+      "model": "mistral-small-latest",
+      "agent_id": null,
+      "output_file": null,
+      "error_file": null,
+      "errors": [],
+      "outputs": null,
+      "status": "QUEUED",
+      "created_at": 1761577934,
+      "total_requests": 2,
+      "completed_requests": 0,
+      "succeeded_requests": 0,
+      "failed_requests": 0,
+      "started_at": null,
+      "completed_at": null
+    }
+  },
+  "status": {
+    "origin": "documented",
+    "source": "https://docs.mistral.ai/openapi.yaml",
+    "date": "2026-12-28",
+    "note": "No example is given: made from the schema `BatchJob` and the states in `BatchJobStatus`.",
+    "body": {
+      "id": "0197a5b2-0000-7000-8000-000000000001",
+      "object": "batch",
+      "input_files": [
+        "0197a5b2-0000-7000-8000-000000000002"
+      ],
+      "metadata": null,
+      "endpoint": "/v1/chat/completions",
+      "model": "mistral-small-latest",
+      "agent_id": null,
+      "output_file": "0197a5b2-0000-7000-8000-000000000003",
+      "error_file": null,
+      "errors": [],
+      "outputs": null,
+      "status": "SUCCESS",
+      "created_at": 1761577934,
+      "total_requests": 2,
+      "completed_requests": 2,
+      "succeeded_requests": 2,
+      "failed_requests": 0,
+      "started_at": null,
+      "completed_at": null
+    }
+  },
+  "results": {
+    "origin": "documented",
+    "source": "https://docs.mistral.ai/inference/batch-processing",
+    "date": "2026-12-28",
+    "note": "Answers shortened.",
+    "body": [
+      {
+        "id": "batch-cd0da3ab-1-377e2e82-7cbb-4f72-bc67-533512f70955",
+        "custom_id": "0",
+        "response": {
+          "status_code": 200,
+          "body": {
+            "id": "85bcfa450e5643f2a2aed46472d97ffd",
+            "object": "chat.completion",
+            "model": "ministral-3b-latest",
+            "usage": {
+              "prompt_tokens": 10,
+              "completion_tokens": 128,
+              "total_tokens": 138
+            },
+            "created": 1761577934,
+            "choices": [
+              {
+                "index": 0,
+                "finish_reason": "length",
+                "message": {
+                  "role": "assistant",
+                  "content": "Choosing the \"best\" French cheese can be quite subjective as",
+                  "tool_calls": null
+                }
+              }
+            ]
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch-cd0da3ab-2-a2b7dcce-43ad-4d44-ac8c-d8d037848b24",
+        "custom_id": "1",
+        "response": {
+          "status_code": 200,
+          "body": {
+            "id": "628f9e211fb94641a170856f93740410",
+            "object": "chat.completion",
+            "model": "ministral-3b-latest",
+            "usage": {
+              "prompt_tokens": 10,
+              "completion_tokens": 458,
+              "total_tokens": 468
+            },
+            "created": 1761577934,
+            "choices": [
+              {
+                "index": 0,
+                "finish_reason": "stop",
+                "message": {
+                  "role": "assistant",
+                  "content": "Choosing the \"best\" French wine can be quite subjective as i",
+                  "tool_calls": null
+                }
+              }
+            ]
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "error": {
+    "origin": "documented",
+    "source": "https://docs.mistral.ai/resources/error-glossary",
+    "date": "2026-12-28",
+    "note": "An example for all of the API, not for batches.",
+    "status": 429,
+    "body": {
+      "object": "error",
+      "message": "Rate limit exceeded",
+      "type": "rate_limited",
+      "param": null,
+      "code": "1300",
+      "raw_status_code": 429
+    }
+  },
+  "cancel": {
+    "origin": "documented",
+    "source": "https://docs.mistral.ai/openapi.yaml",
+    "date": "2026-12-28",
+    "note": "No example is given: made from the schema `BatchJob` and the states in `BatchJobStatus`.",
+    "body": {
+      "id": "0197a5b2-0000-7000-8000-000000000001",
+      "object": "batch",
+      "input_files": [
+        "0197a5b2-0000-7000-8000-000000000002"
+      ],
+      "metadata": null,
+      "endpoint": "/v1/chat/completions",
+      "model": "mistral-small-latest",
+      "agent_id": null,
+      "output_file": null,
+      "error_file": null,
+      "errors": [],
+      "outputs": null,
+      "status": "CANCELLATION_REQUESTED",
+      "created_at": 1761577934,
+      "total_requests": 2,
+      "completed_requests": 0,
+      "succeeded_requests": 0,
+      "failed_requests": 0,
+      "started_at": null,
+      "completed_at": null
+    }
+  }
+}

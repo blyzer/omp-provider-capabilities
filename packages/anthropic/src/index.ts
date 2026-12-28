@@ -17,9 +17,6 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import {
 	BatchStore,
 	CredentialResolver,
-	CapabilityRegistry,
-	BatchEligibility,
-	BetaFeatureRegistry,
 	isPluginSettingEnabled,
 	registerBatchTools,
 	t,
@@ -51,16 +48,10 @@ function recreateDirectClient(config: DirectHttpFeaturesConfig): AnthropicDirect
 export default function anthropicExtension(pi: ExtensionAPI) {
 	const store = new BatchStore();
 	const credentialResolver = new CredentialResolver();
-	const registry = new CapabilityRegistry();
-	const eligibility = new BatchEligibility(registry);
-	const betaRegistry = new BetaFeatureRegistry();
 
 	let batchClient: AnthropicBatchClient | null = null;
 	let directClient: AnthropicDirectHttpClient | null = null;
 	let directConfig: DirectHttpFeaturesConfig = { ...DEFAULT_DIRECT_HTTP_CONFIG };
-
-	void eligibility;
-	void betaRegistry;
 
 	pi.on("session_start", async (_event, ctx: ExtensionContext) => {
 		pi.logger.debug("Anthropic provider extension loaded");

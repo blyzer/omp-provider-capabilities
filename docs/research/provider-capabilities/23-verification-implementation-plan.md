@@ -94,12 +94,12 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 - Accept when: P17 holds; with a `null` or `{}` entry, every valid job is listed and stays in the main file after a save.
 - Note: the prototype dropped bad entries on saving. That must not ship.
 
-**WP6a. Put enforced facts beside each client** (F3, ADR-012) — 0.75 day
+**WP6a. Put enforced facts beside each client** (F3, ADR-012) — done in #69
 - Change: each `packages/*/src/batch-client.ts` states its limits with origin, link and date. Add Anthropic's id pattern to `BatchLimits`. Record that Mistral's pages disagree about its limit.
 - Depends on: WP7.
 - Accept when: every enforced limit has an origin, link, date and a boundary test.
 
-**WP6b. Deprecate the three registries** (F5, ADR-012) — 0.25 day
+**WP6b. Deprecate the three registries** (F5, ADR-012) — done in #69
 - Change: `@deprecated` on `CapabilityRegistry`, `BatchEligibility` and `BetaFeatureRegistry`; remove the unused objects from seven `packages/*/src/index.ts`. Patch release.
 
 **WP6c. Remove them** (F5, ADR-012) — 1 day, in a later release
@@ -120,18 +120,18 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 - Depends on: WP1, WP2, WP4, WP5.
 - Accept when: under 3 s together, with a fixed seed.
 
-**WP9. Fixtures with an origin** (ADR-016) — 1 day
+**WP9. Fixtures with an origin** (ADR-016) — done in #69
 - New: `tests/fixtures/<provider>/*.json`, each with origin, source and date, and an index of provider by create, status, results, error and cancel. Each cell says documented, observed or missing.
 - Accept when: every documented reply in the index has a fixture written from the documentation, every parser test names its fixture, and the live Cloudflare replies are marked `observed`.
 
 ### CI
 
-**WP10. Weekly drift check** (ADR-016) — 1 day for structured sources
+**WP10. Weekly drift check** (ADR-016) — done in #69
 - New: `scripts/check-provider-contracts.ts` and `.github/workflows/contracts.yml`, with `contents: read` and no secrets.
 - Input: default model ids and the enforced limits, read from the clients, not from the registry. Sources: the newest OMP catalog, OpenRouter's list, and the Mistral, Together and OpenAI specifications. Web pages come later, one at a time.
 - Accept when: it reports a model removed on purpose from a test copy, and a network failure is reported as "not checked" rather than as drift.
 
-**WP11. Mutation on demand and stricter types** (ADR-011) — 0.5 day
+**WP11. Mutation on demand and stricter types** (ADR-011) — done in #69
 - New: `stryker.config.json` and a manual workflow. The job fetches Stryker at a pinned version; it is not a repository dependency.
 - Change: `noImplicitOverride`, `noImplicitReturns` and `noFallthroughCasesInSwitch` in `tsconfig.json`.
 - Accept when: the type check passes, and a run on `batch/client.ts` lists its survivors.
@@ -142,10 +142,8 @@ Total: 8.75 developer days, of which 1 was planned for WP1 and WP2, and 1 is for
 
 | Priority | Item | Why |
 |---|---|---|
-| Done | WP1, WP2, WP3, WP4, WP5, WP7, WP8 | WP1 and WP2 were reachable in published packages: forged instructions, and batches that may be paid for twice |
-| **P2** | WP9, WP10 | Aimed at the most common kind of past defect |
-| **P2** | WP6a, WP6b | One home for each fact |
-| **P3** | WP11, WP6c | Useful once the tables exist; the removal waits for a wider release |
+| Done | All but WP6c | WP1 and WP2 were reachable in published packages: forged instructions, and batches that may be paid for twice |
+| **P3** | WP6c | It waits for a release that changes these 19 packages anyway |
 
 ## Final decision
 
