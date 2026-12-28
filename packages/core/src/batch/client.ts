@@ -5,7 +5,7 @@
  * this class owns validation, state transitions and result bookkeeping.
  */
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID, scrypt } from "node:crypto";
 import type { BatchStore } from "./persistence.js";
 import { BatchJob, BatchJobStatus, BatchRequest, BatchResult } from "./state-machine.js";
 
@@ -127,7 +127,7 @@ export abstract class BatchClient {
   async submit(requests: BatchRequest[], token?: string): Promise<BatchJob> {
     const job = {
       provider: this.provider,
-      account: createHash("sha256").update(`${this.provider}\n${this.account()}`).digest("hex").slice(0, 16),
+      account: await fingerprint(this.provider, this.account()),
       submissionToken: token || randomUUID(),
       status: BatchJobStatus.PENDING,
       requests,
@@ -449,6 +449,26 @@ export function parseJsonl(text: string): any[] {
     .filter((line) => line.trim() !== "")
     .map((line) => JSON.parse(line));
 }
+
+/**
+ * Tells one account from another in the store without holding its key. A slow
+ * derivation, so that the stored value is no shortcut to guessing the key.
+ */
+function fingerprint(provider: string, account: string): Promise<string> {
+  const salt = `omp-batch-account:${provider}`;
+  const cacheKey = `${salt}\n${account}`;
+  let cached = fingerprints.get(cacheKey);
+  if (!cached) {
+    cached = new Promise((resolve, reject) =>
+      scrypt(account, salt, 8, (error, key) => (error ? reject(error) : resolve(key.toString("hex")))),
+    );
+    fingerprints.set(cacheKey, cached);
+  }
+  return cached;
+}
+
+/** One derivation per account and process. */
+const fingerprints = new Map<string, Promise<string>>();
 
 /** Hash requests for deduplication. */
 function hashRequests(requests: BatchRequest[]): string {
