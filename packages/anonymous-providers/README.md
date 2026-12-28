@@ -55,7 +55,8 @@ OMP 19.0.1 does not find a model id with a colon in `omp --model`, such as `kilo
 
 - **Never free to paid.** Kilo's paid model ids return 401 without signing in. The row lists only
   models the listing itself marks free; a zero price, a missing flag or a non-text output is not enough.
-  Limits that the listing omits are not invented: the model is dropped.
+  Limits that the listing omits, or that are impossible, are not invented: the model is dropped.
+  So is a model that takes no text.
 - **No silent empty catalogue.** An unavailable server, a non-JSON answer or a timeout is an error,
   so OMPv1 keeps its cached list (24 hours) instead of replacing it with nothing.
 - **No static fallback for rotating rosters.** A discovered row registers no `models`, because a stale

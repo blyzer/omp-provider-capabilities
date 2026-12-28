@@ -1,6 +1,6 @@
 # Verification Research 4: Contract Strategy, CI and Implementation Plan
 
-Date: 2026-12-27. After this plan was written, WP1 and WP2 were implemented in #63, and then WP3 and the batch-limit part of WP7. Nothing else is. Each remaining work package needs the owner's approval. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
+Date: 2026-12-27. After this plan was written, work packages were implemented one by one; each says in which pull request. The owner approved the rest on 2026-12-28, except WP6c, which is still open. ADR numbers refer to [14](14-architecture-decisions.md); findings to [20](20-verification-audit.md).
 
 ## 5. Provider contract strategy
 
@@ -84,12 +84,12 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 - New test: a table over all adapters for these six flags. `resumption` must work from a **second adapter instance**; `liveSteering` must reach a running turn. The other flags are out of scope.
 - Contract change: library users see new values. Minor release of `codex`, `claude-code`, `muse-code-harness`, `opencode-harness`, `copilot` and `harness`. The ACP packages need a release only if the new `harness` version falls outside their range.
 
-**WP4. Check external model lists** (F4, ADR-015) — 0.25 day
+**WP4. Check external model lists** (F4, ADR-015) — done in #68
 - Change: `limits()`, `textModalities()` and `textModel()` in `packages/anonymous-providers/src/rows.ts`. Drop entries with impossible limits, no text input or an empty id. Patch release.
 - Tests: the six rows of the decision table that fail today.
 - Accept when: the 28 models kept on 2026-12-27 are still kept.
 
-**WP5. Survive a damaged batch store** (F6, F7, F10) — 0.5 day
+**WP5. Survive a damaged batch store** (F6, F7, F10) — done in #68. A file without a list of jobs is kept aside, as an unreadable one is
 - Change: `parseStore`, `save()` and `restore()` in `packages/core/src/batch/persistence.ts` skip malformed entries when reading and **write them back unchanged**. The `STATES` lookup in `openai-compatible.ts` and similar ones accept only their own keys. `parseResultLine` treats an error object in a 2xx body as a failure.
 - Accept when: P17 holds; with a `null` or `{}` entry, every valid job is listed and stays in the main file after a save.
 - Note: the prototype dropped bad entries on saving. That must not ship.
@@ -110,11 +110,11 @@ Unless stated otherwise, a package is rolled back by reverting its commit, and b
 
 ### Test only
 
-**WP7. Contract tables** (F3, ADR-011) — 1 day; the batch limits are done, in `tests/batch-limits.test.ts`
+**WP7. Contract tables** (F3, ADR-011) — done in #65 and #68, as `tests/batch-limits.test.ts`, `result-lines.test.ts` and `model-rows.test.ts`
 - New: `tests/contracts/batch-limits.test.ts`, `result-lines.test.ts` and `table-registration.test.ts`. The last starts from the 30 rows of `decision-table.harness.ts` that hold today.
 - Accept when: removing, or moving by one, any limit check fails a test, and so do the mutants on lines 84, 162, 195 and 272 of `batch/client.ts`.
 
-**WP8. Property, fault and store tests** (ADR-011, ADR-013) — 0.5 day
+**WP8. Property, fault and store tests** (ADR-011, ADR-013) — done in #68, as `tests/properties.test.ts`, `batch-faults.test.ts` and `batch-store.test.ts`
 - New: `tests/properties.test.ts` (P8–P11, P15, P17), `tests/faults.test.ts`, `tests/store-sessions.test.ts` (length-4 traces without deletion). Add the settings enumeration to `tests/plugin-settings.test.ts`.
 - Development dependency: `fast-check` in the root `package.json` only. Always return or await `fc.assert`.
 - Depends on: WP1, WP2, WP4, WP5.
@@ -142,9 +142,7 @@ Total: 8.75 developer days, of which 1 was planned for WP1 and WP2, and 1 is for
 
 | Priority | Item | Why |
 |---|---|---|
-| Done | WP1, WP2 | Were reachable in published packages: forged instructions, and batches that may be paid for twice |
-| **P1** | WP7, WP3 | Untested rules; false declarations in a public API |
-| **P1** | WP4, WP5, WP8 | Small, and keep the fixes in place |
+| Done | WP1, WP2, WP3, WP4, WP5, WP7, WP8 | WP1 and WP2 were reachable in published packages: forged instructions, and batches that may be paid for twice |
 | **P2** | WP9, WP10 | Aimed at the most common kind of past defect |
 | **P2** | WP6a, WP6b | One home for each fact |
 | **P3** | WP11, WP6c | Useful once the tables exist; the removal waits for a wider release |

@@ -106,7 +106,7 @@ describe("batch limits", () => {
         await client.submit([request("a")]);
         sent = [];
         client.limits.maxBytes = size - 1;
-        await expect(client.submit([request("a")])).rejects.toThrow("MB of input");
+        await expect(client.submit([request("a")])).rejects.toThrow(`limited to ${(size - 1) / MB} MB of input`);
         expect(sent).toEqual([]);
       });
 

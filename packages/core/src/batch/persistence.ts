@@ -30,9 +30,35 @@ function progress(job: BatchJob): number {
   }
 }
 
-function parseStore(raw: string): Array<{ id: string; job: BatchJob }> {
-  const jobs = JSON.parse(raw)?.jobs;
-  return Array.isArray(jobs) ? jobs : [];
+interface StoreEntry {
+  id: string;
+  job: BatchJob;
+}
+
+const STATUSES = new Set<unknown>(Object.values(BatchJobStatus));
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+/** Whether an entry has every field that listing and polling a job read. */
+function isStoreEntry(entry: unknown): entry is StoreEntry {
+  if (!isObject(entry) || typeof entry.id !== "string" || !isObject(entry.job)) return false;
+  const { id, provider, status, requests, results } = entry.job;
+  return (
+    id === entry.id &&
+    typeof provider === "string" &&
+    STATUSES.has(status) &&
+    Array.isArray(requests) &&
+    requests.every(isObject) &&
+    Array.isArray(results) &&
+    results.every(isObject)
+  );
+}
+
+/** Read a store file. Throws when it holds no list of jobs; entries that are not jobs are set apart. */
+function parseStore(raw: string): { entries: StoreEntry[]; damaged: unknown[] } {
+  const jobs: unknown = JSON.parse(raw)?.jobs;
+  if (!Array.isArray(jobs)) throw new Error("it has no list of jobs");
+  return { entries: jobs.filter(isStoreEntry), damaged: jobs.filter((entry) => !isStoreEntry(entry)) };
 }
 
 export class BatchStore {
@@ -41,6 +67,7 @@ export class BatchStore {
   /** Jobs this instance changed since the last save. Only these overwrite the file. */
   private dirty: Set<string> = new Set();
   private deleted: Set<string> = new Set();
+  private reportedDamage = false;
 
   constructor(storePath?: string) {
     this.storePath = storePath || ".batch-store.json";
@@ -133,10 +160,13 @@ export class BatchStore {
       unlock = await this.lock();
       // Synchronous from here on, so stores in this process cannot interleave.
       const merged = new Map<string, BatchJob>();
+      let damaged: unknown[] = [];
       if (fs.existsSync(this.storePath)) {
         const raw = fs.readFileSync(this.storePath, "utf-8");
         try {
-          for (const { id, job } of parseStore(raw)) merged.set(id, job);
+          const stored = parseStore(raw);
+          for (const { id, job } of stored.entries) merged.set(id, job);
+          damaged = stored.damaged;
         } catch (e) {
           const backup = `${this.storePath}.corrupt-${Date.now()}`;
           fs.renameSync(this.storePath, backup);
@@ -155,7 +185,8 @@ export class BatchStore {
       const data = {
         version: 1,
         savedAt: Date.now(),
-        jobs: Array.from(merged.entries()).map(([id, job]) => ({ id, job })),
+        // Entries this version cannot read go back as they were: one may still name a billed batch.
+        jobs: [...Array.from(merged.entries()).map(([id, job]) => ({ id, job })), ...damaged],
       };
       const temp = `${this.storePath}.${process.pid}.tmp`;
       fs.writeFileSync(temp, JSON.stringify(data, null, 2), { encoding: "utf-8", mode: 0o600 });
@@ -195,8 +226,13 @@ export class BatchStore {
     try {
       const fs = await import("fs");
       if (!fs.existsSync(this.storePath)) return;
-      for (const { id, job } of parseStore(fs.readFileSync(this.storePath, "utf-8"))) {
+      const { entries, damaged } = parseStore(fs.readFileSync(this.storePath, "utf-8"));
+      for (const { id, job } of entries) {
         if (!this.dirty.has(id) && !this.deleted.has(id)) this.jobs.set(id, job);
+      }
+      if (damaged.length > 0 && !this.reportedDamage) {
+        this.reportedDamage = true;
+        console.error(`Ignored ${damaged.length} unreadable entries in ${this.storePath}; they stay in the file`);
       }
     } catch (e) {
       console.error(`Failed to restore batch store: ${e}`);

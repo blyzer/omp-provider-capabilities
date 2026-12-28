@@ -55,7 +55,7 @@ export class OpenRouterBatchClient extends BatchClient {
   protected async retrieve(_job: BatchJob, batchId: string): Promise<BatchSnapshot> {
     const response = await this.http("status check", this.batchUrl(batchId), { headers: this.auth() });
     const batch = (await response.json()) as any;
-    const state = STATES[batch.status];
+    const state = Object.hasOwn(STATES, batch.status) ? STATES[batch.status] : undefined;
     if (!state) throw new Error(`openrouter returned an unknown batch status: ${batch.status}`);
     return { state, error: batch.error?.message };
   }

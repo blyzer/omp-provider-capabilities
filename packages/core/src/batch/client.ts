@@ -350,22 +350,26 @@ function errorText(error: any): string | undefined {
 /**
  * Parse one OpenAI-style result: `{custom_id, response: {status_code, body}, error}`.
  * Failed requests report through `error`, or through an error body that some
- * providers send as a JSON string.
+ * providers send as a JSON string. An error body is a failure whatever its status.
+ * OpenRouter also documents an error on the choice, beside the part already written:
+ * https://openrouter.ai/docs/api/reference/errors-and-debugging
  */
 export function parseResultLine(line: any): BatchResult {
   const status = line.response?.status_code;
   const body = line.response?.body;
-  const success = !line.error && body != null && (status === undefined || (status >= 200 && status < 300));
-  if (success) {
-    return { requestId: line.custom_id, success, response: body, usage: parseUsage(body.usage) };
-  }
   let detail = body;
   if (typeof body === "string") {
     try {
       detail = JSON.parse(body);
     } catch {
-      // Plain text error.
+      // Plain text.
     }
+  }
+  const bodyError = detail?.error ?? detail?.choices?.[0]?.error;
+  const success =
+    !line.error && body != null && !bodyError && (status === undefined || (status >= 200 && status < 300));
+  if (success) {
+    return { requestId: line.custom_id, success, response: body, usage: parseUsage(body.usage) };
   }
   return {
     requestId: line.custom_id,
@@ -373,7 +377,7 @@ export function parseResultLine(line: any): BatchResult {
     response: body ?? undefined,
     error:
       errorText(line.error) ??
-      errorText(detail?.error ?? detail) ??
+      errorText(bodyError ?? detail) ??
       (status === undefined ? "Request failed" : `Request failed with status ${status}`),
   };
 }

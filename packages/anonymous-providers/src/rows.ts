@@ -19,22 +19,25 @@ const isObject = (value: unknown): value is Json => typeof value === "object" &&
 
 const ZERO_COST = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 
-/** The model's modalities when it takes text or images in and gives text out, else undefined. */
+/** The model's modalities when it takes text, perhaps with images, and gives only text out. Else undefined. */
 function textModalities(entry: Json): ("text" | "image")[] | undefined {
 	const arch = entry.architecture;
 	if (!isObject(arch)) return undefined;
 	const out = arch.output_modalities;
 	if (!Array.isArray(out) || out.length !== 1 || out[0] !== "text") return undefined;
 	const input = Array.isArray(arch.input_modalities) ? arch.input_modalities : ["text"];
+	if (!input.includes("text")) return undefined;
 	return input.includes("image") ? ["text", "image"] : ["text"];
 }
 
-/** Limits from an OpenRouter-style listing entry. Missing limits are not invented. */
+const isLimit = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+
+/** Limits from an OpenRouter-style listing entry. Missing or impossible limits are not repaired. */
 function limits(entry: Json): { contextWindow: number; maxTokens: number } | undefined {
 	const top = isObject(entry.top_provider) ? entry.top_provider : {};
 	const contextWindow = typeof entry.context_length === "number" ? entry.context_length : top.context_length;
 	const maxTokens = top.max_completion_tokens;
-	if (typeof contextWindow !== "number" || typeof maxTokens !== "number") return undefined;
+	if (!isLimit(contextWindow) || !isLimit(maxTokens) || maxTokens > contextWindow) return undefined;
 	return { contextWindow, maxTokens };
 }
 
@@ -44,7 +47,7 @@ function advertisesReasoning(entry: Json): boolean {
 }
 
 function textModel(entry: unknown, label: (entry: Json) => string): ProviderModelConfig | undefined {
-	if (!isObject(entry) || typeof entry.id !== "string") return undefined;
+	if (!isObject(entry) || typeof entry.id !== "string" || !entry.id) return undefined;
 	const input = textModalities(entry);
 	const bounds = limits(entry);
 	if (!input || !bounds) return undefined;

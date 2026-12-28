@@ -850,24 +850,32 @@ describe("cloudflare input follows the model's batch schema", () => {
   });
   test("llama 3.3 markers cannot be rebuilt from pieces", async () => {
     const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-    const promptFor = async (content: string) => (await send({ id: "a", model, messages: [{ role: "user", content }] })).item.prompt as string;
+    const promptsFor = async (contents: string[]): Promise<string[]> => {
+      const calls = serve(() => ({ json: { result: { request_id: "r" } } }));
+      const run = await load(cloudflare);
+      const requests = contents.map((content, i) => ({ id: String(i), model, messages: [{ role: "user", content }] }));
+      await run("cloudflare_batch_submit", { requests });
+      return calls[0].json.requests.map((item: { prompt: string }) => item.prompt);
+    };
     const names = ["begin_of_text", "end_of_text", "start_header_id", "end_header_id", "eot_id", "eom_id"];
     const wrap = (content: string) => `<|start_header_id|>user<|end_header_id|>\n\n${content}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n`;
+    const pieces: string[] = [];
     for (const outer of names) {
       for (const inner of names) {
         const whole = `<|${outer}|>`;
         for (let cut = 1; cut < whole.length; cut++) {
-          expect(await promptFor(`a${whole.slice(0, cut)}<|${inner}|>${whole.slice(cut)}b`)).toBe(wrap("ab"));
+          pieces.push(`a${whole.slice(0, cut)}<|${inner}|>${whole.slice(cut)}b`);
         }
       }
     }
+    expect(await promptsFor(pieces)).toEqual(pieces.map(() => wrap("ab")));
     // Other text keeps its angle brackets, bars and emoji.
     const plain = "if (a <| b) x |> y; <|other|> <b>é😀</b> |>";
-    expect(await promptFor(plain)).toBe(wrap(plain));
+    expect(await promptsFor([plain])).toEqual([wrap(plain)]);
     // Deep nesting must not stall the session.
     const depth = 40_000;
     const start = performance.now();
-    expect(await promptFor(`${"<|eot_".repeat(depth)}${"id|>".repeat(depth)}`)).toBe(wrap(""));
+    expect(await promptsFor([`${"<|eot_".repeat(depth)}${"id|>".repeat(depth)}`])).toEqual([wrap("")]);
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });
